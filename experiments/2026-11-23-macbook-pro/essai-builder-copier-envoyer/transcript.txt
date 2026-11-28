@@ -1,0 +1,6 @@
+Votre première newsletter : copier et envoyer
+Le courriel est prêt. Dans Aperçu et récupération, on choisit Copier le courriel.
+Avant de copier, l'atelier vérifie le contenu. Il reste une valeur d'exemple : le nom du service. On choisit Aller au bloc.
+Le champ à corriger est là. On saisit le nom du service.
+On copie de nouveau. Cette fois, rien à signaler : le courriel est copié.
+Dans la messagerie, on ouvre un nouveau message en rédaction enrichie, on colle, et on recopie l'objet. Avant toute diffusion, on s'envoie un test.

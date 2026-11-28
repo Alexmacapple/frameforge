@@ -1,0 +1,38 @@
+1
+00:00:01,800 --> 00:00:03,412
+Le courriel est prêt.
+
+2
+00:00:03,412 --> 00:00:07,940
+Dans Aperçu et récupération, on choisit
+Copier le courriel.
+
+3
+00:00:09,640 --> 00:00:13,192
+Avant de copier, l'atelier vérifie le
+contenu.
+
+4
+00:00:13,192 --> 00:00:19,060
+Il reste une valeur d'exemple : le nom du
+service. On choisit Aller au bloc.
+
+5
+00:00:20,760 --> 00:00:24,980
+Le champ à corriger est là. On saisit le
+nom du service.
+
+6
+00:00:26,680 --> 00:00:32,340
+On copie de nouveau. Cette fois, rien à
+signaler : le courriel est copié.
+
+7
+00:00:34,040 --> 00:00:39,508
+Dans la messagerie, on ouvre un nouveau
+message en rédaction enrichie, on colle,
+
+8
+00:00:39,508 --> 00:00:44,020
+et on recopie l'objet. Avant toute
+diffusion, on s'envoie un test.

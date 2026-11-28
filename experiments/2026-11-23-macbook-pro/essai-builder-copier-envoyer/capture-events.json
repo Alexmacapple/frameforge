@@ -1,0 +1,61 @@
+{
+  "observed": {
+    "import_notice": "Import ajouté à Mes newsletters, avec ses images. Les newsletters existantes sont conservées.",
+    "dialog_title": "Vérifier avant de copier",
+    "check_points": 1,
+    "focused_label": "Nom du service",
+    "value_before": "Votre service",
+    "service_name": "Direction des partenariats",
+    "copied_notice": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images.",
+    "dialog_open_after_copy": false,
+    "copy_error": "",
+    "clipboard_types": [
+      "text/plain",
+      "text/html"
+    ],
+    "subject_value": "La lettre du service · décembre 2026"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.052
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.153
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 6.503
+    },
+    {
+      "name": "dialog_visible",
+      "script_s": 6.506
+    },
+    {
+      "name": "goto_clicked",
+      "script_s": 18.023
+    },
+    {
+      "name": "field_focused",
+      "script_s": 18.03
+    },
+    {
+      "name": "service_typed",
+      "script_s": 23.702
+    },
+    {
+      "name": "copy_clicked_again",
+      "script_s": 28.416
+    },
+    {
+      "name": "copied",
+      "script_s": 28.425
+    },
+    {
+      "name": "subject_shown",
+      "script_s": 40.171
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels"
+}

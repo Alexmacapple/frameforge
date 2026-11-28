@@ -1,0 +1,160 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-copier-envoyer",
+    "duration_s": 46,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-copier-envoyer.mp4",
+    "output_sha256": "3cfd398aed79038cc85f9dab734708b6bb4ac68d807dde2bbcf90ecf2fb8cdee",
+    "inputs_sha256": "b158648ce5924fac8554d44240a12b630a18f6e5ee20ef0c18a4f5648d0f967d",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Agrandissement 1,25 au lieu de 1,5 pour montrer la fenêtre de vérification entière : lisibilité non mesurée",
+      "Le collage dans la messagerie est dit par la voix, pas filmé : le rendu reçu n'est pas montré",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Votre première newsletter : copier et envoyer",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json, écrit par prepare.cjs depuis l'exemple de l'atelier : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "copier",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_clicked",
+        "dialog_visible"
+      ],
+      "result": {
+        "event": "dialog_visible",
+        "observed_key": "dialog_title",
+        "expected": "Vérifier avant de copier"
+      },
+      "narration": {
+        "text": "Le courriel est prêt. Dans Aperçu et récupération, on choisit Copier le courriel.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 5.84
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 7.94
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "verifier",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "goto_clicked",
+        "field_focused"
+      ],
+      "result": {
+        "event": "field_focused",
+        "observed_key": "focused_label",
+        "expected": "Nom du service"
+      },
+      "narration": {
+        "text": "Avant de copier, l'atelier vérifie le contenu. Il reste une valeur d'exemple : le nom du service. On choisit Aller au bloc.",
+        "audio_ref": "voice2.wav",
+        "start_s": 9.64,
+        "duration_s": 9.12
+      },
+      "caption": {
+        "start_s": 9.64,
+        "end_s": 19.06
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "corriger",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "service_typed"
+      ],
+      "result": {
+        "event": "service_typed",
+        "observed_key": "service_name",
+        "expected": "Direction des partenariats"
+      },
+      "narration": {
+        "text": "Le champ à corriger est là. On saisit le nom du service.",
+        "audio_ref": "voice3.wav",
+        "start_s": 20.76,
+        "duration_s": 3.92
+      },
+      "caption": {
+        "start_s": 20.76,
+        "end_s": 24.98
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "copie",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_clicked_again",
+        "copied"
+      ],
+      "result": {
+        "event": "copied",
+        "observed_key": "copied_notice",
+        "expected": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images."
+      },
+      "narration": {
+        "text": "On copie de nouveau. Cette fois, rien à signaler : le courriel est copié.",
+        "audio_ref": "voice4.wav",
+        "start_s": 26.68,
+        "duration_s": 5.36
+      },
+      "caption": {
+        "start_s": 26.68,
+        "end_s": 32.34
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "messagerie",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "subject_shown"
+      ],
+      "result": {
+        "event": "subject_shown",
+        "observed_key": "subject_value",
+        "expected": "La lettre du service · décembre 2026"
+      },
+      "narration": {
+        "text": "Dans la messagerie, on ouvre un nouveau message en rédaction enrichie, on colle, et on recopie l'objet. Avant toute diffusion, on s'envoie un test.",
+        "audio_ref": "voice5.wav",
+        "start_s": 34.04,
+        "duration_s": 9.68
+      },
+      "caption": {
+        "start_s": 34.04,
+        "end_s": 44.02
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}
