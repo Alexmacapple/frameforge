@@ -1,0 +1,6 @@
+Un courriel trop lourd : le repérer, l'alléger
+Les images pèsent lourd dans un courriel. Ici, on ajoute une grande photo : l'atelier la réduit, mais elle reste lourde.
+Sous Copier le courriel, l'atelier prévient : courriel lourd, Gmail risque de n'en afficher qu'une partie.
+L'aide Comprendre le poids du courriel détaille ce qui pèse : les images, puis les textes et la mise en forme.
+Au moment de copier, la vérification le rappelle et désigne l'image la plus lourde. Aller au bloc y conduit.
+On choisit alors une image plus légère, ou on s'en passe. Ici, on retire le bloc : l'avertissement disparaît.

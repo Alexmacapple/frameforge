@@ -1,0 +1,65 @@
+{
+  "observed": {
+    "warning_before_image": false,
+    "heavy_image_notice": "Image locale incorporée à la newsletter : réduite à 1 000 × 563 pixels, JPEG, 130 Kio.",
+    "heavy_image_kio": 130,
+    "heavy_image_kept_heavy": true,
+    "weight_warning": true,
+    "warning_text": "Courriel lourd : Gmail risque de n’en afficher qu’une partie. Allégez ou retirez des images, en gardant les logos de charte.",
+    "details_open": true,
+    "details_text": "HTML préparé pour la copie : 256 582 octets (250,5 Kio), images comprises. Répartition : styles de tête 6 728 octets (2,6 %) ; données d’images incorporées 203 647 octets (79,4 %, 5 occurrences, 3 fichiers distincts, URL data: et Base64 compris) ; textes, balisage et styles inline 46 207 octets (18 %). Les variantes de logos clair et sombre sont prévues par le gabarit. Alerte : repère local 102 Kio atteint. Gmail peut n’afficher qu’une partie d’un message volumineux ; l’envoi reste possible. Rep",
+    "check_text": "Vérifier avant de copier 1 point à vérifier. Ces avertissements ne bloquent pas : corrigez le bloc concerné ou poursuivez. Courriel lourd : Gmail risque de n’en afficher qu’une partie. Allégez ou retirez des images, en gardant les logos de charte. Image incorporée la plus lourde : « Image d’illustration », bloc 4 « Image 16:9 et source · blanc ». Aller au bloc 4 Annuler Copier quand même",
+    "check_points": 1,
+    "check_names_image": true,
+    "blocks_after_removal": 8,
+    "warning_cleared": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.057
+    },
+    {
+      "name": "image_block_prepared",
+      "script_s": 1.148
+    },
+    {
+      "name": "file_field_shown",
+      "script_s": 6.186
+    },
+    {
+      "name": "heavy_image_loaded",
+      "script_s": 7.389
+    },
+    {
+      "name": "warning_shown",
+      "script_s": 17
+    },
+    {
+      "name": "details_opened",
+      "script_s": 26.098
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 34.397
+    },
+    {
+      "name": "check_shown",
+      "script_s": 34.4
+    },
+    {
+      "name": "goto_clicked",
+      "script_s": 42.001
+    },
+    {
+      "name": "block_removed",
+      "script_s": 46.884
+    },
+    {
+      "name": "warning_gone",
+      "script_s": 48.645
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}
