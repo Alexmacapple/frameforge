@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "web_status": "Version web · disponible hors connexion",
+    "service_worker": true,
+    "install_text": "Pas de bouton d’installation proposé : installez l’atelier par le menu du navigateur, ou utilisez l’atelier portable.",
+    "install_explained": true,
+    "help_open": true,
+    "help_text": "Comprendre : installé, disponible hors connexion, sauvegardé Le navigateur ne propose pas toujours le bouton d’installation : l’atelier est peut-être déjà installé, ou le navigateur ou la configuration du poste ne le permet pas. L’atelier portable est un seul fichier HTML, à ranger dans vos documents et à ouvrir dans le navigateur, même sans connexion. Ses newsletters sont séparées de celles du si",
+    "portable_file": "atelier-courriels-portable.html",
+    "portable_same_as_served": true,
+    "portable_status": "Atelier portable · fonctionne sans connexion",
+    "portable_url_is_file": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.072
+    },
+    {
+      "name": "status_shown",
+      "script_s": 7.228
+    },
+    {
+      "name": "install_section_shown",
+      "script_s": 18.172
+    },
+    {
+      "name": "help_opened",
+      "script_s": 22.804
+    },
+    {
+      "name": "help_shown",
+      "script_s": 27.121
+    },
+    {
+      "name": "download_clicked",
+      "script_s": 36.909
+    },
+    {
+      "name": "downloaded",
+      "script_s": 36.928
+    },
+    {
+      "name": "portable_opened",
+      "script_s": 43.458
+    },
+    {
+      "name": "portable_status_shown",
+      "script_s": 45.903
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}
