@@ -31,7 +31,7 @@ CONFIG = (
     "web/manifest.webmanifest",
     "web/atelier-portable.html",
 )
-PIN_MANIFEST_SHA256 = "269e1f54c3066f5fa0b7a635a06b555ab1b82dd916dbd59ce0cdfc964f13d95b"
+PIN_MANIFEST_SHA256 = "8d1952eceee577314f03d2feb8553afca8cac26e657b008dddc9a1ab3a7b3bb4"
 PIN_HTML_SHA256 = "0732e959cf3aa43b79bf49598281e046f6642d452f64e3052aca1c41f1be3c42"
 PIN_OUTPUT_REFERENCE_SHA256 = (
     "7bc3b243b9b4d0e2cac5f4e544a36b38af59f351a9768f14303e7cbb692d692a"

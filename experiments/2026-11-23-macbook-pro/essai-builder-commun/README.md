@@ -14,7 +14,7 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 |---|---|---|---|---|---|
 | 1 | Présentation de l'atelier | `essai-builder-introduction` | 47 s | figé | README, « Bon à savoir » |
 | 2 | Ouvrir l'atelier : en ligne ou en fichier | `essai-builder-ouvrir` | 53 s | figé | README, « Deux façons de l'ouvrir » ; guide d'utilisation, « Variante web et mises à jour » |
-| 3 | Deux versions : choisir, et emporter ses newsletters | `essai-builder-versions` | 54 s | brouillon | README, « Ne pas perdre votre travail », dernier point ; guide d'utilisation, « Variante web et mises à jour » |
+| 3 | Deux versions : choisir, et emporter ses newsletters | `essai-builder-versions` | 54 s | figé | README, « Ne pas perdre votre travail », dernier point ; guide d'utilisation, « Variante web et mises à jour » |
 
 ### Créer une newsletter
 
@@ -26,7 +26,7 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 | 7 | Organiser les blocs | `essai-builder-organiser` | 41 s | figé | Prise en main, section 3 ; guide d'utilisation, « Composer », point 4 |
 | 8 | Ajouter une image à un article | `essai-builder-images` | 50 s | figé | Guide d'utilisation, « Images et identité du service » |
 | 9 | Lien source et pré-en-tête | `essai-builder-liens` | 46 s | figé | Guide d'utilisation, « Composer » et « Récupérer le courriel » |
-| 10 | Utiliser l'atelier au clavier | `essai-builder-clavier` | 38 s | brouillon | Guide d'utilisation, « Composer », points 4 et suivants |
+| 10 | Utiliser l'atelier au clavier | `essai-builder-clavier` | 38 s | figé | Guide d'utilisation, « Composer », points 4 et suivants |
 
 ### Réutiliser
 
@@ -40,7 +40,7 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 | N° | Film | Dossier | Durée | État | Section du guide de l'atelier |
 |---|---|---|---|---|---|
 | 13 | Vérifier, corriger, copier | `essai-builder-copier-envoyer` | 46 s | figé | Prise en main, section 5 ; guide d'utilisation, « Récupérer le courriel » |
-| 14 | Un courriel trop lourd : le repérer, l'alléger | `essai-builder-poids` | 53 s | brouillon | Guide d'utilisation, « Récupérer le courriel », paragraphes sur le poids |
+| 14 | Un courriel trop lourd : le repérer, l'alléger | `essai-builder-poids` | 53 s | figé | Guide d'utilisation, « Récupérer le courriel », paragraphes sur le poids |
 
 ### Retrouver et protéger son travail
 
@@ -50,9 +50,11 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 | 16 | Garder une copie de sauvegarde | `essai-builder-sauvegarde` | 50 s | figé | Prise en main, « Ne pas perdre votre travail » |
 | 17 | Retrouver ses newsletters depuis une sauvegarde | `essai-builder-restaurer` | 42 s | figé | Guide d'utilisation, « Modèles et sauvegarde » |
 
-Durée totale : 13 min 19 s. « Figé » : deux rendus gardés successifs redonnent le même fichier et la fiche porte son empreinte ; le brouillon témoin reste à côté (`media/<film>-draft.mp4`). « Brouillon » : seul le brouillon témoin existe, à regarder avant le rendu gardé.
+Durée totale : 13 min 19 s. « Figé » : deux rendus gardés successifs redonnent le même fichier et la fiche porte son empreinte ; le brouillon témoin reste à côté (`media/<film>-draft.mp4`).
 
 ## Ce qui reste sans film
+
+La liste détaillée des films encore à produire, classée par utilité et appuyée sur le code du builder, est dans [videos-manquantes.md](videos-manquantes.md). En résumé :
 
 - **Le collage dans la messagerie et l'envoi de test.** Le film 13 le dit sans le montrer. La chaîne ne filme qu'une page locale, et le rendu dans Outlook et Mélissa était en cours de qualification dans le dépôt du builder le 28 novembre 2026.
 - **L'installation proprement dite et la mise à jour.** Le navigateur de capture ne propose pas le bouton d'installation, et le bandeau de mise à jour n'apparaît que lorsqu'une nouvelle version est publiée : le film 2 montre le texte de repli de l'atelier, le film 3 dit ces deux points sans les montrer.
