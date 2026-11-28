@@ -13,7 +13,7 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 | N° | Film | Dossier | Durée | État | Section du guide de l'atelier |
 |---|---|---|---|---|---|
 | 1 | Présentation de l'atelier | `essai-builder-introduction` | 47 s | figé | README, « Bon à savoir » |
-| 2 | Ouvrir l'atelier : en ligne ou en fichier | `essai-builder-ouvrir` | 53 s | brouillon | README, « Deux façons de l'ouvrir » ; guide d'utilisation, « Variante web et mises à jour » |
+| 2 | Ouvrir l'atelier : en ligne ou en fichier | `essai-builder-ouvrir` | 53 s | figé | README, « Deux façons de l'ouvrir » ; guide d'utilisation, « Variante web et mises à jour » |
 
 ### Créer une newsletter
 
@@ -21,7 +21,7 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 |---|---|---|---|---|---|
 | 3 | Partir d'un exemple, le remplir | `essai-builder-premiere-newsletter` | 54 s | figé | Prise en main, sections 1 à 4 |
 | 4 | Choisir son plan, ajouter un composant | `essai-builder-composer` | 51 s | figé | Guide d'utilisation, « Composer », points 1 et 4 |
-| 5 | Le catalogue des composants | `essai-builder-catalogue` | 53 s | brouillon | Guide d'utilisation, « Composer », point 4 |
+| 5 | Le catalogue des composants | `essai-builder-catalogue` | 53 s | figé | Guide d'utilisation, « Composer », point 4 |
 | 6 | Organiser les blocs | `essai-builder-organiser` | 41 s | figé | Prise en main, section 3 ; guide d'utilisation, « Composer », point 4 |
 | 7 | Ajouter une image à un article | `essai-builder-images` | 50 s | figé | Guide d'utilisation, « Images et identité du service » |
 | 8 | Lien source et pré-en-tête | `essai-builder-liens` | 46 s | figé | Guide d'utilisation, « Composer » et « Récupérer le courriel » |
@@ -45,9 +45,9 @@ Chaque film a son dossier à côté de celui-ci. Le film est dans `media/`, la t
 |---|---|---|---|---|---|
 | 12 | Retrouver et gérer ses newsletters | `essai-builder-gerer` | 43 s | figé | Guide d'utilisation, « Gérer Mes newsletters » |
 | 13 | Garder une copie de sauvegarde | `essai-builder-sauvegarde` | 50 s | figé | Prise en main, « Ne pas perdre votre travail » |
-| 14 | Retrouver ses newsletters depuis une sauvegarde | `essai-builder-restaurer` | 42 s | brouillon | Guide d'utilisation, « Modèles et sauvegarde » |
+| 14 | Retrouver ses newsletters depuis une sauvegarde | `essai-builder-restaurer` | 42 s | figé | Guide d'utilisation, « Modèles et sauvegarde » |
 
-Durée totale : 10 min 54 s. « Figé » : deux rendus gardés successifs redonnent le même fichier et la fiche porte son empreinte. « Brouillon » : seul le brouillon témoin existe (`media/<film>-draft.mp4`), à regarder avant le rendu gardé.
+Durée totale : 10 min 54 s. « Figé » : deux rendus gardés successifs redonnent le même fichier et la fiche porte son empreinte. Le brouillon témoin de chaque film reste à côté (`media/<film>-draft.mp4`).
 
 ## Ce qui reste sans film
 

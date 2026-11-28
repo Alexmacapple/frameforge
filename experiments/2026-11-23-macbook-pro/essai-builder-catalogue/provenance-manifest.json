@@ -11,8 +11,8 @@
       "captions.vtt"
     ],
     "output_ref": "media/builder-catalogue.mp4",
-    "output_sha256": null,
-    "inputs_sha256": null,
+    "output_sha256": "0f333ff868310265cefe4c47c244a51dc5b9440d005609e2d0a159e9cd8b7795",
+    "inputs_sha256": "215c3223df50bd9fda691b06082489a1fee6ed6f0ae966bea64f75724d3aa0cf",
     "approval": {
       "status": "DRAFT",
       "ref": null
