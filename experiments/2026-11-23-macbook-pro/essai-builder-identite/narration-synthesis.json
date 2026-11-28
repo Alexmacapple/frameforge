@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "L'en-tête et le pied de page reviennent dans chaque newsletter. Une identité de service les enregistre une fois pour toutes.",
+      "duration_s": 7.12,
+      "source_lufs": -16.62,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.1,
+      "sha256": "85346903bfa453ecd0502300dd4323e56b09dd4ef726d1c6a33a8b3186ee0743"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "On lui donne un nom, puis on choisit Enregistrer l'identité.",
+      "duration_s": 3.84,
+      "source_lufs": -17.19,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.52,
+      "sha256": "f1073e391416129164f0a854bd4d4d0224b19a59d505bc5d99ba58edf0e2354d"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "On ouvre une autre newsletter, ici une invitation. Son en-tête affiche encore Votre service.",
+      "duration_s": 6.08,
+      "source_lufs": -16.49,
+      "gain_db": -6.6,
+      "peak_limited": false,
+      "lufs": -22.97,
+      "true_peak_dbtp": -8.21,
+      "sha256": "c2feed9bf42fbed3e2c2c5fd07d11d6ad28554b3221db949bf30986a704382ec"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Dans Identités enregistrées, on choisit la nôtre, puis Appliquer. L'atelier demande confirmation.",
+      "duration_s": 6.88,
+      "source_lufs": -17.77,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -7.76,
+      "sha256": "1658ffe0b7d1323af17a59e4aac6bb71099c2eca6e09810019827679fe655dbb"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Les en-têtes et les pieds de page sont remplacés. Le corps du courriel, lui, est conservé.",
+      "duration_s": 6.16,
+      "source_lufs": -16.99,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.62,
+      "sha256": "15db143999442c1b4d4b5031841d7aaac1138967b11f3c583d16eca5f7a69c7c"
+    }
+  ]
+}
