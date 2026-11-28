@@ -7,6 +7,10 @@
 //
 // FF_CAPTURE_OUT : dossier de sortie de remplacement, pour essayer une capture sans toucher à
 // celle du film, figée par empreinte. FF_PLAYWRIGHT : chemin du module Playwright.
+// FF_CAPTURE_LANG : langue de l'interface du navigateur, par exemple fr-FR. Sans elle, les contrôles
+// natifs sont en anglais (« Choose File »). Elle demande le Chromium complet à la place du
+// navigateur allégé, seul à traduire ces contrôles (mesuré le 28 novembre 2026, Playwright 1.64.1) :
+// l'image peut donc différer d'une capture faite sans elle. Absente, rien ne change.
 const { chromium } = require(process.env.FF_PLAYWRIGHT
   || require('path').join(require('os').homedir(), '.local/share/shipguard-runtime/node_modules/playwright'));
 const { execFileSync } = require('child_process');
@@ -68,8 +72,12 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
   const work = fs.mkdtempSync(path.join(outDir, '.capture-'));
   let browser;
   try {
-    browser = await chromium.launch({ headless: true });
+    const lang = process.env.FF_CAPTURE_LANG;
+    browser = await chromium.launch(lang
+      ? { headless: true, channel: 'chromium', args: [`--lang=${lang}`] }
+      : { headless: true });
     const context = await browser.newContext({
+      ...(lang ? { locale: lang } : {}),
       viewport: { width: 1920, height: 1080 },
       recordVideo: { dir: work, size: { width: 1920, height: 1080 } },
     });
@@ -123,7 +131,8 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       `fps=30,tpad=stop_mode=clone:stop_duration=6,trim=duration=${durationS},setpts=PTS-STARTPTS`,
       '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
       '-r', '30', '-g', '30', '-keyint_min', '30', '-movflags', '+faststart', converted]);
-    const report = { ...extra, events, pointer: POINTER_NOTE };
+    // La langue demandée est notée au journal : elle dit quel navigateur a filmé.
+    const report = { ...extra, events, pointer: POINTER_NOTE, ...(lang ? { browser_lang: lang } : {}) };
     const journal = path.join(work, 'journal.json');
     fs.writeFileSync(journal, JSON.stringify(report, null, 2) + '\n');
     // linkSync refuse un nom déjà pris : le contrôle fait au début ne suffit pas si un fichier
