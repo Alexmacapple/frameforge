@@ -28,7 +28,7 @@ CONFIG = (
     "provenance-manifest.json",
     "capture-events.json",
 )
-PIN_MANIFEST_SHA256 = "1ec4fea59c50fdc8a2c22755a3d41bb48f80dbbe9976f031a4f347e3a0d905cc"
+PIN_MANIFEST_SHA256 = "0983f0a04ff83835fa9ab0985a3cd0a92541f999f1ede3589e94cc45bb5aca2f"
 PIN_HTML_SHA256 = "152116ee9ee3e8e53add4a569cfeb10f41c3f3deea73acdac9600550b7491950"
 PIN_OUTPUT_REFERENCE_SHA256 = (
     "aff0fa6b34dd91805250553e823ddce5d82b6f76cf6c506e314cf087edcf7060"

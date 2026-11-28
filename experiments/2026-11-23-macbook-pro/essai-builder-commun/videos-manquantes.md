@@ -54,10 +54,10 @@ Collage dans la messagerie, installation proprement dite et mise à jour, image 
 
 ## Deux constats sur l'atelier, vérifiés dans le navigateur
 
-Rejoués le 28 novembre 2026 sur l'atelier portable du commit `290b965`, avec Chromium. Aucun ticket n'est ouvert pour eux.
+Rejoués le 28 novembre 2026 sur l'atelier portable du commit `290b965`, avec Chromium, puis relus par Codex sur le code (confirmés avec réserves, intégrées aux tickets).
 
-- **Une image d'exemple part sans avertissement.** Un bloc « Image 16:9 et source · blanc » ajouté avec son illustration par défaut et une alternative vide, légende seule modifiée : « Copier le courriel » copie directement, sans fenêtre de vérification. La vérification ne regarde que les textes et les liens.
-- **« Restaurer l'état précédent » ne tient pas sa promesse après une modification.** Deux newsletters, puis « Restaurer une sauvegarde » qui en contient une : la fenêtre annonce que les newsletters actuelles « resteront récupérables ». Après une seule modification du nom, « Restaurer l'état précédent » rend la sauvegarde d'avant la modification : les deux newsletters d'origine sont perdues.
+- **Une image d'exemple n'est pas signalée**, ticket [builder 260](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/260). Un bloc « Image 16:9 et source · blanc » laissé avec son illustration par défaut et une alternative vide, légende seule modifiée : dans une newsletter légère (84 582 octets), « Copier le courriel » copie directement. La vérification ne regarde que les textes et les liens. Dans une newsletter plus lourde, la fenêtre s'ouvre, mais pour le poids, pas pour l'image.
+- **La promesse « resteront récupérables » ne tient que jusqu'à la sauvegarde suivante**, ticket [builder 261](https://github.com/alexandra-guiderdoni/builder-mail-dsfr/issues/261). Après « Restaurer une sauvegarde », une seule modification enregistrée suffit pour que « Restaurer l'état précédent » ne rende plus les newsletters d'origine. Le stockage se comporte comme le guide le décrit ; ce sont les deux messages affichés qui promettent sans réserve.
 
 ## PDG pass
 
@@ -80,7 +80,7 @@ Garde-fous pour qui produira ces films :
 - Chaque film DOIT partir d'un comportement observé dans le navigateur de capture, pas d'une ligne de ce tableau : sept sources sur douze sont lues dans le code, pas vues à l'écran.
 - Les points marqués « déduit » DOIVENT être rejoués avant d'écrire la narration.
 - Un film NE DOIT PAS promettre un rendu à la réception, ni présenter « Restaurer l'état précédent » comme un moyen de revenir en arrière.
-- Les deux constats NE DOIVENT PAS être corrigés depuis ce dépôt : ils relèvent du builder.
+- Les deux constats NE DOIVENT PAS être corrigés depuis ce dépôt : ils relèvent du builder, où les tickets 260 et 261 les portent.
 - Preuve attendue par film : journal de capture portant le résultat annoncé, et contrôle de fiche sans FAIL, comme pour les dix-sept premiers.
 
 Mauvais chemin à éviter : produire douze films en suivant ce tableau à la lettre, sans vérifier à l'écran, et montrer avec assurance un comportement que le code laisse seulement supposer.

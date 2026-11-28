@@ -14,8 +14,8 @@
     "output_sha256": "8f8b1312071fb84408cf5d0f8272077f0561cf60e539e8419f012fb56217f89d",
     "inputs_sha256": "a24c0159775eca0ac3c95a8388deb22b8ced280484553649925389d09a5aabdb",
     "approval": {
-      "status": "DRAFT",
-      "ref": null
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
     },
     "open_checks": [
       "Essai local : texte de narration non relu par Alex",

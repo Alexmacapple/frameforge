@@ -2,7 +2,7 @@
 
 Série d'essai de dix-sept films courts sur l'atelier de courriels du dépôt public `builder-mail-dsfr`. Cette page est le sommaire de la série : l'ordre de visionnage, le sujet de chaque film, la section du guide de l'atelier qu'il illustre, et ce qui reste sans film.
 
-Statut : essai. Aucun film n'est approuvé pour diffusion (`PUBLICATION-POLICY.md`). Les fiches sont en `DRAFT`.
+Statut : essai. Les dix-sept films sont approuvés par Alex le 28 novembre 2026, image et voix, dans leur version figée (`EDITORIAL-APPROVAL.md` dans chaque dossier, fiches en `REVIEWED`). Aucun n'est autorisé à la diffusion (`PUBLICATION-POLICY.md`).
 
 ## Les films, dans l'ordre de visionnage
 
