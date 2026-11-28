@@ -1,0 +1,58 @@
+{
+  "observed": {
+    "save_state": "Newsletters enregistrées dans ce navigateur.",
+    "help_before": "Vos newsletters sont enregistrées dans ce navigateur, sur ce poste. Aucun export proposé depuis ce navigateur. Le navigateur peut les effacer s’il manque d’espace : exportez-les régulièrement.",
+    "export_visible": true,
+    "export_notice": "Newsletters proposées au téléchargement, avec modèles et identités.",
+    "export_file": "bibliotheque-courriels-2026-11-28.json",
+    "export_file_is_json": true,
+    "add_label": "Ajouter une newsletter ou une sauvegarde depuis un fichier",
+    "restore_label": "Restaurer une sauvegarde",
+    "help_after": "Vos newsletters sont enregistrées dans ce navigateur, sur ce poste. Dernier export proposé le 28 novembre 2026. Le navigateur peut les effacer s’il manque d’espace : exportez-les régulièrement.",
+    "last_export_dated": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.061
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.17
+    },
+    {
+      "name": "banner_shown",
+      "script_s": 4.574
+    },
+    {
+      "name": "bottom_reached",
+      "script_s": 14.36
+    },
+    {
+      "name": "section_opened",
+      "script_s": 15.373
+    },
+    {
+      "name": "export_clicked",
+      "script_s": 18.537
+    },
+    {
+      "name": "exported",
+      "script_s": 18.541
+    },
+    {
+      "name": "add_shown",
+      "script_s": 30.156
+    },
+    {
+      "name": "restore_shown",
+      "script_s": 33.144
+    },
+    {
+      "name": "date_shown",
+      "script_s": 40.485
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}
