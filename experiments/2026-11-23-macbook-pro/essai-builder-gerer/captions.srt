@@ -1,0 +1,43 @@
+1
+00:00:01,800 --> 00:00:05,492
+À chaque ouverture, l'atelier affiche Mes
+newsletters :
+
+2
+00:00:05,492 --> 00:00:08,580
+toutes celles enregistrées dans ce
+navigateur.
+
+3
+00:00:10,280 --> 00:00:14,384
+Pour préparer le numéro suivant, on
+choisit Dupliquer.
+
+4
+00:00:14,384 --> 00:00:18,260
+La copie garde les blocs, les textes et
+les images.
+
+5
+00:00:19,960 --> 00:00:22,100
+Renommer ouvre une petite fenêtre.
+
+6
+00:00:22,100 --> 00:00:25,940
+On saisit le nouveau nom, puis on choisit
+Enregistrer le nom.
+
+7
+00:00:27,640 --> 00:00:31,300
+Un clic sur le titre ouvre la newsletter
+dans l'éditeur.
+
+8
+00:00:33,000 --> 00:00:36,035
+Retour à Mes newsletters ramène à la
+liste.
+
+9
+00:00:36,035 --> 00:00:40,340
+Supprimer retire une newsletter, toujours
+après confirmation.

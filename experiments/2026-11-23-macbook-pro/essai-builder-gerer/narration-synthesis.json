@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "À chaque ouverture, l'atelier affiche Mes newsletters : toutes celles enregistrées dans ce navigateur.",
+      "duration_s": 6.48,
+      "source_lufs": -16.82,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.1,
+      "sha256": "2381db045af22fd0ee903494ff474e617aca8ebe51c8e092f97e9424e7d56a24"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Pour préparer le numéro suivant, on choisit Dupliquer. La copie garde les blocs, les textes et les images.",
+      "duration_s": 7.68,
+      "source_lufs": -18.86,
+      "gain_db": -4.2,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -5.39,
+      "sha256": "33815ccb528aa4c75a048e5de7b3e11c6aa49e21c51f8f18edef7db5496f89a6"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Renommer ouvre une petite fenêtre. On saisit le nouveau nom, puis on choisit Enregistrer le nom.",
+      "duration_s": 5.68,
+      "source_lufs": -18.33,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -5.61,
+      "sha256": "8b92164f917877feba1c418366a772516b1d6154e02b8c99690842e2bb1ff222"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Un clic sur le titre ouvre la newsletter dans l'éditeur.",
+      "duration_s": 3.36,
+      "source_lufs": -15.97,
+      "gain_db": -7.1,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -7.68,
+      "sha256": "7f15622a6fbe83e25d214f076f5329a370b56c4ce4ab06839dac4a1d1bfb17d2"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Retour à Mes newsletters ramène à la liste. Supprimer retire une newsletter, toujours après confirmation.",
+      "duration_s": 7.04,
+      "source_lufs": -18.36,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.16,
+      "sha256": "da867d44cfe2ddc41905555b416382e5558ff3dbbe1d2b9138405ef3a3a6a00d"
+    }
+  ]
+}

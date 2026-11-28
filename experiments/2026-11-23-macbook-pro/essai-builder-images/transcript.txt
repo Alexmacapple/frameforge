@@ -1,0 +1,6 @@
+Ajouter une image à un article
+Certains blocs acceptent une image, comme cet article. On le sélectionne dans la liste.
+Dans Image facultative, on choisit un fichier sur son ordinateur. L'atelier réduit l'image et l'incorpore à la newsletter.
+Si l'image porte une information, on la décrit dans l'alternative textuelle. Pour une image décorative, ce champ reste vide.
+Voir ce bloc dans l'aperçu montre le résultat : la vignette a pris place à côté du titre.
+La touche Échap ramène au champ. La source peut aussi être une adresse en ligne, et Retirer l'image revient à l'article sans image.
