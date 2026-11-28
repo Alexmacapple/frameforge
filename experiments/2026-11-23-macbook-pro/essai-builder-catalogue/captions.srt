@@ -1,0 +1,45 @@
+1
+00:00:01,800 --> 00:00:08,127
+Le catalogue réunit une cinquantaine de
+composants, rangés par familles :
+
+2
+00:00:08,127 --> 00:00:13,933
+en-têtes, titres, textes, images, cartes,
+mises en avant, contacts,
+
+3
+00:00:13,933 --> 00:00:16,100
+actions et pieds de page.
+
+4
+00:00:18,000 --> 00:00:23,847
+La recherche filtre la liste. Avec le mot
+chiffre, il reste les chiffres clés.
+
+5
+00:00:23,847 --> 00:00:26,620
+Un clic montre l'aperçu du composant.
+
+6
+00:00:28,520 --> 00:00:33,700
+Le mot contact mène au bloc Contact de
+service, pour dire qui joindre.
+
+7
+00:00:35,600 --> 00:00:41,382
+Et le mot carte, aux cartes : articles,
+appels à contribution,
+
+8
+00:00:41,382 --> 00:00:43,340
+cartes d'information.
+
+9
+00:00:45,240 --> 00:00:47,069
+Une fois le composant choisi,
+
+10
+00:00:47,069 --> 00:00:50,980
+Ajouter après le bloc sélectionné l'insère
+dans la newsletter.

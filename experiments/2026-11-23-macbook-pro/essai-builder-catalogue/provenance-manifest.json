@@ -1,0 +1,163 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-catalogue",
+    "duration_s": 53,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-catalogue.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "La newsletter est créée depuis l'exemple « Lettre d'information » par le script avant la première phrase",
+      "Trois composants sur cinquante-deux sont montrés : le film présente la recherche, pas chaque composant",
+      "Agrandissement 1,25 pour garder la liste et l'aperçu du composant ensemble à l'image : lisibilité non mesurée",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Le catalogue des composants",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667), contenus d'exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "familles",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "catalogue_opened",
+        "list_browsed"
+      ],
+      "result": {
+        "event": "list_browsed",
+        "observed_key": "component_count",
+        "expected": 52
+      },
+      "narration": {
+        "text": "Le catalogue réunit une cinquantaine de composants, rangés par familles : en-têtes, titres, textes, images, cartes, mises en avant, contacts, actions et pieds de page.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 14.0
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 16.1
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "chiffres",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "first_search_typed",
+        "first_component_chosen"
+      ],
+      "result": {
+        "event": "first_component_chosen",
+        "observed_key": "first_choice",
+        "expected": "Chiffres clés et liste"
+      },
+      "narration": {
+        "text": "La recherche filtre la liste. Avec le mot chiffre, il reste les chiffres clés. Un clic montre l'aperçu du composant.",
+        "audio_ref": "voice2.wav",
+        "start_s": 18.0,
+        "duration_s": 8.32
+      },
+      "caption": {
+        "start_s": 18.0,
+        "end_s": 26.62
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "contact",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "second_search_typed",
+        "second_component_chosen"
+      ],
+      "result": {
+        "event": "second_component_chosen",
+        "observed_key": "second_choice",
+        "expected": "Contact de service"
+      },
+      "narration": {
+        "text": "Le mot contact mène au bloc Contact de service, pour dire qui joindre.",
+        "audio_ref": "voice3.wav",
+        "start_s": 28.52,
+        "duration_s": 4.88
+      },
+      "caption": {
+        "start_s": 28.52,
+        "end_s": 33.7
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "cartes",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "third_search_typed",
+        "third_component_chosen"
+      ],
+      "result": {
+        "event": "third_component_chosen",
+        "observed_key": "third_choice",
+        "expected": "Deux cartes d’information"
+      },
+      "narration": {
+        "text": "Et le mot carte, aux cartes : articles, appels à contribution, cartes d'information.",
+        "audio_ref": "voice4.wav",
+        "start_s": 35.6,
+        "duration_s": 7.44
+      },
+      "caption": {
+        "start_s": 35.6,
+        "end_s": 43.34
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ajout",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "add_clicked",
+        "block_added"
+      ],
+      "result": {
+        "event": "block_added",
+        "observed_key": "blocks_after_add",
+        "expected": 9
+      },
+      "narration": {
+        "text": "Une fois le composant choisi, Ajouter après le bloc sélectionné l'insère dans la newsletter.",
+        "audio_ref": "voice5.wav",
+        "start_s": 45.24,
+        "duration_s": 5.44
+      },
+      "caption": {
+        "start_s": 45.24,
+        "end_s": 50.98
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}
