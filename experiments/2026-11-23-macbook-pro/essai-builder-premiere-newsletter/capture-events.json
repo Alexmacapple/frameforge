@@ -1,0 +1,58 @@
+{
+  "observed": {
+    "editor_visible": true,
+    "name_and_subject": "Lettre du service · décembre | La lettre du service · décembre 2026",
+    "open_block_heading": "Article sans image",
+    "title_and_link": "Nos permanences d’accompagnement reprennent en janvier | https://www.service-public.fr/",
+    "preview_has_title": true,
+    "highlight_top_after_click": 16,
+    "save_state": "Newsletters enregistrées dans ce navigateur."
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.057
+    },
+    {
+      "name": "example_clicked",
+      "script_s": 8.578
+    },
+    {
+      "name": "editor_visible",
+      "script_s": 8.598
+    },
+    {
+      "name": "name_typed",
+      "script_s": 16.883
+    },
+    {
+      "name": "subject_typed",
+      "script_s": 20.495
+    },
+    {
+      "name": "block_clicked",
+      "script_s": 28.154
+    },
+    {
+      "name": "fields_visible",
+      "script_s": 28.157
+    },
+    {
+      "name": "title_typed",
+      "script_s": 35.931
+    },
+    {
+      "name": "link_typed",
+      "script_s": 38.272
+    },
+    {
+      "name": "preview_clicked",
+      "script_s": 44.437
+    },
+    {
+      "name": "preview_shows_title",
+      "script_s": 44.458
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels"
+}

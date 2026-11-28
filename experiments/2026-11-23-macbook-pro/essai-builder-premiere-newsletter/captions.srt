@@ -1,0 +1,53 @@
+1
+00:00:01,800 --> 00:00:04,873
+Voici l'atelier de courriels. Dans
+Exemples,
+
+2
+00:00:04,873 --> 00:00:10,180
+sur la carte Lettre d'information, on
+choisit Créer à partir de cet exemple.
+
+3
+00:00:11,880 --> 00:00:16,664
+La newsletter est déjà remplie avec un
+contenu fictif. On lui donne un nom,
+
+4
+00:00:16,664 --> 00:00:19,407
+pour la retrouver plus tard, puis un
+objet,
+
+5
+00:00:19,407 --> 00:00:22,660
+à recopier dans la messagerie au moment de
+l'envoi.
+
+6
+00:00:24,360 --> 00:00:26,942
+Plus bas, la liste des blocs du courriel.
+
+7
+00:00:26,942 --> 00:00:31,540
+On clique sur le premier article : ses
+champs s'ouvrent juste en dessous.
+
+8
+00:00:33,240 --> 00:00:37,334
+On remplace le titre de l'article, puis
+l'adresse de son lien.
+
+9
+00:00:37,334 --> 00:00:40,900
+Tout s'enregistre automatiquement, dans ce
+navigateur.
+
+10
+00:00:42,600 --> 00:00:46,341
+Avec Voir ce bloc dans l'aperçu, on
+vérifie le résultat :
+
+11
+00:00:46,341 --> 00:00:51,460
+le nouveau titre est en place. Il reste à
+faire de même pour les autres blocs.
