@@ -1,0 +1,42 @@
+{
+  "observed": {
+    "welcome_visible": true,
+    "preview_title": "Exemple : Lettre d’information",
+    "preview_scroll_y": 374,
+    "preview_was_scrolled": true,
+    "nothing_created": true,
+    "copy_heading": "Garder une copie de vos newsletters",
+    "save_state": "Rien n’est encore enregistré dans ce navigateur."
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.049
+    },
+    {
+      "name": "home_shown",
+      "script_s": 7.835
+    },
+    {
+      "name": "preview_clicked",
+      "script_s": 15.309
+    },
+    {
+      "name": "preview_opened",
+      "script_s": 15.373
+    },
+    {
+      "name": "preview_scrolled",
+      "script_s": 23.888
+    },
+    {
+      "name": "preview_closed",
+      "script_s": 29.138
+    },
+    {
+      "name": "copy_section_shown",
+      "script_s": 38.318
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels"
+}

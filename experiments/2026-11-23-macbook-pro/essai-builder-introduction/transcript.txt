@@ -1,0 +1,6 @@
+L'atelier de courriels : présentation
+Bienvenue dans l'atelier de courriels. Il sert à composer des newsletters aux couleurs de l'État, sans compte et sans rien installer.
+On part d'un exemple déjà rempli, ou d'un plan. Prévisualiser montre le résultat, sans rien créer.
+Un courriel se compose de blocs : un en-tête, des titres, des articles, un pied de page.
+L'atelier prépare le courriel, il ne l'envoie pas : c'est vous qui le collez dans votre messagerie.
+Vos newsletters s'enregistrent dans ce navigateur, sur ce poste : pensez à en garder une copie. Place, maintenant, à votre première newsletter.
