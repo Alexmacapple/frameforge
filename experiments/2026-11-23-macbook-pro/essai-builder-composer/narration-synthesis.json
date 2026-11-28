@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Pour composer votre propre newsletter, on part d'un plan. Dans Point de départ, on choisit le type de message, ici Lettre d'information, puis Créer une newsletter.",
+      "duration_s": 10.4,
+      "source_lufs": -17.69,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.34,
+      "sha256": "df36fa6ead3acb6aa86ae3732a4c3c1a893c8d329921b485559ba0e2365fa170"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "L'atelier pose les blocs habituels de ce type de message : en-tête, titre, articles, pied de page.",
+      "duration_s": 6.96,
+      "source_lufs": -18.45,
+      "gain_db": -4.6,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -5.01,
+      "sha256": "2b0a2e64470df89ab079b44bee7fe1e08cac63bc6a0f2ace7fe401ee10acf03d"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Pour ajouter un bloc, on clique sur celui qui le précédera, puis on ouvre Ajouter un composant.",
+      "duration_s": 6.08,
+      "source_lufs": -17.52,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -6.83,
+      "sha256": "46a0a6a1712b4edaaf2c876065688e9d8c2def9c64147caf9efa30324a038cfc"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "On tape un mot dans la recherche, par exemple bouton, puis on choisit le composant dans la liste. Son aperçu s'affiche juste en dessous.",
+      "duration_s": 8.64,
+      "source_lufs": -16.74,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -6.55,
+      "sha256": "defd37bea7b02e76518994380315560b62c0382c9bdfb77347ead8814e075167"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "On choisit Ajouter après le bloc sélectionné. Le nouveau bloc prend place dans la liste, et dans l'aperçu.",
+      "duration_s": 6.88,
+      "source_lufs": -18.09,
+      "gain_db": -5.0,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.73,
+      "sha256": "1822962157c1e4529a1e784c04fb28ae5ec2e804be7f50a5e83d9259d6f23f6f"
+    }
+  ]
+}
