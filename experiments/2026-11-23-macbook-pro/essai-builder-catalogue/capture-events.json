@@ -1,0 +1,90 @@
+{
+  "observed": {
+    "selected_block": "5. Article sans image",
+    "families": [
+      "En-têtes",
+      "Titres",
+      "Textes",
+      "Images",
+      "Cartes",
+      "Mises en avant",
+      "Contacts",
+      "Actions",
+      "Pieds de page"
+    ],
+    "component_count": 52,
+    "list_travel": 1021,
+    "first_results": [
+      "Chiffres clés et liste",
+      "Chiffre clé et séparateur"
+    ],
+    "first_choice": "Chiffres clés et liste",
+    "second_results": [
+      "Contact de service"
+    ],
+    "second_choice": "Contact de service",
+    "third_results": [
+      "Article avec vignette",
+      "Article avec vignette et lien",
+      "Appel à contribution",
+      "Appel à contribution et bouton",
+      "Deux cartes d’information"
+    ],
+    "third_choice": "Deux cartes d’information",
+    "chosen_help": "Composant choisi : « Deux cartes d’information ». Ajout après le bloc 5 « Article sans image ».",
+    "added_notice": "Bloc « Deux cartes d’information » ajouté en position 6 sur 9.",
+    "blocks_after_add": 9
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.06
+    },
+    {
+      "name": "letter_prepared",
+      "script_s": 0.952
+    },
+    {
+      "name": "catalogue_opened",
+      "script_s": 4.2
+    },
+    {
+      "name": "list_browsed",
+      "script_s": 13.632
+    },
+    {
+      "name": "first_search_typed",
+      "script_s": 19.397
+    },
+    {
+      "name": "first_component_chosen",
+      "script_s": 22.981
+    },
+    {
+      "name": "second_search_typed",
+      "script_s": 29.733
+    },
+    {
+      "name": "second_component_chosen",
+      "script_s": 31.445
+    },
+    {
+      "name": "third_search_typed",
+      "script_s": 36.698
+    },
+    {
+      "name": "third_component_chosen",
+      "script_s": 40.626
+    },
+    {
+      "name": "add_clicked",
+      "script_s": 48.177
+    },
+    {
+      "name": "block_added",
+      "script_s": 48.18
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

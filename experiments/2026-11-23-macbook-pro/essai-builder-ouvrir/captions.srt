@@ -1,0 +1,51 @@
+1
+00:00:01,800 --> 00:00:06,085
+L'atelier s'ouvre dans le navigateur, sans
+compte ni installation.
+
+2
+00:00:06,085 --> 00:00:10,500
+En haut à droite, il indique quand il est
+disponible hors connexion.
+
+3
+00:00:12,400 --> 00:00:15,432
+Plus bas, Installer l'atelier est
+facultatif.
+
+4
+00:00:15,432 --> 00:00:19,946
+Si le navigateur le propose, un bouton
+l'ajoute à vos applications.
+
+5
+00:00:19,946 --> 00:00:21,900
+Sinon, on passe par son menu.
+
+6
+00:00:23,800 --> 00:00:29,542
+Installé, disponible hors connexion,
+sauvegardé : trois choses différentes,
+
+7
+00:00:29,542 --> 00:00:31,380
+que cette aide explique.
+
+8
+00:00:33,280 --> 00:00:38,246
+L'autre façon, c'est l'atelier portable :
+un simple fichier à télécharger,
+
+9
+00:00:38,246 --> 00:00:40,460
+puis à ranger dans ses documents.
+
+10
+00:00:42,360 --> 00:00:46,405
+Un double-clic l'ouvre dans le navigateur,
+même sans connexion.
+
+11
+00:00:46,405 --> 00:00:51,220
+Attention : ses newsletters sont séparées
+de celles de la version en ligne.

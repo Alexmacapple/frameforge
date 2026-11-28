@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Voici l'atelier de courriels. Dans Exemples, sur la carte Lettre d'information, on choisit Créer à partir de cet exemple.",
+      "duration_s": 8.08,
+      "source_lufs": -18.53,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -6.17,
+      "sha256": "a1a7ff3c2695e0a9fd0ca45213f61b3f8363ce11b13575f36dbbfd30513c5fc7"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "La newsletter est déjà remplie avec un contenu fictif. On lui donne un nom, pour la retrouver plus tard, puis un objet, à recopier dans la messagerie au moment de l'envoi.",
+      "duration_s": 10.48,
+      "source_lufs": -16.6,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.08,
+      "sha256": "35296df39a4bedde223188dba91069ad137a6b4335faab95966130353f6679b4"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Plus bas, la liste des blocs du courriel. On clique sur le premier article : ses champs s'ouvrent juste en dessous.",
+      "duration_s": 6.88,
+      "source_lufs": -17.86,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.4,
+      "sha256": "a12f2c436b950f4934ed1e4552ce2d37cfede1c2889201cd480bda73bb245b2f"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "On remplace le titre de l'article, puis l'adresse de son lien. Tout s'enregistre automatiquement, dans ce navigateur.",
+      "duration_s": 7.36,
+      "source_lufs": -16.67,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -7.43,
+      "sha256": "ad0bfed45047e85820913125258f1485c59d7f64b557105e3ac98a761f544206"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Avec Voir ce bloc dans l'aperçu, on vérifie le résultat : le nouveau titre est en place. Il reste à faire de même pour les autres blocs.",
+      "duration_s": 8.56,
+      "source_lufs": -18.17,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.35,
+      "sha256": "b65a95de23afac72b6c4aa146c33d2413f78ded59834909c7266c1488ccb3fe1"
+    }
+  ]
+}

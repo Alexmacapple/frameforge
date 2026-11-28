@@ -1,0 +1,138 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-modeles",
+    "duration_s": 35,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-modeles.mp4",
+    "output_sha256": "8f5894197522db107f0aea953a0edd68708635195b260269da503b8574d06faa",
+    "inputs_sha256": "8c7a121630f544b6bee1646d500d09e0395024567d0aed6fcd7391c8f6108cc0",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "La newsletter préparée est importée par le script avant la première phrase, sans geste du pointeur",
+      "Le choix dans « Modèles enregistrés » est posé par le script : la liste déroulante native ne s'affiche pas dans le navigateur de capture",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Mes modèles : réutiliser une newsletter",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouvrir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "templates_opened"
+      ],
+      "result": {
+        "event": "templates_opened",
+        "observed_key": "template_field_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "Une newsletter qui revient chaque mois peut devenir un modèle. On ouvre Mes modèles.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 5.28
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 7.38
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "enregistrer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "template_named",
+        "template_saved"
+      ],
+      "result": {
+        "event": "template_saved",
+        "observed_key": "templates_saved",
+        "expected": 1
+      },
+      "narration": {
+        "text": "On lui donne un nom, puis on choisit Enregistrer cette newsletter comme modèle.",
+        "audio_ref": "voice2.wav",
+        "start_s": 9.28,
+        "duration_s": 5.04
+      },
+      "caption": {
+        "start_s": 9.28,
+        "end_s": 14.62
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "creer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "template_chosen",
+        "create_clicked",
+        "created"
+      ],
+      "result": {
+        "event": "created",
+        "observed_key": "newsletters_after",
+        "expected": 2
+      },
+      "narration": {
+        "text": "Le mois suivant, dans Modèles enregistrés, on choisit ce modèle, puis Créer depuis ce modèle.",
+        "audio_ref": "voice3.wav",
+        "start_s": 16.52,
+        "duration_s": 6.48
+      },
+      "caption": {
+        "start_s": 16.52,
+        "end_s": 23.3
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "new_letter_shown"
+      ],
+      "result": {
+        "event": "new_letter_shown",
+        "observed_key": "new_letter_blocks",
+        "expected": 8
+      },
+      "narration": {
+        "text": "Une nouvelle newsletter s'ouvre, avec les mêmes blocs, prête à être mise à jour. Le modèle, lui, ne change pas.",
+        "audio_ref": "voice4.wav",
+        "start_s": 25.2,
+        "duration_s": 7.36
+      },
+      "caption": {
+        "start_s": 25.2,
+        "end_s": 32.86
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

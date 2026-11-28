@@ -1,0 +1,73 @@
+{
+  "observed": {
+    "selected_block": "6. Mise en avant · lavande",
+    "source_url": "https://www.service-public.fr/",
+    "source_label": "Lire le dossier complet",
+    "preview_has_source": true,
+    "focus_after_escape": "article-source-label",
+    "search_results": [
+      "Pré-en-tête masqué"
+    ],
+    "chosen_help": "Composant choisi : « Pré-en-tête masqué ». Ajout après le bloc 6 « Mise en avant · lavande ».",
+    "added_notice": "Bloc « Pré-en-tête masqué » ajouté en position 7 sur 9.",
+    "blocks_after_add": 9,
+    "preheader_field": "Texte du pré-en-tête masqué",
+    "preheader_text": "Permanences de janvier, agenda du trimestre et dépôt des dossiers."
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.057
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.17
+    },
+    {
+      "name": "block_clicked",
+      "script_s": 5.565
+    },
+    {
+      "name": "source_fields_shown",
+      "script_s": 7.675
+    },
+    {
+      "name": "source_url_typed",
+      "script_s": 11.943
+    },
+    {
+      "name": "source_label_typed",
+      "script_s": 14.141
+    },
+    {
+      "name": "preview_clicked",
+      "script_s": 19.916
+    },
+    {
+      "name": "preview_shows_source",
+      "script_s": 19.936
+    },
+    {
+      "name": "catalogue_opened",
+      "script_s": 27.319
+    },
+    {
+      "name": "preheader_searched",
+      "script_s": 29.998
+    },
+    {
+      "name": "preheader_chosen",
+      "script_s": 31.221
+    },
+    {
+      "name": "preheader_added",
+      "script_s": 33.192
+    },
+    {
+      "name": "preheader_typed",
+      "script_s": 39.148
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Chaque bloc peut porter un lien vers sa source. On sélectionne un bloc, ici la mise en avant.",
+      "duration_s": 6.08,
+      "source_lufs": -17.34,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.7,
+      "sha256": "92f4d88a994ed0bd4b058513196179e43fcb7bebe4e9488906ffc0e8576d6a12"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "On saisit l'adresse du lien source, puis son intitulé, par exemple : Lire le dossier complet.",
+      "duration_s": 6.48,
+      "source_lufs": -17.72,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.25,
+      "sha256": "f355b28693158ae4eeff2f6582eef5c7ace01e7f8398635213ac2c90e0581386"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Dans l'aperçu, le lien apparaît sous le bloc.",
+      "duration_s": 3.44,
+      "source_lufs": -15.34,
+      "gain_db": -7.7,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.58,
+      "sha256": "8156b8c59686b155e20583da03b4ee5c3cf32c81722998b33d53f6d1db40432d"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Autre réglage utile : le pré-en-tête masqué. On ouvre Ajouter un composant, on le cherche dans le catalogue, puis on l'ajoute.",
+      "duration_s": 9.04,
+      "source_lufs": -17.58,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.36,
+      "sha256": "1943ca503e32a31c25975a7667c4b93d4b0d1aa0bdc628b086f3962504da08a5"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Son texte ne s'affiche pas dans le courriel. Selon la messagerie, il sert d'aperçu dans la boîte de réception, à côté de l'objet.",
+      "duration_s": 8.08,
+      "source_lufs": -18.73,
+      "gain_db": -4.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.07,
+      "sha256": "0fe038ae88be9e9cc1be3ab3010f0926111c5deaa77a67da92ce58837864566c"
+    }
+  ]
+}

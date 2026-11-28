@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Pour organiser les blocs, on en sélectionne un dans la liste. Ses actions se trouvent sous ses champs.",
+      "duration_s": 6.0,
+      "source_lufs": -17.05,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.16,
+      "sha256": "55a039658504b66bbbb99261c84c2f6eb38029829fa65c91d41951a9d9f83c6d"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Monter le place avant le bloc précédent. Descendre fait l'inverse.",
+      "duration_s": 5.12,
+      "source_lufs": -17.09,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.67,
+      "sha256": "639f0188937a6abeb8413974885da50b8fdbcdcd1fff0fb176b4127217231114"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Dupliquer le bloc en crée une copie, juste après, prête à être modifiée.",
+      "duration_s": 5.04,
+      "source_lufs": -17.65,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.39,
+      "sha256": "32dbf4a991c0d23304ec73b63f863e97d2f61a0c2430e1e705994df7243bb7cd"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Retirer le bloc enlève cette copie du courriel.",
+      "duration_s": 3.04,
+      "source_lufs": -16.11,
+      "gain_db": -6.9,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -9.68,
+      "sha256": "3f1b7c6de6cf666490d5702b90e5ebc3918b9357328d4a2a363c880484e060a1"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Un retrait par erreur se rattrape : Annuler le retrait du bloc le rétablit à sa place, avec ses contenus.",
+      "duration_s": 7.04,
+      "source_lufs": -19.89,
+      "gain_db": -3.2,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -5.23,
+      "sha256": "b9a009bb23329fe41e0c8f73cbf9b5cc231d97fb3f04670df6cd4ba51a479099"
+    }
+  ]
+}

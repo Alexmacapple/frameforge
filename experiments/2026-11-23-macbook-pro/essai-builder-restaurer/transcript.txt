@@ -1,0 +1,6 @@
+Retrouver ses newsletters depuis une sauvegarde
+Tout en bas de la page, Sauvegarde et import sert aussi à retrouver ses newsletters.
+Ajouter depuis un fichier crée des copies : les newsletters du fichier rejoignent celles déjà présentes.
+Restaurer une sauvegarde, elle, remplace tout. L'atelier demande donc confirmation, et propose d'exporter d'abord.
+Après confirmation, seules les newsletters de la sauvegarde restent.
+En cas d'erreur, Restaurer l'état précédent revient à la situation d'avant.

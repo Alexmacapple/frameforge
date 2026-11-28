@@ -1,0 +1,60 @@
+{
+  "observed": {
+    "focus_at_start": "Votre newsletter",
+    "focus_after_one_tab": "Nom de la newsletter (obligatoire)",
+    "focus_after_three_tabs": "Composants du courriel",
+    "focus_outline": "solid",
+    "block_reached": "6. Mise en avant · lavande",
+    "focus_after_enter": "Titre de la mise en avant",
+    "action_reached": "Monter",
+    "move_notice": "Bloc « Mise en avant · lavande » déplacé en position 5 sur 8.",
+    "fifth_block": "5. Mise en avant · lavande",
+    "focus_after_move": "Monter",
+    "return_reached": "Revenir au bloc sélectionné",
+    "focus_back_on": "5. Mise en avant · lavande"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.063
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 1.496
+    },
+    {
+      "name": "first_tab",
+      "script_s": 5.203
+    },
+    {
+      "name": "third_tab",
+      "script_s": 7.602
+    },
+    {
+      "name": "block_reached",
+      "script_s": 14.983
+    },
+    {
+      "name": "block_opened",
+      "script_s": 16.767
+    },
+    {
+      "name": "action_reached",
+      "script_s": 24.244
+    },
+    {
+      "name": "block_moved",
+      "script_s": 26.261
+    },
+    {
+      "name": "return_reached",
+      "script_s": 32.143
+    },
+    {
+      "name": "back_on_list",
+      "script_s": 35.062
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

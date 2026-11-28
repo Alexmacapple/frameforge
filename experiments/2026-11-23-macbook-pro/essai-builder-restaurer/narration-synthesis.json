@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Tout en bas de la page, Sauvegarde et import sert aussi à retrouver ses newsletters.",
+      "duration_s": 4.88,
+      "source_lufs": -17.55,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.58,
+      "sha256": "dc1ca6ecb5bfcc447b5a4316edcfd14b29830a7c0c231e4990592fc7eafca724"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Ajouter depuis un fichier crée des copies : les newsletters du fichier rejoignent celles déjà présentes.",
+      "duration_s": 6.64,
+      "source_lufs": -17.14,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.49,
+      "sha256": "c0dbc9fce4ed64fd789757a95642fce85c6fe0aeea806a3b4f94cc93da3f4f10"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Restaurer une sauvegarde, elle, remplace tout. L'atelier demande donc confirmation, et propose d'exporter d'abord.",
+      "duration_s": 7.6,
+      "source_lufs": -17.54,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.08,
+      "sha256": "def9a29945945492a6972d600a5c94c3d80dea115de574a873848779b5571b8e"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Après confirmation, seules les newsletters de la sauvegarde restent.",
+      "duration_s": 4.72,
+      "source_lufs": -17.12,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -9.88,
+      "sha256": "65f7b42068d685afc132b1cf7a91c28f2746c2830d7b1dba2916753a67154396"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "En cas d'erreur, Restaurer l'état précédent revient à la situation d'avant.",
+      "duration_s": 4.24,
+      "source_lufs": -16.78,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -9.0,
+      "sha256": "c78854efe86ff83564a09e27197b2b8a9a1289ab5ea42276bf43a797b5edd355"
+    }
+  ]
+}

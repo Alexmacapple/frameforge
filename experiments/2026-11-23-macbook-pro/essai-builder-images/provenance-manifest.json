@@ -1,0 +1,165 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-images",
+    "duration_s": 50,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-images.mp4",
+    "output_sha256": "338ac747f46570a53e233f3d982f3289e8d9607a07d26fbad0a96a410a6406c9",
+    "inputs_sha256": "06b67f8809dd760ce7bc99413c0e62c181466d69d79b061fdfc3d74d1deb6cce",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "La newsletter préparée est importée par le script avant la première phrase, sans geste du pointeur",
+      "Le fichier image est remis au champ par le script : le sélecteur de fichier du système ne se filme pas",
+      "La source « Depuis une adresse en ligne » et « Retirer l'image » sont montrées au pointeur, pas exécutées",
+      "Le message de courriel trop lourd n'est pas montré : l'image de l'essai pèse 5 Kio une fois réduite",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Ajouter une image à un article",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) ; l'image chargée est un dessin original produit par essai-builder-commun/illustration.py. Contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "bloc",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "block_clicked",
+        "image_fields_shown"
+      ],
+      "result": {
+        "event": "image_fields_shown",
+        "observed_key": "selected_block",
+        "expected": "4. Article sans image"
+      },
+      "narration": {
+        "text": "Certains blocs acceptent une image, comme cet article. On le sélectionne dans la liste.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 5.36
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 7.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "charger",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "file_field_shown",
+        "image_loaded"
+      ],
+      "result": {
+        "event": "image_loaded",
+        "observed_key": "block_after_image",
+        "expected": "4. Article avec vignette et lien"
+      },
+      "narration": {
+        "text": "Dans Image facultative, on choisit un fichier sur son ordinateur. L'atelier réduit l'image et l'incorpore à la newsletter.",
+        "audio_ref": "voice2.wav",
+        "start_s": 9.16,
+        "duration_s": 8.56
+      },
+      "caption": {
+        "start_s": 9.16,
+        "end_s": 18.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "alternative",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "alt_typed"
+      ],
+      "result": {
+        "event": "alt_typed",
+        "observed_key": "alt_text",
+        "expected": "Calendrier des permanences de janvier"
+      },
+      "narration": {
+        "text": "Si l'image porte une information, on la décrit dans l'alternative textuelle. Pour une image décorative, ce champ reste vide.",
+        "audio_ref": "voice3.wav",
+        "start_s": 19.72,
+        "duration_s": 9.2
+      },
+      "caption": {
+        "start_s": 19.72,
+        "end_s": 29.22
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "apercu",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_clicked",
+        "preview_shows_image"
+      ],
+      "result": {
+        "event": "preview_shows_image",
+        "observed_key": "preview_has_image",
+        "expected": true
+      },
+      "narration": {
+        "text": "Voir ce bloc dans l'aperçu montre le résultat : la vignette a pris place à côté du titre.",
+        "audio_ref": "voice4.wav",
+        "start_s": 30.92,
+        "duration_s": 6.16
+      },
+      "caption": {
+        "start_s": 30.92,
+        "end_s": 37.38
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "options",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "back_to_field",
+        "source_shown",
+        "remove_shown"
+      ],
+      "result": {
+        "event": "remove_shown",
+        "observed_key": "image_still_there",
+        "expected": true
+      },
+      "narration": {
+        "text": "La touche Échap ramène au champ. La source peut aussi être une adresse en ligne, et Retirer l'image revient à l'article sans image.",
+        "audio_ref": "voice5.wav",
+        "start_s": 39.08,
+        "duration_s": 8.72
+      },
+      "caption": {
+        "start_s": 39.08,
+        "end_s": 48.1
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

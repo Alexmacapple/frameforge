@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "newsletters_before": 1,
+    "blocks_of_source": 8,
+    "template_field_visible": true,
+    "template_notice": "Modèle « Lettre mensuelle » enregistré dans ce navigateur.",
+    "templates_saved": 1,
+    "newsletters_after": 2,
+    "creation_notice": "Newsletter créée depuis le modèle. L’objet d’origine contenait une date (« La lettre du service · décembre 2026 ») : il est remplacé par le nom de la newsletter. Mettez-le à jour avant l’envoi.",
+    "new_letter_name": "Lettre mensuelle · newsletter",
+    "new_letter_blocks": 8,
+    "templates_at_end": 1
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.063
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.172
+    },
+    {
+      "name": "templates_opened",
+      "script_s": 6.08
+    },
+    {
+      "name": "template_named",
+      "script_s": 10.788
+    },
+    {
+      "name": "template_saved",
+      "script_s": 12.765
+    },
+    {
+      "name": "template_chosen",
+      "script_s": 19.524
+    },
+    {
+      "name": "create_clicked",
+      "script_s": 22.093
+    },
+    {
+      "name": "created",
+      "script_s": 22.099
+    },
+    {
+      "name": "new_letter_shown",
+      "script_s": 27.546
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -1,0 +1,72 @@
+{
+  "observed": {
+    "entries_at_start": 1,
+    "entries_after_duplicate": 2,
+    "names_after_duplicate": [
+      "Lettre du service · décembre",
+      "Lettre du service · décembre · copie"
+    ],
+    "duplicate_notice": "Copie indépendante ajoutée et enregistrée dans Mes newsletters. L’objet d’origine contenait une date (« La lettre du service · décembre 2026 ») : il est remplacé par le nom de la newsletter. Mettez-le à jour avant l’envoi.",
+    "rename_dialog": "Renommer la newsletter",
+    "renamed_entry_exists": true,
+    "names_after_rename": [
+      "Lettre du service · décembre",
+      "Lettre du service · janvier"
+    ],
+    "open_name": "Lettre du service · janvier",
+    "home_visible": true,
+    "entries_at_end": 2
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.064
+    },
+    {
+      "name": "home_prepared",
+      "script_s": 0.216
+    },
+    {
+      "name": "list_shown",
+      "script_s": 6.207
+    },
+    {
+      "name": "duplicate_clicked",
+      "script_s": 14.088
+    },
+    {
+      "name": "duplicated",
+      "script_s": 14.09
+    },
+    {
+      "name": "rename_clicked",
+      "script_s": 20.858
+    },
+    {
+      "name": "name_typed",
+      "script_s": 23.495
+    },
+    {
+      "name": "renamed",
+      "script_s": 24.816
+    },
+    {
+      "name": "title_clicked",
+      "script_s": 29.426
+    },
+    {
+      "name": "editor_open",
+      "script_s": 29.43
+    },
+    {
+      "name": "back_clicked",
+      "script_s": 34.15
+    },
+    {
+      "name": "delete_shown",
+      "script_s": 37.567
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

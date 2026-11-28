@@ -18,10 +18,16 @@ CHAIN = Path(__file__).resolve().parent
 FAKE_PLAYWRIGHT = """
 const fs = require('fs');
 const path = require('path');
+// FF_TEST_SEEN : fichier où le faux navigateur note les options qu'il a reçues.
+const seen = {};
+const note = (key, value) => {
+  seen[key] = value;
+  if (process.env.FF_TEST_SEEN) fs.writeFileSync(process.env.FF_TEST_SEEN, JSON.stringify(seen));
+};
 const chromium = {
-  launch: async () => ({
+  launch: async (options) => (note('launch', options), {
     close: async () => {},
-    newContext: async ({ recordVideo }) => ({
+    newContext: async ({ recordVideo, ...context }) => (note('context', context), {
       addInitScript: async () => {},
       close: async () => {},
       newPage: async () => ({
@@ -83,7 +89,7 @@ class CaptureDepositTests(unittest.TestCase):
         self.outside = Path(tmp.name) / "ailleurs"
         self.outside.mkdir()
 
-    def capture(self, *refs):
+    def capture(self, *refs, **extra_env):
         shared = Path(self.shared.name)
         return subprocess.run(
             ["node", self.driver, CHAIN / "capture_lib.cjs", self.film, *refs],
@@ -91,6 +97,7 @@ class CaptureDepositTests(unittest.TestCase):
                 "PATH": os.environ["PATH"],
                 "FF_PLAYWRIGHT": str(shared / "playwright"),
                 "FF_TEST_CLIP": str(self.clip),
+                **extra_env,
             },
             check=False,
             capture_output=True,
@@ -112,6 +119,35 @@ class CaptureDepositTests(unittest.TestCase):
         )
         journal = json.loads((self.film / "capture-events.json").read_text())
         self.assertEqual(journal["observed"], {"done": True})
+
+    def test_browser_language_is_asked_only_when_requested(self):
+        """FF_CAPTURE_LANG demande le Chromium complet dans cette langue et le note au journal ;
+        sans elle, le navigateur est lancé comme avant et le journal n'en dit rien."""
+        seen = self.outside / "options.json"
+        done = self.capture(FF_TEST_SEEN=str(seen))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        plain = json.loads(seen.read_text())
+        self.assertEqual(plain["launch"], {"headless": True})
+        self.assertNotIn("locale", plain["context"])
+        self.assertNotIn(
+            "browser_lang", json.loads((self.film / "capture-events.json").read_text())
+        )
+
+        shutil.rmtree(self.film)
+        self.film.mkdir()
+        done = self.capture(FF_TEST_SEEN=str(seen), FF_CAPTURE_LANG="fr-FR")
+        self.assertEqual(done.returncode, 0, done.stderr)
+        french = json.loads(seen.read_text())
+        self.assertEqual(
+            french["launch"],
+            {"headless": True, "channel": "chromium", "args": ["--lang=fr-FR"]},
+        )
+        self.assertEqual(french["context"]["locale"], "fr-FR")
+        self.assertEqual(french["context"]["viewport"], {"width": 1920, "height": 1080})
+        self.assertEqual(
+            json.loads((self.film / "capture-events.json").read_text())["browser_lang"],
+            "fr-FR",
+        )
 
     def test_second_capture_is_refused_and_the_first_is_kept(self):
         self.assertEqual(self.capture().returncode, 0)

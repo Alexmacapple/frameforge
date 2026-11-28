@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le catalogue réunit une cinquantaine de composants, rangés par familles : en-têtes, titres, textes, images, cartes, mises en avant, contacts, actions et pieds de page.",
+      "duration_s": 14.0,
+      "source_lufs": -17.02,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.33,
+      "sha256": "50dbf51ba9ee84e57047a01e34e0ba0e47d13bd9adb8fb0bca96f7edb3c6f5bd"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "La recherche filtre la liste. Avec le mot chiffre, il reste les chiffres clés. Un clic montre l'aperçu du composant.",
+      "duration_s": 8.32,
+      "source_lufs": -18.27,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -5.53,
+      "sha256": "8408ca622372b5c8fcf8a8ab37eee30c0fb10410785893b9977980e8f0d8abf5"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le mot contact mène au bloc Contact de service, pour dire qui joindre.",
+      "duration_s": 4.88,
+      "source_lufs": -15.92,
+      "gain_db": -7.1,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.09,
+      "sha256": "991c0af33da0277870557f08672f89200929e4330a7f623fd3a74a60d7c9d64f"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Et le mot carte, aux cartes : articles, appels à contribution, cartes d'information.",
+      "duration_s": 7.44,
+      "source_lufs": -19.33,
+      "gain_db": -3.7,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -4.44,
+      "sha256": "5a533e2fe3bd52729ce8ecca361f59022c633de0d9363d5ed1a08907e5be57e0"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Une fois le composant choisi, Ajouter après le bloc sélectionné l'insère dans la newsletter.",
+      "duration_s": 5.44,
+      "source_lufs": -17.25,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -8.48,
+      "sha256": "15c266545f14c57637d771629ab5a58982fd86562debefc2ac23f5b8c5e0618b"
+    }
+  ]
+}

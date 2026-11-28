@@ -1,0 +1,162 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-organiser",
+    "duration_s": 41,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-organiser.mp4",
+    "output_sha256": "ebd0265af552ba611bd3cb77918d44f861d54cee68faa3055ddb04806f920b23",
+    "inputs_sha256": "6b31a3fc0c6a100539310fef0dea5b3bae991eef734c51b13320e99fa81de95e",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "La newsletter est créée depuis l'exemple par le script avant la première phrase, sans geste du pointeur",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Composer sa newsletter : organiser les blocs",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667), contenus d'exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "selection",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "block_selected",
+        "actions_shown"
+      ],
+      "result": {
+        "event": "actions_shown",
+        "observed_key": "actions_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour organiser les blocs, on en sélectionne un dans la liste. Ses actions se trouvent sous ses champs.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 6.0
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 8.1
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "monter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "up_clicked",
+        "moved_shown"
+      ],
+      "result": {
+        "event": "moved_shown",
+        "observed_key": "fifth_block",
+        "expected": "5. Mise en avant · lavande"
+      },
+      "narration": {
+        "text": "Monter le place avant le bloc précédent. Descendre fait l'inverse.",
+        "audio_ref": "voice2.wav",
+        "start_s": 10.4,
+        "duration_s": 5.12
+      },
+      "caption": {
+        "start_s": 10.4,
+        "end_s": 15.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "dupliquer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "duplicate_clicked",
+        "copy_shown"
+      ],
+      "result": {
+        "event": "copy_shown",
+        "observed_key": "blocks_after_duplicate",
+        "expected": 9
+      },
+      "narration": {
+        "text": "Dupliquer le bloc en crée une copie, juste après, prête à être modifiée.",
+        "audio_ref": "voice3.wav",
+        "start_s": 18.12,
+        "duration_s": 5.04
+      },
+      "caption": {
+        "start_s": 18.12,
+        "end_s": 23.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "retirer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "remove_clicked",
+        "removed"
+      ],
+      "result": {
+        "event": "removed",
+        "observed_key": "blocks_after_remove",
+        "expected": 8
+      },
+      "narration": {
+        "text": "Retirer le bloc enlève cette copie du courriel.",
+        "audio_ref": "voice4.wav",
+        "start_s": 25.76,
+        "duration_s": 3.04
+      },
+      "caption": {
+        "start_s": 25.76,
+        "end_s": 29.1
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "annuler",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "undo_clicked",
+        "restored"
+      ],
+      "result": {
+        "event": "restored",
+        "observed_key": "blocks_after_undo",
+        "expected": 9
+      },
+      "narration": {
+        "text": "Un retrait par erreur se rattrape : Annuler le retrait du bloc le rétablit à sa place, avec ses contenus.",
+        "audio_ref": "voice5.wav",
+        "start_s": 31.4,
+        "duration_s": 7.04
+      },
+      "caption": {
+        "start_s": 31.4,
+        "end_s": 38.74
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

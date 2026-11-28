@@ -1,0 +1,27 @@
+WEBVTT
+
+00:00:01.800 --> 00:00:05.605
+Pour organiser les blocs, on en
+sélectionne un dans la liste.
+
+00:00:05.605 --> 00:00:08.100
+Ses actions se trouvent sous ses champs.
+
+00:00:10.400 --> 00:00:15.820
+Monter le place avant le bloc précédent.
+Descendre fait l'inverse.
+
+00:00:18.120 --> 00:00:23.460
+Dupliquer le bloc en crée une copie, juste
+après, prête à être modifiée.
+
+00:00:25.760 --> 00:00:29.100
+Retirer le bloc enlève cette copie du
+courriel.
+
+00:00:31.400 --> 00:00:33.870
+Un retrait par erreur se rattrape :
+
+00:00:33.870 --> 00:00:38.740
+Annuler le retrait du bloc le rétablit à
+sa place, avec ses contenus.

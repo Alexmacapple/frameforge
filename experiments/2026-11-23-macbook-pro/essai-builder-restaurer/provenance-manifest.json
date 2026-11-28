@@ -1,0 +1,164 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-restaurer",
+    "duration_s": 42,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-restaurer.mp4",
+    "output_sha256": "8ad29bf7aa766f6109a65fa477276dcccd7d7ecf675cc7d583c05af5271c99d0",
+    "inputs_sha256": "5e6fa8458a5d1231b0a3ab3fcfe8f38894a80225267bae4403766fd5df013cba",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "La newsletter de départ est créée depuis l'exemple « Invitation » par le script avant la première phrase",
+      "Les deux fichiers sont remis aux champs par le script : le sélecteur de fichier du système ne se filme pas",
+      "Aucun agrandissement : la fenêtre de confirmation de la restauration occupe presque toute la largeur de l'écran (1 882 px sur 1 920, mesurés dans l'atelier) et serait coupée ; le texte de l'interface est donc petit, lisibilité non mesurée",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Retrouver ses newsletters depuis une sauvegarde",
+    "capture_zoom": 1
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La sauvegarde restaurée, sauvegarde-preparee.json, est exportée par l'atelier lui-même (prepare.cjs) depuis lettre-preparee.json : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "section",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "bottom_reached",
+        "section_opened"
+      ],
+      "result": {
+        "event": "section_opened",
+        "observed_key": "section_open",
+        "expected": true
+      },
+      "narration": {
+        "text": "Tout en bas de la page, Sauvegarde et import sert aussi à retrouver ses newsletters.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.88
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.98
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ajouter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "add_field_shown",
+        "file_added"
+      ],
+      "result": {
+        "event": "file_added",
+        "observed_key": "newsletters_after_add",
+        "expected": 2
+      },
+      "narration": {
+        "text": "Ajouter depuis un fichier crée des copies : les newsletters du fichier rejoignent celles déjà présentes.",
+        "audio_ref": "voice2.wav",
+        "start_s": 9.08,
+        "duration_s": 6.64
+      },
+      "caption": {
+        "start_s": 9.08,
+        "end_s": 16.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "restaurer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "restore_field_shown",
+        "confirmation_shown"
+      ],
+      "result": {
+        "event": "confirmation_shown",
+        "observed_key": "restore_dialog_open",
+        "expected": true
+      },
+      "narration": {
+        "text": "Restaurer une sauvegarde, elle, remplace tout. L'atelier demande donc confirmation, et propose d'exporter d'abord.",
+        "audio_ref": "voice3.wav",
+        "start_s": 18.12,
+        "duration_s": 7.6
+      },
+      "caption": {
+        "start_s": 18.12,
+        "end_s": 26.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "confirm_clicked",
+        "restored",
+        "list_shown"
+      ],
+      "result": {
+        "event": "list_shown",
+        "observed_key": "newsletters_after_restore",
+        "expected": 1
+      },
+      "narration": {
+        "text": "Après confirmation, seules les newsletters de la sauvegarde restent.",
+        "audio_ref": "voice4.wav",
+        "start_s": 28.12,
+        "duration_s": 4.72
+      },
+      "caption": {
+        "start_s": 28.12,
+        "end_s": 33.14
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "precedent",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "recover_clicked",
+        "recovered"
+      ],
+      "result": {
+        "event": "recovered",
+        "observed_key": "newsletters_after_recover",
+        "expected": 2
+      },
+      "narration": {
+        "text": "En cas d'erreur, Restaurer l'état précédent revient à la situation d'avant.",
+        "audio_ref": "voice5.wav",
+        "start_s": 35.24,
+        "duration_s": 4.24
+      },
+      "caption": {
+        "start_s": 35.24,
+        "end_s": 39.78
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Le catalogue des composants
+Le catalogue réunit une cinquantaine de composants, rangés par familles : en-têtes, titres, textes, images, cartes, mises en avant, contacts, actions et pieds de page.
+La recherche filtre la liste. Avec le mot chiffre, il reste les chiffres clés. Un clic montre l'aperçu du composant.
+Le mot contact mène au bloc Contact de service, pour dire qui joindre.
+Et le mot carte, aux cartes : articles, appels à contribution, cartes d'information.
+Une fois le composant choisi, Ajouter après le bloc sélectionné l'insère dans la newsletter.

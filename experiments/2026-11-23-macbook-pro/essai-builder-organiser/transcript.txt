@@ -1,0 +1,6 @@
+Composer sa newsletter : organiser les blocs
+Pour organiser les blocs, on en sélectionne un dans la liste. Ses actions se trouvent sous ses champs.
+Monter le place avant le bloc précédent. Descendre fait l'inverse.
+Dupliquer le bloc en crée une copie, juste après, prête à être modifiée.
+Retirer le bloc enlève cette copie du courriel.
+Un retrait par erreur se rattrape : Annuler le retrait du bloc le rétablit à sa place, avec ses contenus.

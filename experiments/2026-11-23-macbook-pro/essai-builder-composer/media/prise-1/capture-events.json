@@ -1,0 +1,76 @@
+{
+  "observed": {
+    "starter_choice": "Lettre d’information",
+    "creation_notice": "Newsletter créée : vérifiez son nom et l’objet du courriel, modifiables ci-dessous.",
+    "starter_blocks": 8,
+    "starter_block_names": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Article sans image",
+      "5. Article sans image",
+      "6. Mise en avant · lavande",
+      "7. Pied de page Marianne",
+      "8. Lien de désabonnement"
+    ],
+    "selected_block": "6. Mise en avant · lavande",
+    "catalogue_open": true,
+    "search_results": [
+      "Appel à contribution et bouton",
+      "Bouton primaire",
+      "Bouton secondaire",
+      "Bouton tertiaire"
+    ],
+    "chosen_help": "Composant choisi : « Bouton primaire ». Ajout après le bloc 6 « Mise en avant · lavande ».",
+    "added_notice": "Bloc « Bouton primaire » ajouté en position 7 sur 9.",
+    "block_count_after": 9,
+    "seventh_block": "7. Bouton primaire"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.051
+    },
+    {
+      "name": "starter_chosen",
+      "script_s": 8.41
+    },
+    {
+      "name": "create_clicked",
+      "script_s": 11.226
+    },
+    {
+      "name": "editor_visible",
+      "script_s": 11.245
+    },
+    {
+      "name": "blocks_shown",
+      "script_s": 17.017
+    },
+    {
+      "name": "block_selected",
+      "script_s": 25.747
+    },
+    {
+      "name": "catalogue_opened",
+      "script_s": 28.767
+    },
+    {
+      "name": "search_typed",
+      "script_s": 32.766
+    },
+    {
+      "name": "component_chosen",
+      "script_s": 35.981
+    },
+    {
+      "name": "add_clicked",
+      "script_s": 43.676
+    },
+    {
+      "name": "block_added",
+      "script_s": 43.679
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels"
+}

@@ -1,0 +1,5 @@
+Utiliser l'atelier au clavier
+L'atelier s'utilise entièrement au clavier. La touche Tab passe d'un élément au suivant, et un cadre montre où l'on se trouve.
+Dans la liste des blocs, la touche Entrée ouvre le bloc et place le curseur dans son premier champ.
+Tab mène ensuite aux actions du bloc. Sur Monter, Entrée le déplace : pas besoin de le faire glisser.
+Revenir au bloc sélectionné renvoie à la liste, sur le bloc que l'on vient de déplacer.

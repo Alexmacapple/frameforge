@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Certains blocs acceptent une image, comme cet article. On le sélectionne dans la liste.",
+      "duration_s": 5.36,
+      "source_lufs": -16.17,
+      "gain_db": -6.9,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -8.29,
+      "sha256": "6eff26342ebe177ad72ab26c1a4eb589fd325f12a4f3771979f4ae8681a888e0"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans Image facultative, on choisit un fichier sur son ordinateur. L'atelier réduit l'image et l'incorpore à la newsletter.",
+      "duration_s": 8.56,
+      "source_lufs": -17.89,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.97,
+      "sha256": "3a10341160941f5ac0cd06e098d402471e8ec82fc785e026faba6ff7ec6cfa8d"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Si l'image porte une information, on la décrit dans l'alternative textuelle. Pour une image décorative, ce champ reste vide.",
+      "duration_s": 9.2,
+      "source_lufs": -16.72,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.39,
+      "sha256": "8573b2036df1554d77aafe826c15647d63ae4ae9dd7966d1563a3e965d1c5105"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Voir ce bloc dans l'aperçu montre le résultat : la vignette a pris place à côté du titre.",
+      "duration_s": 6.16,
+      "source_lufs": -17.41,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -9.4,
+      "sha256": "de5ee9ad77e7050d6b104a0dc2b8b9ff2cefc232597ad4aff8f68e66e29c870f"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "La touche Échap ramène au champ. La source peut aussi être une adresse en ligne, et Retirer l'image revient à l'article sans image.",
+      "duration_s": 8.72,
+      "source_lufs": -17.57,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -6.16,
+      "sha256": "149280362314adde66514557abf6a2e784780da4617f4aa84bf490e69c27b684"
+    }
+  ]
+}
