@@ -1,0 +1,6 @@
+Deux versions de l'atelier : choisir, et emporter ses newsletters
+L'atelier existe en deux versions. La version en ligne s'ouvre depuis son adresse : elle se met à jour toute seule, et peut s'installer comme une application.
+L'atelier portable est un simple fichier. Il fonctionne sans réseau, quand le site n'est pas accessible, se range dans vos documents et se transmet à un collègue.
+Attention : les deux versions ne partagent pas leurs newsletters. Celle-ci est créée dans la version en ligne.
+Pour l'emporter, tout en bas de la page, on ouvre Sauvegarde et import, puis on choisit Exporter Mes newsletters.
+Dans l'atelier portable, Ajouter depuis un fichier la fait apparaître. Le même geste sert dans l'autre sens.

@@ -1,0 +1,166 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-versions",
+    "duration_s": 54,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-versions.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Atelier au commit 290b965, comme le film « ouvrir », plus récent que celui des autres films (8442667)",
+      "La version web est servie en local (127.0.0.1) et non depuis son adresse publique : la barre d'adresse n'est pas filmée",
+      "Les raisons de choisir une version sont dites par la voix ; la mise à jour automatique et l'installation ne sont pas montrées",
+      "L'ouverture du fichier portable et le choix du fichier à importer sont faits par le script : le Finder et le sélecteur de fichier ne se filment pas",
+      "L'export est cliqué entre deux phrases, quand aucun sous-titre ne couvre son bouton, en fin de page",
+      "Agrandissement 1,25 : lisibilité non mesurée",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Deux versions de l'atelier : choisir, et emporter ses newsletters",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "web/index.html",
+    "sha256": "b087987d043a3da340b2343de3d5fcbad0a06f9272a45be2f6d7d89a6d630f17",
+    "authorization": "Copie de la version web de l'atelier du dépôt public builder-mail-dsfr (app/distribution/web au commit 290b965), servie en local par le script de capture ; web/atelier-portable.html est la copie de app/distribution/portable.html du même commit, à l'adresse où le site publié la sert. Newsletter d'exemple de l'atelier, contenu fictif ; aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "enligne",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "web_status_shown"
+      ],
+      "result": {
+        "event": "web_status_shown",
+        "observed_key": "web_status",
+        "expected": "Version web · disponible hors connexion"
+      },
+      "narration": {
+        "text": "L'atelier existe en deux versions. La version en ligne s'ouvre depuis son adresse : elle se met à jour toute seule, et peut s'installer comme une application.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 9.44
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 11.54
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "portable",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "portable_link_shown",
+        "portable_downloaded"
+      ],
+      "result": {
+        "event": "portable_downloaded",
+        "observed_key": "portable_file",
+        "expected": "atelier-courriels-portable.html"
+      },
+      "narration": {
+        "text": "L'atelier portable est un simple fichier. Il fonctionne sans réseau, quand le site n'est pas accessible, se range dans vos documents et se transmet à un collègue.",
+        "audio_ref": "voice2.wav",
+        "start_s": 13.64,
+        "duration_s": 9.52
+      },
+      "caption": {
+        "start_s": 13.64,
+        "end_s": 23.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "separees",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "example_clicked",
+        "letter_created"
+      ],
+      "result": {
+        "event": "letter_created",
+        "observed_key": "web_newsletters",
+        "expected": 1
+      },
+      "narration": {
+        "text": "Attention : les deux versions ne partagent pas leurs newsletters. Celle-ci est créée dans la version en ligne.",
+        "audio_ref": "voice3.wav",
+        "start_s": 25.56,
+        "duration_s": 6.72
+      },
+      "caption": {
+        "start_s": 25.56,
+        "end_s": 32.58
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "exporter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "section_opened",
+        "export_shown"
+      ],
+      "result": {
+        "event": "export_shown",
+        "observed_key": "export_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour l'emporter, tout en bas de la page, on ouvre Sauvegarde et import, puis on choisit Exporter Mes newsletters.",
+        "audio_ref": "voice4.wav",
+        "start_s": 34.68,
+        "duration_s": 6.88
+      },
+      "caption": {
+        "start_s": 34.68,
+        "end_s": 41.86
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "importer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "exported",
+        "portable_opened",
+        "file_added"
+      ],
+      "result": {
+        "event": "file_added",
+        "observed_key": "letter_carried_over",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans l'atelier portable, Ajouter depuis un fichier la fait apparaître. Le même geste sert dans l'autre sens.",
+        "audio_ref": "voice5.wav",
+        "start_s": 43.96,
+        "duration_s": 7.36
+      },
+      "caption": {
+        "start_s": 43.96,
+        "end_s": 51.62
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

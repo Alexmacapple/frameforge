@@ -1,0 +1,64 @@
+{
+  "observed": {
+    "web_status": "Version web · disponible hors connexion",
+    "portable_file": "atelier-courriels-portable.html",
+    "web_newsletters": 1,
+    "web_letter_name": "Lettre d’information",
+    "export_visible": true,
+    "backup_file": "bibliotheque-courriels-2026-11-28.json",
+    "portable_status": "Atelier portable · fonctionne sans connexion",
+    "portable_welcome_before": true,
+    "portable_newsletters": 1,
+    "portable_letter_name": "Lettre d’information",
+    "letter_carried_over": true,
+    "import_notice": "Import ajouté à Mes newsletters, avec ses images. Les newsletters existantes sont conservées."
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.067
+    },
+    {
+      "name": "web_status_shown",
+      "script_s": 6.177
+    },
+    {
+      "name": "portable_link_shown",
+      "script_s": 17.431
+    },
+    {
+      "name": "portable_downloaded",
+      "script_s": 20.071
+    },
+    {
+      "name": "example_clicked",
+      "script_s": 29.523
+    },
+    {
+      "name": "letter_created",
+      "script_s": 29.547
+    },
+    {
+      "name": "section_opened",
+      "script_s": 38.919
+    },
+    {
+      "name": "export_shown",
+      "script_s": 40.736
+    },
+    {
+      "name": "exported",
+      "script_s": 42.781
+    },
+    {
+      "name": "portable_opened",
+      "script_s": 44.548
+    },
+    {
+      "name": "file_added",
+      "script_s": 48.602
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}
