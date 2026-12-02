@@ -73,7 +73,7 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
    python3 check_manifest.py CHEMIN_DE_LA_FICHE
    ```
 
-   Toute modification du contenu de la fiche invalide la liaison avec l’approbation. Refiger les entrées ne refait pas cette liaison.
+   Toute modification du contenu de la fiche invalide la liaison avec l’approbation. Refiger les entrées ne refait pas cette liaison. Le document de validation constitue la trace de la décision et relève de la relecture humaine.
 
 ## Limites connues
 

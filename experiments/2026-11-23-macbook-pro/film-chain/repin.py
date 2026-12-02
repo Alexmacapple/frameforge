@@ -229,7 +229,7 @@ def record_output(film, validate=None):
             "les entrées ont changé depuis le rendu de ce film : le rendre de nouveau"
         )
     path = film / "provenance-manifest.json"
-    current = path.read_text()
+    current = path.read_bytes()
     fiche = json.loads(current)
     # Une approbation retirée ne se complète pas : la fiche d'un film révoqué reste telle quelle.
     if (fiche["film"].get("approval") or {}).get("status") == "REVOKED":
@@ -244,9 +244,10 @@ def record_output(film, validate=None):
     # Le reçu atteste que ce film est sorti de ces entrées.
     fiche["film"]["inputs_sha256"] = inputs
     recorded = json.dumps(fiche, indent=2, ensure_ascii=False) + "\n"
-    if current != recorded:
-        atomic_text.write_text(path, recorded)
-    recorded_pins = {**pins, path.name: hashlib.sha256(recorded.encode()).hexdigest()}
+    recorded_bytes = recorded.encode("utf-8")
+    if current != recorded_bytes:
+        atomic_text.write_text(path, recorded, previous=current)
+    recorded_pins = {**pins, path.name: hashlib.sha256(recorded_bytes).hexdigest()}
     return refresh(film, recorded_pins=recorded_pins)
 
 

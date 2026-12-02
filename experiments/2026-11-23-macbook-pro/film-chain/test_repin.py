@@ -205,6 +205,29 @@ class RepinTests(unittest.TestCase):
         self.assertEqual(pins.read_bytes(), previous_pins)
         self.assertIn("pins.json:provenance-manifest.json", r.stale(self.root))
 
+    def test_record_output_accepts_the_same_fiche_with_crlf(self):
+        self.rendered_film()
+        fiche = self.root / "provenance-manifest.json"
+        r.record_output(self.root, validate=lambda path: True)
+        fiche.write_bytes(fiche.read_bytes().replace(b"\n", b"\r\n"))
+        r.record_output(self.root, validate=lambda path: True)
+        self.assertEqual(r.stale(self.root), [])
+        self.assertNotIn(b"\r\n", fiche.read_bytes())
+
+    def test_record_output_keeps_an_edit_made_before_replacing_the_fiche(self):
+        self.rendered_film()
+        fiche = self.root / "provenance-manifest.json"
+        write_text = r.atomic_text.write_text
+
+        def edit_before_write(path, text, **kwargs):
+            fiche.write_bytes(b'{"film": {}, "source": "autre source"}')
+            return write_text(path, text, **kwargs)
+
+        with mock.patch.object(r.atomic_text, "write_text", side_effect=edit_before_write):
+            with self.assertRaisesRegex(ValueError, "a changé pendant"):
+                r.record_output(self.root, validate=lambda path: True)
+        self.assertEqual(json.loads(fiche.read_bytes())["source"], "autre source")
+
     def test_record_output_refuses_a_film_without_render_receipt(self):
         self.rendered_film()
         (self.root / "media/film.mp4.receipt.json").unlink()

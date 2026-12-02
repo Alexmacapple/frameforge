@@ -6,7 +6,7 @@ import tempfile
 from pathlib import Path
 
 
-def write_text(path, text):
+def write_text(path, text, *, previous=None):
     try:
         mode = path.lstat().st_mode
     except FileNotFoundError:
@@ -18,6 +18,8 @@ def write_text(path, text):
             stream.write(text)
             if stat.S_ISREG(mode):
                 os.fchmod(stream.fileno(), stat.S_IMODE(mode))
+        if previous is not None and path.read_bytes() != previous:
+            raise ValueError(f"{path.name} a changé pendant l’écriture")
         os.replace(partial, path)
     except BaseException:
         Path(partial).unlink(missing_ok=True)
