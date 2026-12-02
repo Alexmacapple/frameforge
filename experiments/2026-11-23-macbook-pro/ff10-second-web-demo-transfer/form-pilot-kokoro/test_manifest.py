@@ -151,17 +151,18 @@ class ManifestTests(unittest.TestCase):
 
         self.assertIn("approval", failed(mutated(change)))
 
-    def test_second_film_fails_only_for_its_missing_journal(self):
+    def test_archived_v5_keeps_its_missing_journal_unverified(self):
         # Film V5 : source publique sans empreinte, capture ralentie, journal dans un autre format,
         # et approbation jamais rattachée aux entrées du film (aucune empreinte d'entrées).
-        # Depuis le 24 novembre 2026, un film approuvé sans journal lisible est en échec.
         path = (
             D.parents[1] / "ff10-web-workflow-entrypoint/local/provenance-manifest.json"
         )
-        results = m.check_data(json.loads(path.read_text()), path.parent)
-        self.assertEqual(failed(results), ["statuses"])
+        fiche = json.loads(path.read_text())
+        self.assertEqual(fiche["film"]["approval"]["status"], "REVOKED")
+        results = m.check_data(fiche, path.parent)
+        self.assertEqual(failed(results), [])
         got = statuses(results)
-        for check in ("source", "gestures", "results", "approval"):
+        for check in ("source", "gestures", "results", "statuses", "approval"):
             self.assertEqual(got[check], "UNVERIFIED", check)
         for check in (
             "schema",
