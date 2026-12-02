@@ -142,7 +142,7 @@ class ManifestTests(unittest.TestCase):
             d["scenes"][0]["result"]["event"] = None
 
         results = mutated(change)
-        self.assertEqual(failed(results), [])
+        self.assertEqual(failed(results), ["approval"])
         self.assertEqual(statuses(results)["gestures"], "UNVERIFIED")
 
     def test_release_status_requires_explicit_wording(self):
