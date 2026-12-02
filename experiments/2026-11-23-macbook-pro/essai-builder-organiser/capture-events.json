@@ -1,0 +1,64 @@
+{
+  "observed": {
+    "blocks_at_start": 8,
+    "selected_block": "6. Mise en avant · lavande",
+    "actions_visible": true,
+    "fifth_block": "5. Mise en avant · lavande",
+    "blocks_after_duplicate": 9,
+    "sixth_block": "6. Mise en avant · lavande",
+    "blocks_after_remove": 8,
+    "blocks_after_undo": 9,
+    "undo_notice": "Bloc « Mise en avant · lavande » restauré en position 6."
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.052
+    },
+    {
+      "name": "example_letter_open",
+      "script_s": 0.176
+    },
+    {
+      "name": "block_selected",
+      "script_s": 5.329
+    },
+    {
+      "name": "actions_shown",
+      "script_s": 7.734
+    },
+    {
+      "name": "up_clicked",
+      "script_s": 11.485
+    },
+    {
+      "name": "moved_shown",
+      "script_s": 13.852
+    },
+    {
+      "name": "duplicate_clicked",
+      "script_s": 19.284
+    },
+    {
+      "name": "copy_shown",
+      "script_s": 22.002
+    },
+    {
+      "name": "remove_clicked",
+      "script_s": 26.976
+    },
+    {
+      "name": "removed",
+      "script_s": 26.979
+    },
+    {
+      "name": "undo_clicked",
+      "script_s": 35.172
+    },
+    {
+      "name": "restored",
+      "script_s": 35.174
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels"
+}

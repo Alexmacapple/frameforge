@@ -1,0 +1,6 @@
+L'identité de service : en-tête et pied de page
+L'en-tête et le pied de page reviennent dans chaque newsletter. Une identité de service les enregistre une fois pour toutes.
+On lui donne un nom, puis on choisit Enregistrer l'identité.
+On ouvre une autre newsletter, ici une invitation. Son en-tête affiche encore Votre service.
+Dans Identités enregistrées, on choisit la nôtre, puis Appliquer. L'atelier demande confirmation.
+Les en-têtes et les pieds de page sont remplacés. Le corps du courriel, lui, est conservé.

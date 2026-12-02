@@ -1,0 +1,38 @@
+1
+00:00:01,800 --> 00:00:03,235
+Tout en bas de la page,
+
+2
+00:00:03,235 --> 00:00:06,980
+Sauvegarde et import sert aussi à
+retrouver ses newsletters.
+
+3
+00:00:09,080 --> 00:00:11,977
+Ajouter depuis un fichier crée des copies
+:
+
+4
+00:00:11,977 --> 00:00:16,020
+les newsletters du fichier rejoignent
+celles déjà présentes.
+
+5
+00:00:18,120 --> 00:00:21,336
+Restaurer une sauvegarde, elle, remplace
+tout.
+
+6
+00:00:21,336 --> 00:00:26,020
+L'atelier demande donc confirmation, et
+propose d'exporter d'abord.
+
+7
+00:00:28,120 --> 00:00:33,140
+Après confirmation, seules les newsletters
+de la sauvegarde restent.
+
+8
+00:00:35,240 --> 00:00:39,780
+En cas d'erreur, Restaurer l'état
+précédent revient à la situation d'avant.

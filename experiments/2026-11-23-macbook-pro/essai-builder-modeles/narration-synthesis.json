@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Une newsletter qui revient chaque mois peut devenir un modèle. On ouvre Mes modèles.",
+      "duration_s": 5.28,
+      "source_lufs": -15.82,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -9.46,
+      "sha256": "c1710b702f997bb6a6e92fdf4cccc687c17e05336e822506e4ae4a0c52f6a3bc"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "On lui donne un nom, puis on choisit Enregistrer cette newsletter comme modèle.",
+      "duration_s": 5.04,
+      "source_lufs": -15.94,
+      "gain_db": -7.1,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.77,
+      "sha256": "828e5c0fb27a965b1f0af9e4064e0a6ce73125650aedd83ccf917b912b1ba109"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le mois suivant, dans Modèles enregistrés, on choisit ce modèle, puis Créer depuis ce modèle.",
+      "duration_s": 6.48,
+      "source_lufs": -16.8,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -6.54,
+      "sha256": "a4fb54d354d9d46e5f9ca1abbe6fd7922ae78e8808e7c1ebcfb99d120c970984"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Une nouvelle newsletter s'ouvre, avec les mêmes blocs, prête à être mise à jour. Le modèle, lui, ne change pas.",
+      "duration_s": 7.36,
+      "source_lufs": -15.63,
+      "gain_db": -7.4,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -9.59,
+      "sha256": "869f612cd95f980f17a90d4f0647533d4717a593e266b0ae763f36215b8d14a2"
+    }
+  ]
+}

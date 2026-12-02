@@ -1,0 +1,6 @@
+Retrouver et gérer ses newsletters
+À chaque ouverture, l'atelier affiche Mes newsletters : toutes celles enregistrées dans ce navigateur.
+Pour préparer le numéro suivant, on choisit Dupliquer. La copie garde les blocs, les textes et les images.
+Renommer ouvre une petite fenêtre. On saisit le nouveau nom, puis on choisit Enregistrer le nom.
+Un clic sur le titre ouvre la newsletter dans l'éditeur.
+Retour à Mes newsletters ramène à la liste. Supprimer retire une newsletter, toujours après confirmation.

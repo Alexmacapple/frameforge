@@ -1,0 +1,162 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-composer",
+    "duration_s": 51,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-composer.mp4",
+    "output_sha256": "19b29c209f4a8be0601afd5a779ef7a68d1cc81bf8d1ba9021136fe1d8b977df",
+    "inputs_sha256": "c046b36ae7aca17456f77a00ea0150c207321f83a301ca34c542def3037cda34",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Le choix du point de départ est fait par le script : la liste déroulante native ne s'affiche pas dans le navigateur de capture",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Composer sa newsletter : le plan et les composants",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667), contenus d'exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "plan",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "starter_chosen",
+        "create_clicked",
+        "editor_visible"
+      ],
+      "result": {
+        "event": "editor_visible",
+        "observed_key": "starter_choice",
+        "expected": "Lettre d’information"
+      },
+      "narration": {
+        "text": "Pour composer votre propre newsletter, on part d'un plan. Dans Point de départ, on choisit le type de message, ici Lettre d'information, puis Créer une newsletter.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 10.4
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 12.5
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "squelette",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "blocks_shown"
+      ],
+      "result": {
+        "event": "blocks_shown",
+        "observed_key": "starter_blocks",
+        "expected": 8
+      },
+      "narration": {
+        "text": "L'atelier pose les blocs habituels de ce type de message : en-tête, titre, articles, pied de page.",
+        "audio_ref": "voice2.wav",
+        "start_s": 14.2,
+        "duration_s": 6.96
+      },
+      "caption": {
+        "start_s": 14.2,
+        "end_s": 21.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "catalogue",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "block_selected",
+        "catalogue_opened"
+      ],
+      "result": {
+        "event": "catalogue_opened",
+        "observed_key": "catalogue_open",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour ajouter un bloc, on clique sur celui qui le précédera, puis on ouvre Ajouter un composant.",
+        "audio_ref": "voice3.wav",
+        "start_s": 23.16,
+        "duration_s": 6.08
+      },
+      "caption": {
+        "start_s": 23.16,
+        "end_s": 29.54
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "choisir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "search_typed",
+        "component_chosen"
+      ],
+      "result": {
+        "event": "component_chosen",
+        "observed_key": "chosen_help",
+        "expected": "Composant choisi : « Bouton primaire ». Ajout après le bloc 6 « Mise en avant · lavande »."
+      },
+      "narration": {
+        "text": "On tape un mot dans la recherche, par exemple bouton, puis on choisit le composant dans la liste. Son aperçu s'affiche juste en dessous.",
+        "audio_ref": "voice4.wav",
+        "start_s": 31.24,
+        "duration_s": 8.64
+      },
+      "caption": {
+        "start_s": 31.24,
+        "end_s": 40.18
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ajouter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "add_clicked",
+        "block_added"
+      ],
+      "result": {
+        "event": "block_added",
+        "observed_key": "added_notice",
+        "expected": "Bloc « Bouton primaire » ajouté en position 7 sur 9."
+      },
+      "narration": {
+        "text": "On choisit Ajouter après le bloc sélectionné. Le nouveau bloc prend place dans la liste, et dans l'aperçu.",
+        "audio_ref": "voice5.wav",
+        "start_s": 41.88,
+        "duration_s": 6.88
+      },
+      "caption": {
+        "start_s": 41.88,
+        "end_s": 49.06
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

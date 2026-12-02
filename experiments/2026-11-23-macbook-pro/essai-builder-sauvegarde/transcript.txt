@@ -1,0 +1,6 @@
+Ne pas perdre son travail : la copie de sauvegarde
+Vos newsletters s'enregistrent toutes seules, mais seulement dans ce navigateur, sur ce poste.
+Pour en garder une copie, on descend tout en bas de la page, et on ouvre Sauvegarde et import.
+Exporter Mes newsletters enregistre un fichier qui contient tout : newsletters, modèles et identités.
+Pour les retrouver, deux possibilités. Ajouter depuis un fichier crée des copies. Restaurer une sauvegarde remplace tout, après confirmation.
+En haut de la page, l'atelier rappelle la date du dernier export. À refaire régulièrement, et toujours avant de changer de poste ou de navigateur.

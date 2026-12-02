@@ -1,0 +1,164 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-ouvrir",
+    "duration_s": 53,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-ouvrir.mp4",
+    "output_sha256": "8f8b1312071fb84408cf5d0f8272077f0561cf60e539e8419f012fb56217f89d",
+    "inputs_sha256": "a24c0159775eca0ac3c95a8388deb22b8ced280484553649925389d09a5aabdb",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Atelier au commit 290b965, plus récent que celui des autres films de la série (8442667)",
+      "La version web est servie en local (127.0.0.1) et non depuis son adresse publique : la barre d'adresse n'est pas filmée",
+      "Le bouton d'installation n'apparaît pas dans le navigateur de capture : le film montre le texte de repli, pas l'installation",
+      "L'ouverture du fichier téléchargé est faite par le script : le double-clic dans le Finder ne se filme pas",
+      "Le fonctionnement sans connexion est annoncé par l'atelier, il n'est pas éprouvé réseau coupé",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Ouvrir l'atelier : en ligne ou en fichier",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "web/index.html",
+    "sha256": "b087987d043a3da340b2343de3d5fcbad0a06f9272a45be2f6d7d89a6d630f17",
+    "authorization": "Copie de la version web de l'atelier du dépôt public builder-mail-dsfr (app/distribution/web au commit 290b965), servie en local par le script de capture ; web/atelier-portable.html est la copie de app/distribution/portable.html du même commit, à l'adresse où le site publié la sert. Aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "enligne",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "status_shown"
+      ],
+      "result": {
+        "event": "status_shown",
+        "observed_key": "web_status",
+        "expected": "Version web · disponible hors connexion"
+      },
+      "narration": {
+        "text": "L'atelier s'ouvre dans le navigateur, sans compte ni installation. En haut à droite, il indique quand il est disponible hors connexion.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 8.4
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 10.5
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "installer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "install_section_shown"
+      ],
+      "result": {
+        "event": "install_section_shown",
+        "observed_key": "install_explained",
+        "expected": true
+      },
+      "narration": {
+        "text": "Plus bas, Installer l'atelier est facultatif. Si le navigateur le propose, un bouton l'ajoute à vos applications. Sinon, on passe par son menu.",
+        "audio_ref": "voice2.wav",
+        "start_s": 12.4,
+        "duration_s": 9.2
+      },
+      "caption": {
+        "start_s": 12.4,
+        "end_s": 21.9
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "comprendre",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "help_opened",
+        "help_shown"
+      ],
+      "result": {
+        "event": "help_shown",
+        "observed_key": "help_open",
+        "expected": true
+      },
+      "narration": {
+        "text": "Installé, disponible hors connexion, sauvegardé : trois choses différentes, que cette aide explique.",
+        "audio_ref": "voice3.wav",
+        "start_s": 23.8,
+        "duration_s": 7.28
+      },
+      "caption": {
+        "start_s": 23.8,
+        "end_s": 31.38
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "portable",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "download_clicked",
+        "downloaded"
+      ],
+      "result": {
+        "event": "downloaded",
+        "observed_key": "portable_file",
+        "expected": "atelier-courriels-portable.html"
+      },
+      "narration": {
+        "text": "L'autre façon, c'est l'atelier portable : un simple fichier à télécharger, puis à ranger dans ses documents.",
+        "audio_ref": "voice4.wav",
+        "start_s": 33.28,
+        "duration_s": 6.88
+      },
+      "caption": {
+        "start_s": 33.28,
+        "end_s": 40.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ouvrir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "portable_opened",
+        "portable_status_shown"
+      ],
+      "result": {
+        "event": "portable_status_shown",
+        "observed_key": "portable_status",
+        "expected": "Atelier portable · fonctionne sans connexion"
+      },
+      "narration": {
+        "text": "Un double-clic l'ouvre dans le navigateur, même sans connexion. Attention : ses newsletters sont séparées de celles de la version en ligne.",
+        "audio_ref": "voice5.wav",
+        "start_s": 42.36,
+        "duration_s": 8.56
+      },
+      "caption": {
+        "start_s": 42.36,
+        "end_s": 51.22
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

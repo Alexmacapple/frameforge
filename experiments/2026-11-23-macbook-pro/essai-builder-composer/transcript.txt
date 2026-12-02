@@ -1,0 +1,6 @@
+Composer sa newsletter : le plan et les composants
+Pour composer votre propre newsletter, on part d'un plan. Dans Point de départ, on choisit le type de message, ici Lettre d'information, puis Créer une newsletter.
+L'atelier pose les blocs habituels de ce type de message : en-tête, titre, articles, pied de page.
+Pour ajouter un bloc, on clique sur celui qui le précédera, puis on ouvre Ajouter un composant.
+On tape un mot dans la recherche, par exemple bouton, puis on choisit le composant dans la liste. Son aperçu s'affiche juste en dessous.
+On choisit Ajouter après le bloc sélectionné. Le nouveau bloc prend place dans la liste, et dans l'aperçu.

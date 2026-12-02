@@ -1,0 +1,6 @@
+Aller plus loin : lien source et pré-en-tête
+Chaque bloc peut porter un lien vers sa source. On sélectionne un bloc, ici la mise en avant.
+On saisit l'adresse du lien source, puis son intitulé, par exemple : Lire le dossier complet.
+Dans l'aperçu, le lien apparaît sous le bloc.
+Autre réglage utile : le pré-en-tête masqué. On ouvre Ajouter un composant, on le cherche dans le catalogue, puis on l'ajoute.
+Son texte ne s'affiche pas dans le courriel. Selon la messagerie, il sert d'aperçu dans la boîte de réception, à côté de l'objet.

@@ -1,0 +1,76 @@
+{
+  "observed": {
+    "newsletters_at_start": 1,
+    "section_open": true,
+    "newsletters_after_add": 2,
+    "add_notice": "Import ajouté à Mes newsletters, avec ses images. Les newsletters existantes sont conservées.",
+    "scroll_after_add": 911,
+    "restore_dialog_open": true,
+    "restore_dialog": "Remplacer toutes vos newsletters ? Le fichier « sauvegarde-preparee.json » contient 1 newsletter, 0 modèle, 0 identité. Il remplacera le contenu actuel de ce navigateur : 2 newsletters, 0 modèle, 0 identité. Vos newsletters actuelles resteront récupérables par « Restaurer l’état précédent ». Exportez-la d’abord pour en garder un fichier. Exporter d’abord vos newsletters Annuler Remplacer mes newsletters",
+    "restore_buttons": [
+      "Exporter d’abord vos newsletters",
+      "Annuler",
+      "Remplacer mes newsletters"
+    ],
+    "newsletters_after_restore": 1,
+    "restore_notice": "Sauvegarde « sauvegarde-preparee.json » restaurée : 1 newsletter, 0 modèle, 0 identité. Les newsletters précédentes restent récupérables par « Restaurer l’état précédent ».",
+    "newsletters_after_recover": 2,
+    "recover_notice": "État précédent relu. Contrôlez les newsletters avant de poursuivre."
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.066
+    },
+    {
+      "name": "starting_letter_open",
+      "script_s": 0.229
+    },
+    {
+      "name": "bottom_reached",
+      "script_s": 5.254
+    },
+    {
+      "name": "section_opened",
+      "script_s": 6.249
+    },
+    {
+      "name": "add_field_shown",
+      "script_s": 11.063
+    },
+    {
+      "name": "file_added",
+      "script_s": 12.302
+    },
+    {
+      "name": "restore_field_shown",
+      "script_s": 20.456
+    },
+    {
+      "name": "confirmation_shown",
+      "script_s": 21.347
+    },
+    {
+      "name": "confirm_clicked",
+      "script_s": 27.09
+    },
+    {
+      "name": "restored",
+      "script_s": 27.101
+    },
+    {
+      "name": "list_shown",
+      "script_s": 31.127
+    },
+    {
+      "name": "recover_clicked",
+      "script_s": 37.487
+    },
+    {
+      "name": "recovered",
+      "script_s": 37.497
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

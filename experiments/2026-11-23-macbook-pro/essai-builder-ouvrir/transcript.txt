@@ -1,0 +1,6 @@
+Ouvrir l'atelier : en ligne ou en fichier
+L'atelier s'ouvre dans le navigateur, sans compte ni installation. En haut à droite, il indique quand il est disponible hors connexion.
+Plus bas, Installer l'atelier est facultatif. Si le navigateur le propose, un bouton l'ajoute à vos applications. Sinon, on passe par son menu.
+Installé, disponible hors connexion, sauvegardé : trois choses différentes, que cette aide explique.
+L'autre façon, c'est l'atelier portable : un simple fichier à télécharger, puis à ranger dans ses documents.
+Un double-clic l'ouvre dans le navigateur, même sans connexion. Attention : ses newsletters sont séparées de celles de la version en ligne.

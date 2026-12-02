@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "L'atelier existe en deux versions. La version en ligne s'ouvre depuis son adresse : elle se met à jour toute seule, et peut s'installer comme une application.",
+      "duration_s": 9.44,
+      "source_lufs": -17.65,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.92,
+      "sha256": "37c03f9a40074f799dea1281370c9dea261440ee70644fa5567269d77a0a7ce7"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "L'atelier portable est un simple fichier. Il fonctionne sans réseau, quand le site n'est pas accessible, se range dans vos documents et se transmet à un collègue.",
+      "duration_s": 9.52,
+      "source_lufs": -17.21,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.22,
+      "sha256": "63f2df87b0b9eb86952cec8a6165905e523944615f57b94bbe6c077ac9310bd5"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Attention : les deux versions ne partagent pas leurs newsletters. Celle-ci est créée dans la version en ligne.",
+      "duration_s": 6.72,
+      "source_lufs": -17.17,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -5.86,
+      "sha256": "b434852054d56021bad56d2a80795795fe299a0524159cddbdf7826443004e3b"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Pour l'emporter, tout en bas de la page, on ouvre Sauvegarde et import, puis on choisit Exporter Mes newsletters.",
+      "duration_s": 6.88,
+      "source_lufs": -17.73,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.37,
+      "sha256": "32038f0f884b5cf9c1db2583a1531e48b80d9c6b0b7ea2f36f7981183d46188c"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Dans l'atelier portable, Ajouter depuis un fichier la fait apparaître. Le même geste sert dans l'autre sens.",
+      "duration_s": 7.36,
+      "source_lufs": -15.94,
+      "gain_db": -7.1,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.55,
+      "sha256": "562ca2b53a648c536323c1f30173b749d1190308f9b22a9656dc34e74725b10b"
+    }
+  ]
+}

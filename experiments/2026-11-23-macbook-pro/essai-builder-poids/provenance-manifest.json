@@ -1,0 +1,164 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-poids",
+    "duration_s": 53,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-poids.mp4",
+    "output_sha256": "6783643c61bec65dfbdfa4f97679145b4709d31fc5af4c17ae112ff8bdb01a32",
+    "inputs_sha256": "96b1288098804d8e6d9e87f0f33c09753ca0eff30aa0646fb362a92c8aac88e0",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Quatre préparatifs sont faits par le script avant la première phrase : import de la lettre, nom du service dans l'en-tête, ajout d'un bloc image, saisie de sa légende",
+      "Le fichier image est remis au champ par le script : le sélecteur de fichier du système ne se filme pas",
+      "Le film montre l'avertissement de l'atelier, pas une troncature réelle dans Gmail : le poids reçu n'est mesuré nulle part",
+      "La lettre de l'essai pèse près de 80 Ko sans l'image : une image de 21 Kio suffisait encore à dépasser le repère, d'où le retrait du bloc montré à la fin",
+      "Agrandissement 1,25 pour montrer la fenêtre de vérification : lisibilité non mesurée",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Un courriel trop lourd : le repérer, l'alléger",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) ; l'image est un dessin original produit par essai-builder-commun/photo.py. Contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "image",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "file_field_shown",
+        "heavy_image_loaded"
+      ],
+      "result": {
+        "event": "heavy_image_loaded",
+        "observed_key": "heavy_image_kept_heavy",
+        "expected": true
+      },
+      "narration": {
+        "text": "Les images pèsent lourd dans un courriel. Ici, on ajoute une grande photo : l'atelier la réduit, mais elle reste lourde.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 9.04
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 11.14
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "message",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "warning_shown"
+      ],
+      "result": {
+        "event": "warning_shown",
+        "observed_key": "weight_warning",
+        "expected": true
+      },
+      "narration": {
+        "text": "Sous Copier le courriel, l'atelier prévient : courriel lourd, Gmail risque de n'en afficher qu'une partie.",
+        "audio_ref": "voice2.wav",
+        "start_s": 13.24,
+        "duration_s": 7.28
+      },
+      "caption": {
+        "start_s": 13.24,
+        "end_s": 20.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "comprendre",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "details_opened"
+      ],
+      "result": {
+        "event": "details_opened",
+        "observed_key": "details_open",
+        "expected": true
+      },
+      "narration": {
+        "text": "L'aide Comprendre le poids du courriel détaille ce qui pèse : les images, puis les textes et la mise en forme.",
+        "audio_ref": "voice3.wav",
+        "start_s": 22.92,
+        "duration_s": 7.44
+      },
+      "caption": {
+        "start_s": 22.92,
+        "end_s": 30.66
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "controle",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_clicked",
+        "check_shown"
+      ],
+      "result": {
+        "event": "check_shown",
+        "observed_key": "check_names_image",
+        "expected": true
+      },
+      "narration": {
+        "text": "Au moment de copier, la vérification le rappelle et désigne l'image la plus lourde. Aller au bloc y conduit.",
+        "audio_ref": "voice4.wav",
+        "start_s": 32.76,
+        "duration_s": 7.76
+      },
+      "caption": {
+        "start_s": 32.76,
+        "end_s": 40.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "alleger",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "goto_clicked",
+        "block_removed",
+        "warning_gone"
+      ],
+      "result": {
+        "event": "warning_gone",
+        "observed_key": "warning_cleared",
+        "expected": true
+      },
+      "narration": {
+        "text": "On choisit alors une image plus légère, ou on s'en passe. Ici, on retire le bloc : l'avertissement disparaît.",
+        "audio_ref": "voice5.wav",
+        "start_s": 42.92,
+        "duration_s": 7.52
+      },
+      "caption": {
+        "start_s": 42.92,
+        "end_s": 50.74
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "expected_pcm_sha256": "15a129ee945ab889f0453f1e7e78364d827776e1b41a056141d7867aa5634696",
+  "expected_video_stream_sha256": "515907916628eebdbdb116b986c17636e3ba61b0ce692470745680b3d7504f6d",
+  "expected_duration_s": 47,
+  "expected_fps": 30,
+  "expected_packets_sha256": "4be52da833f610b7144ca79996bb1b5e360b49651e1f91a361db75140091c447",
+  "expected_format_tags": {
+    "minor_version": "512;512",
+    "major_brand": "isom;isom",
+    "compatible_brands": "isomiso2avc1mp41;isomiso2avc1mp41",
+    "hyperframes_version": "0.0.0-dev",
+    "hyperframes_renderer": "hyperframes",
+    "encoder": "Lavf63.1.102"
+  }
+}

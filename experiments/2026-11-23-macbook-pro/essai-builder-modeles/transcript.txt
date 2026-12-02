@@ -1,0 +1,5 @@
+Mes modèles : réutiliser une newsletter
+Une newsletter qui revient chaque mois peut devenir un modèle. On ouvre Mes modèles.
+On lui donne un nom, puis on choisit Enregistrer cette newsletter comme modèle.
+Le mois suivant, dans Modèles enregistrés, on choisit ce modèle, puis Créer depuis ce modèle.
+Une nouvelle newsletter s'ouvre, avec les mêmes blocs, prête à être mise à jour. Le modèle, lui, ne change pas.

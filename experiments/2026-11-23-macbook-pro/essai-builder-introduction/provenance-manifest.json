@@ -1,0 +1,158 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-introduction",
+    "duration_s": 47,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-introduction.mp4",
+    "output_sha256": "345920a9b9dfb5b3c26ec246bab77fda3744e57f15dabdcb520b26a7a568ad18",
+    "inputs_sha256": "93d17e2cc63286d9ac8cd4baaf955039c7aa71560cec1f79b453ae88438d5780",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Agrandissement 1,25 pour montrer la fenêtre de prévisualisation : lisibilité non mesurée",
+      "Les deux façons d'ouvrir l'atelier (en ligne, fichier portable) ne sont pas montrées : le film est tourné dans l'atelier portable",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "L'atelier de courriels : présentation",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667), contenus d'exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "atelier",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "home_shown"
+      ],
+      "result": {
+        "event": "home_shown",
+        "observed_key": "welcome_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "Bienvenue dans l'atelier de courriels. Il sert à composer des newsletters aux couleurs de l'État, sans compte et sans rien installer.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 8.32
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 10.42
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "exemples",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_clicked",
+        "preview_opened"
+      ],
+      "result": {
+        "event": "preview_opened",
+        "observed_key": "preview_title",
+        "expected": "Exemple : Lettre d’information"
+      },
+      "narration": {
+        "text": "On part d'un exemple déjà rempli, ou d'un plan. Prévisualiser montre le résultat, sans rien créer.",
+        "audio_ref": "voice2.wav",
+        "start_s": 11.72,
+        "duration_s": 6.4
+      },
+      "caption": {
+        "start_s": 11.72,
+        "end_s": 18.42
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "blocs",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_scrolled"
+      ],
+      "result": {
+        "event": "preview_scrolled",
+        "observed_key": "preview_was_scrolled",
+        "expected": true
+      },
+      "narration": {
+        "text": "Un courriel se compose de blocs : un en-tête, des titres, des articles, un pied de page.",
+        "audio_ref": "voice3.wav",
+        "start_s": 19.72,
+        "duration_s": 6.8
+      },
+      "caption": {
+        "start_s": 19.72,
+        "end_s": 26.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "cadre",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_closed"
+      ],
+      "result": {
+        "event": "preview_closed",
+        "observed_key": "nothing_created",
+        "expected": true
+      },
+      "narration": {
+        "text": "L'atelier prépare le courriel, il ne l'envoie pas : c'est vous qui le collez dans votre messagerie.",
+        "audio_ref": "voice4.wav",
+        "start_s": 28.12,
+        "duration_s": 5.92
+      },
+      "caption": {
+        "start_s": 28.12,
+        "end_s": 34.34
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "copie",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_section_shown"
+      ],
+      "result": {
+        "event": "copy_section_shown",
+        "observed_key": "copy_heading",
+        "expected": "Garder une copie de vos newsletters"
+      },
+      "narration": {
+        "text": "Vos newsletters s'enregistrent dans ce navigateur, sur ce poste : pensez à en garder une copie. Place, maintenant, à votre première newsletter.",
+        "audio_ref": "voice5.wav",
+        "start_s": 35.64,
+        "duration_s": 9.2
+      },
+      "caption": {
+        "start_s": 35.64,
+        "end_s": 45.14
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

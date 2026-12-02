@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le courriel est prêt. Dans Aperçu et récupération, on choisit Copier le courriel.",
+      "duration_s": 5.84,
+      "source_lufs": -18.2,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -6.34,
+      "sha256": "4014cc69a77f1497fc025eb678c35d3dfacc1495fc3b0fb322911c32839609e2"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Avant de copier, l'atelier vérifie le contenu. Il reste une valeur d'exemple : le nom du service. On choisit Aller au bloc.",
+      "duration_s": 9.12,
+      "source_lufs": -17.4,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -6.46,
+      "sha256": "8856b093c4d0bbaeef4d2768cdd86248c2feca0917f1d36d341e384966eace06"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le champ à corriger est là. On saisit le nom du service.",
+      "duration_s": 3.92,
+      "source_lufs": -16.58,
+      "gain_db": -6.5,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -8.12,
+      "sha256": "1f4eb61fd8f09f7999f62900a31755ea4af23c6d01eba9e0cb92b6c2bc5c25e3"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "On copie de nouveau. Cette fois, rien à signaler : le courriel est copié.",
+      "duration_s": 5.36,
+      "source_lufs": -17.8,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.62,
+      "sha256": "79f39152780f6171769aa1a607da583430cb59e7189cddcc87f38b05ed165582"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Dans la messagerie, on ouvre un nouveau message en rédaction enrichie, on colle, et on recopie l'objet. Avant toute diffusion, on s'envoie un test.",
+      "duration_s": 9.68,
+      "source_lufs": -16.82,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -22.98,
+      "true_peak_dbtp": -7.79,
+      "sha256": "79b9537cd3a34137c0ff8a3e028c1b08704b2ffc7f04e18cbb2ca19314e44d95"
+    }
+  ]
+}

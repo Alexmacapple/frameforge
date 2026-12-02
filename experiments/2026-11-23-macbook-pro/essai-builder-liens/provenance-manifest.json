@@ -1,0 +1,164 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-liens",
+    "duration_s": 46,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-liens.mp4",
+    "output_sha256": "9571ce959cfea5d43f980818032fd4d015ea8267eaf3e7b59fdb6a3410ce69f3",
+    "inputs_sha256": "f6d4a5f7736651620d471599da45aa501cc551bb675a051b565d6bb62e2b86c5",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "La newsletter préparée est importée par le script avant la première phrase, sans geste du pointeur",
+      "L'effet du pré-en-tête en boîte de réception n'est pas montré ni vérifié : le guide de l'atelier signale qu'il dépend de la messagerie et que la copie depuis Chromium peut le retirer",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Aller plus loin : lien source et pré-en-tête",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "bloc",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "block_clicked",
+        "source_fields_shown"
+      ],
+      "result": {
+        "event": "source_fields_shown",
+        "observed_key": "selected_block",
+        "expected": "6. Mise en avant · lavande"
+      },
+      "narration": {
+        "text": "Chaque bloc peut porter un lien vers sa source. On sélectionne un bloc, ici la mise en avant.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 6.08
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 8.18
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "source_url_typed",
+        "source_label_typed"
+      ],
+      "result": {
+        "event": "source_label_typed",
+        "observed_key": "source_label",
+        "expected": "Lire le dossier complet"
+      },
+      "narration": {
+        "text": "On saisit l'adresse du lien source, puis son intitulé, par exemple : Lire le dossier complet.",
+        "audio_ref": "voice2.wav",
+        "start_s": 10.08,
+        "duration_s": 6.48
+      },
+      "caption": {
+        "start_s": 10.08,
+        "end_s": 16.86
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "voir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_clicked",
+        "preview_shows_source"
+      ],
+      "result": {
+        "event": "preview_shows_source",
+        "observed_key": "preview_has_source",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans l'aperçu, le lien apparaît sous le bloc.",
+        "audio_ref": "voice3.wav",
+        "start_s": 18.76,
+        "duration_s": 3.44
+      },
+      "caption": {
+        "start_s": 18.76,
+        "end_s": 22.5
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "preentete",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "catalogue_opened",
+        "preheader_searched",
+        "preheader_chosen",
+        "preheader_added"
+      ],
+      "result": {
+        "event": "preheader_added",
+        "observed_key": "blocks_after_add",
+        "expected": 9
+      },
+      "narration": {
+        "text": "Autre réglage utile : le pré-en-tête masqué. On ouvre Ajouter un composant, on le cherche dans le catalogue, puis on l'ajoute.",
+        "audio_ref": "voice4.wav",
+        "start_s": 24.4,
+        "duration_s": 9.04
+      },
+      "caption": {
+        "start_s": 24.4,
+        "end_s": 33.74
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "texte",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preheader_typed"
+      ],
+      "result": {
+        "event": "preheader_typed",
+        "observed_key": "preheader_text",
+        "expected": "Permanences de janvier, agenda du trimestre et dépôt des dossiers."
+      },
+      "narration": {
+        "text": "Son texte ne s'affiche pas dans le courriel. Selon la messagerie, il sert d'aperçu dans la boîte de réception, à côté de l'objet.",
+        "audio_ref": "voice5.wav",
+        "start_s": 35.64,
+        "duration_s": 8.08
+      },
+      "caption": {
+        "start_s": 35.64,
+        "end_s": 44.02
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

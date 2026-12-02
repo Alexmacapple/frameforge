@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Vos newsletters s'enregistrent toutes seules, mais seulement dans ce navigateur, sur ce poste.",
+      "duration_s": 6.08,
+      "source_lufs": -16.56,
+      "gain_db": -6.5,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.9,
+      "sha256": "8877a7c0715973500cc395ec24ac1cb1d9220173d8e589fff12e4363e2b16b2e"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Pour en garder une copie, on descend tout en bas de la page, et on ouvre Sauvegarde et import.",
+      "duration_s": 5.36,
+      "source_lufs": -17.15,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.07,
+      "sha256": "7f8328360ae4a655e742be0ed07a785461d1294db69ea04a1ab4a87bd3b977ea"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Exporter Mes newsletters enregistre un fichier qui contient tout : newsletters, modèles et identités.",
+      "duration_s": 7.76,
+      "source_lufs": -17.35,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -8.26,
+      "sha256": "0637f9f14bdc1b10f80bf6dd936f108dd6de4fdb9ca2f3ff366cdecbb2f4e1e4"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Pour les retrouver, deux possibilités. Ajouter depuis un fichier crée des copies. Restaurer une sauvegarde remplace tout, après confirmation.",
+      "duration_s": 8.72,
+      "source_lufs": -19.48,
+      "gain_db": -3.6,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -4.45,
+      "sha256": "081928a169f6e5904f54b75d8b641049b2652ec2047480555206f65d85831a8f"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "En haut de la page, l'atelier rappelle la date du dernier export. À refaire régulièrement, et toujours avant de changer de poste ou de navigateur.",
+      "duration_s": 9.44,
+      "source_lufs": -18.21,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.59,
+      "sha256": "873db89e7661f8ede04940e84a13ad541b5a869c18cd5d4e9faf0bebcf4b4433"
+    }
+  ]
+}

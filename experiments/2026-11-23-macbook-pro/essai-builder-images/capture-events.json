@@ -1,0 +1,67 @@
+{
+  "observed": {
+    "selected_block": "4. Article sans image",
+    "image_notice": "Image locale incorporée à la newsletter : réduite à 250 × 167 pixels, JPEG, 5 Kio.",
+    "block_after_image": "4. Article avec vignette et lien",
+    "alt_text": "Calendrier des permanences de janvier",
+    "preview_has_image": true,
+    "focus_after_escape": "Alternative textuelle de la vignette",
+    "source_options": [
+      "Depuis mon ordinateur",
+      "Depuis une adresse en ligne"
+    ],
+    "image_still_there": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.056
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.162
+    },
+    {
+      "name": "block_clicked",
+      "script_s": 5.347
+    },
+    {
+      "name": "image_fields_shown",
+      "script_s": 7.364
+    },
+    {
+      "name": "file_field_shown",
+      "script_s": 11.544
+    },
+    {
+      "name": "image_loaded",
+      "script_s": 12.807
+    },
+    {
+      "name": "alt_typed",
+      "script_s": 24.169
+    },
+    {
+      "name": "preview_clicked",
+      "script_s": 32.608
+    },
+    {
+      "name": "preview_shows_image",
+      "script_s": 32.627
+    },
+    {
+      "name": "back_to_field",
+      "script_s": 39.69
+    },
+    {
+      "name": "source_shown",
+      "script_s": 43.268
+    },
+    {
+      "name": "remove_shown",
+      "script_s": 45.792
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

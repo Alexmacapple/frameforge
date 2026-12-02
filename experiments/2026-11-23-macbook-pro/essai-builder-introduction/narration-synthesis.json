@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Bienvenue dans l'atelier de courriels. Il sert à composer des newsletters aux couleurs de l'État, sans compte et sans rien installer.",
+      "duration_s": 8.32,
+      "source_lufs": -16.62,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.27,
+      "sha256": "5b99793f7d42fa1fc2fd7b4bbdbf40261a9fc4613049d82c7a7227b32e716399"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "On part d'un exemple déjà rempli, ou d'un plan. Prévisualiser montre le résultat, sans rien créer.",
+      "duration_s": 6.4,
+      "source_lufs": -16.96,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -22.94,
+      "true_peak_dbtp": -8.14,
+      "sha256": "fa1dcc024c9f6dce6d7a171ac426211dd4ad2c170aef6239c792c20b496a980c"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Un courriel se compose de blocs : un en-tête, des titres, des articles, un pied de page.",
+      "duration_s": 6.8,
+      "source_lufs": -18.24,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -5.86,
+      "sha256": "eaf5c632acec3c452c0d7803002386db0ebb87600813dad66430e19ec0db8d7c"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "L'atelier prépare le courriel, il ne l'envoie pas : c'est vous qui le collez dans votre messagerie.",
+      "duration_s": 5.92,
+      "source_lufs": -17.26,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.33,
+      "sha256": "3a514048d57f835f4806be733f2f09de3369f8bb034736cd6876f238e10dbe3b"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Vos newsletters s'enregistrent dans ce navigateur, sur ce poste : pensez à en garder une copie. Place, maintenant, à votre première newsletter.",
+      "duration_s": 9.2,
+      "source_lufs": -17.49,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.65,
+      "sha256": "2c65748e272d050937d24cdac9158175dc7ea11d3ebc009f510b28150db31537"
+    }
+  ]
+}

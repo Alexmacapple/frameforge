@@ -1,0 +1,6 @@
+Votre première newsletter : créer et remplir
+Voici l'atelier de courriels. Dans Exemples, sur la carte Lettre d'information, on choisit Créer à partir de cet exemple.
+La newsletter est déjà remplie avec un contenu fictif. On lui donne un nom, pour la retrouver plus tard, puis un objet, à recopier dans la messagerie au moment de l'envoi.
+Plus bas, la liste des blocs du courriel. On clique sur le premier article : ses champs s'ouvrent juste en dessous.
+On remplace le titre de l'article, puis l'adresse de son lien. Tout s'enregistre automatiquement, dans ce navigateur.
+Avec Voir ce bloc dans l'aperçu, on vérifie le résultat : le nouveau titre est en place. Il reste à faire de même pour les autres blocs.

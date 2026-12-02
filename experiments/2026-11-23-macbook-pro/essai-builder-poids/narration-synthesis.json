@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Les images pèsent lourd dans un courriel. Ici, on ajoute une grande photo : l'atelier la réduit, mais elle reste lourde.",
+      "duration_s": 9.04,
+      "source_lufs": -16.88,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -7.45,
+      "sha256": "cb14ed1610d267b7531a24154b58e0759dd6f7122e419a8df82ad3eaa6e46e76"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Sous Copier le courriel, l'atelier prévient : courriel lourd, Gmail risque de n'en afficher qu'une partie.",
+      "duration_s": 7.28,
+      "source_lufs": -17.44,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.08,
+      "sha256": "ad4263c01c02bd60af3a3686f41795f20e2e73d897c2b98421d6d6b9d52aab9e"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "L'aide Comprendre le poids du courriel détaille ce qui pèse : les images, puis les textes et la mise en forme.",
+      "duration_s": 7.44,
+      "source_lufs": -17.54,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.26,
+      "sha256": "af70f11e3ffcc5c5311f48c755ba5b01c22ac191f6fcb9b790d96d1b449d12d2"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Au moment de copier, la vérification le rappelle et désigne l'image la plus lourde. Aller au bloc y conduit.",
+      "duration_s": 7.76,
+      "source_lufs": -16.93,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.4,
+      "sha256": "8b16628d3315b637066ebe978bc1d76271639fabdf9ff1afea5fa167c35f39d0"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "On choisit alors une image plus légère, ou on s'en passe. Ici, on retire le bloc : l'avertissement disparaît.",
+      "duration_s": 7.52,
+      "source_lufs": -17.85,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.25,
+      "sha256": "a18900169017c133eecbe96a96179b6e67652daa3e69a060b39305ef64bed626"
+    }
+  ]
+}

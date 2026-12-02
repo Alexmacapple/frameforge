@@ -1,0 +1,163 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-sauvegarde",
+    "duration_s": 50,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-sauvegarde.mp4",
+    "output_sha256": "ba9e94a5bc0a7498473567cfe9f74c12e742ef90eed1f78c4c2d92cf94175edf",
+    "inputs_sha256": "a635f9aef46de4955b86f584e8a0d8cf16419b0187dee7cfd77fdb127db77ed1",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Agrandissement 1,1 seulement : la section « Sauvegarde et import » est en fin de page et ses boutons sortent de l'image au-delà ; lisibilité non mesurée",
+      "La newsletter préparée est importée par le script avant la première phrase, sans geste du pointeur",
+      "Le fichier exporté est reçu par le navigateur de capture : la fenêtre d'enregistrement du système n'est pas montrée",
+      "Restaurer et ajouter depuis un fichier sont montrés au pointeur, pas exécutés : le sélecteur de fichier du système ne se filme pas",
+      "La date du dernier export affichée est celle de la capture",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Ne pas perdre son travail : la copie de sauvegarde",
+    "capture_zoom": 1.1
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json, écrit par essai-builder-copier-envoyer/prepare.cjs depuis l'exemple de l'atelier : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ou",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "banner_shown"
+      ],
+      "result": {
+        "event": "banner_shown",
+        "observed_key": "save_state",
+        "expected": "Newsletters enregistrées dans ce navigateur."
+      },
+      "narration": {
+        "text": "Vos newsletters s'enregistrent toutes seules, mais seulement dans ce navigateur, sur ce poste.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 6.08
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 8.18
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ouvrir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "bottom_reached",
+        "section_opened"
+      ],
+      "result": {
+        "event": "section_opened",
+        "observed_key": "export_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour en garder une copie, on descend tout en bas de la page, et on ouvre Sauvegarde et import.",
+        "audio_ref": "voice2.wav",
+        "start_s": 9.88,
+        "duration_s": 5.36
+      },
+      "caption": {
+        "start_s": 9.88,
+        "end_s": 15.54
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "exporter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "export_clicked",
+        "exported"
+      ],
+      "result": {
+        "event": "exported",
+        "observed_key": "export_file_is_json",
+        "expected": true
+      },
+      "narration": {
+        "text": "Exporter Mes newsletters enregistre un fichier qui contient tout : newsletters, modèles et identités.",
+        "audio_ref": "voice3.wav",
+        "start_s": 17.24,
+        "duration_s": 7.76
+      },
+      "caption": {
+        "start_s": 17.24,
+        "end_s": 25.3
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "retrouver",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "add_shown",
+        "restore_shown"
+      ],
+      "result": {
+        "event": "restore_shown",
+        "observed_key": "restore_label",
+        "expected": "Restaurer une sauvegarde"
+      },
+      "narration": {
+        "text": "Pour les retrouver, deux possibilités. Ajouter depuis un fichier crée des copies. Restaurer une sauvegarde remplace tout, après confirmation.",
+        "audio_ref": "voice4.wav",
+        "start_s": 27.0,
+        "duration_s": 8.72
+      },
+      "caption": {
+        "start_s": 27.0,
+        "end_s": 36.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "date",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "date_shown"
+      ],
+      "result": {
+        "event": "date_shown",
+        "observed_key": "last_export_dated",
+        "expected": true
+      },
+      "narration": {
+        "text": "En haut de la page, l'atelier rappelle la date du dernier export. À refaire régulièrement, et toujours avant de changer de poste ou de navigateur.",
+        "audio_ref": "voice5.wav",
+        "start_s": 37.72,
+        "duration_s": 9.44
+      },
+      "caption": {
+        "start_s": 37.72,
+        "end_s": 47.46
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "observed": {
+    "header_of_letter": "Direction des partenariats",
+    "identity_field_visible": true,
+    "identity_notice": "Identité « Direction des partenariats » enregistrée dans ce navigateur.",
+    "identities_saved": 1,
+    "open_letter": "Invitation",
+    "header_before": "Votre service",
+    "body_before": "⠿ 2. Titre principal Rencontre régionale des partenaires, le jeudi 4 décembre 2026",
+    "confirmation_open": true,
+    "confirmation_text": "Appliquer l’identité « Direction des partenariats » ? Les en-têtes et pieds de page de cette newsletter seront remplacés par ceux de l’identité ; le corps du courriel est conservé. Ces blocs modifiés perdront leur contenu : 6. Pied de page Marianne - Vous recevez ce message car vous êtes inscrit à la liste des par 7. Lien de désabonnement - Si vous ne souhaitez plus recevoir ces invitations, Annuler Remplacer les en-têtes et pieds de page",
+    "applied_notice": "Identité « Direction des partenariats » appliquée : en-têtes et pieds de page remplacés, corps du courriel conservé.",
+    "header_after": "Direction des partenariats",
+    "body_kept": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.054
+    },
+    {
+      "name": "two_letters_prepared",
+      "script_s": 0.916
+    },
+    {
+      "name": "identities_opened",
+      "script_s": 6.385
+    },
+    {
+      "name": "identity_named",
+      "script_s": 11.753
+    },
+    {
+      "name": "identity_saved",
+      "script_s": 14.018
+    },
+    {
+      "name": "back_clicked",
+      "script_s": 17.93
+    },
+    {
+      "name": "other_opened",
+      "script_s": 20.202
+    },
+    {
+      "name": "old_header_shown",
+      "script_s": 22.691
+    },
+    {
+      "name": "identity_chosen",
+      "script_s": 27.749
+    },
+    {
+      "name": "apply_clicked",
+      "script_s": 29.401
+    },
+    {
+      "name": "confirmation_shown",
+      "script_s": 29.402
+    },
+    {
+      "name": "confirm_clicked",
+      "script_s": 33.771
+    },
+    {
+      "name": "applied",
+      "script_s": 33.774
+    },
+    {
+      "name": "new_header_shown",
+      "script_s": 37.66
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

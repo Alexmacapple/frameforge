@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "L'atelier s'utilise entièrement au clavier. La touche Tab passe d'un élément au suivant, et un cadre montre où l'on se trouve.",
+      "duration_s": 8.16,
+      "source_lufs": -16.9,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -6.83,
+      "sha256": "f1400e48a95b891604ad2968fff5e9a7cf9015c62770e80d0f1309a2564a9eec"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans la liste des blocs, la touche Entrée ouvre le bloc et place le curseur dans son premier champ.",
+      "duration_s": 6.88,
+      "source_lufs": -18.75,
+      "gain_db": -4.3,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -5.21,
+      "sha256": "e142b6a34bb91eab3ff42972bffc99693656ceee95db7f6046dd77ec033c462b"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Tab mène ensuite aux actions du bloc. Sur Monter, Entrée le déplace : pas besoin de le faire glisser.",
+      "duration_s": 7.6,
+      "source_lufs": -16.66,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.96,
+      "sha256": "c5443d646dd46a6e002e8774b256e47ce34e50768cf11a688232cfa6411160eb"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Revenir au bloc sélectionné renvoie à la liste, sur le bloc que l'on vient de déplacer.",
+      "duration_s": 4.88,
+      "source_lufs": -17.4,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -7.95,
+      "sha256": "4f9517e0fb31239339ba9edb683c31a627b86a7ba01e15fbfb3fdff86ce0f1a1"
+    }
+  ]
+}
