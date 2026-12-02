@@ -135,6 +135,22 @@ def inputs_fingerprint(pins, fiche_name="provenance-manifest.json"):
     return hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()
 
 
+def fiche_fingerprint(data):
+    """Empreinte du contenu de la fiche présenté à la validation."""
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def render_fiche_fingerprint(data):
+    """Empreinte de la fiche hors des deux valeurs que le reçu atteste séparément."""
+    film = data.get("film") if isinstance(data, dict) else None
+    if not isinstance(film, dict):
+        raise ValueError("fiche illisible : objet film manquant")
+    film = dict(film)
+    film.pop("output_sha256", None)
+    film.pop("inputs_sha256", None)
+    return fiche_fingerprint({**data, "film": film})
+
+
 def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
@@ -662,6 +678,12 @@ def check_data(data, root, events=None):
             stale_gap = "entrées non figées au moment du rendu approuvé : approbation non rattachée aux entrées"
         elif film["inputs_sha256"] != inputs_fingerprint(pins):
             problems.append("les entrées ont changé depuis le rendu du film approuvé")
+        elif (
+            status == "REVIEWED"
+            and re.findall(r"^Empreinte SHA-256 de la fiche : `([0-9a-f]{64})`$", text, re.M)
+            != [fiche_fingerprint(data)]
+        ):
+            problems.append("la fiche approuvée ne correspond plus à la fiche actuelle")
     verdict_or_unverified("approval", problems, stale_gap)
 
     problems, missing = [], []

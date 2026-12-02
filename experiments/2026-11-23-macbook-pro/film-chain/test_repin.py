@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 D = Path(__file__).resolve().parent
 sys.path.insert(0, str(D))
@@ -35,6 +36,9 @@ def write_receipt(root, output="media/film.mp4", pins="pins.json"):
             {
                 "output_sha256": sha(root / output),
                 "inputs_sha256": r.inputs_fingerprint(fresh),
+                "render_fiche_sha256": r.fiche_check.render_fiche_fingerprint(
+                    json.loads((root / "provenance-manifest.json").read_bytes())
+                ),
             }
         )
     )
@@ -144,6 +148,86 @@ class RepinTests(unittest.TestCase):
         (self.root / "media/film.mp4").write_bytes(b"film")
         write_receipt(self.root)
 
+    def test_record_output_can_resume_after_writing_the_fiche(self):
+        self.rendered_film()
+        before = self.snapshot()
+        with mock.patch.object(r, "refresh", side_effect=KeyboardInterrupt):
+            with self.assertRaises(KeyboardInterrupt):
+                r.record_output(self.root, validate=lambda path: True)
+        self.assertNotEqual(self.snapshot(), before)
+        r.record_output(self.root, validate=lambda path: True)
+        self.assertEqual(r.stale(self.root), [])
+        saved = self.snapshot()
+        self.assertEqual(r.record_output(self.root, validate=lambda path: True), [])
+        self.assertEqual(self.snapshot(), saved)
+
+    def test_record_output_retries_after_interrupted_replacement(self):
+        replace = r.atomic_text.os.replace
+        for filename in ("provenance-manifest.json", "pins.json", "render_guarded.py"):
+            with self.subTest(filename=filename), tempfile.TemporaryDirectory() as name:
+                root = Path(name)
+                make_film(root)
+                (root / "media").mkdir()
+                (root / "media/film.mp4").write_bytes(b"film")
+                write_receipt(root)
+                original = (root / filename).read_bytes()
+
+                def interrupt(partial, target):
+                    if target.name == filename:
+                        Path(partial).write_bytes(b"cor")
+                        raise KeyboardInterrupt
+                    replace(partial, target)
+
+                with mock.patch.object(r.atomic_text.os, "replace", side_effect=interrupt):
+                    with self.assertRaises(KeyboardInterrupt):
+                        r.record_output(root, validate=lambda path: True)
+                self.assertEqual((root / filename).read_bytes(), original)
+                self.assertFalse(list(root.glob(filename + ".*")))
+                r.record_output(root, validate=lambda path: True)
+                self.assertEqual(r.stale(root), [])
+
+    def test_record_output_does_not_refreeze_a_concurrent_fiche_edit(self):
+        self.rendered_film()
+        path = self.root / "provenance-manifest.json"
+        pins = self.root / "pins.json"
+        previous_pins = pins.read_bytes()
+        refresh = r.refresh
+
+        def edit_before_refresh(film, **kwargs):
+            fiche = json.loads(path.read_bytes())
+            fiche["source"] = {"authorization": "Autorisation modifiée"}
+            path.write_text(json.dumps(fiche))
+            return refresh(film, **kwargs)
+
+        with mock.patch.object(r, "refresh", side_effect=edit_before_refresh):
+            with self.assertRaisesRegex(ValueError, "a changé pendant"):
+                r.record_output(self.root, validate=lambda path: True)
+        self.assertEqual(pins.read_bytes(), previous_pins)
+        self.assertIn("pins.json:provenance-manifest.json", r.stale(self.root))
+
+    def test_record_output_accepts_the_same_fiche_with_crlf(self):
+        self.rendered_film()
+        fiche = self.root / "provenance-manifest.json"
+        r.record_output(self.root, validate=lambda path: True)
+        fiche.write_bytes(fiche.read_bytes().replace(b"\n", b"\r\n"))
+        r.record_output(self.root, validate=lambda path: True)
+        self.assertEqual(r.stale(self.root), [])
+        self.assertNotIn(b"\r\n", fiche.read_bytes())
+
+    def test_record_output_keeps_an_edit_made_before_replacing_the_fiche(self):
+        self.rendered_film()
+        fiche = self.root / "provenance-manifest.json"
+        write_text = r.atomic_text.write_text
+
+        def edit_before_write(path, text, **kwargs):
+            fiche.write_bytes(b'{"film": {}, "source": "autre source"}')
+            return write_text(path, text, **kwargs)
+
+        with mock.patch.object(r.atomic_text, "write_text", side_effect=edit_before_write):
+            with self.assertRaisesRegex(ValueError, "a changé pendant"):
+                r.record_output(self.root, validate=lambda path: True)
+        self.assertEqual(json.loads(fiche.read_bytes())["source"], "autre source")
+
     def test_record_output_refuses_a_film_without_render_receipt(self):
         self.rendered_film()
         (self.root / "media/film.mp4.receipt.json").unlink()
@@ -160,6 +244,23 @@ class RepinTests(unittest.TestCase):
         (self.root / "clip.wav").write_bytes(b"autre son")
         r.refresh(self.root)
         self.refused("les entrées ont changé depuis le rendu")
+
+    def test_record_output_refuses_a_receipt_before_a_fiche_edit(self):
+        self.rendered_film()
+        path = self.root / "provenance-manifest.json"
+        fiche = json.loads(path.read_text())
+        fiche["source"] = {"authorization": "Autorisation modifiée"}
+        path.write_text(json.dumps(fiche))
+        r.refresh(self.root)
+        self.refused("la fiche a changé depuis le rendu")
+
+    def test_record_output_refuses_a_legacy_receipt_without_fiche(self):
+        self.rendered_film()
+        path = self.root / "media/film.mp4.receipt.json"
+        receipt = json.loads(path.read_text())
+        del receipt["render_fiche_sha256"]
+        path.write_text(json.dumps(receipt))
+        self.refused("le reçu ne la désigne pas")
 
     def test_record_output_refuses_the_receipt_of_another_film(self):
         self.rendered_film()

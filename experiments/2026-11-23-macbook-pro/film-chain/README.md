@@ -52,9 +52,9 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
 2. Produire les clips de narration et mesurer leurs durées.
 3. `python3 place_cues.py CHEMIN_DE_LA_FICHE` (écarts réglables : `--first`, `--gap`, `--pad`, `--tail`), puis `python3 build_from_fiche.py CHEMIN_DE_LA_FICHE`.
 4. Écrire `capture.cjs` et capturer.
-5. Écrire le fichier d'empreintes et le `render_guarded.py` du film, et copier `index.html` en `baseline.html` : le garde exige cette copie et refuse de rendre sans elle. `python3 repin.py DOSSIER` vient après le témoin, qui écrit la référence de sortie dont il a besoin.
+5. Écrire le fichier d'empreintes, y inclure `provenance-manifest.json`, puis écrire le `render_guarded.py` du film, et copier `index.html` en `baseline.html` : le garde exige cette copie et refuse de rendre sans elle. `python3 repin.py DOSSIER` vient après le témoin, qui écrit la référence de sortie dont il a besoin.
 6. `python3 witness_reference.py DOSSIER` contrôle la composition (refus sans rendu si un texte est illisible ou déborde), rend le brouillon témoin, contrôle son contenu (refus sans référence s'il est muet, noir, figé ou s'il manque une voix) et écrit la référence de sortie ; regarder le témoin (`python3 contact_sheet.py VIDEO`), puis refiger.
-7. `python3 render_guarded.py`, puis `python3 repin.py DOSSIER --record-output`, puis rendre de nouveau. Le garde écrit un reçu à côté du film (`…mp4.receipt.json`, non versionné) : `--record-output` refuse un film sans reçu, ou dont une entrée a changé depuis le rendu. Dès que la fiche porte l'empreinte d'un film, le garde refuse tout rendu qui ne redonne pas ce film, fichier entier. Pour rendre de nouveau, déplacer d'abord le film existant ailleurs : le garde ne l'écrase pas.
+7. `python3 render_guarded.py`, puis `python3 repin.py DOSSIER --record-output`, puis rendre de nouveau. Le garde écrit un reçu à côté du film (`…mp4.receipt.json`, non versionné) : `--record-output` refuse un film sans reçu, ou si le contenu de la fiche ou une autre entrée a changé depuis le rendu. La commande peut être relancée avec le même reçu après avoir inscrit les deux empreintes qu’il atteste. Un ancien reçu sans empreinte de fiche exige un nouveau rendu. Dès que la fiche porte l'empreinte d'un film, le garde refuse tout rendu qui ne redonne pas ce film, fichier entier. Pour rendre de nouveau, déplacer d'abord le film existant ailleurs : le garde ne l'écrase pas.
 8. Mesurer l’audio du fichier effectivement livré, y compris si c’est un assemblage. Depuis `film-chain`, exécuter `python3 measure_audio.py CHEMIN_DU_MP4` et conserver sa sortie JSON avec le rapport de recette. Exemple pour créer un nouveau rapport dans un dossier de preuves existant.
 
    ```sh
@@ -62,7 +62,18 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
    ```
 
    `PASS` (code 0) signifie que la mesure a abouti. En cas de silence numérique, les trois valeurs sont `null` et `digital_silence` vaut `true`. Un fichier illisible, sans audio ou modifié pendant la lecture donne `UNVERIFIED` (code 2). L’interprétation du relevé se fait à l’écoute.
-9. Faire regarder et écouter le film, puis consigner l’approbation avec son empreinte.
+9. Faire regarder et écouter le film, relire sa fiche, puis consigner l’approbation éditoriale avec l’empreinte du MP4. Passer la fiche à `REVIEWED` et renseigner `film.approval.ref`. Dans `film-chain`, calculer l’empreinte du contenu relu, la reporter dans le document de validation sous cette forme, puis refiger avec `python3 repin.py DOSSIER` et vérifier la fiche.
+
+   ```text
+   Empreinte SHA-256 de la fiche : `EMPREINTE`
+   ```
+
+   ```sh
+   python3 -c 'import json, sys; from pathlib import Path; from check_manifest import fiche_fingerprint; print(fiche_fingerprint(json.loads(Path(sys.argv[1]).read_bytes())))' CHEMIN_DE_LA_FICHE
+   python3 check_manifest.py CHEMIN_DE_LA_FICHE
+   ```
+
+   Toute modification du contenu de la fiche invalide la liaison avec l’approbation. Refiger les entrées ne refait pas cette liaison. Le document de validation constitue la trace de la décision et relève de la relecture humaine.
 
 ## Limites connues
 
