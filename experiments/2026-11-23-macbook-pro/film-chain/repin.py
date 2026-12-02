@@ -215,17 +215,23 @@ def record_output(film, validate=None):
         raise ValueError("reçu de rendu illisible : " + receipt.name) from exc
     if rendered_output != sha(output):
         raise ValueError("le reçu de rendu ne correspond pas à ce film")
-    inputs = inputs_fingerprint(fresh_pins(film)[2])
+    _, _, pins = fresh_pins(film)
+    inputs = inputs_fingerprint(pins)
     if rendered_inputs != inputs:
         raise ValueError(
             "les entrées ont changé depuis le rendu de ce film : le rendre de nouveau"
         )
     path = film / "provenance-manifest.json"
-    fiche = json.loads(path.read_text())
+    fiche_bytes = path.read_bytes()
+    fiche = json.loads(fiche_bytes)
     # Une approbation retirée ne se complète pas : la fiche d'un film révoqué reste telle quelle.
     if (fiche["film"].get("approval") or {}).get("status") == "REVOKED":
         raise ValueError(
             "approbation retirée (REVOKED) : rien n'est inscrit dans la fiche"
+        )
+    if rendered.get("fiche_sha256") != hashlib.sha256(fiche_bytes).hexdigest():
+        raise ValueError(
+            "la fiche a changé depuis le rendu ou le reçu ne la désigne pas : le rendre de nouveau"
         )
     fiche["film"]["output_sha256"] = sha(output)
     # Le reçu atteste que ce film est sorti de ces entrées.

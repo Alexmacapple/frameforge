@@ -103,12 +103,17 @@ def receipt_path(output):
     return Path(str(output) + ".receipt.json")
 
 
-def write_receipt(output, inputs_sha256):
+def write_receipt(output, inputs_sha256, fiche_sha256):
     """Écrit le reçu en une fois : un reçu à moitié écrit ne doit pas pouvoir être lu."""
     target = receipt_path(output)
     text = (
         json.dumps(
-            {"output_sha256": sha(output), "inputs_sha256": inputs_sha256}, indent=2
+            {
+                "output_sha256": sha(output),
+                "inputs_sha256": inputs_sha256,
+                "fiche_sha256": fiche_sha256,
+            },
+            indent=2,
         )
         + "\n"
     )
@@ -340,9 +345,9 @@ class FilmGuard:
                     "le déplacer ailleurs, puis rendre de nouveau",
                 )
             # Relevé avant le rendu : le précontrôle refuse si ce fichier ou une entrée a changé.
-            inputs = fiche_check.inputs_fingerprint(
-                json.loads((self.root / self.pins_ref).read_text())
-            )
+            pins = json.loads((self.root / self.pins_ref).read_text())
+            inputs = fiche_check.inputs_fingerprint(pins)
+            fiche_sha256 = pins.get("provenance-manifest.json")
             result = wrapper.run(
                 args,
                 preflight_fn=preflight,
@@ -351,7 +356,7 @@ class FilmGuard:
                 output_validator=validate_output,
             )
             # Le film est en place : on note de quelles entrées il sort, pour repin.py.
-            write_receipt(self.output, inputs)
+            write_receipt(self.output, inputs, fiche_sha256)
         except (
             ValueError,
             OSError,

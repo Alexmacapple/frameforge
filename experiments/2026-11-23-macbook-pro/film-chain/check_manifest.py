@@ -135,6 +135,15 @@ def inputs_fingerprint(pins, fiche_name="provenance-manifest.json"):
     return hashlib.sha256(json.dumps(entries, sort_keys=True).encode()).hexdigest()
 
 
+def fiche_fingerprint(data):
+    """Empreinte du contenu relu, hors de l’empreinte qui le désigne."""
+    film = data["film"]
+    approval = dict(film["approval"])
+    approval.pop("fiche_sha256", None)
+    content = {**data, "film": {**film, "approval": approval}}
+    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+
+
 def is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool)
 
@@ -266,7 +275,13 @@ def schema_problems(data):
             problems.append(f"version de fiche inconnue : {version!r}")
         v2 = FIELDS["film_v2"] if version in (2, 3, 4) else frozenset()
         if same(data["film"], "film", "film", v2):
-            same(data["film"]["approval"], "approval", "film.approval")
+            approval = data["film"]["approval"]
+            more = (
+                {"fiche_sha256"}
+                if isinstance(approval, dict) and "fiche_sha256" in approval
+                else frozenset()
+            )
+            same(approval, "approval", "film.approval", more)
             if v2:
                 title, zoom = data["film"]["title"], data["film"]["capture_zoom"]
                 if not isinstance(title, str) or not title.strip():
@@ -662,6 +677,11 @@ def check_data(data, root, events=None):
             stale_gap = "entrées non figées au moment du rendu approuvé : approbation non rattachée aux entrées"
         elif film["inputs_sha256"] != inputs_fingerprint(pins):
             problems.append("les entrées ont changé depuis le rendu du film approuvé")
+        elif (
+            status == "REVIEWED"
+            and film["approval"].get("fiche_sha256") != fiche_fingerprint(data)
+        ):
+            problems.append("la fiche approuvée ne correspond plus à la fiche actuelle")
     verdict_or_unverified("approval", problems, stale_gap)
 
     problems, missing = [], []

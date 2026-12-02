@@ -35,6 +35,7 @@ def write_receipt(root, output="media/film.mp4", pins="pins.json"):
             {
                 "output_sha256": sha(root / output),
                 "inputs_sha256": r.inputs_fingerprint(fresh),
+                "fiche_sha256": sha(root / "provenance-manifest.json"),
             }
         )
     )
@@ -160,6 +161,23 @@ class RepinTests(unittest.TestCase):
         (self.root / "clip.wav").write_bytes(b"autre son")
         r.refresh(self.root)
         self.refused("les entrées ont changé depuis le rendu")
+
+    def test_record_output_refuses_a_receipt_before_a_fiche_edit(self):
+        self.rendered_film()
+        path = self.root / "provenance-manifest.json"
+        fiche = json.loads(path.read_text())
+        fiche["source"] = {"authorization": "Autorisation modifiée"}
+        path.write_text(json.dumps(fiche))
+        r.refresh(self.root)
+        self.refused("la fiche a changé depuis le rendu")
+
+    def test_record_output_refuses_a_legacy_receipt_without_fiche(self):
+        self.rendered_film()
+        path = self.root / "media/film.mp4.receipt.json"
+        receipt = json.loads(path.read_text())
+        del receipt["fiche_sha256"]
+        path.write_text(json.dumps(receipt))
+        self.refused("le reçu ne la désigne pas")
 
     def test_record_output_refuses_the_receipt_of_another_film(self):
         self.rendered_film()

@@ -14,6 +14,7 @@
     "output_sha256": "ab040730a5bdc4bb36e77be4a7b22da067dd3da2bfaddd436c5a636f7b567125",
     "inputs_sha256": "f9ed485587ed9fc7dba395c2250f026dc6723deab97ce9da164d8cf398bdda4a",
     "approval": {
+      "fiche_sha256": "5ad3e8112c6a38450ff5caa9f9b2a57fb573b2fce5a6bc9e1bbd79da79985f3d",
       "status": "REVIEWED",
       "ref": "../KOKORO-POINTER-EDITORIAL-APPROVAL.md"
     },

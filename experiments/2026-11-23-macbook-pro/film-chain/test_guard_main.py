@@ -68,6 +68,7 @@ class MainTests(GuardCase):
             {
                 "output_sha256": film_guard.sha(self.guard.output),
                 "inputs_sha256": check.inputs_fingerprint(self.pins),
+                "fiche_sha256": self.pins["provenance-manifest.json"],
             },
         )
 
