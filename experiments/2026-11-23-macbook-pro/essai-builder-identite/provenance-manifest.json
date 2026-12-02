@@ -14,7 +14,6 @@
     "output_sha256": "61f6033a653448b7f6003ecd55f001e8afa9d152542e8cf0d1e2582acdd1e543",
     "inputs_sha256": "147ddae840c962015496235e6b0426553ad6a0a21ebcbf4c118e3c9ac65b6fa8",
     "approval": {
-      "fiche_sha256": "a335039cbff4f87484e42d56833e01be7a1584cc579dcca546c647fe3fa9d6d8",
       "status": "REVIEWED",
       "ref": "EDITORIAL-APPROVAL.md"
     },

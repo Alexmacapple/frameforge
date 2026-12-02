@@ -136,12 +136,19 @@ def inputs_fingerprint(pins, fiche_name="provenance-manifest.json"):
 
 
 def fiche_fingerprint(data):
-    """Empreinte du contenu relu, hors de l’empreinte qui le désigne."""
-    film = data["film"]
-    approval = dict(film["approval"])
-    approval.pop("fiche_sha256", None)
-    content = {**data, "film": {**film, "approval": approval}}
-    return hashlib.sha256(json.dumps(content, sort_keys=True).encode()).hexdigest()
+    """Empreinte du contenu de la fiche présenté à la validation."""
+    return hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()
+
+
+def render_fiche_fingerprint(data):
+    """Empreinte de la fiche hors des deux valeurs que le reçu atteste séparément."""
+    film = data.get("film") if isinstance(data, dict) else None
+    if not isinstance(film, dict):
+        raise ValueError("fiche illisible : objet film manquant")
+    film = dict(film)
+    film.pop("output_sha256", None)
+    film.pop("inputs_sha256", None)
+    return fiche_fingerprint({**data, "film": film})
 
 
 def is_number(value):
@@ -275,13 +282,7 @@ def schema_problems(data):
             problems.append(f"version de fiche inconnue : {version!r}")
         v2 = FIELDS["film_v2"] if version in (2, 3, 4) else frozenset()
         if same(data["film"], "film", "film", v2):
-            approval = data["film"]["approval"]
-            more = (
-                {"fiche_sha256"}
-                if isinstance(approval, dict) and "fiche_sha256" in approval
-                else frozenset()
-            )
-            same(approval, "approval", "film.approval", more)
+            same(data["film"]["approval"], "approval", "film.approval")
             if v2:
                 title, zoom = data["film"]["title"], data["film"]["capture_zoom"]
                 if not isinstance(title, str) or not title.strip():
@@ -679,7 +680,8 @@ def check_data(data, root, events=None):
             problems.append("les entrées ont changé depuis le rendu du film approuvé")
         elif (
             status == "REVIEWED"
-            and film["approval"].get("fiche_sha256") != fiche_fingerprint(data)
+            and re.findall(r"^Empreinte SHA-256 de la fiche : `([0-9a-f]{64})`$", text, re.M)
+            != [fiche_fingerprint(data)]
         ):
             problems.append("la fiche approuvée ne correspond plus à la fiche actuelle")
     verdict_or_unverified("approval", problems, stale_gap)

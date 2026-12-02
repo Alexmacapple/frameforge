@@ -30,6 +30,8 @@ class GuardCase(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         self.root = Path(tmp.name)
         self.pins = {"clip.wav": "a" * 64, "provenance-manifest.json": "b" * 64}
+        self.fiche = {"film": {"approval": {"status": "DRAFT"}}}
+        (self.root / "provenance-manifest.json").write_text(json.dumps(self.fiche))
         (self.root / "pins.json").write_text(json.dumps(self.pins))
         (self.root / "reference.json").write_text(json.dumps(REFERENCE))
         self.guard = film_guard.FilmGuard(
@@ -68,9 +70,27 @@ class MainTests(GuardCase):
             {
                 "output_sha256": film_guard.sha(self.guard.output),
                 "inputs_sha256": check.inputs_fingerprint(self.pins),
-                "fiche_sha256": self.pins["provenance-manifest.json"],
+                "render_fiche_sha256": check.render_fiche_fingerprint(self.fiche),
             },
         )
+
+    def test_receipt_includes_fiche_when_it_is_not_pinned(self):
+        self.pins.pop("provenance-manifest.json")
+        (self.root / "pins.json").write_text(json.dumps(self.pins))
+        code, result = self.run_main(self.deposit)
+        self.assertEqual((code, result["status"]), (0, "PASS"))
+        receipt = json.loads(film_guard.receipt_path(self.guard.output).read_text())
+        self.assertEqual(
+            receipt["render_fiche_sha256"], check.render_fiche_fingerprint(self.fiche)
+        )
+
+    def test_malformed_fiche_is_reported_before_rendering(self):
+        (self.root / "provenance-manifest.json").write_text("{}")
+        render = mock.Mock()
+        code, result = self.run_main(render)
+        self.assertEqual((code, result["status"]), (2, "BLOCKED_OR_INTERRUPTED"))
+        self.assertIn("fiche illisible", result["reason"])
+        render.assert_not_called()
 
     def test_launcher_receives_the_validator_of_the_film(self):
         # Seconde revue de Codex, constat 10 : le garde pouvait ne plus transmettre son
