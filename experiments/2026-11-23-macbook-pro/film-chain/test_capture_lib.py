@@ -305,5 +305,69 @@ class AwaitedResultTests(unittest.TestCase):
         self.assertLess(journal["late_ms"], 100)
 
 
+FRAMED_PAGE = """<!doctype html><html lang="fr"><meta charset="utf-8"><title>cadre</title>
+<body style="margin:0"><p>page</p>
+<iframe id="inner" sandbox="allow-scripts" srcdoc="<p>cadre isolé</p>"
+  style="position:absolute;left:400px;top:300px;width:600px;height:400px;border:0"></iframe>
+</body></html>
+"""
+
+FRAMED_DRIVER = """
+const { record } = require(process.argv[2]);
+record({
+  filmDir: process.argv[3],
+  url: 'file://' + process.argv[4],
+  durationS: 2,
+  mediaRef: 'capture.mp4',
+  eventsRef: 'capture-events.json',
+  play: async ({ page, glide }) => {
+    const where = () => page.evaluate(() => document.getElementById('ff-pointer').style.transform);
+    const inner = page.frames().find((f) => f !== page.mainFrame());
+    await glide({ x: 200, y: 100 }, 60);
+    const outside = await where();
+    await glide({ x: 700, y: 500 }, 200);
+    await page.waitForTimeout(100);
+    const inside = await where();
+    const dots_in_frame = await inner.evaluate(() => document.querySelectorAll('#ff-pointer').length);
+    await glide({ x: 1200, y: 900 }, 200);
+    return { observed: { outside, inside, dots_in_frame, back_outside: await where() } };
+  },
+});
+"""
+
+
+@unittest.skipUnless(
+    shutil.which("node") and shutil.which("ffmpeg") and REAL_PLAYWRIGHT.is_dir(),
+    "node, ffmpeg et Playwright requis",
+)
+class FramedPointerTests(unittest.TestCase):
+    """Vrai navigateur : un seul pointeur, même au-dessus d'un cadre isolé de la page."""
+
+    def test_pointer_over_a_sandboxed_frame_is_drawn_once_by_the_page(self):
+        # Avant correction, le cadre dessinait son propre pointeur et le gardait après le départ de
+        # la souris, pendant que celui de la page restait au bord du cadre : deux pastilles à l'image.
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "page.html").write_text(FRAMED_PAGE)
+        (root / "drive.cjs").write_text(FRAMED_DRIVER)
+        (root / "film").mkdir()
+        done = subprocess.run(
+            ["node", root / "drive.cjs", CHAIN / "capture_lib.cjs"]
+            + [root / "film", root / "page.html"],
+            env={"PATH": os.environ["PATH"], "FF_PLAYWRIGHT": str(REAL_PLAYWRIGHT)},
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        self.assertEqual(done.returncode, 0, done.stderr)
+        observed = json.loads((root / "film" / "capture-events.json").read_text())["observed"]
+        self.assertEqual(observed["outside"], "translate(200px, 100px)")
+        self.assertEqual(observed["inside"], "translate(700px, 500px)")
+        self.assertEqual(observed["dots_in_frame"], 0)
+        self.assertEqual(observed["back_outside"], "translate(1200px, 900px)")
+
+
 if __name__ == "__main__":
     unittest.main()
