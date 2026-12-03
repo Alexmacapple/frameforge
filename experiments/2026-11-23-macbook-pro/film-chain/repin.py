@@ -23,7 +23,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-inputs_fingerprint = importlib.import_module("check_manifest").inputs_fingerprint
+atomic_text = importlib.import_module("atomic_text")
+fiche_check = importlib.import_module("check_manifest")
+inputs_fingerprint = fiche_check.inputs_fingerprint
 
 
 def receipt_path(output):
@@ -140,21 +142,26 @@ def require_constants(film):
             raise ValueError("constante introuvable dans render_guarded.py : " + name)
 
 
-def refresh(film):
+def refresh(film, *, recorded_pins=None):
     """Recalcule le fichier d'empreintes puis les constantes du garde ; rend ce qui a changé."""
     film = Path(film)
     require_constants(film)
     changed = stale(film)
-    # Rien de périmé : rien n'est réécrit, même pour remettre en forme.
-    if not changed:
+    if not changed and recorded_pins is None:
         return []
     pins_ref, _, fresh = fresh_pins(film)
-    (film / pins_ref).write_text(json.dumps(fresh, indent=2) + "\n")
+    if recorded_pins is not None:
+        fiche_name = "provenance-manifest.json"
+        if {**fresh, fiche_name: sha(film / fiche_name)} != recorded_pins:
+            raise ValueError("la fiche ou une entrée a changé pendant l’enregistrement")
+    if not changed:
+        return []
+    atomic_text.write_text(film / pins_ref, json.dumps(fresh, indent=2) + "\n")
     guard_path = film / "render_guarded.py"
     guard = guard_path.read_text()
     for name, value in expected(film).items():
         guard = re.sub(CONSTANT.format(name=name), rf"\g<1>{value}\g<3>", guard)
-    guard_path.write_text(guard)
+    atomic_text.write_text(guard_path, guard)
     return changed
 
 
@@ -215,23 +222,33 @@ def record_output(film, validate=None):
         raise ValueError("reçu de rendu illisible : " + receipt.name) from exc
     if rendered_output != sha(output):
         raise ValueError("le reçu de rendu ne correspond pas à ce film")
-    inputs = inputs_fingerprint(fresh_pins(film)[2])
+    _, _, pins = fresh_pins(film)
+    inputs = inputs_fingerprint(pins)
     if rendered_inputs != inputs:
         raise ValueError(
             "les entrées ont changé depuis le rendu de ce film : le rendre de nouveau"
         )
     path = film / "provenance-manifest.json"
-    fiche = json.loads(path.read_text())
+    current = path.read_bytes()
+    fiche = json.loads(current)
     # Une approbation retirée ne se complète pas : la fiche d'un film révoqué reste telle quelle.
     if (fiche["film"].get("approval") or {}).get("status") == "REVOKED":
         raise ValueError(
             "approbation retirée (REVOKED) : rien n'est inscrit dans la fiche"
         )
-    fiche["film"]["output_sha256"] = sha(output)
+    if rendered.get("render_fiche_sha256") != fiche_check.render_fiche_fingerprint(fiche):
+        raise ValueError(
+            "la fiche a changé depuis le rendu ou le reçu ne la désigne pas : le rendre de nouveau"
+        )
+    fiche["film"]["output_sha256"] = rendered_output
     # Le reçu atteste que ce film est sorti de ces entrées.
     fiche["film"]["inputs_sha256"] = inputs
-    path.write_text(json.dumps(fiche, indent=2, ensure_ascii=False) + "\n")
-    return refresh(film)
+    recorded = json.dumps(fiche, indent=2, ensure_ascii=False) + "\n"
+    recorded_bytes = recorded.encode("utf-8")
+    if current != recorded_bytes:
+        atomic_text.write_text(path, recorded, previous=current)
+    recorded_pins = {**pins, path.name: hashlib.sha256(recorded_bytes).hexdigest()}
+    return refresh(film, recorded_pins=recorded_pins)
 
 
 def main():

@@ -400,9 +400,7 @@ class FramedPointerTests(unittest.TestCase):
             timeout=120,
         )
         self.assertEqual(done.returncode, 0, done.stderr)
-        observed = json.loads((root / "film" / "capture-events.json").read_text())[
-            "observed"
-        ]
+        observed = json.loads((root / "film" / "capture-events.json").read_text())["observed"]
         self.assertEqual(observed["outside"], "translate(200px, 100px)")
         self.assertEqual(observed["inside"], "translate(700px, 500px)")
         self.assertEqual(observed["dots_in_frame"], 0)

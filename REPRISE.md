@@ -1,6 +1,28 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 28 novembre 2026, session sur le Mac Studio. Studio sur `main` à `91521c2` avant cette mise à jour ; la PR [#79](https://github.com/Alexmacapple/frameforge/pull/79) (branche `feature/controle-contenu-temoin`, `7ded00a`) est ouverte, non fusionnée, en attente du « fusionne » d'Alex. Le MacBook Pro, injoignable en SSH à la clôture, est resté sur la branche `fix/empreinte-paquets-sans-version-ffmpeg` à `89f6760` : le remettre sur `main` (`git switch main`, puis `git pull --ff-only`). Vérifier HEAD et la synchronisation au démarrage.
+Dernière mise à jour : 2 décembre 2026, Mac Studio. La mesure audio a été développée depuis `53b9977`. Recette de la PR #79 vérifiée sur le Studio et le MacBook Pro.
+
+## Sources du film unique
+
+Le storyboard v10 décrit le tournage. Les sources et relevés des différentes parties sont dans `experiments/2026-11-23-macbook-pro/film-unique-*`. Les états de navigateur, les compositions qui embarquent des médias et les vidéos restent sur la machine. [Fabrication et reprise du film](experiments/2026-11-23-macbook-pro/essai-builder-commun/film-unique-fabrication.md).
+
+Les PR #85 et #86 sont fusionnées. Les 21 MP4 archivés correspondent à leurs références. La reproduction des rendus sur les deux Mac reste suivie dans [#41](https://github.com/Alexmacapple/frameforge/issues/41) et [#67](https://github.com/Alexmacapple/frameforge/issues/67).
+
+## Contre-revue #68 le 2 décembre 2026
+
+- Mesures réalisées sur le Mac Studio, FrameForge à `53b9977`, FFmpeg 9.0.2. Rapport dans `research/ffmpeg-skill-contre-revue-2026-12-02.md`, preuves locales dans `/tmp/frameforge-68-mesures.Y5CkJA/preuves/`.
+- Verdict `EXTRACT_ONLY` au SHA amont `e710a9a822c13cba25374fc2529f2322eeab501b`. Détections à contextualiser dans #78, mesure du MP4 à examiner, PNG alpha écarté de la chaîne actuelle. Les parties 1 et 4 correspondent à leurs références disponibles. Aucun rendu refusé retrouvé, cause historique `UNVERIFIED`.
+- Prochaine action pour ce point si un refus survient de nouveau : préserver la paire dans un dossier privé temporaire, comparer images, PCM et PTS audio/vidéo, puis décider avec Alex sur preuve.
+
+## Mesure audio de recette le 2 décembre 2026
+
+- `film-chain/measure_audio.py` produit le JSON de mesure du MP4 final, associé à l’empreinte du fichier. La recette est décrite dans le README de la chaîne. Validé avec FFmpeg 9.0.2 sur les quatre parties et l’assemblage (−19,5 LUFS, −3,7 dBTP). Le garde n’a pas changé.
+- Preuves avant et après dans `/tmp/frameforge-68-mesures.Y5CkJA/preuves/audio-recette-{avant,apres}.txt`. Trois tests de mesure et douze tests du garde passent. Dans une copie privée, la suppression du filtre met en échec les deux tests qui demandent une mesure. FFmpeg 9.0.1 et la suite film-chain complète restent à vérifier.
+
+## Contrôle du témoin #78 le 2 décembre 2026
+
+- À `7ded00a` (PR #79), le vrai rendu narré du film 47 produit une référence sur les deux Mac. Le rendu avec les sept clips rendus muets est refusé avec `son_muet` et les sept motifs de voix absente, sans référence. Le même fichier muet du Studio était accepté à `d3a6401` via `--from`. Les quatre témoins existants passent sur chaque machine.
+- Preuves locales dans `/tmp/frameforge-78.qpDj8T/RECETTE.md` sur le Mac Studio, et dans `~/Claude-sauvegardes/frameforge-recette-78-macbook-2026-12-03/` sur le MacBook Pro (copie du 3 décembre de `/tmp/frameforge-78-macbook.17TDEO/`, vérifiée par `diff -r`, empreintes dans `MANIFEST.sha256`). Le README de la chaîne décrit le contrôle du témoin puis la mesure audio du MP4 final.
 
 ## Prochaine action
 Faire l'écoute [#35](https://github.com/Alexmacapple/frameforge/issues/35) du film de réservation par une personne qui n'a jamais vu le film (la partie B, [#36](https://github.com/Alexmacapple/frameforge/issues/36), est déclarée conforme depuis le 28 novembre), avec `experiments/2026-11-23-macbook-pro/ff04-room-booking-film/LISTENING-SHEET.md` et `media/room-booking-son-seul.m4a`. Même feuille prête pour les fenêtres modales (`ff59-film-fenetres-modales-recap/LISTENING-SHEET.md`) ; sa partie B y est déclarée conforme par Alex le 25 novembre, sa partie A reste à faire. [#61](https://github.com/Alexmacapple/frameforge/issues/61) (prononciation par transcription française) attend ces écoutes.

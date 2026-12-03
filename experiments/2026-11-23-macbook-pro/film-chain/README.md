@@ -10,6 +10,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_soustitres_v3.py` : découpage et minutage des sous-titres en version 3, sur la fiche du film 47 ; films déjà rendus inchangés ; planche sur une vidéo de synthèse.
 - `test_rendu_hors_ligne.py` : le rendu gardé et le brouillon témoin tournent sous `sandbox-exec`, sans connexion sortante hors de la machine (HyperFrames demande sinon la police Inter à Google Fonts, sans effet sur l'image : ticket 65) ; sans `sandbox-exec`, le rendu est refusé.
 - `test_inserts_v4.py` : insert de fin de film en version 4, sur la fiche du film 47 ; chaque motif de refus, et l'insert compté parmi les médias du garde.
+- `measure_audio.py` mesure le premier flux audio du MP4 final avec FFmpeg et rend le niveau intégré (LUFS), la dynamique LRA (LU), la crête vraie (dBTP), la version de FFmpeg et l’empreinte SHA-256 du MP4.
 - `film_guard.py` : garde de rendu. Précontrôle des entrées figées, contrôle de la fiche, validation du film avant dépôt.
 - `repin.py` : refige les empreintes d'un film après un changement voulu. `--check` n'écrit rien.
 - `place_cues.py` : pose les repères de la fiche (phrases, sous-titres, durée du film) depuis les durées des clips mesurées par ffprobe. Refuse la fiche d'un film déjà rendu.
@@ -17,6 +18,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `composition_check.py` : contrôle la composition sans la rendre, par `hyperframes check` 0.8.33 dans le bac à sable sans réseau, sur une copie des seules entrées du garde. Refuse une erreur de lint ou d'exécution, un texte qui déborde, un texte illisible, et toute mesure absente. `witness_reference.py` le lance avant de rendre le témoin ; il se lance aussi seul sur le dossier d'un film (code 0, 1 ou 2). Le verdict vient des compteurs du rapport : HyperFrames répond « ok » et sort en code 0 avec des sous-titres illisibles (mesure du 27 novembre 2026, issue 70). Environ 80 secondes par film.
 - `test_composition_check.py` : chaque motif de refus sur des rapports construits ; le témoin n'est pas rendu si la composition est refusée ; le vrai HyperFrames sur des copies du film 47 (saine, sous-titres illisibles, seconde composition à la racine).
   Le contrôle par mutation ne couvre ni `composition_check.py` ni `witness_reference.py` : leurs refus ne sont pas mutés et cette suite n'y est pas rejouée (ses trois tests avec le vrai HyperFrames durent près de quatre minutes).
+- `content_check.py` : contrôle le contenu du brouillon témoin avant qu'il devienne la référence, par trois filtres de FFmpeg et sa mesure de niveau, sans rien modifier. Refuse un son muet, une phrase de la fiche dont le créneau est silencieux, un écran noir sur la moitié du film, une seule image tenue sur 90 % du film (ticket 78). `test_content_check.py` : chaque refus sur des mesures construites, puis sur des témoins fabriqués par FFmpeg ; un témoin refusé n'écrit pas de référence ; les témoins de la chaîne sont acceptés. Comme pour le contrôle de composition, ses refus ne sont pas mutés par `mutation_check.py`.
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
 - `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
@@ -42,7 +44,7 @@ Sa fiche, sa page filmée, ses gestes (`capture.cjs`), ses clips de voix, son fi
 Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont pas migrés, et les contrôles de ce dossier ne s'y appliquent pas.
 
 - `ff10-second-web-demo-transfer/form-pilot/` : premier pilote du formulaire, avec l'ancienne voix. Il n'a pas de fiche. Il est remplacé par `form-pilot-kokoro/`, qui reprend sa page et sa capture comme sources : ne pas modifier ni supprimer `form.html` et ses médias. Ses neuf tests passent (relevé du 24 novembre 2026). Décision du même jour : le laisser tel quel, comme trace d'essai ; lui écrire une fiche reviendrait à documenter un film que personne ne rendra de nouveau.
-- `ff10-web-workflow-entrypoint/local/` : film V5, filmé sur un site public. Sa fiche répond FAIL depuis qu'un film approuvé doit avoir un journal de capture lisible. Le remettre sur cette chaîne demande une nouvelle capture du site, donc un nouveau film et une nouvelle approbation : décision en attente (ticket 46).
+- `ff10-web-workflow-entrypoint/local/` : film V5 conservé comme archive d’essai, retiré des films approuvés le 2 décembre 2026 ([#46](https://github.com/Alexmacapple/frameforge/issues/46)). La fiche porte le statut `REVOKED` et garde le lien vers la validation éditoriale d’origine. Le journal de capture reste illisible par la chaîne commune.
 
 ## Fabriquer un film neuf, dans l'ordre
 
@@ -50,10 +52,28 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
 2. Produire les clips de narration et mesurer leurs durées.
 3. `python3 place_cues.py CHEMIN_DE_LA_FICHE` (écarts réglables : `--first`, `--gap`, `--pad`, `--tail`), puis `python3 build_from_fiche.py CHEMIN_DE_LA_FICHE`.
 4. Écrire `capture.cjs` et capturer.
-5. Écrire le fichier d'empreintes et le `render_guarded.py` du film, et copier `index.html` en `baseline.html` : le garde exige cette copie et refuse de rendre sans elle. `python3 repin.py DOSSIER` vient après le témoin, qui écrit la référence de sortie dont il a besoin.
-6. `python3 witness_reference.py DOSSIER` contrôle la composition (refus sans rendu si un texte est illisible ou déborde), rend le brouillon témoin et écrit la référence de sortie ; regarder le témoin (`python3 contact_sheet.py VIDEO`), puis refiger.
-7. `python3 render_guarded.py`, puis `python3 repin.py DOSSIER --record-output`, puis rendre de nouveau. Le garde écrit un reçu à côté du film (`…mp4.receipt.json`, non versionné) : `--record-output` refuse un film sans reçu, ou dont une entrée a changé depuis le rendu. Dès que la fiche porte l'empreinte d'un film, le garde refuse tout rendu qui ne redonne pas ce film, fichier entier. Pour rendre de nouveau, déplacer d'abord le film existant ailleurs : le garde ne l'écrase pas.
-8. Faire regarder et écouter le film ; consigner l'approbation avec son empreinte.
+5. Écrire le fichier d'empreintes, y inclure `provenance-manifest.json`, puis écrire le `render_guarded.py` du film, et copier `index.html` en `baseline.html` : le garde exige cette copie et refuse de rendre sans elle. `python3 repin.py DOSSIER` vient après le témoin, qui écrit la référence de sortie dont il a besoin.
+6. `python3 witness_reference.py DOSSIER` contrôle la composition (refus sans rendu si un texte est illisible ou déborde), rend le brouillon témoin, contrôle son contenu (refus sans référence s'il est muet, noir, figé ou s'il manque une voix) et écrit la référence de sortie ; regarder le témoin (`python3 contact_sheet.py VIDEO`), puis refiger.
+7. `python3 render_guarded.py`, puis `python3 repin.py DOSSIER --record-output`, puis rendre de nouveau. Le garde écrit un reçu à côté du film (`…mp4.receipt.json`, non versionné) : `--record-output` refuse un film sans reçu, ou si le contenu de la fiche ou une autre entrée a changé depuis le rendu. La commande peut être relancée avec le même reçu après avoir inscrit les deux empreintes qu’il atteste. Un ancien reçu sans empreinte de fiche exige un nouveau rendu. Dès que la fiche porte l'empreinte d'un film, le garde refuse tout rendu qui ne redonne pas ce film, fichier entier. Pour rendre de nouveau, déplacer d'abord le film existant ailleurs : le garde ne l'écrase pas.
+8. Mesurer l’audio du fichier effectivement livré, y compris si c’est un assemblage. Depuis `film-chain`, exécuter `python3 measure_audio.py CHEMIN_DU_MP4` et conserver sa sortie JSON avec le rapport de recette. Exemple pour créer un nouveau rapport dans un dossier de preuves existant.
+
+   ```sh
+   (set -C; python3 measure_audio.py CHEMIN_DU_MP4 > CHEMIN_DES_PREUVES/mesure-audio.json)
+   ```
+
+   `PASS` (code 0) signifie que la mesure a abouti. En cas de silence numérique, les trois valeurs sont `null` et `digital_silence` vaut `true`. Un fichier illisible, sans audio ou modifié pendant la lecture donne `UNVERIFIED` (code 2). L’interprétation du relevé se fait à l’écoute.
+9. Faire regarder et écouter le film, relire sa fiche, puis consigner l’approbation éditoriale avec l’empreinte du MP4. Passer la fiche à `REVIEWED` et renseigner `film.approval.ref`. Dans `film-chain`, calculer l’empreinte du contenu relu, la reporter dans le document de validation sous cette forme, puis refiger avec `python3 repin.py DOSSIER` et vérifier la fiche.
+
+   ```text
+   Empreinte SHA-256 de la fiche : `EMPREINTE`
+   ```
+
+   ```sh
+   python3 -c 'import json, sys; from pathlib import Path; from check_manifest import fiche_fingerprint; print(fiche_fingerprint(json.loads(Path(sys.argv[1]).read_bytes())))' CHEMIN_DE_LA_FICHE
+   python3 check_manifest.py CHEMIN_DE_LA_FICHE
+   ```
+
+   Toute modification du contenu de la fiche invalide la liaison avec l’approbation. Refiger les entrées ne refait pas cette liaison. Le document de validation constitue la trace de la décision et relève de la relecture humaine.
 
 ## Limites connues
 
@@ -75,11 +95,18 @@ uv venv .venv-voice --python 3.12
 uv pip install --python .venv-voice/bin/python --require-hashes -r experiments/2026-11-23-macbook-pro/film-chain/voice-requirements.txt
 ```
 
-Puis, pour synthétiser les phrases d'un film qui a son `synthesize_kokoro.py` :
+Pour un film neuf, renseigner ses phrases et les noms des WAV dans `provenance-manifest.json`,
+puis lancer la synthèse depuis la racine du dépôt :
 
 ```bash
-HF_HUB_OFFLINE=1 .venv-voice/bin/python CHEMIN_DU_FILM/synthesize_kokoro.py
+HF_HUB_OFFLINE=1 .venv-voice/bin/python experiments/2026-11-23-macbook-pro/film-chain/synthesize_kokoro.py CHEMIN_DU_FILM
 ```
+
+La commande prépare les WAV à côté de la fiche et les dépose après la synthèse de toutes les
+phrases. Elle écrit `narration-synthesis.json` en dernier. Si une phrase échoue, corriger la
+cause et relancer sur le même dossier. Pour une nouvelle version d’un film, repartir d’une
+copie de travail avec les destinations WAV et le rapport libres. Les scripts propres aux films
+historiques restent à leur emplacement pour documenter leur fabrication.
 
 - `.venv-voice/` pèse environ 900 Mo et n'est pas suivi par Git. Jusqu'au 24 novembre 2026, l'environnement était dans `/tmp`, que macOS vide.
 - Le modèle (`hexgrad/Kokoro-82M`) est lu dans le cache local de Hugging Face. Sur une machine neuve, lancer une première fois sans `HF_HUB_OFFLINE=1` pour le télécharger.
@@ -121,11 +148,12 @@ Puis, pour synthétiser les phrases de la fiche d'un film neuf :
 - **Refiger n'est pas approuver.** `repin.py` rend cohérentes des empreintes ; il ne dit pas que le changement est voulu. Relire ce qu'il affiche avant de commiter.
 - **Une nouvelle synthèse de voix peut donner un autre son**, même avec une graine fixe. Elle demande une nouvelle écoute.
 - **Un résultat qui se fait attendre se date avec `appear`, pas avec `locator.waitFor`.** L'attente de Playwright espace ses essais jusqu'à une demi-seconde : le journal datait le résultat de 0,3 à 0,5 s trop tard. `appear(sélecteur)`, fourni à `play`, relit la page à chaque image. Un résultat qui suit aussitôt un clic n'est pas concerné.
-- **Un film approuvé sans journal de capture lisible est en échec.** Pour un brouillon, c'est un manque (UNVERIFIED) ; dès que la fiche dit `REVIEWED` ou `APPROVED_FOR_RELEASE`, c'est un FAIL du contrôle `statuses` : rien ne prouve ce que le film dit avoir observé. Décision du 24 novembre 2026 (issue 15). Le film V5 (`ff10-web-workflow-entrypoint/local`), approuvé à l'écoute avec un journal dans un autre format, est dans ce cas : sa fiche répond FAIL tant que sa capture n'est pas refaite avec `capture_lib.cjs`.
+- **Un film approuvé sans journal de capture lisible est en échec.** Pour un brouillon, c'est un manque (UNVERIFIED) ; dès que la fiche dit `REVIEWED` ou `APPROVED_FOR_RELEASE`, c'est un FAIL du contrôle `statuses` : rien ne prouve ce que le film dit avoir observé. Décision du 24 novembre 2026 (issue 15).
 - **Le garde d'un film nomme ses fichiers en clair.** `repin.py` lit `pins_ref`, `reference_ref` et `output` dans l'appel qui construit `GUARD`, sans exécuter le fichier : un nom passé par une variable est refusé.
 - **Rien n'est écrit à travers un lien symbolique.** Le générateur et la capture refusent un fichier ou un sous-dossier qui est un lien, et un nom qui sort du dossier du film.
 - **Un film présent sans son reçu de rendu bloque le rendu suivant.** Cela arrive si le rendu est arrêté entre le dépôt du film et l'écriture du reçu. Le garde répond `…_output_without_receipt` : déplacer le film ailleurs, puis rendre de nouveau.
 - **Le contrôle de composition ne mesure que le texte de la composition.** Titre et sous-titres, relevés à quelques instants du film, au seuil de HyperFrames (3 pour 1) ; l'interface filmée dans la capture n'est pas mesurée. Il se lance sur la copie isolée, jamais sur le dossier du film : `baseline.html` à côté d'`index.html` y fait deux compositions à la racine, et HyperFrames ne mesure alors plus rien.
+- **Le contrôle de contenu voit un film vide ou amputé, pas un film faux.** Une voix qui dit autre chose, une image qui montre la mauvaise page ou un son trop fort passent. Nos films sont immobiles 88 à 96 % du temps (mesuré le 28 novembre 2026 sur six témoins) : seule une image unique sur presque tout le film est refusée, pas un plan fixe de plusieurs secondes.
 - **FFmpeg fait partie de l'environnement de rendu et n'est pas figé.** Relire un film existant ne dépend plus de sa version : l'empreinte des paquets écarte la ligne `#software` (ticket 73). Mais HyperFrames écrit le film avec le FFmpeg de la machine, et le film porte sa version (`encoder` dans `expected_format_tags`) : un rendu fait après une mise à jour de FFmpeg ne redonnera pas le film approuvé. Les films approuvés au 27 novembre 2026 sortent de FFmpeg 9.0.1.
 - **Les contrôles natifs du navigateur de capture sont en anglais** (« Choose File », « No file chosen »). `FF_CAPTURE_LANG=fr-FR` les met en français ; elle demande le Chromium complet à la place du navigateur allégé, seul à les traduire (mesuré le 28 novembre 2026, Playwright 1.64.1), et la langue est notée au journal de capture. Sans elle, rien ne change. Une liste déroulante native ne se déroule dans aucun des deux : le script du film y pose la valeur.
 - **Le presse-papiers est refusé par défaut.** Pour filmer une copie, le script du film l'autorise lui-même : `page.context().grantPermissions(['clipboard-read', 'clipboard-write'])`.

@@ -14,10 +14,8 @@ de sortie partagent les mêmes références et se lisent ensemble.
 import hashlib
 import importlib
 import json
-import os
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -28,6 +26,7 @@ wrapper = importlib.import_module("guarded_hyperframes_v2")
 sys.path.insert(0, str(CHAIN))
 fiche_check = importlib.import_module("check_manifest")
 fiche_build = importlib.import_module("build_from_fiche")
+atomic_text = importlib.import_module("atomic_text")
 
 
 def sha(path):
@@ -103,26 +102,21 @@ def receipt_path(output):
     return Path(str(output) + ".receipt.json")
 
 
-def write_receipt(output, inputs_sha256):
+def write_receipt(output, inputs_sha256, render_fiche_sha256):
     """Écrit le reçu en une fois : un reçu à moitié écrit ne doit pas pouvoir être lu."""
     target = receipt_path(output)
     text = (
         json.dumps(
-            {"output_sha256": sha(output), "inputs_sha256": inputs_sha256}, indent=2
+            {
+                "output_sha256": sha(output),
+                "inputs_sha256": inputs_sha256,
+                "render_fiche_sha256": render_fiche_sha256,
+            },
+            indent=2,
         )
         + "\n"
     )
-    # Fichier temporaire neuf, au nom imprévisible : un lien posé d'avance à un nom connu ferait
-    # écrire le reçu ailleurs, jusque dans le film lui-même.
-    handle, partial = tempfile.mkstemp(dir=target.parent, prefix=target.name + ".")
-    try:
-        with os.fdopen(handle, "w") as stream:
-            stream.write(text)
-        # Le remplacement porte sur le nom : un lien au nom du reçu est remplacé, pas suivi.
-        os.replace(partial, target)
-    except BaseException:
-        Path(partial).unlink(missing_ok=True)
-        raise
+    atomic_text.write_text(target, text)
 
 
 REFERENCE_KEYS = (
@@ -340,9 +334,9 @@ class FilmGuard:
                     "le déplacer ailleurs, puis rendre de nouveau",
                 )
             # Relevé avant le rendu : le précontrôle refuse si ce fichier ou une entrée a changé.
-            inputs = fiche_check.inputs_fingerprint(
-                json.loads((self.root / self.pins_ref).read_text())
-            )
+            pins = json.loads((self.root / self.pins_ref).read_text())
+            inputs = fiche_check.inputs_fingerprint(pins)
+            render_fiche_sha256 = fiche_check.render_fiche_fingerprint(self.load_fiche())
             result = wrapper.run(
                 args,
                 preflight_fn=preflight,
@@ -351,7 +345,7 @@ class FilmGuard:
                 output_validator=validate_output,
             )
             # Le film est en place : on note de quelles entrées il sort, pour repin.py.
-            write_receipt(self.output, inputs)
+            write_receipt(self.output, inputs, render_fiche_sha256)
         except (
             ValueError,
             OSError,

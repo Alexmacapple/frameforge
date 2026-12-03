@@ -25,3 +25,9 @@ Le visionnage et l'écoute ne sont pas observables par l'agent : l'approbation e
 - Tout nouveau rendu d'empreinte différente exige une nouvelle approbation. Une nouvelle synthèse de la narration aussi : elle peut produire un autre son.
 
 Statut au sens de PUBLICATION-POLICY.md : **REVIEWED**. Aucune publication autorisée.
+
+## Fiche de référence
+
+Rattachement technique à la fiche de référence du dépôt lors de la migration #41. La validation éditoriale historique figure ci-dessus.
+
+Empreinte SHA-256 de la fiche : `9d2c83581ec945085e55049068396792805559eee60cb15437a7f24d81bb0aa6`

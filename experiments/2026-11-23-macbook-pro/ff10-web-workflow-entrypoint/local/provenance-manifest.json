@@ -14,7 +14,7 @@
     "output_sha256": "9fbb7c316fb20ef94a0424f231881b5f0f24d86daf32418aadc1a92e94ae11ad",
     "inputs_sha256": null,
     "approval": {
-      "status": "REVIEWED",
+      "status": "REVOKED",
       "ref": "../HUMAN-EDITORIAL-APPROVAL-V5.md"
     },
     "open_checks": [

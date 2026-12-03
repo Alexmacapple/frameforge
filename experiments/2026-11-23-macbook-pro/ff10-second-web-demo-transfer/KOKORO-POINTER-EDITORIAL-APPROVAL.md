@@ -36,3 +36,9 @@ Sens initial de la remarque, avant cette précision : **non établi**. Deux lect
 - Tout nouveau rendu d'empreinte différente exige une nouvelle approbation.
 
 Statut au sens de PUBLICATION-POLICY.md : **REVIEWED**. Aucune publication autorisée. FF-08 et FF-10 restent ouverts.
+
+## Fiche de référence
+
+Rattachement technique à la fiche de référence du dépôt lors de la migration #41. La validation éditoriale historique figure ci-dessus.
+
+Empreinte SHA-256 de la fiche : `5ad3e8112c6a38450ff5caa9f9b2a57fb573b2fce5a6bc9e1bbd79da79985f3d`

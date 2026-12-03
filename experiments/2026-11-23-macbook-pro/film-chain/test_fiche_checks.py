@@ -183,6 +183,28 @@ class FicheCheckTests(unittest.TestCase):
             lambda d: d["film"].update(output_sha256="0" * 64),
         )
 
+    def test_changed_fiche_invalidates_approval(self):
+        root = FILMS["reservation"]
+        self.assertEqual(details(root)["approval"][0], "PASS")
+        for change in (
+            lambda d: d["source"].update(authorization="Autorisation modifiée"),
+            lambda d: d["scenes"][0]["narration"].update(text="Autre narration"),
+        ):
+            with self.subTest(change=change):
+                status, detail = details(root, change)["approval"]
+                self.assertEqual(status, "FAIL", detail)
+                self.assertIn("fiche approuvée", detail)
+
+    def test_an_edited_fiche_cannot_supply_its_own_approval(self):
+        root = FILMS["reservation"]
+
+        def change(data):
+            data["source"]["authorization"] = "Autorisation modifiée"
+            data["film"]["approval"]["fiche_sha256"] = m.fiche_fingerprint(data)
+
+        status = details(root, change)
+        self.assertEqual(status["schema"][0], "FAIL")
+
     def test_clip_duration_differs_from_its_slot(self):
         def change(d):
             d["scenes"][0]["narration"]["duration_s"] += 0.5
