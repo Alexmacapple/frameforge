@@ -1,0 +1,6 @@
+Les blocs riches : bannière, chiffres clés, cartes, contact
+Certains composants sont plus riches qu'un simple texte. La bannière de campagne, par exemple, porte une image et un message.
+Les chiffres clés : deux chiffres en tête, puis quatre sous-titres, chacun avec son texte.
+Les deux cartes d'information vont par paire. Chacune a son image, son titre, sa description et son chiffre.
+Le contact de service réunit le nom du service, son unité et ses coordonnées.
+Enfin, plusieurs blocs existent en deux couleurs de fond, comme cette mise en avant. Ce sont deux composants du catalogue : pour changer de couleur, on ajoute l'autre.

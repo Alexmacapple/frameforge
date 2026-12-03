@@ -1,0 +1,78 @@
+{
+  "observed": {
+    "selected_block": "6. Mise en avant · lavande",
+    "field_height_before": 88,
+    "text_value": "Les dossiers sont à déposer avant le 31 janvier.\n\nUne question ? Notre équipe vous répond.\n\nAccueil du lundi au vendredi.",
+    "text_has_blank_line": true,
+    "field_height_after": 136,
+    "field_grew": true,
+    "preview_has_both_paragraphs": true,
+    "tag_stays_text": true,
+    "search_results": [
+      "Lien vers la version en ligne",
+      "Article avec vignette et lien",
+      "Bouton primaire",
+      "Bouton secondaire",
+      "Bouton tertiaire",
+      "Liens d’action et de texte",
+      "Lien de désabonnement"
+    ],
+    "links_choice": "Liens d’action et de texte"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.057
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.156
+    },
+    {
+      "name": "block_clicked",
+      "script_s": 5.425
+    },
+    {
+      "name": "text_field_shown",
+      "script_s": 7.369
+    },
+    {
+      "name": "first_paragraph_typed",
+      "script_s": 12.458
+    },
+    {
+      "name": "second_paragraph_typed",
+      "script_s": 16.144
+    },
+    {
+      "name": "preview_clicked",
+      "script_s": 22.237
+    },
+    {
+      "name": "preview_shows_both",
+      "script_s": 22.259
+    },
+    {
+      "name": "tag_typed",
+      "script_s": 29.499
+    },
+    {
+      "name": "tag_shown_as_text",
+      "script_s": 31.26
+    },
+    {
+      "name": "catalogue_opened",
+      "script_s": 37.377
+    },
+    {
+      "name": "links_searched",
+      "script_s": 39.629
+    },
+    {
+      "name": "links_component_chosen",
+      "script_s": 40.929
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

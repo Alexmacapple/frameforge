@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Pour déplacer un bloc de plusieurs rangs, la poignée à sa gauche permet de le faire glisser à la souris. Un repère montre où il va tomber.",
+      "duration_s": 7.6,
+      "source_lufs": -16.96,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.04,
+      "sha256": "70ce21618961c98cd0299c9573714856328f64ff1ea2ee8734b06aadcb4d3b92"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Un geste malheureux ? Au-dessus de la liste, Annuler le déplacement du bloc le remet à sa place.",
+      "duration_s": 5.92,
+      "source_lufs": -16.69,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.24,
+      "sha256": "874b24b3ad5b1128bb30cc0f0b1c0f2c89570a2ce41f476f68c683927b9ef601"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Sans souris, on passe par les actions du bloc. Déplacer à la position propose toutes les places, avec le nom du bloc qui s'y trouve.",
+      "duration_s": 8.4,
+      "source_lufs": -18.19,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -5.47,
+      "sha256": "b10d81c65a31ae4d9d9789b56c1f139f3759c342db2b6805bfad74c47500cc57"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "On choisit la place, puis Déplacer à cette position. Le bloc y va en une seule fois.",
+      "duration_s": 6.4,
+      "source_lufs": -16.07,
+      "gain_db": -7.0,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.56,
+      "sha256": "650a501a12769c90dd669a046c51fe66d62696ea4d1efa2796ab92a90cd34519"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Du builder au nouvel Outlook : régler le collage une fois
+Pour le nouvel Outlook, on part du même exemple de l'atelier, « Information de service ». La newsletter s'ouvre, prête à être complétée.
+« Copier le courriel » vérifie d'abord la newsletter. Ici, elle signale les textes d'exemple restés en place ; pour la démonstration, on copie quand même.
+Dans le nouvel Outlook, réglez une fois le collage : bouton « Coller », « Définir le collage par défaut », puis, pour les autres applications, « Conserver la mise en forme source ». Enregistrez.
+Désormais, Ctrl+V dans un nouveau message colle le courriel tel que l'atelier l'a préparé.
+Sans ce réglage, le titre paraît plus petit. Passez alors par « Coller », « Conserver le formatage de la source », puis « Coller malgré tout ».

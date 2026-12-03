@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Dans l'atelier, un lien est une adresse complète et sécurisée, qui commence par https. Ici, on oublie le s.",
+      "duration_s": 8.56,
+      "source_lufs": -16.82,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.4,
+      "sha256": "d71f0d48ee8ba7f8b98f171dd5fba91bc6114be9d21c2154b94536a409a9d63d"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "En quittant le champ, l'atelier le signale : seul HTTPS est accepté. L'aperçu, lui, garde la dernière adresse valide.",
+      "duration_s": 8.64,
+      "source_lufs": -16.07,
+      "gain_db": -7.0,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -7.85,
+      "sha256": "8952a905efaa3f007fcd80dfcff770a655460dcec8f3c4304fc5d4628635c71a"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Tant que le lien est invalide, la copie est bloquée. L'atelier ramène au champ à corriger.",
+      "duration_s": 6.32,
+      "source_lufs": -16.03,
+      "gain_db": -7.0,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -8.97,
+      "sha256": "c59a55266f8c90c19317725383402bda93861e39e276c39c077211b8d8ab5f09"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "On corrige l'adresse, ou on choisit Annuler les champs invalides : la dernière valeur valide revient.",
+      "duration_s": 7.04,
+      "source_lufs": -18.14,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.57,
+      "sha256": "3aa64361ff8b0bc953a40b67fb14c7a583d01257b51af4b5de89871ea5cc97d3"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Une exception : dans les pieds de page, une adresse mailto est acceptée, par exemple pour se désabonner par courriel.",
+      "duration_s": 7.36,
+      "source_lufs": -17.65,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.36,
+      "sha256": "09df74d91d46883d6cc5b7bc8901e9ab331efb78db1ec392af42b0031ddf6949"
+    }
+  ]
+}

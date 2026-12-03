@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "En haut de l'éditeur, la liste « Newsletter ouverte » réunit toutes vos newsletters.",
+      "duration_s": 5.84,
+      "source_lufs": -15.86,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -10.52,
+      "sha256": "742d9cb4664895dea1581ed869579e83cb62610e7d9fb8df249425b75e75fcf7"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "On en choisit une autre, puis « Ouvrir cette newsletter » : on change de newsletter sans repasser par l'accueil.",
+      "duration_s": 6.48,
+      "source_lufs": -17.92,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.47,
+      "sha256": "134003f28b1e190be901836761b166cd49ced29c861e88176c2a0806ad368fee"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Pour en garder un fichier, on descend tout en bas de la page, dans « Sauvegarde et import ».",
+      "duration_s": 5.12,
+      "source_lufs": -16.95,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.41,
+      "sha256": "eca143d9f2ff8d856485f72d7eb3a63c947cff1ee93ef3bdee086c7e117e7076"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "« Exporter la newsletter ouverte » enregistre celle-ci, et elle seule, avec ses images.",
+      "duration_s": 5.28,
+      "source_lufs": -18.61,
+      "gain_db": -4.4,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -5.96,
+      "sha256": "11115ab31833b8e6844e22ab89fbb3f1f33cab01c15be5c084c6394e878f0af9"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Et depuis l'accueil, le bouton « Reprendre » ramène d'un clic à la newsletter sur laquelle on travaillait.",
+      "duration_s": 6.24,
+      "source_lufs": -16.93,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -6.52,
+      "sha256": "e08b9dc4677aad28b77eaf368b52520f5755f15705f639a7970be4d89d50d3d6"
+    }
+  ]
+}

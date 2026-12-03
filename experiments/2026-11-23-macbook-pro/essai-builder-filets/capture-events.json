@@ -1,0 +1,122 @@
+{
+  "observed": {
+    "blocks_at_start": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Article sans image",
+      "5. Article sans image",
+      "6. Mise en avant · lavande",
+      "7. Pied de page Marianne",
+      "8. Lien de désabonnement"
+    ],
+    "undo_after_first": "Annuler le retrait du bloc « Mise en avant · lavande »",
+    "undo_names_first": true,
+    "undo_after_second": "Annuler le retrait du bloc « Article sans image »",
+    "undo_names_only_second": true,
+    "blocks_after_two_removals": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Article sans image",
+      "5. Pied de page Marianne",
+      "6. Lien de désabonnement"
+    ],
+    "blocks_after_reload": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Article sans image",
+      "5. Pied de page Marianne",
+      "6. Lien de désabonnement"
+    ],
+    "undo_gone_after_reload": true,
+    "recover_notice": "État précédent relu. Contrôlez les newsletters avant de poursuivre.",
+    "blocks_after_recover_list": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Article sans image",
+      "5. Article sans image",
+      "6. Pied de page Marianne",
+      "7. Lien de désabonnement"
+    ],
+    "blocks_after_recover": 7,
+    "first_removed_still_gone": true,
+    "reset_warning": "Tout effacer dans ce navigateur ? Tout le contenu de ce navigateur sera supprimé : 1 newsletter, 0 modèle, 0 identité. Il ne pourra pas être récupéré dans l’atelier. Exportez-le d’abord pour en garder un fichier. Exporter d’abord vos newsletters Annuler Tout effacer",
+    "reset_warns": true,
+    "library_after_cancel": "1 newsletter · 0 modèles · 0 identités"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.095
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.232
+    },
+    {
+      "name": "first_block_clicked",
+      "script_s": 2.839
+    },
+    {
+      "name": "remove_clicked",
+      "script_s": 5.583
+    },
+    {
+      "name": "undo_offered",
+      "script_s": 7.96
+    },
+    {
+      "name": "second_block_clicked",
+      "script_s": 13.491
+    },
+    {
+      "name": "second_removed",
+      "script_s": 15.976
+    },
+    {
+      "name": "undo_renamed",
+      "script_s": 18.192
+    },
+    {
+      "name": "reloaded",
+      "script_s": 25.393
+    },
+    {
+      "name": "resume_clicked",
+      "script_s": 27.809
+    },
+    {
+      "name": "undo_gone",
+      "script_s": 28.74
+    },
+    {
+      "name": "recover_clicked",
+      "script_s": 35.305
+    },
+    {
+      "name": "one_step_back_shown",
+      "script_s": 41.657
+    },
+    {
+      "name": "home_clicked",
+      "script_s": 48.346
+    },
+    {
+      "name": "reset_clicked",
+      "script_s": 51.41
+    },
+    {
+      "name": "warning_shown",
+      "script_s": 56.217
+    },
+    {
+      "name": "cancelled",
+      "script_s": 60.426
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

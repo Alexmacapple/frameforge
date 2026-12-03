@@ -1,0 +1,67 @@
+{
+  "observed": {
+    "newsletter_name": "Information de service",
+    "preview_title": "Fermeture exceptionnelle de l’accueil le vendredi 14 novembre",
+    "example_opened": true,
+    "check_title": "Vérifier avant de copier",
+    "copy_notice": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images.",
+    "clipboard_html_bytes": 45003,
+    "copied": true,
+    "outlook_image_loaded": true,
+    "compare_images_loaded": true,
+    "clipboard_tip_shown": true,
+    "advice_shown": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.055
+    },
+    {
+      "name": "home_ready",
+      "script_s": 0.106
+    },
+    {
+      "name": "example_clicked",
+      "script_s": 4.692
+    },
+    {
+      "name": "editor_open",
+      "script_s": 5.99
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 16.376
+    },
+    {
+      "name": "check_shown",
+      "script_s": 16.38
+    },
+    {
+      "name": "anyway_clicked",
+      "script_s": 21.389
+    },
+    {
+      "name": "copied",
+      "script_s": 21.659
+    },
+    {
+      "name": "outlook_shown",
+      "script_s": 27.814
+    },
+    {
+      "name": "compare_shown",
+      "script_s": 41.657
+    },
+    {
+      "name": "clipboard_tip_shown",
+      "script_s": 57.938
+    },
+    {
+      "name": "advice_shown",
+      "script_s": 70.694
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

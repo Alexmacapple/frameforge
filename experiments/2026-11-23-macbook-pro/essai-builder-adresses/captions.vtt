@@ -1,0 +1,39 @@
+WEBVTT
+
+00:00:01.800 --> 00:00:06.982
+Dans l'atelier, un lien est une adresse
+complète et sécurisée,
+
+00:00:06.982 --> 00:00:10.660
+qui commence par https. Ici, on oublie le
+s.
+
+00:00:12.560 --> 00:00:17.801
+En quittant le champ, l'atelier le signale
+: seul HTTPS est accepté.
+
+00:00:17.801 --> 00:00:21.500
+L'aperçu, lui, garde la dernière adresse
+valide.
+
+00:00:23.400 --> 00:00:27.268
+Tant que le lien est invalide, la copie
+est bloquée.
+
+00:00:27.268 --> 00:00:30.020
+L'atelier ramène au champ à corriger.
+
+00:00:31.920 --> 00:00:36.764
+On corrige l'adresse, ou on choisit
+Annuler les champs invalides :
+
+00:00:36.764 --> 00:00:39.260
+la dernière valeur valide revient.
+
+00:00:41.160 --> 00:00:45.914
+Une exception : dans les pieds de page,
+une adresse mailto est acceptée,
+
+00:00:45.914 --> 00:00:48.820
+par exemple pour se désabonner par
+courriel.

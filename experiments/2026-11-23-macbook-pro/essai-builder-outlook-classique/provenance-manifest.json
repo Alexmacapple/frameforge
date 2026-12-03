@@ -1,0 +1,191 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-outlook-classique",
+    "duration_s": 79,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-outlook-classique.mp4",
+    "output_sha256": "a7c31e241ddce60e4c6047ea795c5fb005fbb3853f7d0e30137b6e16756e5e45",
+    "inputs_sha256": "66f4c4b062ef6bb186bcd2ef9c8d58762abbe778d853680c6d9e621b8b9cc3da",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "« Aucun réglage n'est nécessaire » repose sur l'observation de la qualification du builder du 28 novembre 2026 (Outlook 16.0.20625, Ctrl+V sans réglage ni avertissement), pas sur une vérification de ce film ; l'option de collage de l'Outlook classique n'est pas montrée",
+      "Le repli en Arial sans la police Marianne vient de la même qualification ; il n'est pas montré à l'image",
+      "Outlook n'est pas filmé : les scènes 3 et 4 montrent des captures d'écran fixes faites le 28 novembre 2026 dans une machine virtuelle Windows 11 (Outlook 16.0.20625.20142, non activé), présentées comme telles par un bandeau",
+      "Les captures d'Outlook viennent du même exemple avec des dates modifiées : le titre filmé dans l'atelier dit 14 novembre, la capture 11 décembre",
+      "Le geste de collage (nouveau message, clic dans le corps, Ctrl+V) est dit, pas montré",
+      "Le rendu à la réception d'un message envoyé n'est pas montré",
+      "Dans l'atelier, la copie est confirmée par « Copier quand même » malgré dix textes d'exemple signalés",
+      "« Copier quand même », au bas de la fenêtre « Vérifier avant de copier », est cliqué hors de la zone montrée : on voit la liste des points, pas le clic",
+      "Agrandissement 1,25 : lisibilité non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Du builder à l'Outlook classique : créer, copier, coller",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "4fe7429b57977453fee8fbeed2f65460436517013b311b75f178b3a6f42808d7",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 79533cd, avec le correctif 259). Captures d'écran d'Outlook tirées du même dépôt (commit 29481ca, docs/outlook-classique), recadrées : contenus d'exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-30"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "exemple",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "example_clicked",
+        "editor_open"
+      ],
+      "result": {
+        "event": "editor_open",
+        "observed_key": "example_opened",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour préparer un courriel pour l'Outlook classique, partons d'un exemple de l'atelier : « Information de service ». La newsletter s'ouvre, prête à être complétée.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 10.08
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 12.18
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "copie",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_clicked",
+        "check_shown",
+        "anyway_clicked",
+        "copied"
+      ],
+      "result": {
+        "event": "copied",
+        "observed_key": "copied",
+        "expected": true
+      },
+      "narration": {
+        "text": "« Copier le courriel » vérifie d'abord la newsletter. Ici, elle signale les textes d'exemple restés en place ; pour la démonstration, on copie quand même.",
+        "audio_ref": "voice2.wav",
+        "start_s": 14.88,
+        "duration_s": 9.68
+      },
+      "caption": {
+        "start_s": 14.88,
+        "end_s": 24.86
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "coller",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "outlook_shown"
+      ],
+      "result": {
+        "event": "outlook_shown",
+        "observed_key": "outlook_image_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans l'Outlook classique, ouvrez un nouveau message, cliquez dans le corps, et collez avec Ctrl+V. Aucun réglage n'est nécessaire, contrairement au nouvel Outlook.",
+        "audio_ref": "voice3.wav",
+        "start_s": 27.56,
+        "duration_s": 10.88
+      },
+      "caption": {
+        "start_s": 27.56,
+        "end_s": 38.74
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "cadre",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "compare_shown"
+      ],
+      "result": {
+        "event": "compare_shown",
+        "observed_key": "compare_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le courriel garde sa mise en page : le même cadre continu, centré, que dans l'aperçu. Si la police Marianne n'est pas installée sur le poste, le texte s'affiche en Arial : c'est normal.",
+        "audio_ref": "voice4.wav",
+        "start_s": 41.44,
+        "duration_s": 13.28
+      },
+      "caption": {
+        "start_s": 41.44,
+        "end_s": 55.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "presse-papiers",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "clipboard_tip_shown"
+      ],
+      "result": {
+        "event": "clipboard_tip_shown",
+        "observed_key": "clipboard_tip_shown",
+        "expected": true
+      },
+      "narration": {
+        "text": "Entre la copie et le collage, ne copiez rien d'autre : saisissez le destinataire et l'objet au clavier, ou remplissez-les avant de copier le courriel.",
+        "audio_ref": "voice5.wav",
+        "start_s": 57.72,
+        "duration_s": 9.76
+      },
+      "caption": {
+        "start_s": 57.72,
+        "end_s": 67.78
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "test",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "advice_shown"
+      ],
+      "result": {
+        "event": "advice_shown",
+        "observed_key": "advice_shown",
+        "expected": true
+      },
+      "narration": {
+        "text": "Avant toute diffusion, envoyez-vous un message de test : c'est le courriel reçu qui fait foi.",
+        "audio_ref": "voice6.wav",
+        "start_s": 70.48,
+        "duration_s": 5.84
+      },
+      "caption": {
+        "start_s": 70.48,
+        "end_s": 76.62
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+En-têtes et pieds de page : deux logos à changer
+Un en-tête porte deux logos : l'un pour les messageries en thème clair, l'autre pour le thème sombre.
+On remplace le premier par le logo de son service.
+Dans l'aperçu, le nouveau logo est en place. Mais en thème sombre, c'est encore l'ancien qui s'affiche.
+On remplace donc aussi le second. Les deux emplacements vont ensemble.
+Le pied de page a lui aussi ses deux logos, à changer de la même façon, sous la mention d'abonnement et le lien vers la politique de données personnelles.

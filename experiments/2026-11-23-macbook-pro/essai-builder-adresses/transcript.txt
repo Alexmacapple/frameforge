@@ -1,0 +1,6 @@
+Les liens : la règle, l'erreur, la sortie
+Dans l'atelier, un lien est une adresse complète et sécurisée, qui commence par https. Ici, on oublie le s.
+En quittant le champ, l'atelier le signale : seul HTTPS est accepté. L'aperçu, lui, garde la dernière adresse valide.
+Tant que le lien est invalide, la copie est bloquée. L'atelier ramène au champ à corriger.
+On corrige l'adresse, ou on choisit Annuler les champs invalides : la dernière valeur valide revient.
+Une exception : dans les pieds de page, une adresse mailto est acceptée, par exemple pour se désabonner par courriel.

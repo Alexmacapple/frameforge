@@ -1,0 +1,163 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-garanties",
+    "duration_s": 50,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-garanties.mp4",
+    "output_sha256": "61c1cdafb88336f07ccf3a1b7d87e7eda6860632df013caa82f11ca4b9e473c3",
+    "inputs_sha256": "6a44a4f51b926c72ca48fab7abee591eb18ed484b84f9af05a7a626129d00dc1",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Deux préparatifs sont faits par le script avant la première phrase : import de la lettre et nom du service dans l'en-tête",
+      "Le film dit que chaque messagerie affiche le courriel à sa façon ; il ne montre aucune messagerie ni aucun message reçu",
+      "L'envoi de test est recommandé par la voix et par l'annonce de l'atelier ; il n'est pas filmé",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Avant d'envoyer : ce que l'atelier ne garantit pas",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "apercu",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_shown"
+      ],
+      "result": {
+        "event": "preview_shown",
+        "observed_key": "preview_is_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "L'aperçu montre le courriel tel que l'atelier le prépare. Ce n'est pas encore le message reçu : chaque messagerie l'affiche à sa façon.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 8.16
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 10.26
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "liens",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_link_clicked",
+        "nothing_opened"
+      ],
+      "result": {
+        "event": "nothing_opened",
+        "observed_key": "preview_links_inactive",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans l'aperçu, les liens ne s'ouvrent pas, et c'est voulu. Un clic sans effet ne veut pas dire que le lien est cassé.",
+        "audio_ref": "voice2.wav",
+        "start_s": 12.16,
+        "duration_s": 7.6
+      },
+      "caption": {
+        "start_s": 12.16,
+        "end_s": 20.06
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "adresse",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "article_clicked",
+        "address_shown"
+      ],
+      "result": {
+        "event": "address_shown",
+        "observed_key": "article_address",
+        "expected": "https://www.service-public.fr/"
+      },
+      "narration": {
+        "text": "Pour contrôler une adresse, on la retrouve dans les champs du bloc.",
+        "audio_ref": "voice3.wav",
+        "start_s": 21.96,
+        "duration_s": 3.52
+      },
+      "caption": {
+        "start_s": 21.96,
+        "end_s": 25.78
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "objet",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "name_shown",
+        "subject_shown"
+      ],
+      "result": {
+        "event": "subject_shown",
+        "observed_key": "subject_value",
+        "expected": "La lettre du service · décembre 2026"
+      },
+      "narration": {
+        "text": "Le nom sert à retrouver la newsletter. L'objet, lui, est un aide-mémoire : l'atelier ne le transmet pas, il faut le recopier dans la messagerie.",
+        "audio_ref": "voice4.wav",
+        "start_s": 27.68,
+        "duration_s": 9.6
+      },
+      "caption": {
+        "start_s": 27.68,
+        "end_s": 37.58
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "test",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_clicked",
+        "test_advised"
+      ],
+      "result": {
+        "event": "test_advised",
+        "observed_key": "notice_advises_test",
+        "expected": true
+      },
+      "narration": {
+        "text": "La seule preuve, c'est l'envoi de test. On s'envoie le courriel à soi-même, et on vérifie les liens et les images dans le message reçu.",
+        "audio_ref": "voice5.wav",
+        "start_s": 39.48,
+        "duration_s": 8.24
+      },
+      "caption": {
+        "start_s": 39.48,
+        "end_s": 48.02
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

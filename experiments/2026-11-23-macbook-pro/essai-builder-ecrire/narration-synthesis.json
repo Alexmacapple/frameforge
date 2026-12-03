@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Chaque bloc a ses champs de texte. On en ouvre un, ici la mise en avant, et on écrit directement dedans.",
+      "duration_s": 6.24,
+      "source_lufs": -17.75,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.27,
+      "sha256": "411453342281d0f64e15ee026cb6be9b7dc15deb14c5916e89dc8182ad3db143"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "La touche Entrée fait un vrai retour à la ligne. Deux fois Entrée, et un second paragraphe commence. Le champ s'agrandit tout seul.",
+      "duration_s": 8.64,
+      "source_lufs": -16.96,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.22,
+      "sha256": "12d3a2e299d5ab95e0479afb3e866753ad0c22dd2b9fda09dab8d11b2c880993"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Dans l'aperçu, les deux paragraphes sont bien séparés.",
+      "duration_s": 3.92,
+      "source_lufs": -16.73,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -8.12,
+      "sha256": "4c3f87140b53c6aa1f9b634e703b5f3b47d4e35fdf649224c5519d116dc3bdc2"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "En revanche, pas de gras ni d'italique. Ce qui ressemble à une balise reste du texte, tel quel.",
+      "duration_s": 6.48,
+      "source_lufs": -18.56,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -5.55,
+      "sha256": "ce0f2d081999c5b027d801b3b2d00c3c7651338cefb4310eb0d56414d6797090"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Et pour un lien au milieu d'une phrase, un composant existe dans le catalogue : Liens d'action et de texte.",
+      "duration_s": 7.04,
+      "source_lufs": -14.66,
+      "gain_db": -8.4,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -9.85,
+      "sha256": "5ea9200cb80bc6aa4fafc7b4a9cce4def12519d80daa1ede4fad9d9ce819a0fe"
+    }
+  ]
+}

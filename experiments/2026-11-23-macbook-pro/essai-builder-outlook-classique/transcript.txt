@@ -1,0 +1,7 @@
+Du builder à l'Outlook classique : créer, copier, coller
+Pour préparer un courriel pour l'Outlook classique, partons d'un exemple de l'atelier : « Information de service ». La newsletter s'ouvre, prête à être complétée.
+« Copier le courriel » vérifie d'abord la newsletter. Ici, elle signale les textes d'exemple restés en place ; pour la démonstration, on copie quand même.
+Dans l'Outlook classique, ouvrez un nouveau message, cliquez dans le corps, et collez avec Ctrl+V. Aucun réglage n'est nécessaire, contrairement au nouvel Outlook.
+Le courriel garde sa mise en page : le même cadre continu, centré, que dans l'aperçu. Si la police Marianne n'est pas installée sur le poste, le texte s'affiche en Arial : c'est normal.
+Entre la copie et le collage, ne copiez rien d'autre : saisissez le destinataire et l'objet au clavier, ou remplissez-les avant de copier le courriel.
+Avant toute diffusion, envoyez-vous un message de test : c'est le courriel reçu qui fait foi.

@@ -1,0 +1,5 @@
+Déplacer un bloc de plusieurs rangs
+Pour déplacer un bloc de plusieurs rangs, la poignée à sa gauche permet de le faire glisser à la souris. Un repère montre où il va tomber.
+Un geste malheureux ? Au-dessus de la liste, Annuler le déplacement du bloc le remet à sa place.
+Sans souris, on passe par les actions du bloc. Déplacer à la position propose toutes les places, avec le nom du bloc qui s'y trouve.
+On choisit la place, puis Déplacer à cette position. Le bloc y va en une seule fois.

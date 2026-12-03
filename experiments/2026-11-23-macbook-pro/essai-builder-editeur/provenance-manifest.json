@@ -1,0 +1,167 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-editeur",
+    "duration_s": 47,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-editeur.mp4",
+    "output_sha256": "c8c10af2593ef3727a4d675badd136d510dcc7e5e1e38e5151c9cdac345755d7",
+    "inputs_sha256": "768558b520b2ff6b7c8b297a7257332d76f6eb529ba7b8c2ec6ef8cce9c05086",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Préparatifs faits par le script avant la première phrase : import de la lettre, retour à l'accueil, création d'une seconde newsletter depuis un exemple",
+      "Le choix dans la liste « Newsletter ouverte » n'est pas filmé : liste déroulante native que le navigateur de capture n'affiche pas, le script y pose la valeur",
+      "Le fichier exporté n'est pas montré : le navigateur de capture n'affiche pas ses téléchargements ; son nom est consigné au journal",
+      "« Exporter la newsletter ouverte » et « Retour à Mes newsletters » sont cliqués entre deux phrases",
+      "Le rappel affiché après sept jours de modifications sans export n'est pas filmé",
+      "Agrandissement 1,25, la section « Sauvegarde et import » étant en fin de page : lisibilité non mesurée",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Depuis l'éditeur : changer de newsletter, l'exporter, la reprendre",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). Deux newsletters : celle de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) et une copie de l'exemple « Lettre d'information » fourni par l'atelier. Contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "liste",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "list_shown"
+      ],
+      "result": {
+        "event": "list_shown",
+        "observed_key": "newsletters_listed",
+        "expected": 2
+      },
+      "narration": {
+        "text": "En haut de l'éditeur, la liste « Newsletter ouverte » réunit toutes vos newsletters.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 5.84
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 7.94
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ouvrir",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "other_chosen",
+        "open_clicked",
+        "other_opened"
+      ],
+      "result": {
+        "event": "other_opened",
+        "observed_key": "opened_name",
+        "expected": "Lettre du service · décembre"
+      },
+      "narration": {
+        "text": "On en choisit une autre, puis « Ouvrir cette newsletter » : on change de newsletter sans repasser par l'accueil.",
+        "audio_ref": "voice2.wav",
+        "start_s": 11.04,
+        "duration_s": 6.48
+      },
+      "caption": {
+        "start_s": 11.04,
+        "end_s": 17.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "section",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "bottom_reached",
+        "section_opened"
+      ],
+      "result": {
+        "event": "section_opened",
+        "observed_key": "export_button_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour en garder un fichier, on descend tout en bas de la page, dans « Sauvegarde et import ».",
+        "audio_ref": "voice3.wav",
+        "start_s": 20.92,
+        "duration_s": 5.12
+      },
+      "caption": {
+        "start_s": 20.92,
+        "end_s": 26.34
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "exporter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "export_clicked",
+        "export_announced"
+      ],
+      "result": {
+        "event": "export_announced",
+        "observed_key": "one_newsletter_exported",
+        "expected": true
+      },
+      "narration": {
+        "text": "« Exporter la newsletter ouverte » enregistre celle-ci, et elle seule, avec ses images.",
+        "audio_ref": "voice4.wav",
+        "start_s": 29.44,
+        "duration_s": 5.28
+      },
+      "caption": {
+        "start_s": 29.44,
+        "end_s": 35.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "reprendre",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "home_clicked",
+        "resume_clicked",
+        "resumed"
+      ],
+      "result": {
+        "event": "resumed",
+        "observed_key": "resumed_name",
+        "expected": "Lettre du service · décembre"
+      },
+      "narration": {
+        "text": "Et depuis l'accueil, le bouton « Reprendre » ramène d'un clic à la newsletter sur laquelle on travaillait.",
+        "audio_ref": "voice5.wav",
+        "start_s": 38.12,
+        "duration_s": 6.24
+      },
+      "caption": {
+        "start_s": 38.12,
+        "end_s": 44.66
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

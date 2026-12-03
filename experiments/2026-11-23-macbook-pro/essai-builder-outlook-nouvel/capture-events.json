@@ -1,0 +1,66 @@
+{
+  "observed": {
+    "newsletter_name": "Information de service",
+    "preview_title": "Fermeture exceptionnelle de l’accueil le vendredi 14 novembre",
+    "example_opened": true,
+    "check_title": "Vérifier avant de copier",
+    "copy_notice": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images.",
+    "clipboard_html_bytes": 45003,
+    "copied": true,
+    "setting_image_loaded": true,
+    "pasted_image_loaded": true,
+    "fallback_shown": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.054
+    },
+    {
+      "name": "home_ready",
+      "script_s": 0.104
+    },
+    {
+      "name": "example_clicked",
+      "script_s": 4.675
+    },
+    {
+      "name": "editor_open",
+      "script_s": 5.988
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 14.738
+    },
+    {
+      "name": "check_shown",
+      "script_s": 14.739
+    },
+    {
+      "name": "anyway_clicked",
+      "script_s": 19.7
+    },
+    {
+      "name": "copied",
+      "script_s": 19.973
+    },
+    {
+      "name": "setting_shown",
+      "script_s": 26.193
+    },
+    {
+      "name": "setting_line_shown",
+      "script_s": 32.737
+    },
+    {
+      "name": "pasted_shown",
+      "script_s": 40.857
+    },
+    {
+      "name": "fallback_shown",
+      "script_s": 50.339
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

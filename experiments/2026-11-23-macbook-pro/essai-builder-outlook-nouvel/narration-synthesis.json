@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Pour le nouvel Outlook, on part du même exemple de l'atelier, « Information de service ». La newsletter s'ouvre, prête à être complétée.",
+      "duration_s": 8.48,
+      "source_lufs": -16.69,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.96,
+      "sha256": "9671cbbba222d273f94dccf4d081c3698e4288469e26cf75976f4771ff01c34d"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "« Copier le courriel » vérifie d'abord la newsletter. Ici, elle signale les textes d'exemple restés en place ; pour la démonstration, on copie quand même.",
+      "duration_s": 9.68,
+      "source_lufs": -18.22,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -5.07,
+      "sha256": "da5a19d7a64d23f7305c027418a6ad17cccb8c1e19385a1ff05104e2a42e009a"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Dans le nouvel Outlook, réglez une fois le collage : bouton « Coller », « Définir le collage par défaut », puis, pour les autres applications, « Conserver la mise en forme source ». Enregistrez.",
+      "duration_s": 11.68,
+      "source_lufs": -17.18,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.57,
+      "sha256": "1ffdc0e143fdc45dbb5e877c91e1f07acd768024412d11616e9a2885536d8d01"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Désormais, Ctrl+V dans un nouveau message colle le courriel tel que l'atelier l'a préparé.",
+      "duration_s": 6.48,
+      "source_lufs": -18.33,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -5.58,
+      "sha256": "955cbed443e1f13052868dcce9466097b5e016dc4915668adc6ad051aab9864d"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Sans ce réglage, le titre paraît plus petit. Passez alors par « Coller », « Conserver le formatage de la source », puis « Coller malgré tout ».",
+      "duration_s": 8.64,
+      "source_lufs": -18.31,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.09,
+      "sha256": "7b97cf29a8d7c74f3d7fc1ae2081ae4db0f826712ff4a8549af9e0c0370e1ceb"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+Depuis l'éditeur : changer de newsletter, l'exporter, la reprendre
+En haut de l'éditeur, la liste « Newsletter ouverte » réunit toutes vos newsletters.
+On en choisit une autre, puis « Ouvrir cette newsletter » : on change de newsletter sans repasser par l'accueil.
+Pour en garder un fichier, on descend tout en bas de la page, dans « Sauvegarde et import ».
+« Exporter la newsletter ouverte » enregistre celle-ci, et elle seule, avec ses images.
+Et depuis l'accueil, le bouton « Reprendre » ramène d'un clic à la newsletter sur laquelle on travaillait.

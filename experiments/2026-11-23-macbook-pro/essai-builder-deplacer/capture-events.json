@@ -1,0 +1,81 @@
+{
+  "observed": {
+    "sixth_at_start": "6. Mise en avant · lavande",
+    "drop_marker": [
+      [
+        3,
+        [
+          "drop-before"
+        ]
+      ]
+    ],
+    "drag_notice": "Bloc « Mise en avant · lavande » déplacé en position 3 sur 8.",
+    "third_after_drag": "3. Mise en avant · lavande",
+    "sixth_after_undo": "6. Mise en avant · lavande",
+    "positions_offered": 8,
+    "positions": [
+      "1 - En-tête Marianne",
+      "2 - Titre principal",
+      "3 - Section et accroche · lavande",
+      "4 - Article sans image",
+      "5 - Article sans image",
+      "6 - Mise en avant · lavande",
+      "7 - Pied de page Marianne",
+      "8 - Lien de désabonnement"
+    ],
+    "position_chosen": "3 - Section et accroche · lavande",
+    "third_after_move": "3. Mise en avant · lavande"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.06
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.16
+    },
+    {
+      "name": "drag_started",
+      "script_s": 5.23
+    },
+    {
+      "name": "drop_marker_seen",
+      "script_s": 7.101
+    },
+    {
+      "name": "dropped",
+      "script_s": 7.718
+    },
+    {
+      "name": "undo_clicked",
+      "script_s": 15.184
+    },
+    {
+      "name": "move_undone",
+      "script_s": 15.188
+    },
+    {
+      "name": "block_clicked",
+      "script_s": 22.181
+    },
+    {
+      "name": "positions_shown",
+      "script_s": 25.255
+    },
+    {
+      "name": "position_chosen",
+      "script_s": 31.228
+    },
+    {
+      "name": "move_clicked",
+      "script_s": 33.14
+    },
+    {
+      "name": "moved_shown",
+      "script_s": 35.68
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

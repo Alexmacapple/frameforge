@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "L'aperçu montre le courriel tel que l'atelier le prépare. Ce n'est pas encore le message reçu : chaque messagerie l'affiche à sa façon.",
+      "duration_s": 8.16,
+      "source_lufs": -17.07,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -6.01,
+      "sha256": "0f34da3f83f6152d9c489a10fe91da55b799e07ca7f283469380930aeeff9fe0"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans l'aperçu, les liens ne s'ouvrent pas, et c'est voulu. Un clic sans effet ne veut pas dire que le lien est cassé.",
+      "duration_s": 7.6,
+      "source_lufs": -17.01,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.31,
+      "sha256": "f0244cc28ccc09117b6bad34f688ff130bec7277549f0aa1bea3b2161f2ab362"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Pour contrôler une adresse, on la retrouve dans les champs du bloc.",
+      "duration_s": 3.52,
+      "source_lufs": -14.62,
+      "gain_db": -8.4,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -9.72,
+      "sha256": "af7f6c54971aa3615eccd30753b6f46dbd6172566bf32848e16c3b33a3376e8d"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le nom sert à retrouver la newsletter. L'objet, lui, est un aide-mémoire : l'atelier ne le transmet pas, il faut le recopier dans la messagerie.",
+      "duration_s": 9.6,
+      "source_lufs": -16.62,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.71,
+      "sha256": "4403cb88a583373c96d0601f4957a546bff37e77d9926eeb5232bb6dbc04b27e"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "La seule preuve, c'est l'envoi de test. On s'envoie le courriel à soi-même, et on vérifie les liens et les images dans le message reçu.",
+      "duration_s": 8.24,
+      "source_lufs": -16.9,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -6.69,
+      "sha256": "5b8bd810228b659a930ec4f729e20b41b98bada93a2430339c35bc587b8b1bfa"
+    }
+  ]
+}

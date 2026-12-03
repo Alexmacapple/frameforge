@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Captures d'écran d'Outlook</title>
+<style>
+  /* Page filmée à l'agrandissement 1,25 : zone montrée x 192 à 1728, y 0 à 864 ; sous-titres au-delà de y 700. */
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #f6f6f6; font-family: Marianne, Arial, sans-serif; color: #161616; overflow: hidden; }
+  .scene { display: none; position: absolute; left: 192px; top: 0; width: 1536px; height: 700px; }
+  .scene.active { display: block; }
+  .bandeau { position: absolute; left: 0; top: 14px; width: 1536px; box-sizing: border-box; padding: 10px 18px; background: #000091; color: #fff; font-size: 22px; line-height: 1.3; border-radius: 4px; }
+  .bandeau small { display: block; font-size: 16px; opacity: .85; }
+  .cadre { position: absolute; top: 96px; height: 590px; display: flex; gap: 24px; justify-content: center; align-items: flex-start; left: 0; width: 1536px; }
+  .cadre figure { margin: 0; position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .cadre img { display: block; max-height: 590px; max-width: 1536px; }
+  .cadre figcaption { position: absolute; left: 0; bottom: -30px; font-size: 18px; color: #3a3a3a; white-space: nowrap; }
+  .duo img { width: 700px; height: auto; }
+  .repere { position: absolute; }
+  .etapes { position: absolute; top: 120px; left: 120px; width: 1296px; font-size: 34px; line-height: 1.5; }
+  .etapes ol { margin: 24px 0 0; padding-left: 48px; }
+  .etapes li { margin-bottom: 14px; }
+  .etapes q { font-weight: 700; quotes: "« " " »"; }
+</style>
+</head>
+<body>
+<!-- Les scènes sont choisies par l'ancre de l'adresse (#classique, #reglage…). -->
+<section class="scene" id="classique">
+  <div class="bandeau">Capture d'écran : courriel collé par Ctrl+V dans l'Outlook classique pour Windows, sans réglage<small>Outlook 16.0.20625.20142, Windows 11, le 28 novembre 2026, avec le même exemple de l'atelier (dates modifiées)</small></div>
+  <div class="cadre"><figure><img src="outlook-classique-colle.png" alt="Courriel collé dans un nouveau message de l'Outlook classique"><div class="repere" id="spot-classique" style="left:46%;top:24%;width:10px;height:10px"></div></figure></div>
+</section>
+<section class="scene" id="comparaison">
+  <div class="bandeau">Même cadre, même centrage<small>À gauche, l'aperçu de l'atelier ; à droite, le courriel collé dans l'Outlook classique (captures du 28 novembre 2026)</small></div>
+  <div class="cadre duo">
+    <figure><img src="atelier-apercu.png" alt="Aperçu du courriel dans l'atelier"><figcaption>Aperçu de l'atelier</figcaption><div class="repere" id="spot-atelier" style="left:50%;top:60%;width:10px;height:10px"></div></figure>
+    <figure><img src="outlook-classique-haut.png" alt="Courriel collé dans l’Outlook classique, haut du message"><figcaption>Outlook classique</figcaption><div class="repere" id="spot-outlook" style="left:50%;top:60%;width:10px;height:10px"></div></figure>
+  </div>
+</section>
+<section class="scene" id="reglage">
+  <div class="bandeau">Capture d'écran : réglage du collage dans le nouvel Outlook pour Windows<small>Paramètres, Courrier, Composer ; Windows 11, le 28 novembre 2026</small></div>
+  <div class="cadre"><figure><img src="nouvel-outlook-reglage.png" alt="Réglage « Coller à partir d'autres applications » sur « Conserver la mise en forme source »"><div class="repere" id="spot-ligne" style="left:79%;top:28.5%;width:10px;height:10px"></div><div class="repere" id="spot-enregistrer" style="left:84%;top:96%;width:10px;height:10px"></div></figure></div>
+</section>
+<section class="scene" id="nouvel">
+  <div class="bandeau">Capture d'écran : courriel collé par Ctrl+V dans le nouvel Outlook, après le réglage<small>Windows 11, le 28 novembre 2026, avec le même exemple de l'atelier (dates modifiées)</small></div>
+  <div class="cadre"><figure><img src="nouvel-outlook-colle.png" alt="Courriel collé dans le nouvel Outlook après le réglage"><div class="repere" id="spot-nouvel" style="left:30%;top:25%;width:10px;height:10px"></div></figure></div>
+</section>
+<section class="scene" id="sans-reglage">
+  <div class="bandeau">Sans le réglage, dans le nouvel Outlook<small>Recours décrit dans le README de l'atelier ; ces menus ne sont pas filmés</small></div>
+  <div class="etapes">Ctrl+V remplace la taille et la police des textes : le titre paraît plus petit. Pour un collage ponctuel :
+    <ol><li>bouton <q>Coller</q> ;</li><li><q>Conserver le formatage de la source</q> ;</li><li><q>Coller malgré tout</q>.</li></ol>
+    <div class="repere" id="spot-etapes" style="left:300px;top:200px;width:10px;height:10px"></div>
+  </div>
+</section>
+<section class="scene" id="presse-papiers">
+  <div class="bandeau">Entre la copie et le collage</div>
+  <div class="etapes">Ne copiez rien d'autre : une nouvelle copie remplace le courriel dans le presse-papiers.
+    <ol><li>saisissez le destinataire et l'objet au clavier ;</li><li>ou remplissez-les avant de copier le courriel.</li></ol>
+    <div class="repere" id="spot-presse" style="left:300px;top:200px;width:10px;height:10px"></div>
+  </div>
+</section>
+<section class="scene" id="conseil">
+  <div class="bandeau">Avant toute diffusion</div>
+  <div class="etapes">Envoyez-vous un message de test et regardez-le à la réception : c'est le courriel reçu qui fait foi.
+    <div class="repere" id="spot-conseil" style="left:300px;top:80px;width:10px;height:10px"></div>
+  </div>
+</section>
+<script>
+  const show = () => {
+    for (const s of document.querySelectorAll('.scene')) s.classList.toggle('active', '#' + s.id === location.hash);
+  };
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

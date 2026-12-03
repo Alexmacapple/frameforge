@@ -1,0 +1,86 @@
+{
+  "observed": {
+    "blocks": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Image 16:9 et source · blanc",
+      "5. Article sans image",
+      "6. Pied de page Marianne",
+      "7. Lien de désabonnement"
+    ],
+    "typed_title": "Déclarer sur impots.gouv.fr",
+    "link_of_article": "https://www.service-public.fr/",
+    "check_text": "Vérifier avant de copier 1 point à vérifier. Ces avertissements ne bloquent pas : corrigez le bloc concerné ou poursuivez. Bloc 5 « Article sans image » : l’intitulé annonce impots.gouv.fr, mais le lien mène à www.service-public.fr. Aller au bloc 5 Annuler Copier quand même",
+    "check_points": 1,
+    "mismatch_flagged": true,
+    "empty_title_error": "Erreur : Renseignez l’intitulé du lien.",
+    "copy_error": "Corrigez les champs signalés ou annulez leur modification avant cette action.",
+    "empty_title_blocks_copy": true,
+    "fixed_title": "Nos permanences d’accompagnement reprennent en janvier",
+    "copy_notice": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images.",
+    "example_image": [
+      [
+        "",
+        1920
+      ]
+    ],
+    "copied_with_example_image": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.085
+    },
+    {
+      "name": "letter_prepared",
+      "script_s": 1.276
+    },
+    {
+      "name": "article_clicked",
+      "script_s": 5.045
+    },
+    {
+      "name": "misleading_title_typed",
+      "script_s": 9.314
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 15.144
+    },
+    {
+      "name": "mismatch_shown",
+      "script_s": 15.146
+    },
+    {
+      "name": "goto_clicked",
+      "script_s": 22.253
+    },
+    {
+      "name": "title_emptied",
+      "script_s": 25.078
+    },
+    {
+      "name": "empty_refused",
+      "script_s": 29.302
+    },
+    {
+      "name": "title_fixed",
+      "script_s": 36.051
+    },
+    {
+      "name": "image_block_clicked",
+      "script_s": 40.467
+    },
+    {
+      "name": "copy_clicked_again",
+      "script_s": 46.929
+    },
+    {
+      "name": "copied_without_warning",
+      "script_s": 48.656
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

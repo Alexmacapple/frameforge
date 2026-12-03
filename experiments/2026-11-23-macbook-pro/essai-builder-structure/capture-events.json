@@ -1,0 +1,159 @@
+{
+  "observed": {
+    "blocks": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Section et accroche · lavande",
+      "4. Article sans image",
+      "5. Article sans image",
+      "6. Image 16:9 et source · blanc",
+      "7. Mise en avant · lavande",
+      "8. Pied de page Marianne",
+      "9. Lien de désabonnement"
+    ],
+    "headings_at_start": [
+      [
+        "H1",
+        "La lettre du service · décembre 2026"
+      ],
+      [
+        "H2",
+        "Ce mois-ci"
+      ],
+      [
+        "H3",
+        "Nos permanences d’accompagnement reprennent en janvier"
+      ],
+      [
+        "H3",
+        "Les dates à retenir pour le premier trimestre"
+      ],
+      [
+        "H3",
+        "À retenir"
+      ]
+    ],
+    "levels_at_start": "H1 H2 H3 H3 H3",
+    "articles_follow_section": true,
+    "headings_with_part": [
+      [
+        "H1",
+        "La lettre du service · décembre 2026"
+      ],
+      [
+        "H2",
+        "Ce mois-ci"
+      ],
+      [
+        "H3",
+        "Titre de la partie"
+      ],
+      [
+        "H4",
+        "Nos permanences d’accompagnement reprennent en janvier"
+      ],
+      [
+        "H4",
+        "Les dates à retenir pour le premier trimestre"
+      ],
+      [
+        "H4",
+        "À retenir"
+      ]
+    ],
+    "part_one_level_below_section": true,
+    "headings_at_end": [
+      [
+        "H1",
+        "La lettre du service · décembre 2026"
+      ],
+      [
+        "H2",
+        "Ce mois-ci"
+      ],
+      [
+        "H3",
+        "Les rendez-vous"
+      ],
+      [
+        "H4",
+        "Nos permanences d’accompagnement reprennent en janvier"
+      ],
+      [
+        "H4",
+        "Les dates à retenir pour le premier trimestre"
+      ],
+      [
+        "H4",
+        "À retenir"
+      ]
+    ],
+    "selected_block": "7. Image 16:9 et source · blanc",
+    "decorative_alt_empty": true,
+    "alt_in_preview": "Calendrier des permanences de janvier"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.055
+    },
+    {
+      "name": "letter_prepared",
+      "script_s": 1.049
+    },
+    {
+      "name": "title_shown",
+      "script_s": 6.044
+    },
+    {
+      "name": "section_shown",
+      "script_s": 7.471
+    },
+    {
+      "name": "article_shown",
+      "script_s": 8.918
+    },
+    {
+      "name": "order_shown",
+      "script_s": 20.709
+    },
+    {
+      "name": "search_typed",
+      "script_s": 26.618
+    },
+    {
+      "name": "component_chosen",
+      "script_s": 27.946
+    },
+    {
+      "name": "add_clicked",
+      "script_s": 29.657
+    },
+    {
+      "name": "part_added",
+      "script_s": 29.661
+    },
+    {
+      "name": "part_title_typed",
+      "script_s": 32.253
+    },
+    {
+      "name": "image_clicked",
+      "script_s": 36.248
+    },
+    {
+      "name": "empty_alternative_shown",
+      "script_s": 39.359
+    },
+    {
+      "name": "alternative_typed",
+      "script_s": 48.36
+    },
+    {
+      "name": "alternative_in_preview",
+      "script_s": 48.399
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

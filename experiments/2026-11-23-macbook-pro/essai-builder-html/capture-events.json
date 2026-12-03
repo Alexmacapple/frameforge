@@ -1,0 +1,77 @@
+{
+  "observed": {
+    "copy": {
+      "bytes": 46946,
+      "style_blocks": 0,
+      "dark_theme_rules": 0,
+      "images": 2,
+      "full_document": false
+    },
+    "download_button_visible": true,
+    "check_title": "Vérifier avant de télécharger",
+    "check_text": "Vérifier avant de télécharger 1 point à vérifier. Ces avertissements ne bloquent pas : corrigez le bloc concerné ou poursuivez. Bloc 1 « En-tête Marianne » : valeur de démonstration du catalogue inchangée (Nom du service). Aller au bloc 1 Annuler Télécharger quand même",
+    "files_before_confirmation": 0,
+    "download_notice": "Courriel proposé au téléchargement.",
+    "download_file": "Lettre-du-service-·-décembre-2026-11-29.html",
+    "html_file_downloaded": true,
+    "file": {
+      "bytes": 66657,
+      "style_blocks": 1,
+      "dark_theme_rules": 2,
+      "images": 4,
+      "full_document": true
+    },
+    "file_keeps_more_than_copy": true,
+    "import_error": "Le fichier ou le contenu collé est invalide ou incomplet.",
+    "library_after_refusal": "1 newsletter · 0 modèles · 0 identités",
+    "import_refused": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.093
+    },
+    {
+      "name": "letter_prepared",
+      "script_s": 1.271
+    },
+    {
+      "name": "copy_shown",
+      "script_s": 4.663
+    },
+    {
+      "name": "download_shown",
+      "script_s": 7.42
+    },
+    {
+      "name": "download_clicked",
+      "script_s": 15.815
+    },
+    {
+      "name": "check_shown",
+      "script_s": 15.82
+    },
+    {
+      "name": "anyway_clicked",
+      "script_s": 24.02
+    },
+    {
+      "name": "download_announced",
+      "script_s": 29.196
+    },
+    {
+      "name": "file_measured",
+      "script_s": 39.523
+    },
+    {
+      "name": "html_given",
+      "script_s": 48.772
+    },
+    {
+      "name": "import_refused",
+      "script_s": 51.766
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

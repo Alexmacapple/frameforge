@@ -1,0 +1,38 @@
+1
+00:00:01,800 --> 00:00:06,614
+Un en-tête porte deux logos : l'un pour
+les messageries en thème clair,
+
+2
+00:00:06,614 --> 00:00:08,580
+l'autre pour le thème sombre.
+
+3
+00:00:10,480 --> 00:00:14,220
+On remplace le premier par le logo de son
+service.
+
+4
+00:00:16,120 --> 00:00:18,976
+Dans l'aperçu, le nouveau logo est en
+place.
+
+5
+00:00:18,976 --> 00:00:22,740
+Mais en thème sombre, c'est encore
+l'ancien qui s'affiche.
+
+6
+00:00:24,640 --> 00:00:29,500
+On remplace donc aussi le second. Les deux
+emplacements vont ensemble.
+
+7
+00:00:31,400 --> 00:00:35,846
+Le pied de page a lui aussi ses deux
+logos, à changer de la même façon,
+
+8
+00:00:35,846 --> 00:00:40,980
+sous la mention d'abonnement et le lien
+vers la politique de données personnelles.
