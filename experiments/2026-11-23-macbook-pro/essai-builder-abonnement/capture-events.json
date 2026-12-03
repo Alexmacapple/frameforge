@@ -1,0 +1,79 @@
+{
+  "observed": {
+    "selected_block": "8. Lien de désabonnement",
+    "address_at_start": "https://www.service-public.fr/",
+    "unsubscribe_href": "mailto:desabonnement@service.example",
+    "address_error": "",
+    "add_notice": "Bloc « Gestion des abonnements » ajouté en position 9 sur 9.",
+    "added_block": "9. Gestion des abonnements",
+    "second_link_notice": "Lien supplémentaire 2 ajouté au bloc « Gestion des abonnements ».",
+    "extra_link_fields": 2,
+    "two_links_then_no_more": true,
+    "remove_notice": "Lien supplémentaire 2 retiré du bloc « Gestion des abonnements ».",
+    "extra_link_fields_after": 1
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.064
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.164
+    },
+    {
+      "name": "unsubscribe_clicked",
+      "script_s": 4.451
+    },
+    {
+      "name": "fields_shown",
+      "script_s": 9.436
+    },
+    {
+      "name": "address_typed",
+      "script_s": 14.715
+    },
+    {
+      "name": "address_accepted",
+      "script_s": 14.735
+    },
+    {
+      "name": "catalogue_opened",
+      "script_s": 18.794
+    },
+    {
+      "name": "search_typed",
+      "script_s": 21.497
+    },
+    {
+      "name": "component_chosen",
+      "script_s": 22.82
+    },
+    {
+      "name": "add_clicked",
+      "script_s": 24.753
+    },
+    {
+      "name": "block_added",
+      "script_s": 24.759
+    },
+    {
+      "name": "first_link_added",
+      "script_s": 30.281
+    },
+    {
+      "name": "second_link_added",
+      "script_s": 33.055
+    },
+    {
+      "name": "remove_clicked",
+      "script_s": 40.118
+    },
+    {
+      "name": "link_removed",
+      "script_s": 41.344
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

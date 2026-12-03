@@ -1,0 +1,73 @@
+{
+  "observed": {
+    "address_before": "https://www.service-public.fr/",
+    "typed_address": "http://www.service-public.fr/",
+    "field_error": "Erreur : Protocole interdit : seul HTTPS est accepté, l’adresse doit commencer par https://.",
+    "error_names_https": true,
+    "preview_keeps_valid_address": true,
+    "copy_error": "Protocole interdit : seul HTTPS est accepté, l’adresse doit commencer par https://. Corrigez ce lien ou annulez sa modification avant cette action.",
+    "focus_after_refusal": "Adresse HTTPS de l’article (obligatoire)",
+    "copy_blocked": true,
+    "restored_address": "https://www.service-public.fr/",
+    "error_after_cancel": "",
+    "mailto_value": "mailto:lettre@service.exemple.invalid?subject=Désabonnement",
+    "mailto_error": "",
+    "mailto_kept_without_error": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.087
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.213
+    },
+    {
+      "name": "block_clicked",
+      "script_s": 5.335
+    },
+    {
+      "name": "bad_address_typed",
+      "script_s": 9.188
+    },
+    {
+      "name": "field_left",
+      "script_s": 13.568
+    },
+    {
+      "name": "error_shown",
+      "script_s": 13.57
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 24.59
+    },
+    {
+      "name": "copy_refused",
+      "script_s": 24.592
+    },
+    {
+      "name": "cancel_clicked",
+      "script_s": 35.7
+    },
+    {
+      "name": "address_restored",
+      "script_s": 37.292
+    },
+    {
+      "name": "footer_clicked",
+      "script_s": 42.267
+    },
+    {
+      "name": "mailto_typed",
+      "script_s": 46.18
+    },
+    {
+      "name": "mailto_accepted",
+      "script_s": 46.635
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

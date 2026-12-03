@@ -1,0 +1,45 @@
+1
+00:00:01,800 --> 00:00:03,353
+En haut de l'éditeur,
+
+2
+00:00:03,353 --> 00:00:07,940
+la liste « Newsletter ouverte » réunit
+toutes vos newsletters.
+
+3
+00:00:11,040 --> 00:00:14,644
+On en choisit une autre, puis « Ouvrir
+cette newsletter » :
+
+4
+00:00:14,644 --> 00:00:17,820
+on change de newsletter sans repasser par
+l'accueil.
+
+5
+00:00:20,920 --> 00:00:24,553
+Pour en garder un fichier, on descend tout
+en bas de la page,
+
+6
+00:00:24,553 --> 00:00:26,340
+dans « Sauvegarde et import ».
+
+7
+00:00:29,440 --> 00:00:33,982
+« Exporter la newsletter ouverte »
+enregistre celle-ci, et elle seule,
+
+8
+00:00:33,982 --> 00:00:35,020
+avec ses images.
+
+9
+00:00:38,120 --> 00:00:39,366
+Et depuis l'accueil,
+
+10
+00:00:39,366 --> 00:00:44,660
+le bouton « Reprendre » ramène d'un clic à
+la newsletter sur laquelle on travaillait.

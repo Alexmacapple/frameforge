@@ -1,0 +1,6 @@
+Abonnement et désabonnement
+Le lien de désabonnement est un bloc à part, tout en bas du courriel : une phrase, une adresse, et le texte du lien.
+L'adresse peut être une page en https, ou une adresse de messagerie précédée de mailto.
+Pour proposer plusieurs choix au lecteur, on ajoute le composant « Gestion des abonnements ».
+Il accepte jusqu'à deux liens de plus, avec « Ajouter un lien ». Chacun a son adresse et son intitulé, à remplir.
+Et « Retirer le lien » enlève celui dont on n'a pas besoin.

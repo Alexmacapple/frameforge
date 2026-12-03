@@ -1,0 +1,49 @@
+1
+00:00:01,800 --> 00:00:05,686
+Un bloc retiré par erreur se rattrape :
+au-dessus de la liste,
+
+2
+00:00:05,686 --> 00:00:08,820
+un bouton « Annuler le retrait du bloc »
+apparaît.
+
+3
+00:00:12,720 --> 00:00:15,973
+Mais l'atelier ne retient que le dernier
+retrait.
+
+4
+00:00:15,973 --> 00:00:20,620
+Au suivant, le bouton change de bloc : le
+premier ne se rattrape plus.
+
+5
+00:00:24,520 --> 00:00:30,100
+Et il l'oublie à la fermeture. Une fois
+l'atelier rouvert, le bouton a disparu.
+
+6
+00:00:34,000 --> 00:00:38,621
+« Restaurer l'état précédent » n'est pas
+un historique non plus :
+
+7
+00:00:38,621 --> 00:00:41,963
+il revient d'un seul enregistrement en
+arrière.
+
+8
+00:00:41,963 --> 00:00:45,660
+Ici, le dernier bloc retiré revient, pas
+le premier.
+
+9
+00:00:49,560 --> 00:00:55,084
+Quant à « Tout effacer », l'atelier
+prévient : rien ne pourra être récupéré.
+
+10
+00:00:55,084 --> 00:00:59,300
+Le seul vrai filet, c'est l'export, qu'il
+propose d'abord.

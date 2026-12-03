@@ -1,0 +1,166 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-riches",
+    "duration_s": 56,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-riches.mp4",
+    "output_sha256": "f0ec73fd858ba38e851125be91a0010218c82d9bc7a76e1eadc56b355786ccbd",
+    "inputs_sha256": "71c1621babccce46c7973c9f07fce65eddc0847e29429bd253eb97f4cbcbdab5",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Préparatifs faits par le script avant la première phrase : import de la lettre, retrait de quatre blocs, ajout de six composants et saisie de leurs textes, sauf les deux saisies filmées",
+      "Les images de la bannière et des deux cartes sont les illustrations d'exemple du catalogue : leur remplacement est montré dans le film des images, pas ici",
+      "L'ajout de ces composants depuis le catalogue est montré dans un autre film de la série",
+      "Deux couleurs de fond sont montrées sur un seul bloc, la mise en avant ; les autres variantes du catalogue ne le sont pas",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Les blocs riches : bannière, chiffres clés, cartes, contact",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs), recomposée par le script avec six composants du catalogue : contenus fictifs, adresse de messagerie fictive sur un domaine réservé aux exemples, images d'exemple du catalogue.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "banniere",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "banner_shown"
+      ],
+      "result": {
+        "event": "banner_shown",
+        "observed_key": "banner_in_preview",
+        "expected": true
+      },
+      "narration": {
+        "text": "Certains composants sont plus riches qu'un simple texte. La bannière de campagne, par exemple, porte une image et un message.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 7.28
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 9.38
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "chiffres",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "figures_clicked",
+        "figure_typed",
+        "figures_previewed"
+      ],
+      "result": {
+        "event": "figures_previewed",
+        "observed_key": "figure_in_preview",
+        "expected": true
+      },
+      "narration": {
+        "text": "Les chiffres clés : deux chiffres en tête, puis quatre sous-titres, chacun avec son texte.",
+        "audio_ref": "voice2.wav",
+        "start_s": 12.68,
+        "duration_s": 6.16
+      },
+      "caption": {
+        "start_s": 12.68,
+        "end_s": 19.14
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "cartes",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "cards_clicked",
+        "cards_previewed"
+      ],
+      "result": {
+        "event": "cards_previewed",
+        "observed_key": "cards_have_same_fields",
+        "expected": true
+      },
+      "narration": {
+        "text": "Les deux cartes d'information vont par paire. Chacune a son image, son titre, sa description et son chiffre.",
+        "audio_ref": "voice3.wav",
+        "start_s": 22.44,
+        "duration_s": 8.0
+      },
+      "caption": {
+        "start_s": 22.44,
+        "end_s": 30.74
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "contact",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "contact_clicked",
+        "contact_typed",
+        "contact_previewed"
+      ],
+      "result": {
+        "event": "contact_previewed",
+        "observed_key": "contact_in_preview",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le contact de service réunit le nom du service, son unité et ses coordonnées.",
+        "audio_ref": "voice4.wav",
+        "start_s": 34.04,
+        "duration_s": 6.08
+      },
+      "caption": {
+        "start_s": 34.04,
+        "end_s": 40.42
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "couleurs",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "highlight_clicked",
+        "two_backgrounds_shown"
+      ],
+      "result": {
+        "event": "two_backgrounds_shown",
+        "observed_key": "two_backgrounds",
+        "expected": true
+      },
+      "narration": {
+        "text": "Enfin, plusieurs blocs existent en deux couleurs de fond, comme cette mise en avant. Ce sont deux composants du catalogue : pour changer de couleur, on ajoute l'autre.",
+        "audio_ref": "voice5.wav",
+        "start_s": 43.72,
+        "duration_s": 10.0
+      },
+      "caption": {
+        "start_s": 43.72,
+        "end_s": 54.02
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

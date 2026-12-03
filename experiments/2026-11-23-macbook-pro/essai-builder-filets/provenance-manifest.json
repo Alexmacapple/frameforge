@@ -1,0 +1,170 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-filets",
+    "duration_s": 62,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-filets.mp4",
+    "output_sha256": "6a0fd848b380e1c4f5cf44871676f587beefb658793ac6d4b96137d8e4a6489f",
+    "inputs_sha256": "bb979ad217c2cb0d2c23c68b6780b5f4f05f5ec5ad35594d71c098800614b24c",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Un préparatif est fait par le script avant la première phrase : l'import de la lettre",
+      "La fermeture et la réouverture de l'atelier sont jouées par un rechargement de la page, demandé par le script",
+      "« Restaurer l'état précédent », en fin de page, est cliqué entre deux phrases ; son comportement est montré sur un seul cas, deux retraits de bloc",
+      "« Tout effacer » n'est pas confirmé : le film montre l'avertissement de l'atelier puis annule. Vu à la sonde, hors film : après confirmation, « Restaurer l'état précédent » répond « Aucun état précédent disponible »",
+      "L'annulation d'un déplacement, montrée dans un autre film de la série, n'est pas reprise ici",
+      "Agrandissement 1,25 : lisibilité non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Les filets de sécurité et leurs limites",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "annuler",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "first_block_clicked",
+        "remove_clicked",
+        "undo_offered"
+      ],
+      "result": {
+        "event": "undo_offered",
+        "observed_key": "undo_names_first",
+        "expected": true
+      },
+      "narration": {
+        "text": "Un bloc retiré par erreur se rattrape : au-dessus de la liste, un bouton « Annuler le retrait du bloc » apparaît.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 6.72
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 8.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "dernier",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "second_block_clicked",
+        "second_removed",
+        "undo_renamed"
+      ],
+      "result": {
+        "event": "undo_renamed",
+        "observed_key": "undo_names_only_second",
+        "expected": true
+      },
+      "narration": {
+        "text": "Mais l'atelier ne retient que le dernier retrait. Au suivant, le bouton change de bloc : le premier ne se rattrape plus.",
+        "audio_ref": "voice2.wav",
+        "start_s": 12.72,
+        "duration_s": 7.6
+      },
+      "caption": {
+        "start_s": 12.72,
+        "end_s": 20.62
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "fermeture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "reloaded",
+        "resume_clicked",
+        "undo_gone"
+      ],
+      "result": {
+        "event": "undo_gone",
+        "observed_key": "undo_gone_after_reload",
+        "expected": true
+      },
+      "narration": {
+        "text": "Et il l'oublie à la fermeture. Une fois l'atelier rouvert, le bouton a disparu.",
+        "audio_ref": "voice3.wav",
+        "start_s": 24.52,
+        "duration_s": 5.28
+      },
+      "caption": {
+        "start_s": 24.52,
+        "end_s": 30.1
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "etat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "recover_clicked",
+        "one_step_back_shown"
+      ],
+      "result": {
+        "event": "one_step_back_shown",
+        "observed_key": "blocks_after_recover",
+        "expected": 7
+      },
+      "narration": {
+        "text": "« Restaurer l'état précédent » n'est pas un historique non plus : il revient d'un seul enregistrement en arrière. Ici, le dernier bloc retiré revient, pas le premier.",
+        "audio_ref": "voice4.wav",
+        "start_s": 34.0,
+        "duration_s": 11.36
+      },
+      "caption": {
+        "start_s": 34.0,
+        "end_s": 45.66
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "effacer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "home_clicked",
+        "reset_clicked",
+        "warning_shown"
+      ],
+      "result": {
+        "event": "warning_shown",
+        "observed_key": "reset_warns",
+        "expected": true
+      },
+      "narration": {
+        "text": "Quant à « Tout effacer », l'atelier prévient : rien ne pourra être récupéré. Le seul vrai filet, c'est l'export, qu'il propose d'abord.",
+        "audio_ref": "voice5.wav",
+        "start_s": 49.56,
+        "duration_s": 9.44
+      },
+      "caption": {
+        "start_s": 49.56,
+        "end_s": 59.3
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,167 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-abonnement",
+    "duration_s": 45,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-abonnement.mp4",
+    "output_sha256": "99739616dcb75285b718b16eb9aa8d909cd77b16c71ed3aab1fcd5ae138e466f",
+    "inputs_sha256": "8341ffaad77b62816ccd5be109ae76ea4df39268e4fd4c34ca0431312d8e92a0",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Un préparatif est fait par le script avant la première phrase : l'import de la lettre",
+      "Les liens ajoutés restent à remplir : le film ne montre ni leur saisie ni leur rendu dans le courriel",
+      "Aucun message de désabonnement n'est envoyé ; le fonctionnement d'un lien mailto dans une messagerie n'est pas montré",
+      "Lisibilité de l'interface filmée à l'agrandissement 1,5 : non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Abonnement et désabonnement",
+    "capture_zoom": 1.5
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) : contenus fictifs, adresse de messagerie fictive sur un domaine réservé aux exemples, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "bloc",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "unsubscribe_clicked",
+        "fields_shown"
+      ],
+      "result": {
+        "event": "fields_shown",
+        "observed_key": "selected_block",
+        "expected": "8. Lien de désabonnement"
+      },
+      "narration": {
+        "text": "Le lien de désabonnement est un bloc à part, tout en bas du courriel : une phrase, une adresse, et le texte du lien.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 8.0
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 10.1
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "mailto",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "address_typed",
+        "address_accepted"
+      ],
+      "result": {
+        "event": "address_accepted",
+        "observed_key": "unsubscribe_href",
+        "expected": "mailto:desabonnement@service.example"
+      },
+      "narration": {
+        "text": "L'adresse peut être une page en https, ou une adresse de messagerie précédée de mailto.",
+        "audio_ref": "voice2.wav",
+        "start_s": 12.0,
+        "duration_s": 5.84
+      },
+      "caption": {
+        "start_s": 12.0,
+        "end_s": 18.14
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "gestion",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "catalogue_opened",
+        "search_typed",
+        "component_chosen",
+        "add_clicked",
+        "block_added"
+      ],
+      "result": {
+        "event": "block_added",
+        "observed_key": "added_block",
+        "expected": "9. Gestion des abonnements"
+      },
+      "narration": {
+        "text": "Pour proposer plusieurs choix au lecteur, on ajoute le composant « Gestion des abonnements ».",
+        "audio_ref": "voice3.wav",
+        "start_s": 20.04,
+        "duration_s": 5.12
+      },
+      "caption": {
+        "start_s": 20.04,
+        "end_s": 25.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "ajouter",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "first_link_added",
+        "second_link_added"
+      ],
+      "result": {
+        "event": "second_link_added",
+        "observed_key": "two_links_then_no_more",
+        "expected": true
+      },
+      "narration": {
+        "text": "Il accepte jusqu'à deux liens de plus, avec « Ajouter un lien ». Chacun a son adresse et son intitulé, à remplir.",
+        "audio_ref": "voice4.wav",
+        "start_s": 27.36,
+        "duration_s": 8.64
+      },
+      "caption": {
+        "start_s": 27.36,
+        "end_s": 36.3
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "retirer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "remove_clicked",
+        "link_removed"
+      ],
+      "result": {
+        "event": "link_removed",
+        "observed_key": "extra_link_fields_after",
+        "expected": 1
+      },
+      "narration": {
+        "text": "Et « Retirer le lien » enlève celui dont on n'a pas besoin.",
+        "audio_ref": "voice5.wav",
+        "start_s": 38.2,
+        "duration_s": 3.84
+      },
+      "caption": {
+        "start_s": 38.2,
+        "end_s": 42.34
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

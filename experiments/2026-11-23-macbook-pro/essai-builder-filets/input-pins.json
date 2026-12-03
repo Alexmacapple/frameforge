@@ -1,0 +1,17 @@
+{
+  "index.html": "040e73522743b9bc6958e9af1beb372fa6bac67a9adb3ec6907f97548f820fcc",
+  "hyperframes.json": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+  "package.json": "530a56b0367beb529c987af47db822562f3cc39bdd07d360b9c55cd8ce82f812",
+  "captions.srt": "5b9d8a1fc9c8e29cd303fb2fa5d45e6bf54c22a48c78739a8bcf1ebd8946f65c",
+  "captions.vtt": "6a8168fbab05ac4530c8e84d9e069bdc91dce3ac4babaf3243836067a59b039a",
+  "transcript.txt": "5b5ad3946c87905cd0e7403b3fc0243c5d4a5e1062f818f11a0d2425a317ba8a",
+  "capture.mp4": "ba6dfc5831310814d0174ba6396abce7688deab18aac2c2bdaed6d27294b1f03",
+  "voice1.wav": "89cfe6f2d9444b4280531f0e980f3c62745b6bb15a397f77f1fcda4dddde6211",
+  "voice2.wav": "bc8815a718503a1f205eddf1a9601e66a7fe07e6360c34894c619cfe07e48096",
+  "voice3.wav": "16b8d73b4b976a495befa8ee0ae612792e6cf665eba0521b3868ad91aa6053a2",
+  "voice4.wav": "0576258feaccf3fdad495348411b5db7d70a2fbc9e156563c74ba5af2b6077f2",
+  "voice5.wav": "b7ef436d68222114f23cf195af598071f30041205d7ce09bc96ac86a1c4195e2",
+  "capture-events.json": "297ccbeaae295f8f424f5bc640343846f60124ed5e4cbb78fe711ccec86f0f68",
+  "provenance-manifest.json": "efa1e564b2548ff6421b4d5c05ea034146c3bd9e626c9bee27ba998743c53a4f",
+  "lettre-preparee.json": "cf894a74509e11f4ad81f26babad46f85e8133897b22e3b76929a004b9c550e4"
+}

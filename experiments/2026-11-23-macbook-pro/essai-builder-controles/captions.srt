@@ -1,0 +1,46 @@
+1
+00:00:01,800 --> 00:00:06,369
+La vérification avant copie ne s'arrête
+pas aux contenus d'exemple.
+
+2
+00:00:06,369 --> 00:00:11,620
+Ici, le titre d'un article annonce un
+site, alors que son lien mène ailleurs.
+
+3
+00:00:13,720 --> 00:00:19,008
+Au moment de copier, l'atelier le dit :
+l'intitulé annonce un site,
+
+4
+00:00:19,008 --> 00:00:21,060
+le lien en ouvre un autre.
+
+5
+00:00:23,160 --> 00:00:28,523
+Autre cas : un intitulé de lien vide. Ce
+n'est plus un avertissement.
+
+6
+00:00:28,523 --> 00:00:32,020
+L'atelier le refuse, et la copie est
+bloquée.
+
+7
+00:00:34,120 --> 00:00:37,140
+On remet un titre fidèle à son lien.
+
+8
+00:00:39,240 --> 00:00:41,745
+Mais la vérification ne voit pas tout.
+
+9
+00:00:41,745 --> 00:00:45,767
+Cette image est encore l'illustration
+d'exemple du catalogue,
+
+10
+00:00:45,767 --> 00:00:50,580
+et la copie passe sans rien dire. Les
+images, c'est à vous de les relire.

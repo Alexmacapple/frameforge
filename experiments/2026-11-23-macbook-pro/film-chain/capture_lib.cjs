@@ -18,19 +18,45 @@ const fs = require('fs');
 const path = require('path');
 
 const POINTER_NOTE = 'dessiné par script injecté, positions des événements souris réels';
+// Un seul pointeur, dessiné par la page. Un cadre (iframe) reçoit ses propres événements souris et
+// la page n'en voit rien : chaque cadre transmet donc la position à son parent, qui la reporte à
+// l'emplacement du cadre. Sans cela le pointeur de la page reste au bord du cadre et le cadre garde
+// le sien après le départ de la souris : deux pastilles à l'image. Un cadre qui interdit les scripts
+// ne transmet rien ; le pointeur attend alors à son bord.
 const POINTER = `
 (() => {
+  const TAG = 'ff-pointer';
+  if (window !== window.parent) {
+    const tell = (kind) => (e) => window.parent.postMessage({ [TAG]: kind, x: e.clientX, y: e.clientY }, '*');
+    for (const kind of ['mousemove', 'mousedown', 'mouseup']) document.addEventListener(kind, tell(kind), true);
+    window.addEventListener('message', (e) => {
+      const frame = e.data && e.data[TAG] && [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+      if (!frame) return;
+      const box = frame.getBoundingClientRect();
+      window.parent.postMessage({ ...e.data, x: e.data.x + box.left + frame.clientLeft, y: e.data.y + box.top + frame.clientTop }, '*');
+    });
+    return;
+  }
   const dot = document.createElement('div');
-  dot.id = 'ff-pointer';
+  dot.id = TAG;
   dot.style.cssText = 'position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;' +
     'border-radius:50%;background:#ff6a00;border:4px solid #1b1b1b;box-sizing:border-box;' +
     'pointer-events:none;z-index:2147483647;transform:translate(-100px,-100px)';
   const place = (e) => { dot.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; };
+  const press = (e) => { place(e); dot.style.boxShadow = '0 0 0 18px rgba(255,106,0,.45)'; };
+  const release = () => { setTimeout(() => { dot.style.boxShadow = 'none'; }, 350); };
   const attach = () => document.documentElement.appendChild(dot);
   if (document.documentElement) attach(); else document.addEventListener('DOMContentLoaded', attach);
   document.addEventListener('mousemove', place, true);
-  document.addEventListener('mousedown', (e) => { place(e); dot.style.boxShadow = '0 0 0 18px rgba(255,106,0,.45)'; }, true);
-  document.addEventListener('mouseup', () => { setTimeout(() => { dot.style.boxShadow = 'none'; }, 350); }, true);
+  document.addEventListener('mousedown', press, true);
+  document.addEventListener('mouseup', release, true);
+  window.addEventListener('message', (e) => {
+    const frame = e.data && e.data[TAG] && [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+    if (!frame) return;
+    const box = frame.getBoundingClientRect();
+    const at = { clientX: e.data.x + box.left + frame.clientLeft, clientY: e.data.y + box.top + frame.clientTop };
+    if (e.data[TAG] === 'mousedown') press(at); else if (e.data[TAG] === 'mouseup') release(); else place(at);
+  });
 })();`;
 
 // Un nom est pris dès qu'il existe, même si c'est un lien qui ne mène nulle part : existsSync

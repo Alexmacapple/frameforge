@@ -1,0 +1,61 @@
+{
+  "observed": {
+    "preview_is_visible": true,
+    "preview_help": "Les liens des aperçus ne s’ouvrent pas. Retrouvez leur adresse dans les champs du bloc, puis contrôlez les liens dans votre messagerie.",
+    "clicked_link_href": "https://www.service-public.fr/",
+    "preview_links_inactive": true,
+    "article_address": "https://www.service-public.fr/",
+    "name_value": "Lettre du service · décembre",
+    "subject_value": "La lettre du service · décembre 2026",
+    "copy_notice": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images.",
+    "notice_advises_test": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.06
+    },
+    {
+      "name": "letter_prepared",
+      "script_s": 0.915
+    },
+    {
+      "name": "preview_shown",
+      "script_s": 6.364
+    },
+    {
+      "name": "preview_link_clicked",
+      "script_s": 15.275
+    },
+    {
+      "name": "nothing_opened",
+      "script_s": 16.182
+    },
+    {
+      "name": "article_clicked",
+      "script_s": 22.902
+    },
+    {
+      "name": "address_shown",
+      "script_s": 24.382
+    },
+    {
+      "name": "name_shown",
+      "script_s": 29.733
+    },
+    {
+      "name": "subject_shown",
+      "script_s": 33.333
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 42.986
+    },
+    {
+      "name": "test_advised",
+      "script_s": 44.699
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

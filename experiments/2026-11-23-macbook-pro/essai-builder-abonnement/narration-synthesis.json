@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le lien de désabonnement est un bloc à part, tout en bas du courriel : une phrase, une adresse, et le texte du lien.",
+      "duration_s": 8.0,
+      "source_lufs": -17.73,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -6.81,
+      "sha256": "43c85949150d2982642d908d9c77ae5b8f725c0755161418c8391d78d0cb5d8b"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "L'adresse peut être une page en https, ou une adresse de messagerie précédée de mailto.",
+      "duration_s": 5.84,
+      "source_lufs": -15.73,
+      "gain_db": -7.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -8.57,
+      "sha256": "26f85ea529bb06ec785d1cc7262449d830c44ec76e9735fbab68dfbde2d5d285"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Pour proposer plusieurs choix au lecteur, on ajoute le composant « Gestion des abonnements ».",
+      "duration_s": 5.12,
+      "source_lufs": -15.74,
+      "gain_db": -7.3,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.38,
+      "sha256": "866bd2f669492ead7b4c1387bd2b63b41a9b3a912bd5776752bcb9bb2a0c197b"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Il accepte jusqu'à deux liens de plus, avec « Ajouter un lien ». Chacun a son adresse et son intitulé, à remplir.",
+      "duration_s": 8.64,
+      "source_lufs": -18.13,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -5.96,
+      "sha256": "ea7701c1c6a1e130ffa764bcd41aa8597f5f27043229a3c72fd08d6d1d2ab35f"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Et « Retirer le lien » enlève celui dont on n'a pas besoin.",
+      "duration_s": 3.84,
+      "source_lufs": -15.01,
+      "gain_db": -8.0,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -8.64,
+      "sha256": "37fa711d55a92b7e5f32627f8adbead0a9a5fefba8d8011dedcc2f6b3bbfbb1d"
+    }
+  ]
+}
