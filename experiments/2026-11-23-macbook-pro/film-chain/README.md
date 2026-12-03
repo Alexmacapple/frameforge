@@ -95,11 +95,18 @@ uv venv .venv-voice --python 3.12
 uv pip install --python .venv-voice/bin/python --require-hashes -r experiments/2026-11-23-macbook-pro/film-chain/voice-requirements.txt
 ```
 
-Puis, pour synthétiser les phrases d'un film qui a son `synthesize_kokoro.py` :
+Pour un film neuf, renseigner ses phrases et les noms des WAV dans `provenance-manifest.json`,
+puis lancer la synthèse depuis la racine du dépôt :
 
 ```bash
-HF_HUB_OFFLINE=1 .venv-voice/bin/python CHEMIN_DU_FILM/synthesize_kokoro.py
+HF_HUB_OFFLINE=1 .venv-voice/bin/python experiments/2026-11-23-macbook-pro/film-chain/synthesize_kokoro.py CHEMIN_DU_FILM
 ```
+
+La commande prépare les WAV à côté de la fiche et les dépose après la synthèse de toutes les
+phrases. Elle écrit `narration-synthesis.json` en dernier. Si une phrase échoue, corriger la
+cause et relancer sur le même dossier. Pour une nouvelle version d’un film, repartir d’une
+copie de travail avec les destinations WAV et le rapport libres. Les scripts propres aux films
+historiques restent à leur emplacement pour documenter leur fabrication.
 
 - `.venv-voice/` pèse environ 900 Mo et n'est pas suivi par Git. Jusqu'au 24 novembre 2026, l'environnement était dans `/tmp`, que macOS vide.
 - Le modèle (`hexgrad/Kokoro-82M`) est lu dans le cache local de Hugging Face. Sur une machine neuve, lancer une première fois sans `HF_HUB_OFFLINE=1` pour le télécharger.
