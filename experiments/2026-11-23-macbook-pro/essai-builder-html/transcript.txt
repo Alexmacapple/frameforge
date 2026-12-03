@@ -1,0 +1,6 @@
+Télécharger le HTML : le courriel dans un fichier
+« Copier le courriel » reste le chemin habituel. Juste à côté, « Télécharger le HTML » donne le même courriel sous forme de fichier.
+Il passe par la même vérification que la copie. Ici, elle signale un nom de service resté à sa valeur d'exemple.
+On corrige, ou on télécharge quand même. L'atelier annonce le fichier, et le navigateur le range avec vos téléchargements.
+Ce fichier est le courriel complet, avec ses styles et ses logos du thème sombre, que la copie peut perdre selon le navigateur.
+Mais ce fichier ne se rouvre pas dans l'atelier, qui le refuse. Pour reprendre l'édition, c'est l'export de la newsletter qu'il faut garder.

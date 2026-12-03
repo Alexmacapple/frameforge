@@ -1,0 +1,166 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Mes newsletters rassemble votre travail. Il est enregistré tout seul, mais seulement dans ce navigateur, sur ce poste.",
+      "duration_s": 7.84,
+      "source_lufs": -18.59,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.93,
+      "sha256": "48fff8e0b3870e8cdd7b4ddbd6f86eb25d30b45329263e5a0abc0bd54731a71e"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Reprendre rouvre la newsletter en cours. Cliquer sur le titre d'une carte ouvre celle-ci.",
+      "duration_s": 5.44,
+      "source_lufs": -18.2,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -6.74,
+      "sha256": "758c6b5410ba42abd6afd97a368fa5fc9a2377badeb2c8a8e3d9ca00f0dcec85"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Ces deux boutons de l'éditeur font la même chose que ceux des cartes, que nous allons voir.",
+      "duration_s": 5.12,
+      "source_lufs": -17.12,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.76,
+      "sha256": "4c9aaf906b907a471b7c8208056d3cde9c4866d8f4743cff4f2bd9a89bb5faaa"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Dupliquer en fait une copie, pour l'édition suivante. Son objet daté est remplacé par son nom : remettez-le à jour avant l'envoi.",
+      "duration_s": 8.56,
+      "source_lufs": -16.7,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.55,
+      "sha256": "ba9a2e1ae385b148dcde1eab5f62997eac8319ebfb901658d0cdcd5fa6e19850"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Renommer change son nom dans la liste.",
+      "duration_s": 3.2,
+      "source_lufs": -14.27,
+      "gain_db": -8.8,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -12.34,
+      "sha256": "a90e5af6ff0c06e9f2c23c1fa9b67151e978e9f21a8b0afd7ecc78729ac57a95"
+    },
+    {
+      "audio_ref": "voice6.wav",
+      "text": "Exporter enregistre cette newsletter seule dans un fichier, pour la transmettre. Exporter la newsletter ouverte, plus bas, fait de même.",
+      "duration_s": 8.8,
+      "source_lufs": -18.59,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.08,
+      "sha256": "fdd86a689ba2a4f4576b15cc0ad9a0a12383fa7328990c8a11bd0a6f6e37764d"
+    },
+    {
+      "audio_ref": "voice7.wav",
+      "text": "Exporter Mes newsletters sauvegarde tout, avant de changer de poste ou de navigateur. Sans export depuis sept jours, des changements en attente déclenchent un rappel.",
+      "duration_s": 10.72,
+      "source_lufs": -18.44,
+      "gain_db": -4.6,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -6.29,
+      "sha256": "ee6a497bfa1d2ab67fe1a7f5c3b14115df41ee68325059b29387baf2888019e9"
+    },
+    {
+      "audio_ref": "voice8.wav",
+      "text": "Supprimer demande confirmation. Les fichiers déjà exportés, eux, la gardent : la sauvegarde la contient encore.",
+      "duration_s": 8.0,
+      "source_lufs": -17.14,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.91,
+      "sha256": "80a95d8c9cab3c6e8e7cd0ad74500273b4f5e1331cfecd1c804c793398188c9b"
+    },
+    {
+      "audio_ref": "voice9.wav",
+      "text": "L'atelier existe aussi en fichier : l'atelier portable. Téléchargez-le ici et rangez-le dans vos documents.",
+      "duration_s": 8.16,
+      "source_lufs": -16.17,
+      "gain_db": -6.9,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.25,
+      "sha256": "db1a19874383e6de791e963850b8a865b286d5667bdcbac25fe0e019aa84d78b"
+    },
+    {
+      "audio_ref": "voice10.wav",
+      "text": "Ouvert par un double-clic, il fonctionne sans réseau, mais ses newsletters sont séparées de la version en ligne.",
+      "duration_s": 6.64,
+      "source_lufs": -17.72,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.59,
+      "sha256": "e968afbe8ddf89385df509f7e06f6abae8be9cca9b95dc325700404c3991ee6b"
+    },
+    {
+      "audio_ref": "voice11.wav",
+      "text": "Ajouter depuis un fichier fait passer une newsletter, ou une sauvegarde complète, d'une version à l'autre, sans rien remplacer.",
+      "duration_s": 7.12,
+      "source_lufs": -20.39,
+      "gain_db": -2.7,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -4.34,
+      "sha256": "fc95f8b8474b50402d4c742cff02aa0c93521c484cc17309911cee7d55f91540"
+    },
+    {
+      "audio_ref": "voice12.wav",
+      "text": "Restaurer, au contraire, remplace tout : newsletters, modèles et identités. L'atelier demande confirmation et propose d'exporter d'abord.",
+      "duration_s": 9.92,
+      "source_lufs": -17.31,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.11,
+      "sha256": "50200d471745228e72e0a8c3ed42f9c552de195aa355ed5189c12da184b1a899"
+    },
+    {
+      "audio_ref": "voice13.wav",
+      "text": "Deux newsletters, pas trois : tout a été remplacé. Restaurer l'état précédent récupère ce qui était là avant.",
+      "duration_s": 7.28,
+      "source_lufs": -17.95,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -5.91,
+      "sha256": "45c33128de6bb5a17b6296106b1afd81ec4dcd6295e61c4be02f9e715fb435e7"
+    },
+    {
+      "audio_ref": "voice14.wav",
+      "text": "Revenons à la version en ligne pour la suite.",
+      "duration_s": 2.64,
+      "source_lufs": -14.13,
+      "gain_db": -8.9,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -10.77,
+      "sha256": "32d55890daf4c1a2ad8a294fc3fbb9fe159ea265c30774a7601296d1ab7efd7b"
+    }
+  ]
+}

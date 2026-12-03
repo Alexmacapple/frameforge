@@ -1,0 +1,83 @@
+{
+  "observed": {
+    "blocks": [
+      "1. En-tête Marianne",
+      "2. Titre principal",
+      "3. Bannière de campagne",
+      "4. Chiffres clés et liste",
+      "5. Deux cartes d’information",
+      "6. Contact de service",
+      "7. Mise en avant · lavande",
+      "8. Mise en avant · gris",
+      "9. Pied de page Marianne",
+      "10. Lien de désabonnement"
+    ],
+    "banner_in_preview": true,
+    "figure_in_preview": true,
+    "first_card_fields": 5,
+    "second_card_fields": 5,
+    "cards_have_same_fields": true,
+    "contact_in_preview": true,
+    "backgrounds": [
+      "rgb(245, 245, 254)",
+      "rgb(238, 238, 238)"
+    ],
+    "two_backgrounds": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.057
+    },
+    {
+      "name": "letter_prepared",
+      "script_s": 1.767
+    },
+    {
+      "name": "banner_shown",
+      "script_s": 6.965
+    },
+    {
+      "name": "figures_clicked",
+      "script_s": 11.682
+    },
+    {
+      "name": "figure_typed",
+      "script_s": 15.327
+    },
+    {
+      "name": "figures_previewed",
+      "script_s": 18.265
+    },
+    {
+      "name": "cards_clicked",
+      "script_s": 21.484
+    },
+    {
+      "name": "cards_previewed",
+      "script_s": 29.297
+    },
+    {
+      "name": "contact_clicked",
+      "script_s": 33.099
+    },
+    {
+      "name": "contact_typed",
+      "script_s": 36.821
+    },
+    {
+      "name": "contact_previewed",
+      "script_s": 39.664
+    },
+    {
+      "name": "highlight_clicked",
+      "script_s": 42.763
+    },
+    {
+      "name": "two_backgrounds_shown",
+      "script_s": 49.952
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

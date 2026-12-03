@@ -1,0 +1,39 @@
+WEBVTT
+
+00:00:01.800 --> 00:00:07.130
+Dans un courriel, les titres font plus que
+de la mise en forme. Titre principal,
+
+00:00:07.130 --> 00:00:09.728
+section, article : ce sont des niveaux,
+
+00:00:09.728 --> 00:00:12.660
+qu'un lecteur d'écran annonce comme un
+plan.
+
+00:00:15.960 --> 00:00:18.434
+Ce plan vient de l'ordre des blocs :
+
+00:00:18.434 --> 00:00:21.940
+une section annonce les articles placés
+après elle.
+
+00:00:25.240 --> 00:00:30.420
+Pour découper une section, on ajoute une
+partie : un titre d'un niveau en dessous.
+
+00:00:33.720 --> 00:00:36.815
+Les images aussi comptent dans cette
+lecture.
+
+00:00:36.815 --> 00:00:42.180
+Une image seulement décorative garde une
+alternative vide : elle sera ignorée.
+
+00:00:45.480 --> 00:00:48.637
+Si elle porte une information, on la
+décrit ici.
+
+00:00:48.637 --> 00:00:51.860
+C'est ce texte qui sera lu à la place de
+l'image.

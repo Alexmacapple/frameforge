@@ -1,0 +1,6 @@
+Avant d'envoyer : ce que l'atelier ne garantit pas
+L'aperçu montre le courriel tel que l'atelier le prépare. Ce n'est pas encore le message reçu : chaque messagerie l'affiche à sa façon.
+Dans l'aperçu, les liens ne s'ouvrent pas, et c'est voulu. Un clic sans effet ne veut pas dire que le lien est cassé.
+Pour contrôler une adresse, on la retrouve dans les champs du bloc.
+Le nom sert à retrouver la newsletter. L'objet, lui, est un aide-mémoire : l'atelier ne le transmet pas, il faut le recopier dans la messagerie.
+La seule preuve, c'est l'envoi de test. On s'envoie le courriel à soi-même, et on vérifie les liens et les images dans le message reçu.

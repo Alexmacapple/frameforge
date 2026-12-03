@@ -1,0 +1,149 @@
+{
+  "observed": {
+    "card_visible": true,
+    "reopened_name": "Fermeture de l’accueil",
+    "twins_visible": true,
+    "copy_notice": "Copie indépendante ajoutée et enregistrée dans Mes newsletters. L’objet d’origine contenait une date (« Fermeture exceptionnelle de l’accueil le vendredi 11 décembre ») : il est remplacé par le nom de la newsletter. Mettez-le à jour avant l’envoi.",
+    "copy_card_visible": true,
+    "renamed_card": "Fermeture de l’accueil, édition suivante",
+    "single_export_names": "Fermeture de l’accueil",
+    "single_file": "Fermeture-de-l’accueil-AAAA-MM-JJ.courriel.json",
+    "backup_names": "Fermeture de l’accueil | Fermeture de l’accueil, édition suivante",
+    "backup_file": "bibliotheque-courriels-AAAA-MM-JJ.json",
+    "delete_notice": "Newsletter supprimée ; les autres sont conservées.",
+    "portable_link_visible": true,
+    "portable_welcome": true,
+    "portable_title": "Mes newsletters – Atelier de courriels DSFR",
+    "import_notice": "Import ajouté à Mes newsletters, avec ses images. Les newsletters existantes sont conservées.",
+    "imported_name": "Fermeture de l’accueil",
+    "restore_title": "Remplacer toutes vos newsletters ?",
+    "restore_description": "Le fichier « … » contient 2 newsletters, 0 modèle, 0 identité. Il remplacera le contenu actuel de ce navigateur : 1 newsletter, 0 modèle, 0 identité. Vos newsletters actuelles resteront récupérables par « Restaurer l’état précédent ». Exportez-la d’abord pour en garder un fichier.",
+    "restored_notice": "Sauvegarde « … » restaurée : 2 newsletters, 0 modèle, 0 identité. Les newsletters précédentes restent récupérables par « Restaurer l’état précédent ».",
+    "cards_after_restore": 2,
+    "web_card_visible": true,
+    "in_frame": {
+      "card": true,
+      "copy_notice": true,
+      "delete_notice": true,
+      "import_notice": true,
+      "restore_buttons": true,
+      "restored_notice": true
+    }
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.087
+    },
+    {
+      "name": "card_pointed",
+      "script_s": 3.895
+    },
+    {
+      "name": "resume_clicked",
+      "script_s": 12.999
+    },
+    {
+      "name": "editor_reopened",
+      "script_s": 13.006
+    },
+    {
+      "name": "duplicate_twin_pointed",
+      "script_s": 20.782
+    },
+    {
+      "name": "delete_twin_pointed",
+      "script_s": 22.816
+    },
+    {
+      "name": "back_clicked",
+      "script_s": 28.016
+    },
+    {
+      "name": "duplicate_clicked",
+      "script_s": 30.022
+    },
+    {
+      "name": "copy_notice_shown",
+      "script_s": 31.356
+    },
+    {
+      "name": "rename_clicked",
+      "script_s": 39.764
+    },
+    {
+      "name": "name_saved",
+      "script_s": 42.128
+    },
+    {
+      "name": "export_clicked",
+      "script_s": 46.329
+    },
+    {
+      "name": "single_downloaded",
+      "script_s": 46.352
+    },
+    {
+      "name": "backup_panel_opened",
+      "script_s": 57.406
+    },
+    {
+      "name": "export_twin_pointed",
+      "script_s": 59.753
+    },
+    {
+      "name": "backup_downloaded",
+      "script_s": 62.564
+    },
+    {
+      "name": "delete_clicked",
+      "script_s": 71.388
+    },
+    {
+      "name": "delete_confirmed",
+      "script_s": 72.8
+    },
+    {
+      "name": "portable_link_pointed",
+      "script_s": 81.44
+    },
+    {
+      "name": "portable_opened",
+      "script_s": 90.943
+    },
+    {
+      "name": "import_file_set",
+      "script_s": 105.407
+    },
+    {
+      "name": "import_notice_shown",
+      "script_s": 106.786
+    },
+    {
+      "name": "restore_file_set",
+      "script_s": 111.844
+    },
+    {
+      "name": "restore_dialog_shown",
+      "script_s": 111.857
+    },
+    {
+      "name": "replace_clicked",
+      "script_s": 123.957
+    },
+    {
+      "name": "restored_notice_shown",
+      "script_s": 125.322
+    },
+    {
+      "name": "web_reopened",
+      "script_s": 133.363
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR",
+  "prepared_state": {
+    "file": "etat-depart.json",
+    "sha256": "9c883fc7d47fd5214f64104fd239fee0eafa63a4d03587df11d2a7eaf95d3f3d"
+  }
+}

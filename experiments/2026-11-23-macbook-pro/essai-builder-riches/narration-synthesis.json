@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Certains composants sont plus riches qu'un simple texte. La bannière de campagne, par exemple, porte une image et un message.",
+      "duration_s": 7.28,
+      "source_lufs": -17.69,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.67,
+      "sha256": "c20f256575edaba102a8f10d42f8a071c548cb90a1ce8b78d860a1526091658c"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Les chiffres clés : deux chiffres en tête, puis quatre sous-titres, chacun avec son texte.",
+      "duration_s": 6.16,
+      "source_lufs": -18.86,
+      "gain_db": -4.2,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -5.79,
+      "sha256": "213f5f6fc84fc3807346b57241743029251e19ff25ad2a5b050685f512a3edc7"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Les deux cartes d'information vont par paire. Chacune a son image, son titre, sa description et son chiffre.",
+      "duration_s": 8.0,
+      "source_lufs": -18.24,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -5.93,
+      "sha256": "756198eb15861db05bd48fa6832055325e2a78935ece2e47c2b717081dc1dcac"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le contact de service réunit le nom du service, son unité et ses coordonnées.",
+      "duration_s": 6.08,
+      "source_lufs": -16.43,
+      "gain_db": -6.6,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.02,
+      "sha256": "fd0c3fd5e1f6db1540a0ff019dd8759f1b0ccb5e0b58c6335af4615c69bf70cf"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Enfin, plusieurs blocs existent en deux couleurs de fond, comme cette mise en avant. Ce sont deux composants du catalogue : pour changer de couleur, on ajoute l'autre.",
+      "duration_s": 10.0,
+      "source_lufs": -18.32,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -22.84,
+      "true_peak_dbtp": -5.71,
+      "sha256": "16d22e24e24d4df5938460091b0cd8d5bb8642eb9c47b22c4e16845be71b6e9d"
+    }
+  ]
+}

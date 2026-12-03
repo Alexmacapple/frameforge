@@ -1,0 +1,158 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "film-unique-ch2-exemple",
+    "duration_s": 45,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/film-unique-ch2-exemple.mp4",
+    "approval": {
+      "status": "DRAFT",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Planche test du film unique : chapitre 2 seul, voix Libra-TTS nina non écoutée par Alex",
+      "Lisibilité de l’interface filmée à l’agrandissement 1,5 : non mesurée par le contrôle de composition"
+    ],
+    "title": "Créer sa newsletter à partir d’un exemple",
+    "capture_zoom": 1.5,
+    "output_sha256": "f6e0b39d05c805930f6d6f33e1826b12664b9e5398f2ddab460bb3e24008750f",
+    "inputs_sha256": "a1bc7fbb9f6cafedb1159fd8866fba5f3b4494446de47fecb91026ff41f5520f"
+  },
+  "source": {
+    "ref": "atelier/index.html",
+    "sha256": "cc41346c9fa6e2c0eb6a4671bd5126bd54cc81f78b297b537558a6c960fde3f1",
+    "authorization": "Copie de la version web de l’atelier du dépôt public builder-mail-dsfr (app/distribution/web, commit cef7d83), servie en local ; contenus d’exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-30"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "exemples-plan",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "examples_pointed",
+        "starter_shown"
+      ],
+      "result": {
+        "event": "starter_shown",
+        "observed_key": "examples_above_starter",
+        "expected": true
+      },
+      "narration": {
+        "text": "Deux façons de commencer : un exemple déjà rempli, ou, plus bas, un plan à composer vous-même.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 7.28
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 9.38
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "cartes",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "cards_shown"
+      ],
+      "result": {
+        "event": "cards_shown",
+        "observed_key": "visible_example_cards",
+        "expected": 4
+      },
+      "narration": {
+        "text": "Commençons par un exemple, le plus simple. Le plan viendra au chapitre 7.",
+        "audio_ref": "voice2.wav",
+        "start_s": 11.08,
+        "duration_s": 5.36
+      },
+      "caption": {
+        "start_s": 11.08,
+        "end_s": 16.74
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "previsualiser",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "preview_opened",
+        "preview_closed"
+      ],
+      "result": {
+        "event": "preview_closed",
+        "observed_key": "preview_dialog_title",
+        "expected": "Exemple : Information de service"
+      },
+      "narration": {
+        "text": "Prévisualiser le montre, en lecture seule, sans rien créer.",
+        "audio_ref": "voice3.wav",
+        "start_s": 18.44,
+        "duration_s": 4.32
+      },
+      "caption": {
+        "start_s": 18.44,
+        "end_s": 23.06
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "creer",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "create_clicked",
+        "editor_visible"
+      ],
+      "result": {
+        "event": "editor_visible",
+        "observed_key": "block_count",
+        "expected": 7
+      },
+      "narration": {
+        "text": "Créer à partir de cet exemple en fait votre newsletter. L'exemple, lui, ne change jamais.",
+        "audio_ref": "voice4.wav",
+        "start_s": 24.76,
+        "duration_s": 6.56
+      },
+      "caption": {
+        "start_s": 24.76,
+        "end_s": 31.62
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "liste-apercu",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "list_pointed",
+        "preview_pointed"
+      ],
+      "result": {
+        "event": "preview_pointed",
+        "observed_key": "preview_right_of_list",
+        "expected": true
+      },
+      "narration": {
+        "text": "À gauche, les blocs du courriel, dans l'ordre. À droite, l'aperçu, pour relire au fur et à mesure.",
+        "audio_ref": "voice5.wav",
+        "start_s": 33.32,
+        "duration_s": 8.56
+      },
+      "caption": {
+        "start_s": 33.32,
+        "end_s": 42.18
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

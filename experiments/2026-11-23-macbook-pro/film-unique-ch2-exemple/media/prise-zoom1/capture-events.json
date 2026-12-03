@@ -1,0 +1,53 @@
+{
+  "observed": {
+    "examples_above_starter": true,
+    "visible_example_cards": 4,
+    "preview_dialog_title": "Exemple : Information de service",
+    "block_count": 7,
+    "preview_right_of_list": true
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.099
+    },
+    {
+      "name": "examples_pointed",
+      "script_s": 4.495
+    },
+    {
+      "name": "starter_shown",
+      "script_s": 7.851
+    },
+    {
+      "name": "cards_shown",
+      "script_s": 13.668
+    },
+    {
+      "name": "preview_opened",
+      "script_s": 19.259
+    },
+    {
+      "name": "preview_closed",
+      "script_s": 22.23
+    },
+    {
+      "name": "create_clicked",
+      "script_s": 25.94
+    },
+    {
+      "name": "editor_visible",
+      "script_s": 25.968
+    },
+    {
+      "name": "list_pointed",
+      "script_s": 34.166
+    },
+    {
+      "name": "preview_pointed",
+      "script_s": 37.601
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

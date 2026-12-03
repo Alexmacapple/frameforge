@@ -1,0 +1,167 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-html",
+    "duration_s": 59,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-html.mp4",
+    "output_sha256": "998774d7bad62e9369dc89a9ab5349615e622e98151561c975335e52941e47cb",
+    "inputs_sha256": "225e715ed55c0467c72afcaf6d14a08540ca2bdf8246322346809c4f28f2e1a9",
+    "approval": {
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Préparatifs faits par le script avant la première phrase : autorisation du presse-papiers, import de la lettre, puis une copie du courriel, confirmée par le script, dont le contenu sert de point de comparaison",
+      "Le fichier téléchargé n'est pas montré : le navigateur de capture n'affiche pas ses téléchargements ; son nom et ses mesures sont consignés au journal",
+      "« Ce fichier est le courriel complet » repose sur une comparaison faite par le script entre le fichier et le presse-papiers, dans le Chromium de capture : elle ne se voit pas à l'image et ne vaut pas pour un autre navigateur",
+      "Le fichier HTML est remis au champ d'import par le script : le sélecteur de fichier n'est pas filmable, et il ne propose d'ailleurs que les fichiers JSON",
+      "Le cas d'une copie refusée par le navigateur n'a pas pu être reproduit dans le navigateur de capture : il n'est pas montré",
+      "« Télécharger quand même » est cliqué entre deux phrases",
+      "Aucune messagerie n'est filmée : l'usage du fichier dans une messagerie n'est pas montré",
+      "Agrandissement 1,25 : lisibilité non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Télécharger le HTML : le courriel dans un fichier",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter ouverte vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs) : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-28"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "bouton",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_shown",
+        "download_shown"
+      ],
+      "result": {
+        "event": "download_shown",
+        "observed_key": "download_button_visible",
+        "expected": true
+      },
+      "narration": {
+        "text": "« Copier le courriel » reste le chemin habituel. Juste à côté, « Télécharger le HTML » donne le même courriel sous forme de fichier.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 8.72
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 10.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "verification",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "download_clicked",
+        "check_shown"
+      ],
+      "result": {
+        "event": "check_shown",
+        "observed_key": "check_title",
+        "expected": "Vérifier avant de télécharger"
+      },
+      "narration": {
+        "text": "Il passe par la même vérification que la copie. Ici, elle signale un nom de service resté à sa valeur d'exemple.",
+        "audio_ref": "voice2.wav",
+        "start_s": 14.12,
+        "duration_s": 7.44
+      },
+      "caption": {
+        "start_s": 14.12,
+        "end_s": 21.86
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "fichier",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "anyway_clicked",
+        "download_announced"
+      ],
+      "result": {
+        "event": "download_announced",
+        "observed_key": "html_file_downloaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "On corrige, ou on télécharge quand même. L'atelier annonce le fichier, et le navigateur le range avec vos téléchargements.",
+        "audio_ref": "voice3.wav",
+        "start_s": 25.16,
+        "duration_s": 7.76
+      },
+      "caption": {
+        "start_s": 25.16,
+        "end_s": 33.22
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "complet",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "file_measured"
+      ],
+      "result": {
+        "event": "file_measured",
+        "observed_key": "file_keeps_more_than_copy",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ce fichier est le courriel complet, avec ses styles et ses logos du thème sombre, que la copie peut perdre selon le navigateur.",
+        "audio_ref": "voice4.wav",
+        "start_s": 36.52,
+        "duration_s": 7.84
+      },
+      "caption": {
+        "start_s": 36.52,
+        "end_s": 44.66
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "edition",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "html_given",
+        "import_refused"
+      ],
+      "result": {
+        "event": "import_refused",
+        "observed_key": "import_refused",
+        "expected": true
+      },
+      "narration": {
+        "text": "Mais ce fichier ne se rouvre pas dans l'atelier, qui le refuse. Pour reprendre l'édition, c'est l'export de la newsletter qu'il faut garder.",
+        "audio_ref": "voice5.wav",
+        "start_s": 47.96,
+        "duration_s": 8.48
+      },
+      "caption": {
+        "start_s": 47.96,
+        "end_s": 56.74
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

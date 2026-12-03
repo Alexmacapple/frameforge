@@ -1,0 +1,78 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Pour préparer un courriel pour l'Outlook classique, partons d'un exemple de l'atelier : « Information de service ». La newsletter s'ouvre, prête à être complétée.",
+      "duration_s": 10.08,
+      "source_lufs": -17.94,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -6.54,
+      "sha256": "08384da65d5ea1b926b828993ca361fb38f949bb7c0d8ffee4fddd526048e027"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "« Copier le courriel » vérifie d'abord la newsletter. Ici, elle signale les textes d'exemple restés en place ; pour la démonstration, on copie quand même.",
+      "duration_s": 9.68,
+      "source_lufs": -18.22,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -5.07,
+      "sha256": "da5a19d7a64d23f7305c027418a6ad17cccb8c1e19385a1ff05104e2a42e009a"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Dans l'Outlook classique, ouvrez un nouveau message, cliquez dans le corps, et collez avec Ctrl+V. Aucun réglage n'est nécessaire, contrairement au nouvel Outlook.",
+      "duration_s": 10.88,
+      "source_lufs": -18.08,
+      "gain_db": -5.0,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.54,
+      "sha256": "6eae4c26c5b96b6f71cb1941ed9f31af108835631da2f349a284a9e192f73a29"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le courriel garde sa mise en page : le même cadre continu, centré, que dans l'aperçu. Si la police Marianne n'est pas installée sur le poste, le texte s'affiche en Arial : c'est normal.",
+      "duration_s": 13.28,
+      "source_lufs": -17.93,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -22.96,
+      "true_peak_dbtp": -5.46,
+      "sha256": "d46ca61359ce5b5a06c544967a7e7b0c1e0baacab2b62b8c26d971f4eddb8b8c"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Entre la copie et le collage, ne copiez rien d'autre : saisissez le destinataire et l'objet au clavier, ou remplissez-les avant de copier le courriel.",
+      "duration_s": 9.76,
+      "source_lufs": -17.11,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.6,
+      "sha256": "61eb8f484e5889ba30a2d97a99587a2b775875665309e96b13f21587767e880f"
+    },
+    {
+      "audio_ref": "voice6.wav",
+      "text": "Avant toute diffusion, envoyez-vous un message de test : c'est le courriel reçu qui fait foi.",
+      "duration_s": 5.84,
+      "source_lufs": -17.03,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.87,
+      "sha256": "a2b704a484c528e5c784fe81ab1be2e412896126647a392406bc806f711e619c"
+    }
+  ]
+}

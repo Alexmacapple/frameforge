@@ -1,0 +1,11 @@
+Votre courriel dans Outlook, classique ou nouveau
+Ouvrez un nouveau message au format HTML, ni en texte brut, ni en texte enrichi.
+Dans l'Outlook classique, cliquez dans le corps et faites Ctrl+V. Aucun réglage n'est nécessaire.
+Si la police Marianne n'est pas installée sur le poste, le texte s'affiche en Arial : c'est normal.
+Dans le nouvel Outlook, réglez une fois le collage : bouton Coller, puis Définir le collage par défaut.
+Pour les autres applications, choisissez Conserver la mise en forme source, puis enregistrez.
+Désormais, Ctrl+V colle le courriel avec la mise en forme de l'atelier.
+Sans ce réglage, passez par le bouton Coller, Conserver le formatage de la source, puis Coller malgré tout.
+Recopiez l'objet, mettez votre propre adresse en destinataire, et envoyez.
+Ouvrez le message reçu : vérifiez la mise en page, les images, et ouvrez chaque lien. C'est lui qui fait foi.
+Couleurs ou images perdues ? Souvent, le message était en texte brut. Passez-le au format HTML, copiez de nouveau, puis recollez.

@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Un bloc retiré par erreur se rattrape : au-dessus de la liste, un bouton « Annuler le retrait du bloc » apparaît.",
+      "duration_s": 6.72,
+      "source_lufs": -16.7,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -8.16,
+      "sha256": "89cfe6f2d9444b4280531f0e980f3c62745b6bb15a397f77f1fcda4dddde6211"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Mais l'atelier ne retient que le dernier retrait. Au suivant, le bouton change de bloc : le premier ne se rattrape plus.",
+      "duration_s": 7.6,
+      "source_lufs": -16.47,
+      "gain_db": -6.6,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -8.77,
+      "sha256": "bc8815a718503a1f205eddf1a9601e66a7fe07e6360c34894c619cfe07e48096"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Et il l'oublie à la fermeture. Une fois l'atelier rouvert, le bouton a disparu.",
+      "duration_s": 5.28,
+      "source_lufs": -18.58,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.25,
+      "sha256": "16b8d73b4b976a495befa8ee0ae612792e6cf665eba0521b3868ad91aa6053a2"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "« Restaurer l'état précédent » n'est pas un historique non plus : il revient d'un seul enregistrement en arrière. Ici, le dernier bloc retiré revient, pas le premier.",
+      "duration_s": 11.36,
+      "source_lufs": -18.58,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -22.98,
+      "true_peak_dbtp": -6.88,
+      "sha256": "0576258feaccf3fdad495348411b5db7d70a2fbc9e156563c74ba5af2b6077f2"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Quant à « Tout effacer », l'atelier prévient : rien ne pourra être récupéré. Le seul vrai filet, c'est l'export, qu'il propose d'abord.",
+      "duration_s": 9.44,
+      "source_lufs": -18.86,
+      "gain_db": -4.2,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -5.48,
+      "sha256": "b7ef436d68222114f23cf195af598071f30041205d7ce09bc96ac86a1c4195e2"
+    }
+  ]
+}

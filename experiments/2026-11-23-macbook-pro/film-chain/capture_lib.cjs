@@ -11,6 +11,8 @@
 // natifs sont en anglais (« Choose File »). Elle demande le Chromium complet à la place du
 // navigateur allégé, seul à traduire ces contrôles (mesuré le 28 novembre 2026, Playwright 1.64.1) :
 // l'image peut donc différer d'une capture faite sans elle. Absente, rien ne change.
+// FF_CAPTURE_STATE : fichier d'état Playwright (storageState) chargé avant la prise, pour qu'un
+// chapitre reprenne les newsletters laissées par le précédent ; nom et empreinte au journal.
 const { chromium } = require(process.env.FF_PLAYWRIGHT
   || require('path').join(require('os').homedir(), '.local/share/shipguard-runtime/node_modules/playwright'));
 const { execFileSync } = require('child_process');
@@ -18,19 +20,45 @@ const fs = require('fs');
 const path = require('path');
 
 const POINTER_NOTE = 'dessiné par script injecté, positions des événements souris réels';
+// Un seul pointeur, dessiné par la page. Un cadre (iframe) reçoit ses propres événements souris et
+// la page n'en voit rien : chaque cadre transmet donc la position à son parent, qui la reporte à
+// l'emplacement du cadre. Sans cela le pointeur de la page reste au bord du cadre et le cadre garde
+// le sien après le départ de la souris : deux pastilles à l'image. Un cadre qui interdit les scripts
+// ne transmet rien ; le pointeur attend alors à son bord.
 const POINTER = `
 (() => {
+  const TAG = 'ff-pointer';
+  if (window !== window.parent) {
+    const tell = (kind) => (e) => window.parent.postMessage({ [TAG]: kind, x: e.clientX, y: e.clientY }, '*');
+    for (const kind of ['mousemove', 'mousedown', 'mouseup']) document.addEventListener(kind, tell(kind), true);
+    window.addEventListener('message', (e) => {
+      const frame = e.data && e.data[TAG] && [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+      if (!frame) return;
+      const box = frame.getBoundingClientRect();
+      window.parent.postMessage({ ...e.data, x: e.data.x + box.left + frame.clientLeft, y: e.data.y + box.top + frame.clientTop }, '*');
+    });
+    return;
+  }
   const dot = document.createElement('div');
-  dot.id = 'ff-pointer';
+  dot.id = TAG;
   dot.style.cssText = 'position:fixed;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;' +
     'border-radius:50%;background:#ff6a00;border:4px solid #1b1b1b;box-sizing:border-box;' +
     'pointer-events:none;z-index:2147483647;transform:translate(-100px,-100px)';
   const place = (e) => { dot.style.transform = 'translate(' + e.clientX + 'px,' + e.clientY + 'px)'; };
+  const press = (e) => { place(e); dot.style.boxShadow = '0 0 0 18px rgba(255,106,0,.45)'; };
+  const release = () => { setTimeout(() => { dot.style.boxShadow = 'none'; }, 350); };
   const attach = () => document.documentElement.appendChild(dot);
   if (document.documentElement) attach(); else document.addEventListener('DOMContentLoaded', attach);
   document.addEventListener('mousemove', place, true);
-  document.addEventListener('mousedown', (e) => { place(e); dot.style.boxShadow = '0 0 0 18px rgba(255,106,0,.45)'; }, true);
-  document.addEventListener('mouseup', () => { setTimeout(() => { dot.style.boxShadow = 'none'; }, 350); }, true);
+  document.addEventListener('mousedown', press, true);
+  document.addEventListener('mouseup', release, true);
+  window.addEventListener('message', (e) => {
+    const frame = e.data && e.data[TAG] && [...document.querySelectorAll('iframe')].find((f) => f.contentWindow === e.source);
+    if (!frame) return;
+    const box = frame.getBoundingClientRect();
+    const at = { clientX: e.data.x + box.left + frame.clientLeft, clientY: e.data.y + box.top + frame.clientTop };
+    if (e.data[TAG] === 'mousedown') press(at); else if (e.data[TAG] === 'mouseup') release(); else place(at);
+  });
 })();`;
 
 // Un nom est pris dès qu'il existe, même si c'est un lien qui ne mène nulle part : existsSync
@@ -61,6 +89,17 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       throw new Error(`capture existante, non écrasée : ${path.join(outDir, ref)} (définir FF_CAPTURE_OUT)`);
     }
   }
+  // FF_CAPTURE_STATE : état de navigateur préparé (Playwright storageState, IndexedDB compris),
+  // pour ouvrir un film sur les newsletters laissées par le chapitre précédent. Lu et contrôlé
+  // avant toute écriture ; son nom et son empreinte vont au journal.
+  let prepared;
+  if (process.env.FF_CAPTURE_STATE) {
+    const file = process.env.FF_CAPTURE_STATE;
+    const bytes = fs.readFileSync(file);
+    JSON.parse(bytes.toString('utf8'));
+    prepared = { path: file, note: { file: path.basename(file),
+      sha256: require('crypto').createHash('sha256').update(bytes).digest('hex') } };
+  }
   // La prise brute va dans media : si ce nom est un lien, elle sortirait du dossier visé.
   const media = path.join(outDir, 'media');
   if (taken(media) && fs.lstatSync(media).isSymbolicLink()) {
@@ -78,6 +117,7 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       : { headless: true });
     const context = await browser.newContext({
       ...(lang ? { locale: lang } : {}),
+      ...(prepared ? { storageState: prepared.path } : {}),
       viewport: { width: 1920, height: 1080 },
       recordVideo: { dir: work, size: { width: 1920, height: 1080 } },
     });
@@ -132,7 +172,8 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
       '-r', '30', '-g', '30', '-keyint_min', '30', '-movflags', '+faststart', converted]);
     // La langue demandée est notée au journal : elle dit quel navigateur a filmé.
-    const report = { ...extra, events, pointer: POINTER_NOTE, ...(lang ? { browser_lang: lang } : {}) };
+    const report = { ...extra, events, pointer: POINTER_NOTE, ...(lang ? { browser_lang: lang } : {}),
+      ...(prepared ? { prepared_state: prepared.note } : {}) };
     const journal = path.join(work, 'journal.json');
     fs.writeFileSync(journal, JSON.stringify(report, null, 2) + '\n');
     // linkSync refuse un nom déjà pris : le contrôle fait au début ne suffit pas si un fichier

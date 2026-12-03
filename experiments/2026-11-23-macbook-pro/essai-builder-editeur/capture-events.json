@@ -1,0 +1,76 @@
+{
+  "observed": {
+    "name_at_start": "Lettre d’information",
+    "newsletters": [
+      "Lettre du service · décembre",
+      "Lettre d’information"
+    ],
+    "newsletters_listed": 2,
+    "opened_name": "Lettre du service · décembre",
+    "export_button_visible": true,
+    "export_notice": "Newsletter proposée au téléchargement avec ses images.",
+    "export_files": [
+      "Lettre-du-service-·-décembre-2026-11-29.courriel.json"
+    ],
+    "storage_help": "Vos newsletters sont enregistrées dans ce navigateur, sur ce poste. Aucun export proposé depuis ce navigateur. Le navigateur peut les effacer s’il manque d’espace : exportez-les régulièrement.",
+    "one_newsletter_exported": true,
+    "resume_label": "Reprendre « Lettre du service · décembre »",
+    "resumed_name": "Lettre du service · décembre"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.064
+    },
+    {
+      "name": "two_newsletters_ready",
+      "script_s": 1.107
+    },
+    {
+      "name": "list_shown",
+      "script_s": 5.067
+    },
+    {
+      "name": "other_chosen",
+      "script_s": 12.049
+    },
+    {
+      "name": "open_clicked",
+      "script_s": 14.95
+    },
+    {
+      "name": "other_opened",
+      "script_s": 14.954
+    },
+    {
+      "name": "bottom_reached",
+      "script_s": 24.722
+    },
+    {
+      "name": "section_opened",
+      "script_s": 25.752
+    },
+    {
+      "name": "export_clicked",
+      "script_s": 28.38
+    },
+    {
+      "name": "export_announced",
+      "script_s": 34.287
+    },
+    {
+      "name": "home_clicked",
+      "script_s": 36.859
+    },
+    {
+      "name": "resume_clicked",
+      "script_s": 41.795
+    },
+    {
+      "name": "resumed",
+      "script_s": 41.798
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

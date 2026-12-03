@@ -1,0 +1,37 @@
+Partir d’un plan et choisir ses blocs
+Trois plans existent : information de service, lettre d'information, invitation. Le plan n'est pas vide : il pose les blocs habituels, à remplir.
+Ses textes sont provisoires : la vérification les signale tant qu'ils restent.
+Retirez ce qui ne vous sert pas.
+Un retrait par erreur se rattrape aussitôt.
+Le catalogue propose cinquante-deux composants : titres, textes, images, boutons, encadrés, chiffres clés, cartes, contacts.
+Tapez un mot : la liste se réduit. Choisissez le composant et regardez son aperçu.
+Il se place juste après le bloc que vous aviez choisi.
+Monter et Descendre le déplacent d'un rang.
+Pour aller plus loin d'un coup, choisissez sa position, puis Déplacer à cette position.
+Un déplacement se rattrape aussi.
+À la souris, vous pouvez aussi glisser un bloc par sa poignée.
+Un glisser se rattrape de la même façon. Gardons cet ordre.
+Dans un long courriel, Revenir au bloc sélectionné vous ramène à lui dans la liste.
+Dupliquer le bloc en fait une copie, par exemple pour un article de plus.
+Pour une image, choisissez Depuis mon ordinateur, puis votre fichier.
+Décrivez-la en quelques mots, pour qui ne la voit pas.
+Retirer l'image l'enlève. Une image peut aussi venir d'une adresse en ligne : le guide en donne les conditions.
+Un lien source facultatif ajoute, sous le bloc, un lien vers le texte complet.
+Une adresse incomplète bloque la copie. Annuler les champs invalides revient à la dernière version valide.
+Pour des partenaires, proposez de gérer l'abonnement : ajoutez le pied Gestion des abonnements, avec l'adresse de gestion de votre liste.
+Dans votre vraie newsletter, testez d'abord ce lien de désabonnement. Ici, retirez l'ancien bloc, qui ferait double emploi.
+Ajouter un lien en ajoute jusqu'à deux, par exemple vers vos actualités. Retirer le lien l'enlève.
+Remplissez chaque bloc avec vos textes et vos liens. Ici, nous accélérons.
+Image et blocs pèsent : au-delà d'un repère, Gmail peut couper le courriel. L'atelier le signale et dit quoi alléger.
+Retirez un bloc dont la lettre peut se passer : ici, le bouton.
+Relisez la lettre allégée, puis copiez : plus rien n'est signalé. Collez et testez comme au chapitre 5.
+Une newsletter qui revient chaque mois devient un modèle.
+Le mois suivant, créez depuis ce modèle : une nouvelle newsletter, avec les mêmes blocs, à mettre à jour.
+Retirer le modèle le supprime, sans toucher aux newsletters déjà créées avec lui.
+L'identité de service enregistre l'en-tête et les pieds de page de cette newsletter.
+Vous invitez les mêmes partenaires à un événement : partez du plan Invitation.
+L'invitation prend l'en-tête et les pieds de la lettre. Si vous les aviez modifiés, l'atelier montrerait d'abord ce qui serait perdu.
+Retirer l'identité la supprime, sans toucher aux newsletters où vous l'avez appliquée.
+Pour changer de newsletter, choisissez-la dans Newsletter ouverte, puis Ouvrir cette newsletter.
+Pour importer un fichier JSON, travailler dans plusieurs fenêtres ou récupérer après une erreur, le guide d'utilisation vous accompagne.
+Vous savez maintenant créer, vérifier, coller et sauvegarder vos newsletters. À vous de jouer.

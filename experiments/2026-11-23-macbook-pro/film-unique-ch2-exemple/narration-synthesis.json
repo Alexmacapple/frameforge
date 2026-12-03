@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Deux façons de commencer : un exemple déjà rempli, ou, plus bas, un plan à composer vous-même.",
+      "duration_s": 7.28,
+      "source_lufs": -17.21,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.63,
+      "sha256": "9b8c46b95c77629b45591409a1c31e78e703cdfaaf128328632843ba943c322c"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Commençons par un exemple, le plus simple. Le plan viendra au chapitre 7.",
+      "duration_s": 5.36,
+      "source_lufs": -15.67,
+      "gain_db": -7.4,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -8.35,
+      "sha256": "f3a70bfd95d3f945fb98c40bea228c8e32c7b75c92d84e63e5c5f6a0d04f16ab"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Prévisualiser le montre, en lecture seule, sans rien créer.",
+      "duration_s": 4.32,
+      "source_lufs": -16.79,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.12,
+      "sha256": "181a6e821e9e967b9843a71cdc3736673e88e1387a1f9fe0ee33654fc023ac39"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Créer à partir de cet exemple en fait votre newsletter. L'exemple, lui, ne change jamais.",
+      "duration_s": 6.56,
+      "source_lufs": -16.68,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -8.67,
+      "sha256": "d45bd19c836bd336e6d2a5d19b489384e290e3ecb0990daab3080a811e57306f"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "À gauche, les blocs du courriel, dans l'ordre. À droite, l'aperçu, pour relire au fur et à mesure.",
+      "duration_s": 8.56,
+      "source_lufs": -17.91,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -5.72,
+      "sha256": "7c4df07c249de27dcd8419c88277da8931938ec01d8b4034ef8c4479bfea0635"
+    }
+  ]
+}

@@ -1,0 +1,77 @@
+{
+ "duree_s": 757.0,
+ "parties": [
+  {
+   "partie": "film-unique-partie1",
+   "video": "film-unique-partie1-draft.mp4",
+   "figee": false,
+   "sha256": "385803a9d28ded4697e5b081f3b43e53708d1db6d3b018dbae88bfe10a88f2d2",
+   "debut_s": 0.0,
+   "duree_s": 211.0
+  },
+  {
+   "partie": "film-unique-partie2",
+   "video": "film-unique-partie2.mp4",
+   "figee": true,
+   "sha256": "c66cea2358329dac8ad9da283bd9e92cbd1c602d2f555bd6a336e6076d8a5bc1",
+   "debut_s": 211.0,
+   "duree_s": 94.0
+  },
+  {
+   "partie": "film-unique-partie3",
+   "video": "film-unique-partie3.mp4",
+   "figee": true,
+   "sha256": "dc830528ee391ff39058f512d3d69620bc65c4ae1a9554bbc52951fe1cbe5ffb",
+   "debut_s": 305.0,
+   "duree_s": 139.0
+  },
+  {
+   "partie": "film-unique-partie4",
+   "video": "film-unique-partie4-draft.mp4",
+   "figee": false,
+   "sha256": "86bb36f5f2cc35a8f3f7673c2d426044707a410f343f21b038027d132de101fe",
+   "debut_s": 444.0,
+   "duree_s": 313.0
+  }
+ ],
+ "chapitres": [
+  {
+   "titre": "1. Ouvrir l'atelier",
+   "debut_s": 0.0
+  },
+  {
+   "titre": "2. Partir d'un exemple",
+   "debut_s": 31.42
+  },
+  {
+   "titre": "3. Remplacer les contenus",
+   "debut_s": 76.0
+  },
+  {
+   "titre": "4. Vérifier et copier",
+   "debut_s": 147.64
+  },
+  {
+   "titre": "5. Coller dans Outlook, puis s'envoyer un test",
+   "debut_s": 211.0
+  },
+  {
+   "titre": "6. Gérer et sauvegarder ses newsletters",
+   "debut_s": 305.0
+  },
+  {
+   "titre": "7. Composer sa newsletter sans exemple",
+   "debut_s": 444.0
+  },
+  {
+   "titre": "8. Gagner du temps le mois suivant",
+   "debut_s": 662.6
+  },
+  {
+   "titre": "9. Pour aller plus loin",
+   "debut_s": 732.5
+  }
+ ],
+ "film_unique_sha256": "d353ef2f6b04d9c053f04e796a1138d858798bf5c4dfc194b0596447d839be6c",
+ "duree_mesuree_s": 757.021
+}

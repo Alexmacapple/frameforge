@@ -1,0 +1,6 @@
+Les filets de sécurité et leurs limites
+Un bloc retiré par erreur se rattrape : au-dessus de la liste, un bouton « Annuler le retrait du bloc » apparaît.
+Mais l'atelier ne retient que le dernier retrait. Au suivant, le bouton change de bloc : le premier ne se rattrape plus.
+Et il l'oublie à la fermeture. Une fois l'atelier rouvert, le bouton a disparu.
+« Restaurer l'état précédent » n'est pas un historique non plus : il revient d'un seul enregistrement en arrière. Ici, le dernier bloc retiré revient, pas le premier.
+Quant à « Tout effacer », l'atelier prévient : rien ne pourra être récupéré. Le seul vrai filet, c'est l'export, qu'il propose d'abord.

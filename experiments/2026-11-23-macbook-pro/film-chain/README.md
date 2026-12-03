@@ -18,7 +18,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_composition_check.py` : chaque motif de refus sur des rapports construits ; le témoin n'est pas rendu si la composition est refusée ; le vrai HyperFrames sur des copies du film 47 (saine, sous-titres illisibles, seconde composition à la racine).
   Le contrôle par mutation ne couvre ni `composition_check.py` ni `witness_reference.py` : leurs refus ne sont pas mutés et cette suite n'y est pas rejouée (ses trois tests avec le vrai HyperFrames durent près de quatre minutes).
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
-- `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures.
+- `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
 - `test_capture_lib.py` : le dépôt d'une capture n'écrase rien et n'écrit rien à travers un lien, avec un faux navigateur et le vrai ffmpeg.
 - `test_guard_main.py` : verdict, code de sortie et reçu de rendu du garde, sans média.
@@ -130,3 +130,4 @@ Puis, pour synthétiser les phrases de la fiche d'un film neuf :
 - **Les contrôles natifs du navigateur de capture sont en anglais** (« Choose File », « No file chosen »). `FF_CAPTURE_LANG=fr-FR` les met en français ; elle demande le Chromium complet à la place du navigateur allégé, seul à les traduire (mesuré le 28 novembre 2026, Playwright 1.64.1), et la langue est notée au journal de capture. Sans elle, rien ne change. Une liste déroulante native ne se déroule dans aucun des deux : le script du film y pose la valeur.
 - **Le presse-papiers est refusé par défaut.** Pour filmer une copie, le script du film l'autorise lui-même : `page.context().grantPermissions(['clipboard-read', 'clipboard-write'])`.
 - **Aucun contrôle automatique ne voit un pointeur qui masque un résultat.** Regarder une planche d'images de la capture.
+- **Un seul pointeur, même au-dessus d'un cadre.** Un cadre (`iframe`) transmet la position de la souris à la page, qui dessine seule le pointeur. Avant le 29 novembre 2026, le cadre dessinait le sien et le gardait : les captures plus anciennes peuvent montrer deux pastilles. Un cadre qui interdit les scripts ne transmet rien : le pointeur attend alors à son bord.

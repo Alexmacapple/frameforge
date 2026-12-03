@@ -1,0 +1,6 @@
+Écrire dans un bloc : paragraphes et mise en forme
+Chaque bloc a ses champs de texte. On en ouvre un, ici la mise en avant, et on écrit directement dedans.
+La touche Entrée fait un vrai retour à la ligne. Deux fois Entrée, et un second paragraphe commence. Le champ s'agrandit tout seul.
+Dans l'aperçu, les deux paragraphes sont bien séparés.
+En revanche, pas de gras ni d'italique. Ce qui ressemble à une balise reste du texte, tel quel.
+Et pour un lien au milieu d'une phrase, un composant existe dans le catalogue : Liens d'action et de texte.

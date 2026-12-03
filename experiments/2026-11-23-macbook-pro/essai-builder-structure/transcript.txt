@@ -1,0 +1,6 @@
+Un courriel bien structuré : titres et alternatives
+Dans un courriel, les titres font plus que de la mise en forme. Titre principal, section, article : ce sont des niveaux, qu'un lecteur d'écran annonce comme un plan.
+Ce plan vient de l'ordre des blocs : une section annonce les articles placés après elle.
+Pour découper une section, on ajoute une partie : un titre d'un niveau en dessous.
+Les images aussi comptent dans cette lecture. Une image seulement décorative garde une alternative vide : elle sera ignorée.
+Si elle porte une information, on la décrit ici. C'est ce texte qui sera lu à la place de l'image.

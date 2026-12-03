@@ -1,0 +1,168 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "builder-outlook-nouvel",
+    "duration_s": 61,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/builder-outlook-nouvel.mp4",
+    "output_sha256": "4fc2da07630cad2edbbff228355a8addba7d9a36b1dd8f14ee66d4fbef10adf6",
+    "inputs_sha256": "2c1e7bf02e716ff7fea864f719c2a72add19ef5581fc2a5b3290073ba89b326f",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Essai local : texte de narration non relu par Alex",
+      "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
+      "Outlook n'est pas filmé : les scènes 3 et 4 montrent des captures d'écran fixes faites le 28 novembre 2026 dans une machine virtuelle Windows 11, présentées comme telles par un bandeau ; la version du nouvel Outlook de ces captures n'est pas notée (le README de l'atelier cite la 1.2026.1026.100)",
+      "La capture du réglage montre la page Paramètres, Courrier, Composer ; le chemin par le bouton « Coller » et « Définir le collage par défaut », dit par la voix, vient du README de l'atelier et n'est pas montré",
+      "Le recours sans réglage (« Conserver le formatage de la source », « Coller malgré tout ») est écrit à l'écran et dit, pas montré",
+      "Les captures d'Outlook viennent du même exemple avec des dates modifiées : le titre filmé dans l'atelier dit 14 novembre, la capture 11 décembre",
+      "Le rendu à la réception d'un message envoyé n'est pas montré",
+      "Dans l'atelier, la copie est confirmée par « Copier quand même » malgré dix textes d'exemple signalés",
+      "« Copier quand même », au bas de la fenêtre « Vérifier avant de copier », est cliqué hors de la zone montrée : on voit la liste des points, pas le clic",
+      "Agrandissement 1,25 : lisibilité non mesurée par le contrôle de composition",
+      "Compréhension du film sans l'image : non testée"
+    ],
+    "title": "Du builder au nouvel Outlook : régler le collage une fois",
+    "capture_zoom": 1.25
+  },
+  "source": {
+    "ref": "portable.html",
+    "sha256": "4fe7429b57977453fee8fbeed2f65460436517013b311b75f178b3a6f42808d7",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 79533cd, avec le correctif 259). Captures d'écran d'Outlook tirées du même dépôt (commits aaa35ca et 29481ca, docs/outlook-collage), recadrées : contenus d'exemple fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-11-30"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "exemple",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "example_clicked",
+        "editor_open"
+      ],
+      "result": {
+        "event": "editor_open",
+        "observed_key": "example_opened",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour le nouvel Outlook, on part du même exemple de l'atelier, « Information de service ». La newsletter s'ouvre, prête à être complétée.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 8.48
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 10.58
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "copie",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "copy_clicked",
+        "check_shown",
+        "anyway_clicked",
+        "copied"
+      ],
+      "result": {
+        "event": "copied",
+        "observed_key": "copied",
+        "expected": true
+      },
+      "narration": {
+        "text": "« Copier le courriel » vérifie d'abord la newsletter. Ici, elle signale les textes d'exemple restés en place ; pour la démonstration, on copie quand même.",
+        "audio_ref": "voice2.wav",
+        "start_s": 13.28,
+        "duration_s": 9.68
+      },
+      "caption": {
+        "start_s": 13.28,
+        "end_s": 23.26
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "reglage",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "setting_shown",
+        "setting_line_shown"
+      ],
+      "result": {
+        "event": "setting_line_shown",
+        "observed_key": "setting_image_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans le nouvel Outlook, réglez une fois le collage : bouton « Coller », « Définir le collage par défaut », puis, pour les autres applications, « Conserver la mise en forme source ». Enregistrez.",
+        "audio_ref": "voice3.wav",
+        "start_s": 25.96,
+        "duration_s": 11.68
+      },
+      "caption": {
+        "start_s": 25.96,
+        "end_s": 37.94
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "coller",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "pasted_shown"
+      ],
+      "result": {
+        "event": "pasted_shown",
+        "observed_key": "pasted_image_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Désormais, Ctrl+V dans un nouveau message colle le courriel tel que l'atelier l'a préparé.",
+        "audio_ref": "voice4.wav",
+        "start_s": 40.64,
+        "duration_s": 6.48
+      },
+      "caption": {
+        "start_s": 40.64,
+        "end_s": 47.42
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "sans",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "fallback_shown"
+      ],
+      "result": {
+        "event": "fallback_shown",
+        "observed_key": "fallback_shown",
+        "expected": true
+      },
+      "narration": {
+        "text": "Sans ce réglage, le titre paraît plus petit. Passez alors par « Coller », « Conserver le formatage de la source », puis « Coller malgré tout ».",
+        "audio_ref": "voice5.wav",
+        "start_s": 50.12,
+        "duration_s": 8.64
+      },
+      "caption": {
+        "start_s": 50.12,
+        "end_s": 59.06
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "observed": {
+    "header_logo_fields": 2,
+    "light_logo_replaced": true,
+    "dark_theme_shows_old_logo": true,
+    "dark_theme_shows_new_logo": true,
+    "dark_logo_notice": "Image locale incorporée à la newsletter : réduite à 152 × 76 pixels, PNG, 3 Kio.",
+    "footer_logo_fields": 2,
+    "footer_block": "7. Pied de page Marianne"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.067
+    },
+    {
+      "name": "prepared_letter_open",
+      "script_s": 0.184
+    },
+    {
+      "name": "header_clicked",
+      "script_s": 3.002
+    },
+    {
+      "name": "second_logo_shown",
+      "script_s": 8.18
+    },
+    {
+      "name": "light_logo_loaded",
+      "script_s": 12.126
+    },
+    {
+      "name": "preview_clicked",
+      "script_s": 17.003
+    },
+    {
+      "name": "dark_theme_asked",
+      "script_s": 20.024
+    },
+    {
+      "name": "old_logo_seen",
+      "script_s": 20.529
+    },
+    {
+      "name": "dark_logo_loaded",
+      "script_s": 26.087
+    },
+    {
+      "name": "light_theme_back",
+      "script_s": 29.504
+    },
+    {
+      "name": "footer_clicked",
+      "script_s": 32.458
+    },
+    {
+      "name": "footer_logos_shown",
+      "script_s": 39.156
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}
