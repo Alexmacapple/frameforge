@@ -1,0 +1,124 @@
+{
+  "observed": {
+    "s24_images_loaded": true,
+    "s24_bandeau": "Capture d'écran : nouveau message de l'Outlook classique, au format HTML (onglet Format du texte)",
+    "s25_images_loaded": true,
+    "s25_bandeau": "Capture d'écran : courriel collé par Ctrl+V dans l'Outlook classique, sans réglage",
+    "s26_images_loaded": true,
+    "s26_bandeau": "Même capture, agrandie sur le texte",
+    "s27_images_loaded": true,
+    "s27_bandeau": "Capture d'écran : nouvel Outlook, bouton Coller, puis Définir le collage par défaut",
+    "s28_images_loaded": true,
+    "s28_bandeau": "Capture d'écran : Paramètres, Courrier, Composer, ligne « Coller à partir d'autres applications »",
+    "s29_images_loaded": true,
+    "s29_bandeau": "Capture d'écran : courriel collé par Ctrl+V dans le nouvel Outlook, avec le réglage",
+    "s30_images_loaded": true,
+    "s30_bandeau": "Sans le réglage : bouton Coller, Conserver le formatage de la source",
+    "s31_images_loaded": true,
+    "s31_bandeau": "Captures d'écran : objet recopié, destinataire : sa propre adresse (masquée)",
+    "s32_images_loaded": true,
+    "s32_bandeau": "Captures d'écran : les deux messages reçus, ouverts",
+    "s33_images_loaded": true,
+    "s33_bandeau": "Quand ça coince",
+    "in_frame": {
+      "s24": true,
+      "s25": true,
+      "s26": true,
+      "s27": true,
+      "s28": true,
+      "s29": true,
+      "s30": true,
+      "s31": true,
+      "s32": true,
+      "s33": true
+    }
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.042
+    },
+    {
+      "name": "s24_shown",
+      "script_s": 1.89
+    },
+    {
+      "name": "s24_pointed",
+      "script_s": 3.501
+    },
+    {
+      "name": "s25_shown",
+      "script_s": 10.377
+    },
+    {
+      "name": "s25_pointed",
+      "script_s": 11.996
+    },
+    {
+      "name": "s26_shown",
+      "script_s": 19.516
+    },
+    {
+      "name": "s26_pointed",
+      "script_s": 21.177
+    },
+    {
+      "name": "s27_shown",
+      "script_s": 28.496
+    },
+    {
+      "name": "s27_pointed",
+      "script_s": 30.11
+    },
+    {
+      "name": "s28_shown",
+      "script_s": 37.709
+    },
+    {
+      "name": "s28_pointed",
+      "script_s": 39.343
+    },
+    {
+      "name": "s29_shown",
+      "script_s": 45.728
+    },
+    {
+      "name": "s29_pointed",
+      "script_s": 47.384
+    },
+    {
+      "name": "s30_shown",
+      "script_s": 53.112
+    },
+    {
+      "name": "s30_pointed",
+      "script_s": 54.761
+    },
+    {
+      "name": "s31_shown",
+      "script_s": 63.046
+    },
+    {
+      "name": "s31_pointed",
+      "script_s": 64.658
+    },
+    {
+      "name": "s32_shown",
+      "script_s": 70.914
+    },
+    {
+      "name": "s32_pointed",
+      "script_s": 72.547
+    },
+    {
+      "name": "s33_shown",
+      "script_s": 81.574
+    },
+    {
+      "name": "s33_pointed",
+      "script_s": 83.241
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -5,6 +5,7 @@ vidéo ; ffmpeg et capture_lib.cjs sont les vrais. Né du soupçon de l'issue 15
 symbolique cassé au nom de la capture passait le contrôle d'existence.
 """
 
+import hashlib
 import json
 import os
 import shutil
@@ -148,6 +149,43 @@ class CaptureDepositTests(unittest.TestCase):
             json.loads((self.film / "capture-events.json").read_text())["browser_lang"],
             "fr-FR",
         )
+
+    def test_prepared_state_is_loaded_only_when_requested_and_noted(self):
+        """FF_CAPTURE_STATE ouvre la page sur un état de navigateur préparé (newsletters d'un
+        chapitre précédent) et note au journal le nom et l'empreinte du fichier ; sans elle, le
+        contexte part vide et le journal n'en dit rien. Un état illisible est refusé."""
+        seen = self.outside / "options.json"
+        done = self.capture(FF_TEST_SEEN=str(seen))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertNotIn("storageState", json.loads(seen.read_text())["context"])
+        self.assertNotIn(
+            "prepared_state",
+            json.loads((self.film / "capture-events.json").read_text()),
+        )
+
+        state = self.outside / "etat.json"
+        state.write_text('{"cookies": [], "origins": []}')
+        shutil.rmtree(self.film)
+        self.film.mkdir()
+        done = self.capture(FF_TEST_SEEN=str(seen), FF_CAPTURE_STATE=str(state))
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(
+            json.loads(seen.read_text())["context"]["storageState"], str(state)
+        )
+        noted = json.loads((self.film / "capture-events.json").read_text())[
+            "prepared_state"
+        ]
+        self.assertEqual(noted["file"], "etat.json")
+        self.assertEqual(
+            noted["sha256"], hashlib.sha256(state.read_bytes()).hexdigest()
+        )
+
+        state.write_text("pas du JSON")
+        shutil.rmtree(self.film)
+        self.film.mkdir()
+        done = self.capture(FF_CAPTURE_STATE=str(state))
+        self.assertNotEqual(done.returncode, 0)
+        self.assertEqual(self.left_in_film(), [])
 
     def test_second_capture_is_refused_and_the_first_is_kept(self):
         self.assertEqual(self.capture().returncode, 0)

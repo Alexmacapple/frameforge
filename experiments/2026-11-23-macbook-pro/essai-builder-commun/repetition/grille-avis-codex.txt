@@ -1,0 +1,26 @@
+QUESTION
+Évalue ce storyboard de film tutoriel unique (version 9, 83 scènes, rédaction finale) selon la grille fixe ci-dessous. Objectif du film : qu'un agent public non technicien devienne autonome pour créer une newsletter avec l'atelier, de l'exemple comme d'un plan, la gérer et la sauvegarder, la coller dans Outlook classique et nouvel Outlook, et s'envoyer un test.
+
+GRILLE FIXE (identique pour toutes les versions à venir)
+A. Note du storyboard, sur 10, comme document de tournage. Quatre axes, chacun noté :
+  1. Cohérence avec le code et les guides (sur 3) : intitulés mot pour mot, résultats annoncés, valeurs, sources citées (pièce et ligne).
+  2. Couverture des fonctionnalités de l'utilisateur (sur 2), les fonctions de secours pouvant être seulement nommées au chapitre 9.
+  3. Ordre et progression (sur 2) : chaque étape s'appuie sur la précédente, transitions écrites.
+  4. Pédagogie et autonomie (sur 3) : ce qu'un débutant retiendra et saura refaire seul, pièges signalés.
+  Plafond : un défaut bloquant limite la note à 7. Est bloquant seulement une scène impossible à tourner telle qu'écrite, ou une voix que le code ou les guides contredisent.
+B. Preuve de la répétition, jugée à part (suffisante, partielle ou insuffisante) : le script (pièce 9) joue-t-il les scènes comme elles sont écrites, ses contrôles établissent-ils les résultats annoncés, les journaux (pièces 10 et 11) correspondent-ils au script ?
+C. Hors note, à lister seulement : ce qui doit encore être produit hors du storyboard (captures Outlook de la VM, film rendu, essai avec un débutant, développements de la chaîne déclarés). Ne retire aucun point au storyboard pour leur absence.
+
+Réponds dans cet ordre :
+1. Défauts du storyboard, classés bloquant, important, mineur, chacun avec la scène, la preuve (pièce et ligne) et la correction attendue.
+2. Note de chaque axe, puis note totale sur 10.
+3. Verdict B, avec ses raisons.
+4. Liste C.
+5. Les trois corrections qui feraient le plus monter la note.
+Réponds en français, sans tableau, en moins de 900 mots.
+
+CONTRAINTES CONFIRMÉES
+- La chaîne filme un navigateur sur une page web locale (Playwright). Les listes déroulantes natives et le sélecteur de fichier ne s'affichent pas : le script pose la valeur. Les captures Outlook sont des images faites dans une VM Windows, montrées dans une page locale filmée.
+- Le code de l'atelier est figé au commit 79533cd ; il n'est pas modifiable par ce chantier.
+- Les chemins de ce dossier sont masqués : « /Users/<poste>/ » remplace le dossier personnel, « /<scratchpad>/ » le répertoire temporaire de la session. Ce sont des chemins absolus dans le script réel.
+- Limites du dossier : pas d'accès au navigateur ni au dépôt ; render.js et le catalogue des 52 composants ne sont pas joints ; shell.html n'est joint que par extraits.

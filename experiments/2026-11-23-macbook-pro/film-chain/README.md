@@ -20,7 +20,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
   Le contrôle par mutation ne couvre ni `composition_check.py` ni `witness_reference.py` : leurs refus ne sont pas mutés et cette suite n'y est pas rejouée (ses trois tests avec le vrai HyperFrames durent près de quatre minutes).
 - `content_check.py` : contrôle le contenu du brouillon témoin avant qu'il devienne la référence, par trois filtres de FFmpeg et sa mesure de niveau, sans rien modifier. Refuse un son muet, une phrase de la fiche dont le créneau est silencieux, un écran noir sur la moitié du film, une seule image tenue sur 90 % du film (ticket 78). `test_content_check.py` : chaque refus sur des mesures construites, puis sur des témoins fabriqués par FFmpeg ; un témoin refusé n'écrit pas de référence ; les témoins de la chaîne sont acceptés. Comme pour le contrôle de composition, ses refus ne sont pas mutés par `mutation_check.py`.
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
-- `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures.
+- `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
 - `test_capture_lib.py` : le dépôt d'une capture n'écrase rien et n'écrit rien à travers un lien, avec un faux navigateur et le vrai ffmpeg.
 - `test_guard_main.py` : verdict, code de sortie et reçu de rendu du garde, sans média.

@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Captures d'écran d'Outlook, chapitre 5 du film unique</title>
+<style>
+  /* Page filmée à l'agrandissement 1,2 : zone montrée x 160 à 1760, y 0 à 900 ; sous-titres au-delà de y 774. */
+  html, body { margin: 0; width: 1920px; height: 1080px; background: #f6f6f6; font-family: Marianne, Arial, sans-serif; color: #161616; overflow: hidden; }
+  .scene { display: none; position: absolute; left: 160px; top: 0; width: 1600px; height: 774px; }
+  .scene.active { display: block; }
+  .bandeau { position: absolute; left: 0; top: 14px; width: 1600px; box-sizing: border-box; padding: 10px 18px; background: #000091; color: #fff; font-size: 22px; line-height: 1.3; border-radius: 4px; }
+  .bandeau small { display: block; font-size: 16px; opacity: .88; }
+  .cadre { position: absolute; top: 112px; height: 650px; display: flex; gap: 24px; justify-content: center; align-items: flex-start; left: 0; width: 1600px; }
+  .cadre figure { margin: 0; position: relative; background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.18); }
+  .cadre img { display: block; max-height: 650px; max-width: 1600px; }
+  .cadre figcaption { position: absolute; left: 0; bottom: -28px; font-size: 18px; color: #3a3a3a; white-space: nowrap; }
+  .duo img { max-width: 780px; max-height: 620px; }
+  .repere { position: absolute; width: 10px; height: 10px; }
+  .etapes { position: absolute; top: 150px; left: 120px; width: 1360px; font-size: 34px; line-height: 1.5; }
+  .etapes ol { margin: 24px 0 0; padding-left: 48px; }
+  .etapes li { margin-bottom: 14px; }
+</style>
+</head>
+<body>
+<!-- Une section par scène du chapitre 5, choisie par l'ancre de l'adresse. Captures faites dans la VM
+     pac-windows le 30 novembre 2026 ; zones grisées : données du compte de test masquées. -->
+<section class="scene" id="s24">
+  <div class="bandeau">Capture d'écran : nouveau message de l'Outlook classique, au format HTML (onglet Format du texte)<small>Outlook 16.0.20625.20142, Windows 11 25H2 build 26200.9974, le 30 novembre 2026</small></div>
+  <div class="cadre"><figure><img src="oc-format-html.png" alt="Nouveau message de l'Outlook classique, format HTML sélectionné" style="width:1500px"><div class="repere" id="spot-s24" style="left:25%;top:24%"></div></figure></div>
+</section>
+<section class="scene" id="s25">
+  <div class="bandeau">Capture d'écran : courriel collé par Ctrl+V dans l'Outlook classique, sans réglage<small>Outlook 16.0.20625.20142, Windows 11 25H2, le 30 novembre 2026 ; cadre bleu : surlignage du lecteur d'écran NVDA, actif sur le poste de test</small></div>
+  <div class="cadre"><figure><img src="oc-colle-haut.png" alt="Courriel collé dans un nouveau message de l'Outlook classique"><div class="repere" id="spot-s25" style="left:50%;top:40%"></div></figure></div>
+</section>
+<section class="scene" id="s26">
+  <div class="bandeau">Même capture, agrandie sur le texte<small>Sur ce poste, la police Marianne est installée : le texte s'affiche en Marianne ; sans elle, il s'afficherait en Arial</small></div>
+  <div class="cadre"><figure><img src="oc-texte.png" alt="Texte du courriel collé, agrandi"><div class="repere" id="spot-s26" style="left:40%;top:30%"></div></figure></div>
+</section>
+<section class="scene" id="s27">
+  <div class="bandeau">Capture d'écran : nouvel Outlook, bouton Coller, puis Définir le collage par défaut<small>Nouvel Outlook 1.2026.1103.200, Windows 11 25H2, le 30 novembre 2026 ; zone grisée : liste des messages du compte de test</small></div>
+  <div class="cadre"><figure><img src="no-menu-coller.png" alt="Menu du bouton Coller du nouvel Outlook" style="height:560px"><div class="repere" id="spot-s27" style="left:30%;top:91%"></div></figure></div>
+</section>
+<section class="scene" id="s28">
+  <div class="bandeau">Capture d'écran : Paramètres, Courrier, Composer, ligne « Coller à partir d'autres applications »<small>Nouvel Outlook 1.2026.1103.200, le 30 novembre 2026 ; réglage déjà sur « Conserver la mise en forme source » sur ce poste</small></div>
+  <div class="cadre"><figure><img src="no-reglage.png" alt="Réglage Coller à partir d'autres applications sur Conserver la mise en forme source"><div class="repere" id="spot-s28" style="left:72%;top:25%"></div></figure></div>
+</section>
+<section class="scene" id="s29">
+  <div class="bandeau">Capture d'écran : courriel collé par Ctrl+V dans le nouvel Outlook, avec le réglage<small>Nouvel Outlook 1.2026.1103.200, le 30 novembre 2026 ; cadres bleu et rose : surlignage du lecteur d'écran NVDA</small></div>
+  <div class="cadre"><figure><img src="no-colle-haut.png" alt="Courriel collé dans le nouvel Outlook"><div class="repere" id="spot-s29" style="left:50%;top:40%"></div></figure></div>
+</section>
+<section class="scene" id="s30">
+  <div class="bandeau">Sans le réglage : bouton Coller, Conserver le formatage de la source<small>Même menu, nouvel Outlook, le 30 novembre 2026 ; le message « Coller malgré tout » qui suit n'est pas capturé</small></div>
+  <div class="cadre"><figure><img src="no-menu-coller.png" alt="Menu Coller, Conserver le formatage de la source" style="height:560px"><div class="repere" id="spot-s30" style="left:45%;top:62%"></div></figure></div>
+</section>
+<section class="scene" id="s31">
+  <div class="bandeau">Captures d'écran : objet recopié, destinataire : sa propre adresse (masquée)<small>À gauche, l'Outlook classique ; à droite, le nouvel Outlook ; le 30 novembre 2026, juste avant l'envoi</small></div>
+  <div class="cadre duo">
+    <figure><img src="oc-pret.png" alt="Outlook classique : message prêt à envoyer"><figcaption>Outlook classique</figcaption><div class="repere" id="spot-s31" style="left:4%;top:13%"></div></figure>
+    <figure><img src="no-pret.png" alt="Nouvel Outlook : message prêt à envoyer"><figcaption>Nouvel Outlook</figcaption></figure>
+  </div>
+</section>
+<section class="scene" id="s32">
+  <div class="bandeau">Captures d'écran : les deux messages reçus, ouverts<small>Envoyés à 23 h 09 et 23 h 15, reçus à 23 h 10 et 23 h 15 le 30 novembre 2026 ; liens du message reçu relevés : les trois pages prévues de Service public</small></div>
+  <div class="cadre duo">
+    <figure><img src="oc-recu.png" alt="Outlook classique : message reçu"><figcaption>Outlook classique</figcaption><div class="repere" id="spot-s32" style="left:40%;top:45%"></div></figure>
+    <figure><img src="no-recu.png" alt="Nouvel Outlook : message reçu"><figcaption>Nouvel Outlook</figcaption></figure>
+  </div>
+</section>
+<section class="scene" id="s33">
+  <div class="bandeau">Quand ça coince</div>
+  <div class="etapes">Couleurs ou images perdues après le collage ?
+    <ol><li>le message était souvent en texte brut : passez-le au format HTML ;</li><li>copiez de nouveau avec « Copier le courriel » ;</li><li>recollez dans le message.</li></ol>
+    <div class="repere" id="spot-s33" style="left:300px;top:60px"></div>
+  </div>
+</section>
+<script>
+  const show = () => {
+    for (const s of document.querySelectorAll('.scene')) s.classList.toggle('active', '#' + s.id === location.hash);
+  };
+  addEventListener('hashchange', show);
+  show();
+</script>
+</body>
+</html>

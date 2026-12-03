@@ -1,0 +1,205 @@
+{
+  "observed": {
+    "home_heading": "Mes newsletters",
+    "offline_label_visible": true,
+    "install_step_visible": true,
+    "examples_above_starter": true,
+    "visible_example_cards": 4,
+    "preview_dialog_title": "Exemple : Information de service",
+    "block_count": 7,
+    "preview_right_of_list": true,
+    "name_and_subject": "Fermeture de l’accueil | Fermeture exceptionnelle de l’accueil le vendredi 11 décembre",
+    "service_field_visible": true,
+    "preview_has_service": true,
+    "back_label": "Revenir au champ « Nom du service »",
+    "back_focus_label": "Nom du service",
+    "preview_has_title": true,
+    "button_href": "https://www.service-public.gouv.fr/",
+    "preview_has_texts": true,
+    "policy_href": "https://www.service-public.gouv.fr/P10001",
+    "check_item": "Bloc 7 « Lien de désabonnement » : lien de démonstration vers lettre.exemple.invalid.",
+    "both_buttons_visible": true,
+    "focused_label": "Adresse HTTPS ou mailto de désabonnement (obligatoire)",
+    "unsub_href": "https://www.service-public.gouv.fr/actualites/lettresp/abonnement",
+    "check_dialog_open": false,
+    "copy_notice_start": "Courriel copié en HTML et texte.",
+    "html_is_html": true,
+    "html_name": "Fermeture-de-l’accueil-AAAA-MM-JJ.html",
+    "carton_text": "Entre la copie et le collage, ne copiez rien d’autre",
+    "in_frame": {
+      "offline": true,
+      "install": true,
+      "carton_ch2": "Créer sa newsletter à partir d’un exemple",
+      "carton_ch3": "Mettre ses propres textes et liens",
+      "unsubscribe_line": true,
+      "carton_ch4": "Laisser l’atelier relire avec vous",
+      "check_item": true,
+      "goto_field": true,
+      "copy_notice": true
+    }
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.064
+    },
+    {
+      "name": "home_ready",
+      "script_s": 3.129
+    },
+    {
+      "name": "offline_pointed",
+      "script_s": 12.34
+    },
+    {
+      "name": "install_shown",
+      "script_s": 24.113
+    },
+    {
+      "name": "examples_pointed",
+      "script_s": 36.952
+    },
+    {
+      "name": "starter_shown",
+      "script_s": 40.894
+    },
+    {
+      "name": "cards_shown",
+      "script_s": 47.313
+    },
+    {
+      "name": "preview_opened",
+      "script_s": 52.902
+    },
+    {
+      "name": "preview_closed",
+      "script_s": 55.896
+    },
+    {
+      "name": "create_clicked",
+      "script_s": 59.621
+    },
+    {
+      "name": "editor_visible",
+      "script_s": 59.642
+    },
+    {
+      "name": "list_pointed",
+      "script_s": 68.299
+    },
+    {
+      "name": "preview_pointed",
+      "script_s": 71.227
+    },
+    {
+      "name": "name_typed",
+      "script_s": 81.792
+    },
+    {
+      "name": "subject_typed",
+      "script_s": 85.346
+    },
+    {
+      "name": "header_clicked",
+      "script_s": 90.477
+    },
+    {
+      "name": "fields_visible",
+      "script_s": 90.48
+    },
+    {
+      "name": "service_typed",
+      "script_s": 97.684
+    },
+    {
+      "name": "preview_updated",
+      "script_s": 99.202
+    },
+    {
+      "name": "show_clicked",
+      "script_s": 105.482
+    },
+    {
+      "name": "back_clicked",
+      "script_s": 108.13
+    },
+    {
+      "name": "title_block_clicked",
+      "script_s": 113.254
+    },
+    {
+      "name": "title_typed",
+      "script_s": 116.821
+    },
+    {
+      "name": "button_block_clicked",
+      "script_s": 121.158
+    },
+    {
+      "name": "button_typed",
+      "script_s": 126.256
+    },
+    {
+      "name": "texts_filled",
+      "script_s": 130.271
+    },
+    {
+      "name": "footer_clicked",
+      "script_s": 138.077
+    },
+    {
+      "name": "footer_typed",
+      "script_s": 144.472
+    },
+    {
+      "name": "preview_scrolled",
+      "script_s": 147.193
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 152.523
+    },
+    {
+      "name": "check_shown",
+      "script_s": 152.525
+    },
+    {
+      "name": "cancel_pointed",
+      "script_s": 160.922
+    },
+    {
+      "name": "anyway_pointed",
+      "script_s": 163.344
+    },
+    {
+      "name": "goto_clicked",
+      "script_s": 169.32
+    },
+    {
+      "name": "unsub_typed",
+      "script_s": 178.042
+    },
+    {
+      "name": "copy_again_clicked",
+      "script_s": 184.08
+    },
+    {
+      "name": "copied_notice",
+      "script_s": 185.742
+    },
+    {
+      "name": "html_clicked",
+      "script_s": 191.257
+    },
+    {
+      "name": "html_downloaded",
+      "script_s": 191.257
+    },
+    {
+      "name": "carton_shown",
+      "script_s": 201.485
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

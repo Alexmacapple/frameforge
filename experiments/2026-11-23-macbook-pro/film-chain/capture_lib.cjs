@@ -11,6 +11,8 @@
 // natifs sont en anglais (« Choose File »). Elle demande le Chromium complet à la place du
 // navigateur allégé, seul à traduire ces contrôles (mesuré le 28 novembre 2026, Playwright 1.64.1) :
 // l'image peut donc différer d'une capture faite sans elle. Absente, rien ne change.
+// FF_CAPTURE_STATE : fichier d'état Playwright (storageState) chargé avant la prise, pour qu'un
+// chapitre reprenne les newsletters laissées par le précédent ; nom et empreinte au journal.
 const { chromium } = require(process.env.FF_PLAYWRIGHT
   || require('path').join(require('os').homedir(), '.local/share/shipguard-runtime/node_modules/playwright'));
 const { execFileSync } = require('child_process');
@@ -87,6 +89,17 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       throw new Error(`capture existante, non écrasée : ${path.join(outDir, ref)} (définir FF_CAPTURE_OUT)`);
     }
   }
+  // FF_CAPTURE_STATE : état de navigateur préparé (Playwright storageState, IndexedDB compris),
+  // pour ouvrir un film sur les newsletters laissées par le chapitre précédent. Lu et contrôlé
+  // avant toute écriture ; son nom et son empreinte vont au journal.
+  let prepared;
+  if (process.env.FF_CAPTURE_STATE) {
+    const file = process.env.FF_CAPTURE_STATE;
+    const bytes = fs.readFileSync(file);
+    JSON.parse(bytes.toString('utf8'));
+    prepared = { path: file, note: { file: path.basename(file),
+      sha256: require('crypto').createHash('sha256').update(bytes).digest('hex') } };
+  }
   // La prise brute va dans media : si ce nom est un lien, elle sortirait du dossier visé.
   const media = path.join(outDir, 'media');
   if (taken(media) && fs.lstatSync(media).isSymbolicLink()) {
@@ -104,6 +117,7 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       : { headless: true });
     const context = await browser.newContext({
       ...(lang ? { locale: lang } : {}),
+      ...(prepared ? { storageState: prepared.path } : {}),
       viewport: { width: 1920, height: 1080 },
       recordVideo: { dir: work, size: { width: 1920, height: 1080 } },
     });
@@ -158,7 +172,8 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p',
       '-r', '30', '-g', '30', '-keyint_min', '30', '-movflags', '+faststart', converted]);
     // La langue demandée est notée au journal : elle dit quel navigateur a filmé.
-    const report = { ...extra, events, pointer: POINTER_NOTE, ...(lang ? { browser_lang: lang } : {}) };
+    const report = { ...extra, events, pointer: POINTER_NOTE, ...(lang ? { browser_lang: lang } : {}),
+      ...(prepared ? { prepared_state: prepared.note } : {}) };
     const journal = path.join(work, 'journal.json');
     fs.writeFileSync(journal, JSON.stringify(report, null, 2) + '\n');
     // linkSync refuse un nom déjà pris : le contrôle fait au début ne suffit pas si un fichier

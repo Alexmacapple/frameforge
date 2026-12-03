@@ -41,3 +41,14 @@ experiments/2026-11-23-macbook-pro/voice-comparison-v5/README.md
 
 # Reçu de rendu écrit par le garde à côté du film
 *.receipt.json
+
+# Film unique : médias incorporés et états de navigateur conservés localement.
+/experiments/2026-11-23-macbook-pro/film-unique-ch2-exemple/atelier/index.html
+/experiments/2026-11-23-macbook-pro/film-unique-partie1/atelier/index.html
+/experiments/2026-11-23-macbook-pro/film-unique-partie2/atelier-portable.html
+/experiments/2026-11-23-macbook-pro/film-unique-partie2/newsletter-du-film.courriel.json
+/experiments/2026-11-23-macbook-pro/film-unique-partie3/atelier-portable.html
+/experiments/2026-11-23-macbook-pro/film-unique-partie3/atelier/index.html
+/experiments/2026-11-23-macbook-pro/film-unique-partie3/etat-depart.json
+/experiments/2026-11-23-macbook-pro/film-unique-partie4/atelier/index.html
+/experiments/2026-11-23-macbook-pro/film-unique-partie4/etat-depart.json

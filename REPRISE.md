@@ -2,6 +2,12 @@
 
 Dernière mise à jour : 2 décembre 2026, Mac Studio. La mesure audio a été développée depuis `53b9977`. Recette de la PR #79 vérifiée sur le Studio et le MacBook Pro.
 
+## Sources du film unique
+
+Le storyboard v10 décrit le tournage. Les sources et relevés des différentes parties sont dans `experiments/2026-11-23-macbook-pro/film-unique-*`. Les états de navigateur, les compositions qui embarquent des médias et les vidéos restent sur la machine. [Fabrication et reprise du film](experiments/2026-11-23-macbook-pro/essai-builder-commun/film-unique-fabrication.md).
+
+Les PR #85 et #86 sont fusionnées. Les 21 MP4 archivés correspondent à leurs références. La reproduction des rendus sur les deux Mac reste suivie dans [#41](https://github.com/Alexmacapple/frameforge/issues/41) et [#67](https://github.com/Alexmacapple/frameforge/issues/67).
+
 ## Contre-revue #68 le 2 décembre 2026
 
 - Mesures réalisées sur le Mac Studio, FrameForge à `53b9977`, FFmpeg 9.0.2. Rapport dans `research/ffmpeg-skill-contre-revue-2026-12-02.md`, preuves locales dans `/tmp/frameforge-68-mesures.Y5CkJA/preuves/`.

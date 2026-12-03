@@ -1,0 +1,281 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "film-unique-partie2",
+    "duration_s": 94,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/film-unique-partie2.mp4",
+    "output_sha256": "c66cea2358329dac8ad9da283bd9e92cbd1c602d2f555bd6a336e6076d8a5bc1",
+    "inputs_sha256": "b5cb75774d19c062d7d59afd29a6da566d87d07deb1d326887eba6d29f37ab7b",
+    "approval": {
+      "status": "DRAFT",
+      "ref": "EDITORIAL-APPROVAL.md"
+    },
+    "open_checks": [
+      "Film unique, partie 2 (chapitre 5, scènes 24 à 33 du storyboard) : voix Libra-TTS nina non écoutée par Alex",
+      "Captures fixes faites dans la VM pac-windows le 30 novembre 2026 et montrées dans une page locale filmée ; zones grisées : données du compte de test masquées par preparer_captures.py",
+      "Cadres bleu et rose sur certaines captures : surlignage du lecteur d’écran NVDA, actif sur le poste de test",
+      "Deux envois de test réels vers l’adresse du compte lui-même, un par Outlook ; message « Coller malgré tout » de la scène 30 non capturé"
+    ],
+    "title": "Votre courriel dans Outlook, classique ou nouveau",
+    "capture_zoom": 1.2
+  },
+  "source": {
+    "ref": "outlook.html",
+    "sha256": "37d7eb5eea9d0ec18a734598b113cd8a3dfad219bf45e071ca2667a8513e5527",
+    "authorization": "Page locale écrite pour ce film, qui montre des captures d’écran de l’Outlook classique et du nouvel Outlook faites dans la VM de test le 30 novembre 2026, avec la newsletter du film copiée par l’atelier portable (commit cef7d83) ; données du compte masquées.",
+    "captured_on": "2026-11-30"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "s24-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s24_shown",
+        "s24_pointed"
+      ],
+      "result": {
+        "event": "s24_shown",
+        "observed_key": "s24_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ouvrez un nouveau message au format HTML, ni en texte brut, ni en texte enrichi.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 6.0
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 8.1
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s25-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s25_shown",
+        "s25_pointed"
+      ],
+      "result": {
+        "event": "s25_shown",
+        "observed_key": "s25_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans l'Outlook classique, cliquez dans le corps et faites Ctrl+V. Aucun réglage n'est nécessaire.",
+        "audio_ref": "voice2.wav",
+        "start_s": 10.3,
+        "duration_s": 6.64
+      },
+      "caption": {
+        "start_s": 10.3,
+        "end_s": 17.24
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s26-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s26_shown",
+        "s26_pointed"
+      ],
+      "result": {
+        "event": "s26_shown",
+        "observed_key": "s26_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Si la police Marianne n'est pas installée sur le poste, le texte s'affiche en Arial : c'est normal.",
+        "audio_ref": "voice3.wav",
+        "start_s": 19.44,
+        "duration_s": 6.48
+      },
+      "caption": {
+        "start_s": 19.44,
+        "end_s": 26.22
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s27-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s27_shown",
+        "s27_pointed"
+      ],
+      "result": {
+        "event": "s27_shown",
+        "observed_key": "s27_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans le nouvel Outlook, réglez une fois le collage : bouton Coller, puis Définir le collage par défaut.",
+        "audio_ref": "voice4.wav",
+        "start_s": 28.42,
+        "duration_s": 6.72
+      },
+      "caption": {
+        "start_s": 28.42,
+        "end_s": 35.44
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s28-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s28_shown",
+        "s28_pointed"
+      ],
+      "result": {
+        "event": "s28_shown",
+        "observed_key": "s28_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour les autres applications, choisissez Conserver la mise en forme source, puis enregistrez.",
+        "audio_ref": "voice5.wav",
+        "start_s": 37.64,
+        "duration_s": 5.52
+      },
+      "caption": {
+        "start_s": 37.64,
+        "end_s": 43.46
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s29-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s29_shown",
+        "s29_pointed"
+      ],
+      "result": {
+        "event": "s29_shown",
+        "observed_key": "s29_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Désormais, Ctrl+V colle le courriel avec la mise en forme de l'atelier.",
+        "audio_ref": "voice6.wav",
+        "start_s": 45.66,
+        "duration_s": 4.88
+      },
+      "caption": {
+        "start_s": 45.66,
+        "end_s": 50.84
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s30-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s30_shown",
+        "s30_pointed"
+      ],
+      "result": {
+        "event": "s30_shown",
+        "observed_key": "s30_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Sans ce réglage, passez par le bouton Coller, Conserver le formatage de la source, puis Coller malgré tout.",
+        "audio_ref": "voice7.wav",
+        "start_s": 53.04,
+        "duration_s": 7.44
+      },
+      "caption": {
+        "start_s": 53.04,
+        "end_s": 60.78
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s31-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s31_shown",
+        "s31_pointed"
+      ],
+      "result": {
+        "event": "s31_shown",
+        "observed_key": "s31_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Recopiez l'objet, mettez votre propre adresse en destinataire, et envoyez.",
+        "audio_ref": "voice8.wav",
+        "start_s": 62.98,
+        "duration_s": 5.36
+      },
+      "caption": {
+        "start_s": 62.98,
+        "end_s": 68.64
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s32-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s32_shown",
+        "s32_pointed"
+      ],
+      "result": {
+        "event": "s32_shown",
+        "observed_key": "s32_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ouvrez le message reçu : vérifiez la mise en page, les images, et ouvrez chaque lien. C'est lui qui fait foi.",
+        "audio_ref": "voice9.wav",
+        "start_s": 70.84,
+        "duration_s": 8.16
+      },
+      "caption": {
+        "start_s": 70.84,
+        "end_s": 79.3
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "s33-outlook",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "s33_shown",
+        "s33_pointed"
+      ],
+      "result": {
+        "event": "s33_shown",
+        "observed_key": "s33_images_loaded",
+        "expected": true
+      },
+      "narration": {
+        "text": "Couleurs ou images perdues ? Souvent, le message était en texte brut. Passez-le au format HTML, copiez de nouveau, puis recollez.",
+        "audio_ref": "voice10.wav",
+        "start_s": 81.5,
+        "duration_s": 9.2
+      },
+      "caption": {
+        "start_s": 81.5,
+        "end_s": 91.0
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

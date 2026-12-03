@@ -1,0 +1,122 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ouvrez un nouveau message au format HTML, ni en texte brut, ni en texte enrichi.",
+      "duration_s": 6.0,
+      "source_lufs": -16.42,
+      "gain_db": -6.6,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.92,
+      "sha256": "c4a6cbcd5ef36ac5760eb4700620b5e86c6acfa7e52b6948681f3ef63e45ffc9"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans l'Outlook classique, cliquez dans le corps et faites Ctrl+V. Aucun réglage n'est nécessaire.",
+      "duration_s": 6.64,
+      "source_lufs": -17.47,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -5.78,
+      "sha256": "bcfb0e7bf9996271f63087ce3627be8cd2f7a3748458d36f10ae70b6bcd5e586"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Si la police Marianne n'est pas installée sur le poste, le texte s'affiche en Arial : c'est normal.",
+      "duration_s": 6.48,
+      "source_lufs": -17.65,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.42,
+      "sha256": "59f75c2a775538829e69cac5eebae70bc7c90bf1cb3a4d4856d6e4047856de71"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Dans le nouvel Outlook, réglez une fois le collage : bouton Coller, puis Définir le collage par défaut.",
+      "duration_s": 6.72,
+      "source_lufs": -16.1,
+      "gain_db": -6.9,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -8.43,
+      "sha256": "3f5de5741d57070de0f38fb797d343be68f59511d18259071cf45099d0b82b2b"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Pour les autres applications, choisissez Conserver la mise en forme source, puis enregistrez.",
+      "duration_s": 5.52,
+      "source_lufs": -18.08,
+      "gain_db": -5.0,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -8.1,
+      "sha256": "5425958eaaeb2fec7106b3a6162f3710d3ff6de60e47e066258f5da13ff3a144"
+    },
+    {
+      "audio_ref": "voice6.wav",
+      "text": "Désormais, Ctrl+V colle le courriel avec la mise en forme de l'atelier.",
+      "duration_s": 4.88,
+      "source_lufs": -17.36,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -5.97,
+      "sha256": "c6bcc0b6fa31327db68c66ba55eb7e0fc73c39bf0f467d79300828edc0b29626"
+    },
+    {
+      "audio_ref": "voice7.wav",
+      "text": "Sans ce réglage, passez par le bouton Coller, Conserver le formatage de la source, puis Coller malgré tout.",
+      "duration_s": 7.44,
+      "source_lufs": -17.41,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.88,
+      "sha256": "2e64eb0e45e7e1186e020865feb3053cc35cdcf2df1f64135ad236ce1647ad14"
+    },
+    {
+      "audio_ref": "voice8.wav",
+      "text": "Recopiez l'objet, mettez votre propre adresse en destinataire, et envoyez.",
+      "duration_s": 5.36,
+      "source_lufs": -16.89,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.97,
+      "sha256": "abf0f787fba7b7a3722c14334c3ab9c59d5c4b568894e0d6646a4228b82cfd6a"
+    },
+    {
+      "audio_ref": "voice9.wav",
+      "text": "Ouvrez le message reçu : vérifiez la mise en page, les images, et ouvrez chaque lien. C'est lui qui fait foi.",
+      "duration_s": 8.16,
+      "source_lufs": -18.93,
+      "gain_db": -4.1,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -6.46,
+      "sha256": "f6da743add103026e9cb1925b6aae514c96c2c79e03a32b95074ae96b7c00c77"
+    },
+    {
+      "audio_ref": "voice10.wav",
+      "text": "Couleurs ou images perdues ? Souvent, le message était en texte brut. Passez-le au format HTML, copiez de nouveau, puis recollez.",
+      "duration_s": 9.2,
+      "source_lufs": -18.32,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -6.93,
+      "sha256": "5719caac41fd4db35163182ca4824df760ba24453f28abf9b18c157ca1cf1178"
+    }
+  ]
+}

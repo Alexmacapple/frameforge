@@ -1,0 +1,899 @@
+{
+ "manifest_version": 3,
+ "pins_ref": "input-pins.json",
+ "film": {
+  "id": "film-unique-partie4",
+  "duration_s": 313,
+  "composition_ref": "index.html",
+  "transcript_ref": "transcript.txt",
+  "caption_refs": [
+   "captions.srt",
+   "captions.vtt"
+  ],
+  "output_ref": "media/film-unique-partie4.mp4",
+  "output_sha256": null,
+  "inputs_sha256": null,
+  "approval": {
+   "status": "DRAFT",
+   "ref": "EDITORIAL-APPROVAL.md"
+  },
+  "open_checks": [
+   "Film unique, partie 4 (chapitres 7 à 9, scènes 48 à 83 du storyboard) : voix Libra-TTS nina non écoutée par Alex",
+   "État de départ préparé hors film par preparer-etat.cjs (newsletter de la partie 1, mêmes valeurs) ; nom et empreinte au journal de capture",
+   "Cartons des chapitres 8 et 9 et de la scène 82 : affichés par le script de capture au-dessus de la page, et non par l’atelier",
+   "Lisibilité de l’interface filmée à l’agrandissement 1,2 : non mesurée par le contrôle de composition"
+  ],
+  "title": "Partir d’un plan et choisir ses blocs",
+  "capture_zoom": 1.2
+ },
+ "source": {
+  "ref": "atelier/index.html",
+  "sha256": "cc41346c9fa6e2c0eb6a4671bd5126bd54cc81f78b297b537558a6c960fde3f1",
+  "authorization": "Copie de la version web de l’atelier du dépôt public builder-mail-dsfr (app/distribution/web, commit cef7d83), servie en local ; contenus fictifs, image vignette.png faite pour le film, liens vers des pages publiques de service-public.gouv.fr, aucun compte ni session réels.",
+  "captured_on": "2026-11-30"
+ },
+ "capture": {
+  "media_ref": "capture.mp4",
+  "events_ref": "capture-events.json"
+ },
+ "scenes": [
+  {
+   "scene_id": "s48-plan",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "starter_set",
+    "plan_created"
+   ],
+   "result": {
+    "event": "plan_created",
+    "observed_key": "block_count",
+    "expected": 8
+   },
+   "narration": {
+    "text": "Trois plans existent : information de service, lettre d'information, invitation. Le plan n'est pas vide : il pose les blocs habituels, à remplir.",
+    "audio_ref": "voice1.wav",
+    "start_s": 1.8,
+    "duration_s": 11.76
+   },
+   "caption": {
+    "start_s": 1.8,
+    "end_s": 13.86
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s49-verifier-plan",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "copy_clicked",
+    "check_shown",
+    "check_cancelled"
+   ],
+   "result": {
+    "event": "check_shown",
+    "observed_key": "check_count",
+    "expected": 11
+   },
+   "narration": {
+    "text": "Ses textes sont provisoires : la vérification les signale tant qu'ils restent.",
+    "audio_ref": "voice2.wav",
+    "start_s": 16.06,
+    "duration_s": 5.44
+   },
+   "caption": {
+    "start_s": 16.06,
+    "end_s": 21.8
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s50-retirer",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "section_clicked",
+    "block_removed"
+   ],
+   "result": {
+    "event": "block_removed",
+    "observed_key": "block_count_after_remove",
+    "expected": 7
+   },
+   "narration": {
+    "text": "Retirez ce qui ne vous sert pas.",
+    "audio_ref": "voice3.wav",
+    "start_s": 24.0,
+    "duration_s": 2.24
+   },
+   "caption": {
+    "start_s": 24.0,
+    "end_s": 26.54
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s51-annuler-retrait",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "undo_remove_clicked"
+   ],
+   "result": {
+    "event": "undo_remove_clicked",
+    "observed_key": "third_block",
+    "expected": "3. Section et accroche · lavande"
+   },
+   "narration": {
+    "text": "Un retrait par erreur se rattrape aussitôt.",
+    "audio_ref": "voice4.wav",
+    "start_s": 28.74,
+    "duration_s": 3.04
+   },
+   "caption": {
+    "start_s": 28.74,
+    "end_s": 32.08
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s52-catalogue",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "article_clicked",
+    "catalogue_opened"
+   ],
+   "result": {
+    "event": "catalogue_opened",
+    "observed_key": "search_visible",
+    "expected": true
+   },
+   "narration": {
+    "text": "Le catalogue propose cinquante-deux composants : titres, textes, images, boutons, encadrés, chiffres clés, cartes, contacts.",
+    "audio_ref": "voice5.wav",
+    "start_s": 34.28,
+    "duration_s": 10.56
+   },
+   "caption": {
+    "start_s": 34.28,
+    "end_s": 45.14
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s53-rechercher",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "search_typed",
+    "component_set"
+   ],
+   "result": {
+    "event": "component_set",
+    "observed_key": "catalogue_count",
+    "expected": "4 composants sur 52"
+   },
+   "narration": {
+    "text": "Tapez un mot : la liste se réduit. Choisissez le composant et regardez son aperçu.",
+    "audio_ref": "voice6.wav",
+    "start_s": 47.84,
+    "duration_s": 5.92
+   },
+   "caption": {
+    "start_s": 47.84,
+    "end_s": 54.06
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s54-ajouter",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "add_clicked"
+   ],
+   "result": {
+    "event": "add_clicked",
+    "observed_key": "fifth_block",
+    "expected": "5. Bouton primaire"
+   },
+   "narration": {
+    "text": "Il se place juste après le bloc que vous aviez choisi.",
+    "audio_ref": "voice7.wav",
+    "start_s": 56.26,
+    "duration_s": 3.04
+   },
+   "caption": {
+    "start_s": 56.26,
+    "end_s": 59.6
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s55-monter-descendre",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "up_clicked",
+    "down_clicked"
+   ],
+   "result": {
+    "event": "down_clicked",
+    "observed_key": "fifth_after_moves",
+    "expected": "5. Bouton primaire"
+   },
+   "narration": {
+    "text": "Monter et Descendre le déplacent d'un rang.",
+    "audio_ref": "voice8.wav",
+    "start_s": 61.8,
+    "duration_s": 3.2
+   },
+   "caption": {
+    "start_s": 61.8,
+    "end_s": 65.3
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s56-deplacer",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "position_set",
+    "move_clicked"
+   ],
+   "result": {
+    "event": "move_clicked",
+    "observed_key": "second_block",
+    "expected": "2. Bouton primaire"
+   },
+   "narration": {
+    "text": "Pour aller plus loin d'un coup, choisissez sa position, puis Déplacer à cette position.",
+    "audio_ref": "voice9.wav",
+    "start_s": 67.5,
+    "duration_s": 5.2
+   },
+   "caption": {
+    "start_s": 67.5,
+    "end_s": 73.0
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s57-annuler-deplacement",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "undo_move_clicked"
+   ],
+   "result": {
+    "event": "undo_move_clicked",
+    "observed_key": "fifth_after_undo",
+    "expected": "5. Bouton primaire"
+   },
+   "narration": {
+    "text": "Un déplacement se rattrape aussi.",
+    "audio_ref": "voice10.wav",
+    "start_s": 75.2,
+    "duration_s": 2.48
+   },
+   "caption": {
+    "start_s": 75.2,
+    "end_s": 77.98
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s58-glisser",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "dragged"
+   ],
+   "result": {
+    "event": "dragged",
+    "observed_key": "second_after_drag",
+    "expected": "2. Article sans image"
+   },
+   "narration": {
+    "text": "À la souris, vous pouvez aussi glisser un bloc par sa poignée.",
+    "audio_ref": "voice11.wav",
+    "start_s": 80.18,
+    "duration_s": 3.84
+   },
+   "caption": {
+    "start_s": 80.18,
+    "end_s": 84.32
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s59-annuler-glisser",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "undo_drag_clicked"
+   ],
+   "result": {
+    "event": "undo_drag_clicked",
+    "observed_key": "order_restored",
+    "expected": true
+   },
+   "narration": {
+    "text": "Un glisser se rattrape de la même façon. Gardons cet ordre.",
+    "audio_ref": "voice12.wav",
+    "start_s": 86.52,
+    "duration_s": 4.08
+   },
+   "caption": {
+    "start_s": 86.52,
+    "end_s": 90.9
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s60-revenir-au-bloc",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "page_scrolled",
+    "back_to_block_clicked"
+   ],
+   "result": {
+    "event": "back_to_block_clicked",
+    "observed_key": "selected_in_frame",
+    "expected": true
+   },
+   "narration": {
+    "text": "Dans un long courriel, Revenir au bloc sélectionné vous ramène à lui dans la liste.",
+    "audio_ref": "voice13.wav",
+    "start_s": 93.1,
+    "duration_s": 5.2
+   },
+   "caption": {
+    "start_s": 93.1,
+    "end_s": 98.6
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s61-dupliquer-bloc",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "duplicate_block_clicked"
+   ],
+   "result": {
+    "event": "duplicate_block_clicked",
+    "observed_key": "article_count",
+    "expected": 3
+   },
+   "narration": {
+    "text": "Dupliquer le bloc en fait une copie, par exemple pour un article de plus.",
+    "audio_ref": "voice14.wav",
+    "start_s": 100.8,
+    "duration_s": 4.88
+   },
+   "caption": {
+    "start_s": 100.8,
+    "end_s": 105.98
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s62-image",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "article_reselected",
+    "source_set",
+    "image_set"
+   ],
+   "result": {
+    "event": "image_set",
+    "observed_key": "block_with_image",
+    "expected": "4. Article avec vignette et lien"
+   },
+   "narration": {
+    "text": "Pour une image, choisissez Depuis mon ordinateur, puis votre fichier.",
+    "audio_ref": "voice15.wav",
+    "start_s": 108.68,
+    "duration_s": 4.8
+   },
+   "caption": {
+    "start_s": 108.68,
+    "end_s": 113.78
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s63-alternative",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "alt_typed"
+   ],
+   "result": {
+    "event": "alt_typed",
+    "observed_key": "alt_in_preview",
+    "expected": true
+   },
+   "narration": {
+    "text": "Décrivez-la en quelques mots, pour qui ne la voit pas.",
+    "audio_ref": "voice16.wav",
+    "start_s": 115.98,
+    "duration_s": 3.36
+   },
+   "caption": {
+    "start_s": 115.98,
+    "end_s": 119.64
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s64-retirer-image-montre",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "remove_image_pointed",
+    "source_list_pointed"
+   ],
+   "result": {
+    "event": "source_list_pointed",
+    "observed_key": "image_options_listed",
+    "expected": true
+   },
+   "narration": {
+    "text": "Retirer l'image l'enlève. Une image peut aussi venir d'une adresse en ligne : le guide en donne les conditions.",
+    "audio_ref": "voice17.wav",
+    "start_s": 121.84,
+    "duration_s": 6.88
+   },
+   "caption": {
+    "start_s": 121.84,
+    "end_s": 129.02
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s65-lien-source",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "source_link_typed"
+   ],
+   "result": {
+    "event": "source_link_typed",
+    "observed_key": "source_href",
+    "expected": "https://www.service-public.gouv.fr/particuliers/actualites"
+   },
+   "narration": {
+    "text": "Un lien source facultatif ajoute, sous le bloc, un lien vers le texte complet.",
+    "audio_ref": "voice18.wav",
+    "start_s": 131.22,
+    "duration_s": 5.44
+   },
+   "caption": {
+    "start_s": 131.22,
+    "end_s": 136.96
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s66-saisie-invalide",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "invalid_typed",
+    "invalid_notice_shown",
+    "invalid_undone"
+   ],
+   "result": {
+    "event": "invalid_undone",
+    "observed_key": "field_after_undo",
+    "expected": "https://www.service-public.gouv.fr/particuliers/actualites"
+   },
+   "narration": {
+    "text": "Une adresse incomplète bloque la copie. Annuler les champs invalides revient à la dernière version valide.",
+    "audio_ref": "voice19.wav",
+    "start_s": 139.66,
+    "duration_s": 6.88
+   },
+   "caption": {
+    "start_s": 139.66,
+    "end_s": 146.84
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s67-gestion-abonnements",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "last_block_clicked",
+    "gestion_added",
+    "gestion_typed"
+   ],
+   "result": {
+    "event": "gestion_typed",
+    "observed_key": "gestion_href",
+    "expected": "https://www.service-public.gouv.fr/actualites/lettresp/abonnement"
+   },
+   "narration": {
+    "text": "Pour des partenaires, proposez de gérer l'abonnement : ajoutez le pied Gestion des abonnements, avec l'adresse de gestion de votre liste.",
+    "audio_ref": "voice20.wav",
+    "start_s": 150.54,
+    "duration_s": 8.08
+   },
+   "caption": {
+    "start_s": 150.54,
+    "end_s": 158.92
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s68-retirer-desabonnement",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "unsub_block_clicked",
+    "unsub_removed"
+   ],
+   "result": {
+    "event": "unsub_removed",
+    "observed_key": "last_block",
+    "expected": "10. Gestion des abonnements"
+   },
+   "narration": {
+    "text": "Dans votre vraie newsletter, testez d'abord ce lien de désabonnement. Ici, retirez l'ancien bloc, qui ferait double emploi.",
+    "audio_ref": "voice21.wav",
+    "start_s": 161.12,
+    "duration_s": 8.32
+   },
+   "caption": {
+    "start_s": 161.12,
+    "end_s": 169.74
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s69-lien-supplementaire",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "add_link_clicked",
+    "extra_link_typed",
+    "remove_link_pointed"
+   ],
+   "result": {
+    "event": "extra_link_typed",
+    "observed_key": "extra_link_count",
+    "expected": 2
+   },
+   "narration": {
+    "text": "Ajouter un lien en ajoute jusqu'à deux, par exemple vers vos actualités. Retirer le lien l'enlève.",
+    "audio_ref": "voice22.wav",
+    "start_s": 172.44,
+    "duration_s": 7.04
+   },
+   "caption": {
+    "start_s": 172.44,
+    "end_s": 179.78
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s70-remplir",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "letter_filled"
+   ],
+   "result": {
+    "event": "letter_filled",
+    "observed_key": "letter_links_ok",
+    "expected": true
+   },
+   "narration": {
+    "text": "Remplissez chaque bloc avec vos textes et vos liens. Ici, nous accélérons.",
+    "audio_ref": "voice23.wav",
+    "start_s": 182.48,
+    "duration_s": 5.6
+   },
+   "caption": {
+    "start_s": 182.48,
+    "end_s": 188.38
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s71-poids",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "copy_heavy_clicked",
+    "weight_alert_shown",
+    "weight_help_pointed"
+   ],
+   "result": {
+    "event": "weight_alert_shown",
+    "observed_key": "weight_alert",
+    "expected": true
+   },
+   "narration": {
+    "text": "Image et blocs pèsent : au-delà d'un repère, Gmail peut couper le courriel. L'atelier le signale et dit quoi alléger.",
+    "audio_ref": "voice24.wav",
+    "start_s": 191.08,
+    "duration_s": 8.48
+   },
+   "caption": {
+    "start_s": 191.08,
+    "end_s": 199.86
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s72-retirer-bouton",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "button_block_clicked",
+    "button_removed"
+   ],
+   "result": {
+    "event": "button_removed",
+    "observed_key": "weight_under_threshold",
+    "expected": true
+   },
+   "narration": {
+    "text": "Retirez un bloc dont la lettre peut se passer : ici, le bouton.",
+    "audio_ref": "voice25.wav",
+    "start_s": 202.06,
+    "duration_s": 4.8
+   },
+   "caption": {
+    "start_s": 202.06,
+    "end_s": 207.16
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s73-copier-lettre",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "letter_reviewed",
+    "letter_copied"
+   ],
+   "result": {
+    "event": "letter_copied",
+    "observed_key": "copy_notice_start",
+    "expected": "Courriel copié en HTML et texte."
+   },
+   "narration": {
+    "text": "Relisez la lettre allégée, puis copiez : plus rien n'est signalé. Collez et testez comme au chapitre 5.",
+    "audio_ref": "voice26.wav",
+    "start_s": 209.36,
+    "duration_s": 8.24
+   },
+   "caption": {
+    "start_s": 209.36,
+    "end_s": 217.9
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s74-modele",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "templates_opened",
+    "template_saved"
+   ],
+   "result": {
+    "event": "template_saved",
+    "observed_key": "template_listed",
+    "expected": true
+   },
+   "narration": {
+    "text": "Une newsletter qui revient chaque mois devient un modèle.",
+    "audio_ref": "voice27.wav",
+    "start_s": 222.6,
+    "duration_s": 3.92
+   },
+   "caption": {
+    "start_s": 222.6,
+    "end_s": 226.82
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s75-creer-depuis-modele",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "template_set",
+    "from_template_created"
+   ],
+   "result": {
+    "event": "from_template_created",
+    "observed_key": "new_name",
+    "expected": "Lettre mensuelle · newsletter"
+   },
+   "narration": {
+    "text": "Le mois suivant, créez depuis ce modèle : une nouvelle newsletter, avec les mêmes blocs, à mettre à jour.",
+    "audio_ref": "voice28.wav",
+    "start_s": 229.02,
+    "duration_s": 7.2
+   },
+   "caption": {
+    "start_s": 229.02,
+    "end_s": 236.52
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s76-retirer-modele-montre",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "remove_template_pointed"
+   ],
+   "result": {
+    "event": "remove_template_pointed",
+    "observed_key": "remove_template_visible",
+    "expected": true
+   },
+   "narration": {
+    "text": "Retirer le modèle le supprime, sans toucher aux newsletters déjà créées avec lui.",
+    "audio_ref": "voice29.wav",
+    "start_s": 238.72,
+    "duration_s": 5.12
+   },
+   "caption": {
+    "start_s": 238.72,
+    "end_s": 244.14
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s77-identite",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "identities_opened",
+    "identity_saved"
+   ],
+   "result": {
+    "event": "identity_saved",
+    "observed_key": "identity_listed",
+    "expected": true
+   },
+   "narration": {
+    "text": "L'identité de service enregistre l'en-tête et les pieds de page de cette newsletter.",
+    "audio_ref": "voice30.wav",
+    "start_s": 246.34,
+    "duration_s": 5.52
+   },
+   "caption": {
+    "start_s": 246.34,
+    "end_s": 252.16
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s78-invitation",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "back_home_clicked",
+    "invitation_set",
+    "invitation_created"
+   ],
+   "result": {
+    "event": "invitation_created",
+    "observed_key": "invitation_blocks",
+    "expected": 7
+   },
+   "narration": {
+    "text": "Vous invitez les mêmes partenaires à un événement : partez du plan Invitation.",
+    "audio_ref": "voice31.wav",
+    "start_s": 254.86,
+    "duration_s": 5.04
+   },
+   "caption": {
+    "start_s": 254.86,
+    "end_s": 260.2
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s79-appliquer-identite",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "identity_set",
+    "identity_applied"
+   ],
+   "result": {
+    "event": "identity_applied",
+    "observed_key": "identity_notice_start",
+    "expected": "Identité « Partenariats » appliquée"
+   },
+   "narration": {
+    "text": "L'invitation prend l'en-tête et les pieds de la lettre. Si vous les aviez modifiés, l'atelier montrerait d'abord ce qui serait perdu.",
+    "audio_ref": "voice32.wav",
+    "start_s": 262.9,
+    "duration_s": 8.0
+   },
+   "caption": {
+    "start_s": 262.9,
+    "end_s": 271.2
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s80-retirer-identite-montre",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "remove_identity_pointed"
+   ],
+   "result": {
+    "event": "remove_identity_pointed",
+    "observed_key": "remove_identity_visible",
+    "expected": true
+   },
+   "narration": {
+    "text": "Retirer l'identité la supprime, sans toucher aux newsletters où vous l'avez appliquée.",
+    "audio_ref": "voice33.wav",
+    "start_s": 273.4,
+    "duration_s": 5.28
+   },
+   "caption": {
+    "start_s": 273.4,
+    "end_s": 278.98
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s81-changer-de-newsletter",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "open_set",
+    "open_clicked"
+   ],
+   "result": {
+    "event": "open_clicked",
+    "observed_key": "open_name",
+    "expected": "Lettre mensuelle · newsletter"
+   },
+   "narration": {
+    "text": "Pour changer de newsletter, choisissez-la dans Newsletter ouverte, puis Ouvrir cette newsletter.",
+    "audio_ref": "voice34.wav",
+    "start_s": 281.18,
+    "duration_s": 6.32
+   },
+   "caption": {
+    "start_s": 281.18,
+    "end_s": 287.8
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s82-carton-guide",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "guide_carton_shown"
+   ],
+   "result": {
+    "event": "guide_carton_shown",
+    "observed_key": "guide_carton_title",
+    "expected": "Pour aller plus loin, le guide d’utilisation"
+   },
+   "narration": {
+    "text": "Pour importer un fichier JSON, travailler dans plusieurs fenêtres ou récupérer après une erreur, le guide d'utilisation vous accompagne.",
+    "audio_ref": "voice35.wav",
+    "start_s": 292.5,
+    "duration_s": 8.48
+   },
+   "caption": {
+    "start_s": 292.5,
+    "end_s": 301.28
+   },
+   "evidence_status": "observed"
+  },
+  {
+   "scene_id": "s83-accueil-final",
+   "shot_type": "continuous_action",
+   "gesture_events": [
+    "home_reopened"
+   ],
+   "result": {
+    "event": "home_reopened",
+    "observed_key": "final_card_count",
+    "expected": 4
+   },
+   "narration": {
+    "text": "Vous savez maintenant créer, vérifier, coller et sauvegarder vos newsletters. À vous de jouer.",
+    "audio_ref": "voice36.wav",
+    "start_s": 303.48,
+    "duration_s": 6.96
+   },
+   "caption": {
+    "start_s": 303.48,
+    "end_s": 310.74
+   },
+   "evidence_status": "observed"
+  }
+ ]
+}

@@ -1,0 +1,359 @@
+{
+  "observed": {
+    "plans": "Information de service | Lettre d’information | Invitation",
+    "block_count": 8,
+    "check_count": 11,
+    "check_all_demo": true,
+    "block_count_after_remove": 7,
+    "third_block": "3. Section et accroche · lavande",
+    "search_visible": true,
+    "catalogue_count": "4 composants sur 52",
+    "catalogue_preview": "Bouton primaire",
+    "fifth_block": "5. Bouton primaire",
+    "fourth_after_up": "4. Bouton primaire",
+    "fifth_after_moves": "5. Bouton primaire",
+    "second_block": "2. Bouton primaire",
+    "fifth_after_undo": "5. Bouton primaire",
+    "second_after_drag": "2. Article sans image",
+    "order_restored": true,
+    "selected_in_frame": true,
+    "article_count": 3,
+    "block_with_image": "4. Article avec vignette et lien",
+    "images_before_after": [
+      4,
+      5
+    ],
+    "alt_in_preview": true,
+    "image_options_listed": true,
+    "source_href": "https://www.service-public.gouv.fr/particuliers/actualites",
+    "invalid_notice": "Lien en cours de saisie : l’aperçu montre la dernière version valide. La copie et les expo",
+    "field_after_undo": "https://www.service-public.gouv.fr/particuliers/actualites",
+    "gestion_search_count": "2 composants sur 52",
+    "gestion_href": "https://www.service-public.gouv.fr/actualites/lettresp/abonnement",
+    "last_block": "10. Gestion des abonnements",
+    "extra_link_count": 2,
+    "letter_links": {
+      "actu": "https://www.service-public.gouv.fr/particuliers/actualites",
+      "abo": "https://www.service-public.gouv.fr/actualites/lettresp/abonnement",
+      "donnees": "https://www.service-public.gouv.fr/P10001",
+      "bouton": "https://www.service-public.gouv.fr/",
+      "politique": "https://www.service-public.gouv.fr/P10001",
+      "gestion": "https://www.service-public.gouv.fr/actualites/lettresp/abonnement"
+    },
+    "letter_links_ok": true,
+    "bytes_before": 96673,
+    "weight_items": [
+      "Courriel lourd : Gmail risque de n’en afficher qu’une partie. Raccourcissez les textes ou retirez des blocs. Champ texte le plus long : « Mention d’abonnement », bloc 9 « Pied de page Marianne »."
+    ],
+    "weight_alert": true,
+    "bytes_after": 91274,
+    "weight_under_threshold": true,
+    "copy_notice_start": "Courriel copié en HTML et texte.",
+    "template_listed": true,
+    "new_name": "Lettre mensuelle · newsletter",
+    "new_has_letter": true,
+    "remove_template_visible": true,
+    "identity_listed": true,
+    "invitation_blocks": 7,
+    "identity_dialog_open": false,
+    "identity_notice_start": "Identité « Partenariats » appliquée",
+    "invitation_last_block": "7. Gestion des abonnements",
+    "invitation_has_service": true,
+    "remove_identity_visible": true,
+    "open_name": "Lettre mensuelle · newsletter",
+    "guide_carton_title": "Pour aller plus loin, le guide d’utilisation",
+    "final_card_count": 4,
+    "final_cards": [
+      "Fermeture de l’accueil",
+      "Lettre aux partenaires",
+      "Lettre mensuelle · newsletter",
+      "Invitation"
+    ],
+    "in_frame": {
+      "undo_remove": true,
+      "search": true,
+      "invalid_notice": true,
+      "weight_item": true,
+      "copy_notice": true,
+      "carton_ch8": "Modèles et identité de service",
+      "identity_notice": true,
+      "carton_ch9": "Le guide d’utilisation couvre le reste"
+    }
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.098
+    },
+    {
+      "name": "starter_set",
+      "script_s": 3.876
+    },
+    {
+      "name": "plan_created",
+      "script_s": 5.078
+    },
+    {
+      "name": "copy_clicked",
+      "script_s": 17.325
+    },
+    {
+      "name": "check_shown",
+      "script_s": 17.327
+    },
+    {
+      "name": "check_cancelled",
+      "script_s": 20.291
+    },
+    {
+      "name": "section_clicked",
+      "script_s": 24.013
+    },
+    {
+      "name": "block_removed",
+      "script_s": 25.929
+    },
+    {
+      "name": "undo_remove_clicked",
+      "script_s": 29.538
+    },
+    {
+      "name": "article_clicked",
+      "script_s": 35.498
+    },
+    {
+      "name": "catalogue_opened",
+      "script_s": 37.515
+    },
+    {
+      "name": "search_typed",
+      "script_s": 49.025
+    },
+    {
+      "name": "component_set",
+      "script_s": 50.581
+    },
+    {
+      "name": "add_clicked",
+      "script_s": 57.113
+    },
+    {
+      "name": "up_clicked",
+      "script_s": 62.439
+    },
+    {
+      "name": "down_clicked",
+      "script_s": 64.032
+    },
+    {
+      "name": "position_set",
+      "script_s": 68.622
+    },
+    {
+      "name": "move_clicked",
+      "script_s": 71.169
+    },
+    {
+      "name": "undo_move_clicked",
+      "script_s": 75.887
+    },
+    {
+      "name": "dragged",
+      "script_s": 81.812
+    },
+    {
+      "name": "undo_drag_clicked",
+      "script_s": 87.27
+    },
+    {
+      "name": "page_scrolled",
+      "script_s": 94.286
+    },
+    {
+      "name": "back_to_block_clicked",
+      "script_s": 96.373
+    },
+    {
+      "name": "duplicate_block_clicked",
+      "script_s": 104.078
+    },
+    {
+      "name": "article_reselected",
+      "script_s": 109.277
+    },
+    {
+      "name": "source_set",
+      "script_s": 111.26
+    },
+    {
+      "name": "image_set",
+      "script_s": 112.772
+    },
+    {
+      "name": "alt_typed",
+      "script_s": 119.238
+    },
+    {
+      "name": "remove_image_pointed",
+      "script_s": 122.571
+    },
+    {
+      "name": "source_list_pointed",
+      "script_s": 125.384
+    },
+    {
+      "name": "source_link_typed",
+      "script_s": 136.257
+    },
+    {
+      "name": "invalid_typed",
+      "script_s": 140.946
+    },
+    {
+      "name": "invalid_notice_shown",
+      "script_s": 142.326
+    },
+    {
+      "name": "invalid_undone",
+      "script_s": 145.3
+    },
+    {
+      "name": "last_block_clicked",
+      "script_s": 148.8
+    },
+    {
+      "name": "gestion_added",
+      "script_s": 154.407
+    },
+    {
+      "name": "gestion_typed",
+      "script_s": 158.171
+    },
+    {
+      "name": "unsub_block_clicked",
+      "script_s": 162.21
+    },
+    {
+      "name": "unsub_removed",
+      "script_s": 165.975
+    },
+    {
+      "name": "add_link_clicked",
+      "script_s": 175.39
+    },
+    {
+      "name": "extra_link_typed",
+      "script_s": 178.53
+    },
+    {
+      "name": "remove_link_pointed",
+      "script_s": 179.353
+    },
+    {
+      "name": "letter_filled",
+      "script_s": 184.78
+    },
+    {
+      "name": "copy_heavy_clicked",
+      "script_s": 192.384
+    },
+    {
+      "name": "weight_alert_shown",
+      "script_s": 192.387
+    },
+    {
+      "name": "weight_help_pointed",
+      "script_s": 198.594
+    },
+    {
+      "name": "button_block_clicked",
+      "script_s": 203.309
+    },
+    {
+      "name": "button_removed",
+      "script_s": 205.545
+    },
+    {
+      "name": "letter_reviewed",
+      "script_s": 211.924
+    },
+    {
+      "name": "letter_copied",
+      "script_s": 215.504
+    },
+    {
+      "name": "templates_opened",
+      "script_s": 223.316
+    },
+    {
+      "name": "template_saved",
+      "script_s": 226.003
+    },
+    {
+      "name": "template_set",
+      "script_s": 229.964
+    },
+    {
+      "name": "from_template_created",
+      "script_s": 232.043
+    },
+    {
+      "name": "remove_template_pointed",
+      "script_s": 239.661
+    },
+    {
+      "name": "identities_opened",
+      "script_s": 246.997
+    },
+    {
+      "name": "identity_saved",
+      "script_s": 250.582
+    },
+    {
+      "name": "back_home_clicked",
+      "script_s": 256.321
+    },
+    {
+      "name": "invitation_set",
+      "script_s": 259.29
+    },
+    {
+      "name": "invitation_created",
+      "script_s": 260.223
+    },
+    {
+      "name": "identity_set",
+      "script_s": 264.008
+    },
+    {
+      "name": "identity_applied",
+      "script_s": 267.816
+    },
+    {
+      "name": "remove_identity_pointed",
+      "script_s": 274.327
+    },
+    {
+      "name": "open_set",
+      "script_s": 282.529
+    },
+    {
+      "name": "open_clicked",
+      "script_s": 284.979
+    },
+    {
+      "name": "guide_carton_shown",
+      "script_s": 292.604
+    },
+    {
+      "name": "home_reopened",
+      "script_s": 304.521
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR",
+  "prepared_state": {
+    "file": "etat-depart.json",
+    "sha256": "9c883fc7d47fd5214f64104fd239fee0eafa63a4d03587df11d2a7eaf95d3f3d"
+  }
+}
