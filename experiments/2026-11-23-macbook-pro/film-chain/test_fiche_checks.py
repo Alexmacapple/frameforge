@@ -8,9 +8,11 @@ contrôle échoue aussi : chaque test vérifie donc le motif précis, par son te
 import copy
 import importlib
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 CHAIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(CHAIN))
@@ -195,6 +197,40 @@ class FicheCheckTests(unittest.TestCase):
                 self.assertEqual(status, "FAIL", detail)
                 self.assertIn("fiche approuvée", detail)
 
+    def test_changed_fiche_without_inputs_fingerprint_still_fails_approval(self):
+        # Issue 41 : vider inputs_sha256 ne doit pas ramener une fiche modifiée à UNVERIFIED.
+        root = FILMS["reservation"]
+        for change in (
+            lambda d: d["source"].update(authorization="Autorisation modifiée"),
+            lambda d: d["scenes"][0]["narration"].update(text="Autre narration"),
+        ):
+            with self.subTest(change=change):
+
+                def edit(data, change=change):
+                    change(data)
+                    data["film"]["inputs_sha256"] = None
+
+                status, detail = details(root, edit)["approval"]
+                self.assertEqual(status, "FAIL", detail)
+                self.assertIn("fiche approuvée", detail)
+
+    def test_every_reviewed_fiche_is_named_by_its_approval_document(self):
+        # Issue 41 : un film approuvé ajouté sans ce rattachement échoue au contrôle d'approbation.
+        pattern = r"^Empreinte SHA-256 de la fiche : `([0-9a-f]{64})`$"
+        reviewed = []
+        for fiche in sorted(CHAIN.parent.glob("**/provenance-manifest.json")):
+            data = json.loads(fiche.read_text())
+            film = data.get("film")
+            if not isinstance(film, dict) or film["approval"]["status"] != "REVIEWED":
+                continue
+            reviewed.append(fiche)
+            with self.subTest(film=str(fiche.parent.relative_to(CHAIN.parent))):
+                doc = (fiche.parent / film["approval"]["ref"]).read_text()
+                self.assertEqual(
+                    re.findall(pattern, doc, re.MULTILINE), [m.fiche_fingerprint(data)]
+                )
+        self.assertTrue(reviewed, "aucune fiche approuvée trouvée")
+
     def test_an_edited_fiche_cannot_supply_its_own_approval(self):
         root = FILMS["reservation"]
 
@@ -282,11 +318,41 @@ class FicheCheckTests(unittest.TestCase):
         )
 
     def test_approved_film_without_inputs_fingerprint_is_not_reported_as_passed(self):
+        # Fiche approuvée telle quelle, sans empreinte des entrées : le document d'approbation
+        # nomme l'empreinte de cette fiche-là. C'est un manque déclaré, pas une modification.
+        def legacy(data):
+            data["film"]["inputs_sha256"] = None
+
         for name, root in FILMS.items():
             with self.subTest(film=name):
-                found = details(root, lambda d: d["film"].update(inputs_sha256=None))
+                data = json.loads((root / "provenance-manifest.json").read_text())
+                legacy(data)
+                doc = (root / data["film"]["approval"]["ref"]).resolve()
+                read_text = Path.read_text
+
+                def approved_as_is(path, *args, doc=doc, data=data, read_text=read_text, **kwargs):
+                    text = read_text(path, *args, **kwargs)
+                    if path.resolve() != doc:
+                        return text
+                    return re.sub(
+                        r"^(Empreinte SHA-256 de la fiche : `)[0-9a-f]{64}(`)$",
+                        lambda match: match[1] + m.fiche_fingerprint(data) + match[2],
+                        text,
+                        flags=re.MULTILINE,
+                    )
+
+                with mock.patch.object(Path, "read_text", approved_as_is):
+                    found = details(root, legacy)
                 self.assertEqual(found["approval"][0], "UNVERIFIED", found["approval"])
                 self.assertIn("entrées non figées", found["approval"][1])
+
+    def test_inputs_fingerprint_erased_after_approval_fails(self):
+        # Issue 41 : effacer ce champ modifie la fiche approuvée.
+        self.expect(
+            "approval",
+            "fiche approuvée",
+            lambda d: d["film"].update(inputs_sha256=None),
+        )
 
     def test_real_films_are_fully_verified_when_their_media_is_here(self):
         for name, root in FILMS.items():
