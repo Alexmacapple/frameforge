@@ -47,3 +47,14 @@ Le script sonde les pistes, décode la source et l’extrait, puis bâtit la sé
 Le MP4 sans perte pèse 37,1 Mo, contre 5,0 Mo pour la source. Il utilise le profil H.264 High 4:4:4 Predictive avec des pixels YUV 4:2:0. Le reçu porte le statut `DRAFT`.
 
 La revue confirme deux limites éditoriales héritées de la source. Le bouton « Coller malgré tout » est cité dans la narration, son absence à l’image est signalée dans le bandeau. La vérification des liens est expliquée sur le plan des messages reçus, et leurs destinations sont documentées dans le bandeau. Le geste d’ouverture des liens n’est pas montré.
+
+## Contre-revue du 5 décembre 2026 sur le Mac Studio
+
+Trois contrôles du script pouvaient être retirés sans faire échouer un test : la comparaison de l’audio, celle du format d’image et la vérification des entrées après l’assemblage. Un test couvre désormais chacun d’eux, avec un audio réencodé, une étiquette de plage de couleurs modifiée sans changement des images décodées et un extrait modifié pendant l’assemblage. Chaque test échoue quand son contrôle est neutralisé. Le reçu nomme aussi la version de FFmpeg.
+
+| Statut | Contrôle | Résultat observé |
+| --- | --- | --- |
+| PASS | Tests | 47 réussites et un test ignoré faute de films témoins locaux, avec la commande de la recette. |
+| PASS | Contrôles neutralisés | Le test correspondant échoue pour l’audio, le format d’image et l’entrée modifiée. |
+| PASS | Reproduction sur le Mac Studio | FFmpeg 9.0.2 produit le même brouillon `524b4d50ff4e…` à partir de la même source et de la même commande. Le reçu indique 174 images modifiées et aucune hors scène sur 2 962. |
+| FAIL attendu | Omission de la retouche réelle | Code 2, « aucune image de la scène retouchée ne diffère de la source ». Aucun MP4 ni reçu. |

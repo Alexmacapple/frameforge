@@ -82,6 +82,10 @@ def audio_pcm(path):
     ).strip().removeprefix("SHA256=")
 
 
+def ffmpeg_version():
+    return subprocess.check_output(["ffmpeg", "-version"], text=True).splitlines()[0]
+
+
 def image_format(stream):
     return tuple(stream.get(key) for key in ("width", "height", "pix_fmt", "sample_aspect_ratio",
                                               "color_range", "color_space", "color_transfer",
@@ -161,6 +165,7 @@ def assemble(original, patch, output, start, end):
             "images_total": len(actual),
             "images_modifiees_dans_scene": changed,
             "images_modifiees_hors_scene": 0,
+            "ffmpeg": ffmpeg_version(),
         }
         partial_receipt.write_text(json.dumps(info, ensure_ascii=False, indent=2) + "\n")
         os.link(partial, output)

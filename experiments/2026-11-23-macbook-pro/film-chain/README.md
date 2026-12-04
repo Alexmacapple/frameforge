@@ -45,7 +45,7 @@ python3 retouche_locale.py source.mp4 scene-retouchee.mp4 brouillon.mp4 \
   --debut-image 1272 --fin-image-exclue 1446
 ```
 
-FFmpeg doit disposer de `libx264`. Le script compare le résultat décodé image par image à la source hors scène et à l’extrait dans la scène. Il vérifie l’horodatage des images, les paquets audio et le PCM décodé. Un échec rend le code 2 et ne laisse aucun nouveau brouillon. Une réussite écrit le MP4 et son reçu `brouillon.mp4.retouche.json`, au statut `DRAFT`. Les fichiers de sous-titres et de transcription liés à la source restent utilisables grâce à la conservation des horodatages et de l’audio. Le brouillon doit passer la revue habituelle avant diffusion.
+FFmpeg doit disposer de `libx264`. Le script compare le résultat décodé image par image à la source hors scène et à l’extrait dans la scène. Il vérifie l’horodatage des images, les paquets audio et le PCM décodé. Un échec rend le code 2 et ne laisse aucun nouveau brouillon. Une réussite écrit le MP4 et son reçu `brouillon.mp4.retouche.json`, au statut `DRAFT`, avec la version de FFmpeg utilisée. Les fichiers de sous-titres et de transcription liés à la source restent utilisables grâce à la conservation des horodatages et de l’audio. Le brouillon doit passer la revue habituelle avant diffusion.
 
 ## Ce qui reste propre à chaque film
 
