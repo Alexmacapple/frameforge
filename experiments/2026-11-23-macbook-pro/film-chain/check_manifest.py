@@ -678,7 +678,9 @@ def check_data(data, root, events=None):
             stale_gap = "entrées non figées au moment du rendu approuvé : approbation non rattachée aux entrées"
         elif film["inputs_sha256"] != inputs_fingerprint(pins):
             problems.append("les entrées ont changé depuis le rendu du film approuvé")
-        elif (
+        # La fiche relue est comparée même sans empreinte des entrées : effacer ce champ en
+        # modifiant la narration ou la source ne doit pas ramener l'approbation à UNVERIFIED.
+        if (
             status == "REVIEWED"
             and re.findall(r"^Empreinte SHA-256 de la fiche : `([0-9a-f]{64})`$", text, re.M)
             != [fiche_fingerprint(data)]
