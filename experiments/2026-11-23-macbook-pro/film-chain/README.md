@@ -12,6 +12,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_inserts_v4.py` : insert de fin de film en version 4, sur la fiche du film 47 ; chaque motif de refus, et l'insert compté parmi les médias du garde.
 - `measure_audio.py` mesure le premier flux audio du MP4 final avec FFmpeg et rend le niveau intégré (LUFS), la dynamique LRA (LU), la crête vraie (dBTP), la version de FFmpeg et l’empreinte SHA-256 du MP4.
 - `film_guard.py` : garde de rendu. Précontrôle des entrées figées, contrôle de la fiche, validation du film avant dépôt.
+- `retouche_locale.py` prépare un brouillon après le remplacement d’une seule scène, avec un reçu de comparaison des images et de l’audio.
 - `repin.py` : refige les empreintes d'un film après un changement voulu. `--check` n'écrit rien.
 - `place_cues.py` : pose les repères de la fiche (phrases, sous-titres, durée du film) depuis les durées des clips mesurées par ffprobe. Refuse la fiche d'un film déjà rendu.
 - `witness_reference.py` : rend le brouillon témoin (HyperFrames 0.8.33, mêmes options que le garde, télémétrie coupée) et écrit `output-reference.json` ; `--from` part d'un témoin déjà rendu. Refuse la fiche d'un film déjà rendu et n'écrase pas un témoin.
@@ -34,6 +35,17 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `synthesize_libra.py`, `libra-requirements.txt` : seconde voix de synthèse, Libra-TTS, pour un film neuf (voir « Installer la seconde voix »). `test_synthesize_libra.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si Libra-TTS n'est pas installé sur le Mac.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
+
+## Retoucher une scène déjà rendue
+
+Fournir le MP4 source à cadence constante, avec une piste vidéo YUV 4:2:0 et une piste audio, puis l’extrait retouché avec la seule piste vidéo. L’extrait commence à zéro et reprend les dimensions, le format d’image et la cadence de la source. Il couvre exactement les indices de la scène, comptés à partir de zéro, fin exclue.
+
+```sh
+python3 retouche_locale.py source.mp4 scene-retouchee.mp4 brouillon.mp4 \
+  --debut-image 1272 --fin-image-exclue 1446
+```
+
+FFmpeg doit disposer de `libx264`. Le script compare le résultat décodé image par image à la source hors scène et à l’extrait dans la scène. Il vérifie l’horodatage des images, les paquets audio et le PCM décodé. Un échec rend le code 2 et ne laisse aucun nouveau brouillon. Une réussite écrit le MP4 et son reçu `brouillon.mp4.retouche.json`, au statut `DRAFT`, avec la version de FFmpeg utilisée. Les fichiers de sous-titres et de transcription liés à la source restent utilisables grâce à la conservation des horodatages et de l’audio. Le brouillon doit passer la revue habituelle avant diffusion.
 
 ## Ce qui reste propre à chaque film
 
