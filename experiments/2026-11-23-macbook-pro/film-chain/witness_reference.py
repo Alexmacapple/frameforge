@@ -10,10 +10,11 @@ entrées que déclare render_guarded.py, sous media/<film>-draft.mp4 ; un témoi
 fonctions mêmes du garde : empreintes du flux vidéo, du son et des paquets, étiquettes du conteneur.
 
 Refusé, sans rien écrire : une fiche qui porte déjà l'empreinte d'un film rendu (sa référence fige
-ce film), un témoin dont la durée ou la cadence diffère de la fiche. Refusé aussi, par
-content_check.py : un témoin muet, noir, figé, ou dont une phrase de la fiche n'a pas de voix. La référence décrit le témoin,
-elle ne l'approuve pas : le regarder avant de refiger. Créé le 25 novembre 2026 depuis le script écrit
-à la main pour le film 47.
+ce film), un témoin dont la durée ou la cadence diffère de la fiche, ou dont les images n'arrivent
+pas à intervalles réguliers. Refusé aussi, par content_check.py : un témoin muet, noir, figé, ou dont
+une phrase de la fiche n'a pas de voix. Si l'écriture échoue, la référence précédente reste intacte.
+La référence décrit le témoin, elle ne l'approuve pas : le regarder avant de refiger. Créé le
+25 novembre 2026 depuis le script écrit à la main pour le film 47.
 """
 
 import argparse
@@ -29,9 +30,11 @@ from pathlib import Path
 
 CHAIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(CHAIN))
+atomic_text = importlib.import_module("atomic_text")
 film_guard = importlib.import_module("film_guard")
 composition_check = importlib.import_module("composition_check")
 content_check = importlib.import_module("content_check")
+retouche_locale = importlib.import_module("retouche_locale")
 FPS = 30
 # Même commande que le garde : HyperFrames 0.8.33, mêmes options, sans réseau sortant.
 render_command = film_guard.wrapper.render_command
@@ -120,6 +123,8 @@ def reference(film, draft):
         raise ValueError(
             f"témoin à {probe['streams'][0]['avg_frame_rate']} images par seconde"
         )
+    # Une moyenne de 30 peut cacher une image en retard compensée par la suivante (ticket 68).
+    retouche_locale.cadence(retouche_locale.frames(draft))
     pcm = subprocess.check_output(
         [
             "ffmpeg",
@@ -169,6 +174,9 @@ def main():
         if reasons:
             raise ValueError("témoin refusé : " + ", ".join(reasons))
         ref = reference(film, draft)
+        atomic_text.write_text(
+            film / "output-reference.json", json.dumps(ref, indent=2) + "\n"
+        )
     except (
         OSError,
         ValueError,
@@ -179,7 +187,6 @@ def main():
     ) as exc:
         print(json.dumps({"status": "BLOCKED", "reason": str(exc)}, ensure_ascii=False))
         return 2
-    (film / "output-reference.json").write_text(json.dumps(ref, indent=2) + "\n")
     print(
         json.dumps(
             {

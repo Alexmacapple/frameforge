@@ -6,6 +6,7 @@ Les témoins d'essai sont fabriqués par FFmpeg : quatre secondes, deux phrases,
 
 import importlib
 import json
+import resource
 import subprocess
 import sys
 import tempfile
@@ -18,6 +19,8 @@ content = importlib.import_module("content_check")
 
 EXPERIMENTS = CHAIN.parent
 MOVING = "testsrc2=size=320x180:rate=30:duration=4"
+# Une image arrive une demi-période trop tard, la suivante à l'heure : même moyenne, même durée.
+IRREGULAR = MOVING + r",settb=1/15360,setpts=(N+0.5*eq(N\,60))*512"
 BLACK = "color=c=black:size=320x180:rate=30:duration=4"
 STILL = "color=c=0x336699:size=320x180:rate=30:duration=4"
 # Un son pendant chaque créneau de phrase, le silence ailleurs.
@@ -53,8 +56,32 @@ def witness(target, picture=MOVING, voices=BOTH_VOICES, sound=True):
             "aac",
         ]
     command += ["-c:v", "libx264", "-preset", "ultrafast", "-pix_fmt", "yuv420p"]
+    # Garde les instants du graphe de filtres : sans cela, FFmpeg remettrait les images à l'heure.
+    command += ["-fps_mode", "passthrough", "-enc_time_base", "1/15360"]
     subprocess.run([*command, str(target)], check=True)
     return target
+
+
+def averages(draft):
+    """Ce que le contrôle de moyenne voit : cadence moyenne, nombre d'images et durée."""
+    data = json.loads(
+        subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-select_streams",
+                "v:0",
+                "-show_entries",
+                "format=duration:stream=avg_frame_rate,nb_frames",
+                "-of",
+                "json",
+                str(draft),
+            ]
+        )
+    )
+    stream = data["streams"][0]
+    return stream["avg_frame_rate"], stream["nb_frames"], data["format"]["duration"]
 
 
 def film(root, narrations=NARRATIONS):
@@ -208,7 +235,10 @@ class WitnessReference(unittest.TestCase):
         self.addCleanup(tmp.cleanup)
         root = film(Path(tmp.name))
         draft = witness(root / "draft.mp4", **options)
-        done = subprocess.run(
+        return self.write_reference(root, draft), root
+
+    def write_reference(self, root, draft, **options):
+        return subprocess.run(
             [
                 sys.executable,
                 "-B",
@@ -220,8 +250,8 @@ class WitnessReference(unittest.TestCase):
             check=False,
             capture_output=True,
             text=True,
+            **options,
         )
-        return done, root
 
     def test_healthy_witness_becomes_the_reference(self):
         done, root = self.reference()
@@ -239,6 +269,39 @@ class WitnessReference(unittest.TestCase):
         self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         self.assertIn("voix_absente:2", done.stdout)
         self.assertFalse((root / "output-reference.json").exists())
+
+    def test_irregular_witness_never_becomes_the_reference(self):
+        done, root = self.reference(picture=IRREGULAR)
+        # Sans ces égalités, le refus pourrait venir du contrôle de moyenne ou de durée.
+        regular = witness(root / "regular.mp4")
+        self.assertEqual(averages(regular)[:2], ("30/1", "120"))
+        self.assertEqual(averages(root / "draft.mp4"), averages(regular))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("cadence constante", done.stdout)
+        self.assertFalse((root / "output-reference.json").exists())
+
+    def test_failed_write_keeps_the_previous_reference(self):
+        done, root = self.reference()
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        path = root / "output-reference.json"
+        previous = path.read_bytes() + b"\n"
+        path.write_bytes(previous)
+        files = sorted(root.iterdir())
+
+        def almost_full_disk():
+            # Tout fichier écrit s'arrête à 64 octets : l'écriture commence, puis échoue.
+            resource.setrlimit(resource.RLIMIT_FSIZE, (64, 64))
+
+        draft = root / "draft.mp4"
+        done = self.write_reference(root, draft, preexec_fn=almost_full_disk)
+        self.assertEqual(path.read_bytes(), previous)
+        self.assertEqual(sorted(root.iterdir()), files)
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertEqual(json.loads(done.stdout)["status"], "BLOCKED")
+        # La même commande, une fois la place revenue, remplace bien la référence.
+        done = self.write_reference(root, draft)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertEqual(path.read_bytes(), previous[:-1])
 
 
 class ApprovedFilms(unittest.TestCase):
