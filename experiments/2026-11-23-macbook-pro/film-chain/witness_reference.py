@@ -93,10 +93,6 @@ def render_witness(film):
 
 def reference(film, draft):
     fiche = json.loads((film / "provenance-manifest.json").read_text())
-    if fiche["film"].get("output_sha256"):
-        raise ValueError(
-            "fiche d'un film déjà rendu : sa référence fige ce film, rien n'est écrit"
-        )
     duration = fiche["film"]["duration_s"]
     probe = json.loads(
         subprocess.check_output(

@@ -6,6 +6,8 @@ fiche : la version 1 garde le bandeau d'origine, octet pour octet ; la version 2
 d'ouverture, met les sous-titres en cartouche et agrandit la capture selon film.capture_zoom.
 Sans option, les fichiers sont écrits. Avec --check, rien n'est écrit : code 1 si un fichier
 présent diffère de ce que la fiche génère. Un chemin de fiche en argument vise un autre film.
+Chaque fichier est remplacé entier : si une écriture échoue, il garde son ancien contenu. Les fichiers
+déjà remplacés le restent ; relancer la commande termine la génération.
 """
 
 import html
@@ -16,6 +18,9 @@ import re
 import sys
 import unicodedata
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+atomic_text = importlib.import_module("atomic_text")
 
 HEAD = (
     '<!doctype html><html lang="fr"><head><meta charset="utf-8"><style>*{box-sizing:border-box}'
@@ -380,14 +385,15 @@ def main():
                 "la génération réécrirait un fichier du film à conserver, rien n'est écrit : "
                 + ", ".join(lost)
             )
+        if "--check" not in options:
+            for name in stale:
+                atomic_text.write_text(root / name, render(fiche)[name])
     except (OSError, ValueError) as exc:
         print(json.dumps({"status": "BLOCKED", "reason": str(exc)}, ensure_ascii=False))
         return 2
     if "--check" in sys.argv[1:]:
         print(json.dumps({"status": "FAIL" if stale else "PASS", "stale": stale}))
         return 1 if stale else 0
-    for name in stale:
-        (root / name).write_text(render(fiche)[name])
     print(json.dumps({"status": "PASS", "written": stale}))
     return 0
 

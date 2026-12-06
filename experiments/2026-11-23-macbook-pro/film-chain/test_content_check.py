@@ -256,7 +256,16 @@ class WitnessReference(unittest.TestCase):
     def test_healthy_witness_becomes_the_reference(self):
         done, root = self.reference()
         self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
-        self.assertTrue((root / "output-reference.json").is_file())
+        path = root / "output-reference.json"
+        # Mêmes droits qu'un fichier écrit normalement à côté : le remplacement ne les restreint pas.
+        neighbour = root / "provenance-manifest.json"
+        self.assertEqual(path.stat().st_mode, neighbour.stat().st_mode)
+
+    def test_witness_at_another_average_rate_never_becomes_the_reference(self):
+        done, root = self.reference(picture=MOVING.replace("rate=30", "rate=25"))
+        self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+        self.assertIn("témoin à 25/1 images par seconde", done.stdout)
+        self.assertFalse((root / "output-reference.json").exists())
 
     def test_silent_witness_never_becomes_the_reference(self):
         done, root = self.reference(voices=NO_VOICE)
