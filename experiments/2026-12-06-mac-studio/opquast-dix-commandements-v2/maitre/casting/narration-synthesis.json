@@ -1,0 +1,74 @@
+{
+ "clips": [
+  {
+   "audio_ref": "M1.wav",
+   "text": "Intuitive, la navigation doit être ? Le prouver, comment vas-tu ? Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "engine": "omni",
+   "voice": "male, elderly, very low pitch",
+   "duration_s": 8.44
+  },
+  {
+   "audio_ref": "M2.wav",
+   "text": "Intuitive, la navigation doit être ? Le prouver, comment vas-tu ? Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "engine": "omni",
+   "voice": "male, elderly, low pitch",
+   "duration_s": 8.44
+  },
+  {
+   "audio_ref": "M3.wav",
+   "text": "Intuitive, la navigation doit être ? Le prouver, comment vas-tu ? Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "engine": "omni",
+   "voice": "male, elderly, moderate pitch",
+   "duration_s": 8.44
+  },
+  {
+   "audio_ref": "M4.wav",
+   "text": "Intuitive, la navigation doit être ? Le prouver, comment vas-tu ? Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "engine": "omni",
+   "voice": "male, middle-aged, low pitch",
+   "duration_s": 8.44
+  },
+  {
+   "audio_ref": "M5.wav",
+   "text": "Intuitive, la navigation doit être ? Le prouver, comment vas-tu ? Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "engine": "say",
+   "voice": "Thomas (Français (France))",
+   "duration_s": 8.657
+  },
+  {
+   "audio_ref": "M6.wav",
+   "text": "Intuitive, la navigation doit être ? Le prouver, comment vas-tu ? Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "engine": "say",
+   "voice": "Grandpa (Français (France))",
+   "duration_s": 8.657
+  },
+  {
+   "audio_ref": "A1.wav",
+   "text": "Maître ! J'ai écrit une règle : la navigation doit être intuitive ! Mais enfin, ça se voit tout de suite !",
+   "engine": "omni",
+   "voice": "male, child, high pitch",
+   "duration_s": 6.28
+  },
+  {
+   "audio_ref": "A2.wav",
+   "text": "Maître ! J'ai écrit une règle : la navigation doit être intuitive ! Mais enfin, ça se voit tout de suite !",
+   "engine": "omni",
+   "voice": "female, child, high pitch",
+   "duration_s": 6.15
+  },
+  {
+   "audio_ref": "A3.wav",
+   "text": "Maître ! J'ai écrit une règle : la navigation doit être intuitive ! Mais enfin, ça se voit tout de suite !",
+   "engine": "omni",
+   "voice": "female, young adult, high pitch",
+   "duration_s": 6.28
+  },
+  {
+   "audio_ref": "A4.wav",
+   "text": "Maître ! J'ai écrit une règle : la navigation doit être intuitive ! Mais enfin, ça se voit tout de suite !",
+   "engine": "libra-tts, hauteur x1,22 puis vitesse x0,9",
+   "voice": "nina",
+   "duration_s": 6.56
+  }
+ ]
+}

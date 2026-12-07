@@ -1,0 +1,27 @@
+Comment écrire une bonne règle de qualité web ? Un vieux maître et son apprenti trop sûr de lui reprennent, un par un, les dix commandements publiés par Opquast en 2005. Puis ils construisent une vraie règle à partir d’une phrase ratée : « La navigation doit être intuitive. »
+
+Chapitres
+00:00 Le piège : « La navigation doit être intuitive »
+00:36 1. Des bonnes pratiques vérifiables en ligne
+00:58 2. L’évaluation de la conformité
+01:18 3. La formulation
+01:32 4. Les législations nationales
+01:50 5. Les bonnes pratiques innovantes
+02:06 6. Les bonnes pratiques non consensuelles
+02:23 7. Les niveaux de qualité
+02:42 8. Les critiques constructives
+02:57 9. L’intérêt des utilisateurs
+03:14 10. La mise en application par tous les sites
+03:29 Les six critères d’une règle
+03:50 Construire une règle SMART
+05:01 La contre-épreuve et la règle n° 155
+05:22 La fiche et les quatre questions
+05:54 La rechute
+
+Sources
+- Les dix commandements, « Le côté Opquast de la force », 12 juillet 2005 : https://www.opquast.com/2005071239-les-dix-regles-du-contributeur-connaitre-il-te-faut/
+- Les critères d’une règle : https://checklists.opquast.com/workshops/assurance-qualite-web/
+- La règle n° 155 : https://checklists.opquast.com/fr/qualite-numerique/155
+
+SMART est un aide-mémoire ajouté pour ce film ; il ne vient pas d’Opquast.
+Les images et les voix sont de synthèse. Les personnages sont originaux.
