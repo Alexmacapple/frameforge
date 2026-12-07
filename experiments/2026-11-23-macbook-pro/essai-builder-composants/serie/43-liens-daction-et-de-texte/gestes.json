@@ -1,0 +1,66 @@
+{
+  "component": {
+    "id": "mail-43",
+    "label": "Liens d’action et de texte",
+    "family": "Actions",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Adresse HTTPS du lien d’action",
+        "type": "url",
+        "initial": "https://www.info.gouv.fr/partenaires-de-letat"
+      },
+      {
+        "key": "f1",
+        "label": "Texte du lien d’action",
+        "type": "text",
+        "initial": "Lien CTA"
+      },
+      {
+        "key": "f2",
+        "label": "Adresse HTTPS du lien au fil du texte",
+        "type": "url",
+        "initial": "https://www.info.gouv.fr/partenaires-de-letat"
+      },
+      {
+        "key": "f3",
+        "label": "Texte du lien au fil du texte",
+        "type": "text",
+        "initial": "Lien au fil du texte"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "url",
+          "value": "https://exemple.invalid/rendez-vous"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Prendre rendez-vous"
+        }
+      ],
+      "phrase": "Donnez une adresse et un intitulé au lien d’action."
+    },
+    {
+      "actions": [
+        {
+          "key": "f2",
+          "type": "url",
+          "value": "https://exemple.invalid/aide"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "En savoir plus sur l’accueil"
+        }
+      ],
+      "phrase": "Renseignez ensuite séparément l’adresse et le texte du second lien."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

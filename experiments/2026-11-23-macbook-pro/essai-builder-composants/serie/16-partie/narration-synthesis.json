@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Un titre de partie découpe une section en sujets plus précis.",
+      "duration_s": 4.0,
+      "source_lufs": -17.61,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.99,
+      "sha256": "4bcf4f4b4de40e144aef76abb9637cf8ccf514166be9575afa6c8862c121d69e"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans Titre de la partie, écrivez l’intitulé de ce sous-ensemble.",
+      "duration_s": 4.4,
+      "source_lufs": -17.11,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.52,
+      "sha256": "b37e1e61b23d8c906d642d64c749e9dbf0349091aefe020251ff158f1158db20"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le titre de partie apparaît après le titre de section.",
+      "duration_s": 3.76,
+      "source_lufs": -17.12,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.01,
+      "sha256": "9521e3e1db0d0627e450d5d5f8f719bce4b35b8ba605f34b0d1a5660ad8b3830"
+    }
+  ]
+}

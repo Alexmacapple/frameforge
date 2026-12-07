@@ -1,0 +1,63 @@
+1
+00:00:04,000 --> 00:00:06,419
+Le nom sert à retrouver la newsletter.
+
+2
+00:00:06,419 --> 00:00:10,940
+L'objet est un aide-mémoire : vous le
+recopierez dans votre messagerie.
+
+3
+00:00:13,140 --> 00:00:17,280
+Cliquez sur un bloc : ses champs s'ouvrent
+juste en dessous.
+
+4
+00:00:18,980 --> 00:00:22,463
+Remplacez Votre service par le nom de
+votre service.
+
+5
+00:00:22,463 --> 00:00:26,080
+L'aperçu se met à jour dès que vous
+marquez une pause.
+
+6
+00:00:28,280 --> 00:00:31,098
+Voir ce bloc dans l'aperçu vous y emmène.
+
+7
+00:00:31,098 --> 00:00:34,260
+Revenir au champ vous ramène là où vous
+étiez.
+
+8
+00:00:35,960 --> 00:00:41,220
+Même geste pour le titre : cliquez sur le
+bloc, remplacez le texte.
+
+9
+00:00:42,920 --> 00:00:46,328
+Pour l'exemple, nos liens mènent à Service
+public.
+
+10
+00:00:46,328 --> 00:00:51,780
+Vérifiez chaque adresse dans son champ :
+les liens de l'aperçu ne s'ouvrent pas.
+
+11
+00:00:53,980 --> 00:00:58,760
+Remplacez de même les textes de l'exemple.
+Ici, nous accélérons.
+
+12
+00:01:01,960 --> 00:01:07,108
+Le pied dit pourquoi on reçoit le message
+et où lire votre politique de données.
+
+13
+00:01:07,108 --> 00:01:09,940
+Remplacez-le, puis relisez tout le
+courriel.
+

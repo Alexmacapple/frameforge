@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Une partie avec accroche introduit un sujet à l’intérieur d’une section.",
+      "duration_s": 4.8,
+      "source_lufs": -16.77,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -7.27,
+      "sha256": "de4dd511f9524bf425c2e319aeb928dbb23aa6142f043fc5f48502ce88c4113a"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Donnez un titre à la partie, puis rédigez l’accroche qui l’introduit.",
+      "duration_s": 4.24,
+      "source_lufs": -16.68,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -8.87,
+      "sha256": "4ae3c8bb23b4a59f693bdd1e34195ce96a15d4c90529ccdf2da1bd9a9e361cb6"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le titre de la partie et son accroche apparaissent sous la section.",
+      "duration_s": 3.6,
+      "source_lufs": -17.18,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.32,
+      "sha256": "273ce0216926b72cf4ee2a075175212c55f991027890fc38a6477139261d35e2"
+    }
+  ]
+}

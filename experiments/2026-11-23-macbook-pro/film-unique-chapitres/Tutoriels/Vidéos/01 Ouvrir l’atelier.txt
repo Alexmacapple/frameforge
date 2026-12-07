@@ -1,0 +1,13 @@
+L'atelier prépare des newsletters aux couleurs de l'État.
+
+Il ne les envoie pas : vous les collez dans votre messagerie.
+
+Il s'ouvre dans le navigateur, depuis son adresse, sans compte.
+
+Une fois chargé, il fonctionne même hors connexion.
+
+Installé, l'atelier s'ouvre dans sa propre fenêtre.
+
+Le bouton Installer l'atelier n'apparaît que si le navigateur le permet.
+
+C'est facultatif.

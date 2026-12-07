@@ -1,0 +1,62 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Une question ? Service des permanences Unité accueil accueil@exemple.invalid",
+      "alt": [],
+      "height": 127
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Une question ?"
+      },
+      {
+        "field": "f1",
+        "value": "Service des permanences"
+      },
+      {
+        "field": "f2",
+        "value": "Unité accueil"
+      },
+      {
+        "field": "f3",
+        "value": "accueil@exemple.invalid"
+      }
+    ],
+    "resultat": {
+      "text": "Une question ? Service des permanences Unité accueil accueil@exemple.invalid",
+      "alt": [],
+      "height": 127
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.124
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 11.207
+    },
+    {
+      "name": "resultat",
+      "script_s": 13.261
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

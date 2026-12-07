@@ -1,0 +1,4 @@
+Texte de clôture
+Le texte de clôture termine la lettre par une formule de fin.
+Écrivez votre formule dans le champ Texte de clôture.
+La formule apparaît à la fin du courriel.

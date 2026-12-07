@@ -1,0 +1,62 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Illustration du service",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 561
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "asset": "carre.png"
+      },
+      {
+        "field": "f1",
+        "value": "Calendrier stylisé avec une date en évidence"
+      },
+      {
+        "field": "f2",
+        "value": "Illustration du service"
+      }
+    ],
+    "resultat": {
+      "text": "Illustration du service",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 561
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.222
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 10.702
+    },
+    {
+      "name": "resultat",
+      "script_s": 13.741
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

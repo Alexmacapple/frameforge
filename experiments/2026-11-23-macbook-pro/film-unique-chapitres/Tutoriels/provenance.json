@@ -1,0 +1,228 @@
+[
+  {
+    "title": "Ouvrir l’atelier",
+    "description": "Accéder à l’atelier dans le navigateur et repérer l’option d’installation.",
+    "file": "01 Ouvrir l’atelier.mp4",
+    "source": "film-unique-partie1",
+    "start_ms": 0,
+    "end_ms": 31433,
+    "intro_ms": 0,
+    "duration_ms": 31433,
+    "sha256": "873ddec533c9a7a59a8d77f11e6aee00afcffeea0eadef551b1ca744f00b70ba",
+    "replacements_audio": {},
+    "audio": {
+      "status": "PASS",
+      "video": "01 Ouvrir l’atelier.mp4",
+      "output_sha256": "873ddec533c9a7a59a8d77f11e6aee00afcffeea0eadef551b1ca744f00b70ba",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.4,
+      "loudness_range_lu": 7.0,
+      "true_peak_dbtp": -3.7,
+      "digital_silence": false
+    },
+    "cues": 7
+  },
+  {
+    "title": "Créer une newsletter à partir d’un exemple",
+    "description": "Prévisualiser un exemple et créer sa propre newsletter depuis cet exemple.",
+    "file": "02 Créer une newsletter à partir d’un exemple.mp4",
+    "source": "film-unique-partie1",
+    "start_ms": 31433,
+    "end_ms": 76000,
+    "intro_ms": 0,
+    "duration_ms": 44600,
+    "sha256": "1b9321a4a0d617f057c13b9259f274bb54e0c2af866662fb3d8aac68576523e0",
+    "replacements_audio": {
+      "s05": 1.0
+    },
+    "audio": {
+      "status": "PASS",
+      "video": "02 Créer une newsletter à partir d’un exemple.mp4",
+      "output_sha256": "1b9321a4a0d617f057c13b9259f274bb54e0c2af866662fb3d8aac68576523e0",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -20.1,
+      "loudness_range_lu": 8.0,
+      "true_peak_dbtp": -5.7,
+      "digital_silence": false
+    },
+    "cues": 8
+  },
+  {
+    "title": "Personnaliser les textes et les liens",
+    "description": "Ouvrir une newsletter existante et remplacer ses contenus.",
+    "file": "03 Personnaliser les textes et les liens.mp4",
+    "source": "film-unique-partie1",
+    "start_ms": 76000,
+    "end_ms": 147633,
+    "intro_ms": 0,
+    "duration_ms": 71633,
+    "sha256": "3a3ccc73233d5acf4545ce743bd47db999a588edfcd150a87e710cb7f64a1afa",
+    "replacements_audio": {},
+    "audio": {
+      "status": "PASS",
+      "video": "03 Personnaliser les textes et les liens.mp4",
+      "output_sha256": "3a3ccc73233d5acf4545ce743bd47db999a588edfcd150a87e710cb7f64a1afa",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.5,
+      "loudness_range_lu": 8.7,
+      "true_peak_dbtp": -6.7,
+      "digital_silence": false
+    },
+    "cues": 13
+  },
+  {
+    "title": "Vérifier et copier le courriel",
+    "description": "Corriger les éléments signalés, puis copier le courriel pour la messagerie.",
+    "file": "04 Vérifier et copier le courriel.mp4",
+    "source": "film-unique-partie1",
+    "start_ms": 147633,
+    "end_ms": 211000,
+    "intro_ms": 0,
+    "duration_ms": 63367,
+    "sha256": "94d51c4968344e677fe413960bd588ab166e20df55ba3a2c795bc5fe42f0a991",
+    "replacements_audio": {},
+    "audio": {
+      "status": "PASS",
+      "video": "04 Vérifier et copier le courriel.mp4",
+      "output_sha256": "94d51c4968344e677fe413960bd588ab166e20df55ba3a2c795bc5fe42f0a991",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.5,
+      "loudness_range_lu": 9.5,
+      "true_peak_dbtp": -5.4,
+      "digital_silence": false
+    },
+    "cues": 12
+  },
+  {
+    "title": "Coller dans Outlook et faire un envoi de test",
+    "description": "Coller dans Outlook classique ou nouveau, puis vérifier le message reçu.",
+    "file": "05 Coller dans Outlook et faire un envoi de test.mp4",
+    "source": "film-unique-partie2",
+    "start_ms": 211000,
+    "end_ms": 305000,
+    "intro_ms": 4733,
+    "duration_ms": 98733,
+    "sha256": "bf2fbfc14d2aa8cb70d6327343f9d41c26bb7f1a4e131d72ee1603dbaa046530",
+    "replacements_audio": {
+      "intro-outlook": 1.0
+    },
+    "audio": {
+      "status": "PASS",
+      "video": "05 Coller dans Outlook et faire un envoi de test.mp4",
+      "output_sha256": "bf2fbfc14d2aa8cb70d6327343f9d41c26bb7f1a4e131d72ee1603dbaa046530",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.6,
+      "loudness_range_lu": 9.6,
+      "true_peak_dbtp": -5.8,
+      "digital_silence": false
+    },
+    "cues": 18
+  },
+  {
+    "title": "Gérer et sauvegarder ses newsletters",
+    "description": "Retrouver, dupliquer, exporter, importer et restaurer ses newsletters.",
+    "file": "06 Gérer et sauvegarder ses newsletters.mp4",
+    "source": "film-unique-partie3",
+    "start_ms": 305000,
+    "end_ms": 444000,
+    "intro_ms": 0,
+    "duration_ms": 139000,
+    "sha256": "7c35be390b2b0b9e07fe738f189c5aa581ce8726cb09a81d68f2acf1fb7372d7",
+    "replacements_audio": {
+      "s47": 0.886
+    },
+    "audio": {
+      "status": "PASS",
+      "video": "06 Gérer et sauvegarder ses newsletters.mp4",
+      "output_sha256": "7c35be390b2b0b9e07fe738f189c5aa581ce8726cb09a81d68f2acf1fb7372d7",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.6,
+      "loudness_range_lu": 10.6,
+      "true_peak_dbtp": -4.3,
+      "digital_silence": false
+    },
+    "cues": 27
+  },
+  {
+    "title": "Composer une newsletter à partir d’un plan",
+    "description": "Choisir un plan, organiser les blocs, ajouter une image et alléger le courriel.",
+    "file": "07 Composer une newsletter à partir d’un plan.mp4",
+    "source": "film-unique-partie4",
+    "start_ms": 444000,
+    "end_ms": 662600,
+    "intro_ms": 0,
+    "duration_ms": 218600,
+    "sha256": "4f433818fea03fa3b178af9d21eda284564ae73fc3bf0f4b0af5d92c94cbde57",
+    "replacements_audio": {
+      "s73": 0.824
+    },
+    "audio": {
+      "status": "PASS",
+      "video": "07 Composer une newsletter à partir d’un plan.mp4",
+      "output_sha256": "4f433818fea03fa3b178af9d21eda284564ae73fc3bf0f4b0af5d92c94cbde57",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.7,
+      "loudness_range_lu": 10.3,
+      "true_peak_dbtp": -5.5,
+      "digital_silence": false
+    },
+    "cues": 39
+  },
+  {
+    "title": "Réutiliser ses modèles et son identité de service",
+    "description": "Partir d’une newsletter existante pour conserver un modèle ou une identité de service.",
+    "file": "08 Réutiliser ses modèles et son identité de service.mp4",
+    "source": "film-unique-partie4",
+    "start_ms": 662600,
+    "end_ms": 732500,
+    "intro_ms": 0,
+    "duration_ms": 69900,
+    "sha256": "f1db531f0edb2b1eadebb45aff4cdbcd16c480f092391f61134d43943fa19415",
+    "replacements_audio": {},
+    "audio": {
+      "status": "PASS",
+      "video": "08 Réutiliser ses modèles et son identité de service.mp4",
+      "output_sha256": "f1db531f0edb2b1eadebb45aff4cdbcd16c480f092391f61134d43943fa19415",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -19.3,
+      "loudness_range_lu": 11.0,
+      "true_peak_dbtp": -6.9,
+      "digital_silence": false
+    },
+    "cues": 13
+  },
+  {
+    "title": "Trouver de l’aide dans le guide",
+    "description": "Repérer les ressources sur le JSON, les fenêtres, la récupération et les mises à jour.",
+    "file": "09 Trouver de l’aide dans le guide.mp4",
+    "source": "film-unique-partie4",
+    "start_ms": 732500,
+    "end_ms": 757000,
+    "intro_ms": 0,
+    "duration_ms": 24500,
+    "sha256": "38e840c443da477ff0ca0307a23349f4fc07f29580dea12710512e96a48f3f96",
+    "replacements_audio": {
+      "s83": 1.0
+    },
+    "audio": {
+      "status": "PASS",
+      "video": "09 Trouver de l’aide dans le guide.mp4",
+      "output_sha256": "38e840c443da477ff0ca0307a23349f4fc07f29580dea12710512e96a48f3f96",
+      "ffmpeg_version": "9.0.2",
+      "audio_stream": "0:a:0",
+      "integrated_lufs": -20.4,
+      "loudness_range_lu": 13.4,
+      "true_peak_dbtp": -6.4,
+      "digital_silence": false
+    },
+    "cues": 4
+  }
+]

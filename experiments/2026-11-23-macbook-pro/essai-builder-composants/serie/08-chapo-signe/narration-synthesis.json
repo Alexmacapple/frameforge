@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Un chapô signé présente l’édition et nomme la personne qui l’introduit.",
+      "duration_s": 4.24,
+      "source_lufs": -15.84,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -9.86,
+      "sha256": "9f84dca4e75efa15fb626d614090c43659f43246587de912e0b359ced9d6033e"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le chapô, puis renseignez le prénom, le nom et la fonction du signataire.",
+      "duration_s": 5.68,
+      "source_lufs": -17.73,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -6.16,
+      "sha256": "e8d57697a38728c55d4859a1732c02d985a1f9897be9317f2c77dad6cf0fa76f"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le texte d’introduction est suivi de la signature.",
+      "duration_s": 3.44,
+      "source_lufs": -16.67,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -6.8,
+      "sha256": "b3420237eec69745cbcda3f05ba0578991fb5e652f26953582d040c081c1572f"
+    }
+  ]
+}

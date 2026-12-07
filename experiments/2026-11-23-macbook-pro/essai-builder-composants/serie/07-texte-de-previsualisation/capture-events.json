@@ -1,0 +1,50 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Au programme : trois lieux d’accueil et de nouveaux créneaux.",
+      "alt": [],
+      "height": 38
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Au programme : trois lieux d’accueil et de nouveaux créneaux."
+      }
+    ],
+    "resultat": {
+      "text": "Au programme : trois lieux d’accueil et de nouveaux créneaux.",
+      "alt": [],
+      "height": 38
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.138
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.15
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.709
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.708
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "16-partie-draft.mp4",
+  "output_sha256": "89d265afaf8f37e0503db4f1871a20a87943d2c1a51229f1fdcae8228a53aacb",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 4.3,
+  "true_peak_dbtp": -7.0,
+  "digital_silence": false
+}

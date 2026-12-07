@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Cette version ajoute un bouton pour répondre à l’appel.",
+      "duration_s": 3.28,
+      "source_lufs": -17.3,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -9.02,
+      "sha256": "cf4798033c936c127c1228e6f1365651b3e9ae6a6d3191a776ef18c1df4b22d3"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Saisissez le titre et le texte de l’appel, puis l’adresse et l’intitulé du bouton.",
+      "duration_s": 5.52,
+      "source_lufs": -16.85,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.68,
+      "sha256": "0259a2ccb22f721743e26feb9c3ef1342eac8951fd9f399560ca5bd17c65e26a"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Ajoutez l’illustration et son alternative textuelle.",
+      "duration_s": 3.6,
+      "source_lufs": -15.0,
+      "gain_db": -8.0,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -8.63,
+      "sha256": "af3f16180fb7c06e8bf83aecb31f2bec479c348f46b4d126d786ff381982ed28"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le bloc réunit l’appel, le visuel et le bouton pour répondre.",
+      "duration_s": 4.88,
+      "source_lufs": -16.01,
+      "gain_db": -7.0,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -8.36,
+      "sha256": "d2055020e477ec57d67399be6b1c756ab9a10580a519a53aa1b3673f8d9ef415"
+    }
+  ]
+}

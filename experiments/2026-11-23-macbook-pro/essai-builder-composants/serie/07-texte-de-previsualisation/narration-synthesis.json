@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce texte donne un aperçu du contenu, au début du corps du courriel.",
+      "duration_s": 4.56,
+      "source_lufs": -18.59,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.45,
+      "sha256": "7bd6ae78e7512c63c4772e3e8b42ef99985272562fe2d4f54e7f71ac288cec7a"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Résumez en une phrase ce que la personne va trouver dans la lettre.",
+      "duration_s": 4.24,
+      "source_lufs": -16.58,
+      "gain_db": -6.5,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -8.95,
+      "sha256": "edd667bbbb7e4138f2eecb7d0ae9316791720d4031a11ea00df5a53414a77218"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le texte figure dans le corps du courriel. L’aperçu dans une boîte de réception dépend de la messagerie.",
+      "duration_s": 6.32,
+      "source_lufs": -16.64,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -6.81,
+      "sha256": "307ed89a4bf55be78de3bdb4bb607b2b44c98fcc9f93ddcce4e71283efb4ea65"
+    }
+  ]
+}

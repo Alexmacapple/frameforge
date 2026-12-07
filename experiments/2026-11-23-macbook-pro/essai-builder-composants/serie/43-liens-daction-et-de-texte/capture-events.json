@@ -1,0 +1,69 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Prendre rendez-vous En savoir plus sur l’accueil",
+      "alt": [],
+      "height": 82
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "https://exemple.invalid/rendez-vous"
+      },
+      {
+        "field": "f1",
+        "value": "Prendre rendez-vous"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "f2",
+        "value": "https://exemple.invalid/aide"
+      },
+      {
+        "field": "f3",
+        "value": "En savoir plus sur l’accueil"
+      }
+    ],
+    "resultat": {
+      "text": "Prendre rendez-vous En savoir plus sur l’accueil",
+      "alt": [],
+      "height": 82
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.102
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 8.935
+    },
+    {
+      "name": "saisie2",
+      "script_s": 12.997
+    },
+    {
+      "name": "resultat",
+      "script_s": 16.722
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

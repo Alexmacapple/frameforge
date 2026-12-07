@@ -1,0 +1,99 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "saisie3": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Vous recevez cette lettre car vous êtes abonné. Politique de confidentialité Service des permanences",
+      "alt": [
+        "Emblème d’exercice du service",
+        "Emblème d’exercice du service"
+      ],
+      "height": 198
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Vous recevez cette lettre car vous êtes abonné."
+      },
+      {
+        "field": "f1",
+        "value": "https://exemple.invalid/confidentialite"
+      },
+      {
+        "field": "f2",
+        "value": "Politique de confidentialité"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "f3",
+        "asset": "logo-clair.png"
+      },
+      {
+        "field": "f4",
+        "value": "Emblème d’exercice du service"
+      },
+      {
+        "field": "f5",
+        "asset": "logo-sombre.png"
+      },
+      {
+        "field": "f6",
+        "value": "Emblème d’exercice du service"
+      }
+    ],
+    "saisie3": [
+      {
+        "field": "f7",
+        "value": "Service des permanences"
+      }
+    ],
+    "resultat": {
+      "text": "Vous recevez cette lettre car vous êtes abonné. Politique de confidentialité Service des permanences",
+      "alt": [
+        "Emblème d’exercice du service",
+        "Emblème d’exercice du service"
+      ],
+      "height": 198
+    }
+  },
+  "layoutRevision": 2,
+  "fileNoteBelow": true,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.154
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 12.159
+    },
+    {
+      "name": "saisie2",
+      "script_s": 20.185
+    },
+    {
+      "name": "saisie3",
+      "script_s": 23.37
+    },
+    {
+      "name": "resultat",
+      "script_s": 26.821
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

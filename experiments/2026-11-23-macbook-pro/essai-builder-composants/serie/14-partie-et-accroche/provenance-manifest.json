@@ -1,0 +1,107 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "14-partie-et-accroche",
+    "title": "Partie et accroche",
+    "capture_zoom": 1,
+    "duration_s": 18,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/14-partie-et-accroche.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Une partie avec accroche introduit un sujet à l’intérieur d’une section.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.8
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.88
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Donnez un titre à la partie, puis rédigez l’accroche qui l’introduit.",
+        "audio_ref": "voice2.wav",
+        "start_s": 7.5,
+        "duration_s": 4.24
+      },
+      "caption": {
+        "start_s": 7.5,
+        "end_s": 12.02
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le titre de la partie et son accroche apparaissent sous la section.",
+        "audio_ref": "voice3.wav",
+        "start_s": 12.64,
+        "duration_s": 3.6
+      },
+      "caption": {
+        "start_s": 12.64,
+        "end_s": 16.52
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

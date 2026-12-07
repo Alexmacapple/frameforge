@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "08-chapo-signe-draft.mp4",
+  "output_sha256": "c6438a26409a465c359bb9db541e39253b816e429669056f673ee01a8f69e92b",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.7,
+  "loudness_range_lu": 4.4,
+  "true_peak_dbtp": -6.2,
+  "digital_silence": false
+}

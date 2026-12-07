@@ -1,0 +1,5 @@
+Partie illustrée avec sous-sections
+Cette partie illustrée organise un sujet en deux sous-sections.
+Saisissez le titre, puis préparez l’image, son alternative et sa légende.
+Pour chaque sous-section, saisissez un sous-titre suivi de son texte.
+On retrouve l’image et les deux rubriques dans la même partie.

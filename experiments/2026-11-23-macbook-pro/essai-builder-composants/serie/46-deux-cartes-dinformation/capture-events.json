@@ -1,0 +1,111 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "saisie3": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Deux façons de nous rencontrer Accueil en mairie Pour préparer votre dossier. Le lundi Maison des démarches Pour être accompagné en ligne. Le jeudi",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence",
+        "Logo d’exercice de la Maison des démarches"
+      ],
+      "height": 454
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Deux façons de nous rencontrer"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "f1",
+        "asset": "carre.png"
+      },
+      {
+        "field": "f2",
+        "value": "Calendrier stylisé avec une date en évidence"
+      },
+      {
+        "field": "f3",
+        "value": "Accueil en mairie"
+      },
+      {
+        "field": "f4",
+        "value": "Pour préparer votre dossier."
+      },
+      {
+        "field": "f5",
+        "value": "Le lundi"
+      }
+    ],
+    "saisie3": [
+      {
+        "field": "f6",
+        "asset": "operateur.png"
+      },
+      {
+        "field": "f7",
+        "value": "Logo d’exercice de la Maison des démarches"
+      },
+      {
+        "field": "f8",
+        "value": "Maison des démarches"
+      },
+      {
+        "field": "f9",
+        "value": "Pour être accompagné en ligne."
+      },
+      {
+        "field": "f10",
+        "value": "Le jeudi"
+      }
+    ],
+    "resultat": {
+      "text": "Deux façons de nous rencontrer Accueil en mairie Pour préparer votre dossier. Le lundi Maison des démarches Pour être accompagné en ligne. Le jeudi",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence",
+        "Logo d’exercice de la Maison des démarches"
+      ],
+      "height": 454
+    }
+  },
+  "layoutRevision": 2,
+  "fileNoteBelow": true,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.117
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 6.81
+    },
+    {
+      "name": "saisie2",
+      "script_s": 15.143
+    },
+    {
+      "name": "saisie3",
+      "script_s": 22.495
+    },
+    {
+      "name": "resultat",
+      "script_s": 24.902
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

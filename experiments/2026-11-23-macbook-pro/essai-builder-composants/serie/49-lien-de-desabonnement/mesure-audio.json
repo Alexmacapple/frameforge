@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "49-lien-de-desabonnement-draft.mp4",
+  "output_sha256": "8fc22a36498ae98417de7444575dc8d08c6b5781cf4dab261a6978a4754a5873",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 5.2,
+  "true_peak_dbtp": -7.3,
+  "digital_silence": false
+}

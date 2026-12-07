@@ -1,0 +1,53 @@
+Mes newsletters rassemble votre travail. Il est enregistré tout seul,
+
+mais seulement dans ce navigateur, sur ce poste.
+
+Reprendre rouvre la newsletter en cours.
+
+Cliquer sur le titre d'une carte ouvre celle-ci.
+
+Ces deux boutons de l'éditeur font la même chose que ceux des cartes,
+
+que nous allons voir.
+
+Dupliquer en fait une copie, pour l'édition suivante.
+
+Son objet daté est remplacé par son nom : remettez-le à jour avant l'envoi.
+
+Renommer change son nom dans la liste.
+
+Exporter enregistre cette newsletter seule dans un fichier, pour la transmettre.
+
+Exporter la newsletter ouverte, plus bas, fait de même.
+
+Exporter Mes newsletters sauvegarde tout,
+
+avant de changer de poste ou de navigateur. Sans export depuis sept jours,
+
+des changements en attente déclenchent un rappel.
+
+Supprimer demande confirmation. Les fichiers déjà exportés, eux, la gardent :
+
+la sauvegarde la contient encore.
+
+L'atelier existe aussi en fichier : l'atelier portable.
+
+Téléchargez-le ici et rangez-le dans vos documents.
+
+Ouvert par un double-clic, il fonctionne sans réseau,
+
+mais ses newsletters sont séparées de la version en ligne.
+
+Ajouter depuis un fichier fait passer une newsletter, ou une sauvegarde complète,
+
+d'une version à l'autre, sans rien remplacer.
+
+Restaurer, au contraire, remplace tout : newsletters, modèles et identités.
+
+L'atelier demande confirmation et propose d'exporter d'abord.
+
+Deux newsletters, pas trois : tout a été remplacé.
+
+Restaurer l'état précédent récupère ce qui était là avant.
+
+Rouvrez la version en ligne.

@@ -1,0 +1,130 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "31-article-avec-vignette-et-lien",
+    "title": "Article avec vignette et lien",
+    "capture_zoom": 1,
+    "duration_s": 29,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/31-article-avec-vignette-et-lien.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Dans cette carte d’article, le titre ouvre la page de l’article.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.24
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.32
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Préparez la vignette, son alternative et le surtitre.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.94,
+        "duration_s": 4.56
+      },
+      "caption": {
+        "start_s": 6.94,
+        "end_s": 11.78
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie2",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie2"
+      ],
+      "result": {
+        "event": "saisie2",
+        "observed_key": "saisie2",
+        "expected": true
+      },
+      "narration": {
+        "text": "Indiquez l’adresse de l’article, écrivez le titre cliquable, puis renseignez l’auteur, la date et la durée.",
+        "audio_ref": "voice3.wav",
+        "start_s": 12.4,
+        "duration_s": 7.84
+      },
+      "caption": {
+        "start_s": 12.4,
+        "end_s": 20.52
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le titre est le lien de la carte. La date et l’auteur apparaissent à côté du contenu.",
+        "audio_ref": "voice4.wav",
+        "start_s": 21.14,
+        "duration_s": 6.08
+      },
+      "caption": {
+        "start_s": 21.14,
+        "end_s": 27.5
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

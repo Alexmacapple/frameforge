@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "pre-en-tete.mp4",
+  "output_sha256": "152937defa9c30163e0cb632abbd30acbbff3d74ae0e08b782ff13469335f92d",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.7,
+  "loudness_range_lu": 4.9,
+  "true_peak_dbtp": -5.0,
+  "digital_silence": false
+}

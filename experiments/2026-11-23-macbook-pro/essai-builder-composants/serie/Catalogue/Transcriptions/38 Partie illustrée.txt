@@ -1,0 +1,5 @@
+Partie illustrée
+La partie illustrée associe un titre, une image et un texte.
+Écrivez le titre et ajoutez l’illustration, son alternative et sa légende.
+Rédigez le texte de la partie.
+Le visuel accompagne le texte de la partie.

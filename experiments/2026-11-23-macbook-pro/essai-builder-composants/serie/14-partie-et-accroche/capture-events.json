@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Permanence du lundi L’équipe vous accueille en début de semaine.",
+      "alt": [],
+      "height": 88
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Permanence du lundi"
+      },
+      {
+        "field": "f1",
+        "value": "L’équipe vous accueille en début de semaine."
+      }
+    ],
+    "resultat": {
+      "text": "Permanence du lundi L’équipe vous accueille en début de semaine.",
+      "alt": [],
+      "height": 88
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.328
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.405
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.941
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -1,0 +1,62 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Pour votre rendez-vous, prévoyez : Une pièce d’identité Votre numéro de dossier Les documents demandés",
+      "alt": [],
+      "height": 130
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Pour votre rendez-vous, prévoyez :"
+      },
+      {
+        "field": "f1",
+        "value": "Une pièce d’identité"
+      },
+      {
+        "field": "f2",
+        "value": "Votre numéro de dossier"
+      },
+      {
+        "field": "f3",
+        "value": "Les documents demandés"
+      }
+    ],
+    "resultat": {
+      "text": "Pour votre rendez-vous, prévoyez : Une pièce d’identité Votre numéro de dossier Les documents demandés",
+      "alt": [],
+      "height": 130
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.07
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 11.007
+    },
+    {
+      "name": "resultat",
+      "script_s": 13.101
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

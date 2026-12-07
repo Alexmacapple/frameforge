@@ -1,0 +1,50 @@
+{
+  "component": {
+    "id": "mail-08",
+    "label": "Chapô signé",
+    "family": "Textes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Chapô",
+        "type": "text",
+        "initial": "Chapô"
+      },
+      {
+        "key": "f1",
+        "label": "Prénom et nom du signataire",
+        "type": "text",
+        "initial": "Prénom Nom"
+      },
+      {
+        "key": "f2",
+        "label": "Fonction du signataire",
+        "type": "text",
+        "initial": "Titre, Fonction, Département"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Cette édition présente les nouveaux lieux d’accueil."
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Camille Martin (exemple)"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "Responsable de l’accueil"
+        }
+      ],
+      "phrase": "Écrivez le chapô, puis renseignez le prénom, le nom et la fonction du signataire."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

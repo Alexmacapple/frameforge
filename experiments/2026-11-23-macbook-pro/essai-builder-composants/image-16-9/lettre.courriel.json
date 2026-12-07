@@ -1,0 +1,36 @@
+{
+  "schema": "dsfr-mail/document",
+  "version": 1,
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b",
+  "id": "pilote",
+  "name": "Lettre des permanences",
+  "subject": "Permanences de janvier",
+  "blocks": [
+    {
+      "id": "titre",
+      "component": "mail-05",
+      "values": {
+        "f0": "Permanences de janvier"
+      },
+      "source": ""
+    },
+    {
+      "id": "intro",
+      "component": "mail-19",
+      "values": {
+        "f0": "Le service ouvre de nouveaux créneaux d’accueil en janvier."
+      },
+      "source": ""
+    },
+    {
+      "id": "composant",
+      "component": "mail-27",
+      "values": {
+        "f0": "",
+        "f1": "",
+        "f2": ""
+      },
+      "source": ""
+    }
+  ]
+}

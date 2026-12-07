@@ -1,0 +1,23 @@
+1
+00:00:01,800 --> 00:00:06,820
+Dans cette boîte de réception simulée, le
+pré-en-tête complète l’objet du courriel.
+
+2
+00:00:07,520 --> 00:00:12,164
+Dans Texte du pré-en-tête masqué, écrivez
+une phrase courte.
+
+3
+00:00:12,164 --> 00:00:15,260
+Ici : De nouveaux créneaux sont ouverts.
+
+4
+00:00:15,960 --> 00:00:19,509
+Le pré-en-tête reste masqué dans le corps
+du courriel.
+
+5
+00:00:19,509 --> 00:00:23,780
+Vérifiez sa présence avec un envoi de test
+dans votre messagerie.

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "01-lien-vers-la-version-en-ligne-draft.mp4",
+  "output_sha256": "8b5c5de7bb42043fbd58d176654542971d15504e2020b79d3d42a300f694deb0",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.1,
+  "loudness_range_lu": 9.1,
+  "true_peak_dbtp": -7.0,
+  "digital_silence": false
+}

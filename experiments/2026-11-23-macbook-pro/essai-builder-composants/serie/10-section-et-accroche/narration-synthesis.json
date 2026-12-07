@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "La section avec accroche ouvre un sujet et l’introduit en une phrase.",
+      "duration_s": 4.96,
+      "source_lufs": -16.41,
+      "gain_db": -6.6,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.95,
+      "sha256": "a60446c6835ed917522011eb474ac60a586c7f5d3cd5ab36a4ef5fc120fcad58"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez le titre de la section, puis écrivez la phrase d’accroche.",
+      "duration_s": 4.64,
+      "source_lufs": -16.73,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -8.02,
+      "sha256": "b88e98c6a41ab93939302d5ca4636514cc6f8b362802004c2bee94e33086187e"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "L’accroche apparaît sous le titre. Les fonds blanc et lavande se remplissent de la même façon.",
+      "duration_s": 5.76,
+      "source_lufs": -16.2,
+      "gain_db": -6.8,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -6.78,
+      "sha256": "bfb5bf40bb7ea32b556f2d8b0fcc7ea572b616bb5a558b30b33f340b098981e1"
+    }
+  ]
+}

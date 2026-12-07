@@ -1,0 +1,15 @@
+Deux façons de commencer : un exemple déjà rempli, ou, plus bas,
+
+un plan à composer vous-même.
+
+Commençons par une newsletter déjà remplie.
+
+Prévisualiser le montre, en lecture seule, sans rien créer.
+
+Créer à partir de cet exemple en fait votre newsletter.
+
+L'exemple, lui, ne change jamais.
+
+À gauche, les blocs du courriel, dans l'ordre.
+
+À droite, l'aperçu, pour relire au fur et à mesure.

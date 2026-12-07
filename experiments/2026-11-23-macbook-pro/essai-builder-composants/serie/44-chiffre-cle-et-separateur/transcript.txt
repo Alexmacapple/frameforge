@@ -1,0 +1,4 @@
+Chiffre clé et séparateur
+Le chiffre clé attire l’attention sur une donnée et son unité.
+Écrivez le chiffre, puis sa description pour dire ce qu’il mesure.
+Le nombre est mis en évidence et sa description lui donne son sens.

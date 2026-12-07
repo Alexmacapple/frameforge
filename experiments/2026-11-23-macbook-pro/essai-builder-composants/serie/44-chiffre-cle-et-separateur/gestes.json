@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-44",
+    "label": "Chiffre clé et séparateur",
+    "family": "Mises en avant",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Chiffre clé",
+        "type": "text",
+        "initial": "Chiffre clé"
+      },
+      {
+        "key": "f1",
+        "label": "Description du chiffre clé",
+        "type": "text",
+        "initial": "Description"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "18"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "créneaux d’accueil par semaine"
+        }
+      ],
+      "phrase": "Écrivez le chiffre, puis sa description pour dire ce qu’il mesure."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

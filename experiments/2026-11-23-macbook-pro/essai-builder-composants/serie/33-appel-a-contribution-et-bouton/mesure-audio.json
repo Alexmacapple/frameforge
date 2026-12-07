@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "33-appel-a-contribution-et-bouton-draft.mp4",
+  "output_sha256": "fd87d86c8fe9c28e65a11ef7cbeed7881c481308d0566915accc41eff9cfa552",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 4.2,
+  "true_peak_dbtp": -6.7,
+  "digital_silence": false
+}

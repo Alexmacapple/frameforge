@@ -1,0 +1,4 @@
+Chapô de service
+Ce chapô fait parler le service qui signe la lettre.
+Saisissez le texte d’introduction, puis le nom du service signataire.
+Le nom du service apparaît sous l’introduction.

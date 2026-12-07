@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "18 créneaux d’accueil par semaine",
+      "alt": [],
+      "height": 128
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "18"
+      },
+      {
+        "field": "f1",
+        "value": "créneaux d’accueil par semaine"
+      }
+    ],
+    "resultat": {
+      "text": "18 créneaux d’accueil par semaine",
+      "alt": [],
+      "height": 128
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.097
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.31
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.464
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

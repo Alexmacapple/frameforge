@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "29-image-carree-et-source-draft.mp4",
+  "output_sha256": "d4b8a04ee00eee5e17b6ae9f7285e9c066fad38a82e3683d935ef3001711af1f",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 4.8,
+  "true_peak_dbtp": -6.5,
+  "digital_silence": false
+}

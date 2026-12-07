@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Dans cette boîte de réception simulée, le pré-en-tête complète l’objet du courriel.",
+      "duration_s": 4.72,
+      "source_lufs": -17.54,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.71,
+      "sha256": "bfb03e5aaf0fbb4467600ecc55f842289702d9dda2088ba78e88643592d4eb4f"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans Texte du pré-en-tête masqué, écrivez une phrase courte. Ici : De nouveaux créneaux sont ouverts.",
+      "duration_s": 7.44,
+      "source_lufs": -16.78,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -7.75,
+      "sha256": "fe967201916d592c93b6503cd9f8b1fc73cb2dbd8f720bfc694839ddc0cd075a"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le pré-en-tête reste masqué dans le corps du courriel. Vérifiez sa présence avec un envoi de test dans votre messagerie.",
+      "duration_s": 7.52,
+      "source_lufs": -18.81,
+      "gain_db": -4.2,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -5.02,
+      "sha256": "40e3f585b38b0df00019e12591fbcaa7907354ef04d856bf2ca681207843a2df"
+    }
+  ]
+}

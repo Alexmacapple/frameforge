@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce bloc donne une phrase d’introduction suivie de trois puces.",
+      "duration_s": 4.0,
+      "source_lufs": -18.49,
+      "gain_db": -4.6,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -4.58,
+      "sha256": "76d651777e8a24e85860bd300b77f055ffca021acc2be2a50c60ea6cb956296c"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Rédigez la phrase d’introduction, puis renseignez les trois éléments dans leurs champs.",
+      "duration_s": 5.2,
+      "source_lufs": -16.74,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -9.59,
+      "sha256": "0ee5f0577c0b28fc17e143107da677ed787398045481bbdc8539d1d1f6617525"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Les trois éléments s’affichent sous la phrase, à raison d’une puce par champ.",
+      "duration_s": 4.72,
+      "source_lufs": -17.8,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -6.82,
+      "sha256": "4898b8b7641b08b8fed8a09dc5067bdb16e5095d8d680dc3dfde46d16b22c62c"
+    }
+  ]
+}

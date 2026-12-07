@@ -1,0 +1,4 @@
+Paragraphe
+Le paragraphe apporte une information dans le corps de la lettre.
+Saisissez le texte du paragraphe dans son champ.
+Le même texte peut s’afficher sur fond blanc ou lavande.

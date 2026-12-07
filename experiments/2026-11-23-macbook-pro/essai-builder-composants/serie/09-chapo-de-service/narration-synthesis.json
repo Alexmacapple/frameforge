@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce chapô fait parler le service qui signe la lettre.",
+      "duration_s": 3.6,
+      "source_lufs": -16.15,
+      "gain_db": -6.9,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -10.15,
+      "sha256": "4c4972ff560917c34a4a2ca6247d3f17e18e7c9de530385e62bb2596a3ecbd36"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Saisissez le texte d’introduction, puis le nom du service signataire.",
+      "duration_s": 4.72,
+      "source_lufs": -15.97,
+      "gain_db": -7.1,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -8.26,
+      "sha256": "9da29420a187cb87129c0637682497dadb6c2b70e83e87de1f15fbc88958b599"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le nom du service apparaît sous l’introduction.",
+      "duration_s": 3.04,
+      "source_lufs": -14.93,
+      "gain_db": -8.1,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -9.19,
+      "sha256": "bf05600ae61bf41655999470df3bbee95ceb6a1578249d9f2c67ac5b1ca6a0a4"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Lien vers la version en ligne
+Un lien en tête du courriel ouvre sa version web.
+Renseignez le début de la phrase, l’adresse de la version web, puis le texte du lien.
+Le texte du lien s’insère à la fin de la phrase.

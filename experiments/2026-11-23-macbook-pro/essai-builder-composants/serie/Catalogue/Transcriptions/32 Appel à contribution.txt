@@ -1,0 +1,4 @@
+Appel à contribution
+L’appel à contribution affiche une invitation et une illustration.
+Écrivez le titre et le texte de l’invitation, puis ajoutez le visuel et son alternative.
+Le texte d’appel s’affiche avec le visuel.

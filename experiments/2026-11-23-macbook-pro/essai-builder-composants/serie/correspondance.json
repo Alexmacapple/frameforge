@@ -1,0 +1,366 @@
+{
+  "mail-00": {
+    "label": "Pré-en-tête masqué",
+    "family": "En-têtes",
+    "representative": "mail-00",
+    "folder": "../pre-en-tete",
+    "output": "media/pre-en-tete.mp4"
+  },
+  "mail-01": {
+    "label": "Lien vers la version en ligne",
+    "family": "En-têtes",
+    "representative": "mail-01",
+    "folder": "01-lien-vers-la-version-en-ligne",
+    "output": "media/01-lien-vers-la-version-en-ligne-draft.mp4"
+  },
+  "mail-02": {
+    "label": "En-tête Marianne",
+    "family": "En-têtes",
+    "representative": "mail-02",
+    "folder": "02-en-tete-marianne",
+    "output": "media/02-en-tete-marianne-draft.mp4"
+  },
+  "mail-03": {
+    "label": "En-tête avec logo opérateur",
+    "family": "En-têtes",
+    "representative": "mail-03",
+    "folder": "03-en-tete-avec-logo-operateur",
+    "output": "media/03-en-tete-avec-logo-operateur-draft.mp4"
+  },
+  "mail-04": {
+    "label": "Bannière de campagne",
+    "family": "Titres",
+    "representative": "mail-04",
+    "folder": "04-banniere-de-campagne",
+    "output": "media/04-banniere-de-campagne-draft.mp4"
+  },
+  "mail-05": {
+    "label": "Titre principal",
+    "family": "Titres",
+    "representative": "mail-05",
+    "folder": "05-titre-principal",
+    "output": "media/05-titre-principal-draft.mp4"
+  },
+  "mail-06": {
+    "label": "Titre principal avec image",
+    "family": "Titres",
+    "representative": "mail-06",
+    "folder": "06-titre-principal-avec-image",
+    "output": "media/06-titre-principal-avec-image-draft.mp4"
+  },
+  "mail-07": {
+    "label": "Texte de prévisualisation",
+    "family": "Textes",
+    "representative": "mail-07",
+    "folder": "07-texte-de-previsualisation",
+    "output": "media/07-texte-de-previsualisation-draft.mp4"
+  },
+  "mail-08": {
+    "label": "Chapô signé",
+    "family": "Textes",
+    "representative": "mail-08",
+    "folder": "08-chapo-signe",
+    "output": "media/08-chapo-signe-draft.mp4"
+  },
+  "mail-09": {
+    "label": "Chapô de service",
+    "family": "Textes",
+    "representative": "mail-09",
+    "folder": "09-chapo-de-service",
+    "output": "media/09-chapo-de-service-draft.mp4"
+  },
+  "mail-10": {
+    "label": "Section et accroche · lavande",
+    "family": "Titres",
+    "representative": "mail-10",
+    "folder": "10-section-et-accroche",
+    "output": "media/10-section-et-accroche-draft.mp4"
+  },
+  "mail-11": {
+    "label": "Section et accroche · blanc",
+    "family": "Titres",
+    "representative": "mail-10",
+    "folder": "10-section-et-accroche",
+    "output": "media/10-section-et-accroche-draft.mp4"
+  },
+  "mail-12": {
+    "label": "Section · lavande",
+    "family": "Titres",
+    "representative": "mail-12",
+    "folder": "12-section",
+    "output": "media/12-section-draft.mp4"
+  },
+  "mail-13": {
+    "label": "Section · blanc",
+    "family": "Titres",
+    "representative": "mail-12",
+    "folder": "12-section",
+    "output": "media/12-section-draft.mp4"
+  },
+  "mail-14": {
+    "label": "Partie et accroche · lavande",
+    "family": "Titres",
+    "representative": "mail-14",
+    "folder": "14-partie-et-accroche",
+    "output": "media/14-partie-et-accroche-draft.mp4"
+  },
+  "mail-15": {
+    "label": "Partie et accroche · blanc",
+    "family": "Titres",
+    "representative": "mail-14",
+    "folder": "14-partie-et-accroche",
+    "output": "media/14-partie-et-accroche-draft.mp4"
+  },
+  "mail-16": {
+    "label": "Partie · lavande",
+    "family": "Titres",
+    "representative": "mail-16",
+    "folder": "16-partie",
+    "output": "media/16-partie-draft.mp4"
+  },
+  "mail-17": {
+    "label": "Partie · blanc",
+    "family": "Titres",
+    "representative": "mail-16",
+    "folder": "16-partie",
+    "output": "media/16-partie-draft.mp4"
+  },
+  "mail-18": {
+    "label": "Paragraphe · lavande",
+    "family": "Textes",
+    "representative": "mail-18",
+    "folder": "18-paragraphe",
+    "output": "media/18-paragraphe-draft.mp4"
+  },
+  "mail-19": {
+    "label": "Paragraphe · blanc",
+    "family": "Textes",
+    "representative": "mail-18",
+    "folder": "18-paragraphe",
+    "output": "media/18-paragraphe-draft.mp4"
+  },
+  "mail-20": {
+    "label": "Liste de trois éléments · lavande",
+    "family": "Textes",
+    "representative": "mail-20",
+    "folder": "20-liste-de-trois-elements",
+    "output": "media/20-liste-de-trois-elements-draft.mp4"
+  },
+  "mail-21": {
+    "label": "Liste de trois éléments · blanc",
+    "family": "Textes",
+    "representative": "mail-20",
+    "folder": "20-liste-de-trois-elements",
+    "output": "media/20-liste-de-trois-elements-draft.mp4"
+  },
+  "mail-22": {
+    "label": "Liste de deux éléments · lavande",
+    "family": "Textes",
+    "representative": "mail-22",
+    "folder": "22-liste-de-deux-elements",
+    "output": "media/22-liste-de-deux-elements-draft.mp4"
+  },
+  "mail-23": {
+    "label": "Liste de deux éléments · blanc",
+    "family": "Textes",
+    "representative": "mail-22",
+    "folder": "22-liste-de-deux-elements",
+    "output": "media/22-liste-de-deux-elements-draft.mp4"
+  },
+  "mail-24": {
+    "label": "Titre et description · lavande",
+    "family": "Textes",
+    "representative": "mail-24",
+    "folder": "24-titre-et-description",
+    "output": "media/24-titre-et-description-draft.mp4"
+  },
+  "mail-25": {
+    "label": "Titre et description · blanc",
+    "family": "Textes",
+    "representative": "mail-24",
+    "folder": "24-titre-et-description",
+    "output": "media/24-titre-et-description-draft.mp4"
+  },
+  "mail-26": {
+    "label": "Image 16:9 et source · lavande",
+    "family": "Images",
+    "representative": "mail-27",
+    "folder": "../image-16-9",
+    "output": "media/image-16-9.mp4"
+  },
+  "mail-27": {
+    "label": "Image 16:9 et source · blanc",
+    "family": "Images",
+    "representative": "mail-27",
+    "folder": "../image-16-9",
+    "output": "media/image-16-9.mp4"
+  },
+  "mail-28": {
+    "label": "Image carrée et source · lavande",
+    "family": "Images",
+    "representative": "mail-29",
+    "folder": "29-image-carree-et-source",
+    "output": "media/29-image-carree-et-source-draft.mp4"
+  },
+  "mail-29": {
+    "label": "Image carrée et source · blanc",
+    "family": "Images",
+    "representative": "mail-29",
+    "folder": "29-image-carree-et-source",
+    "output": "media/29-image-carree-et-source-draft.mp4"
+  },
+  "mail-30": {
+    "label": "Article avec vignette",
+    "family": "Cartes",
+    "representative": "mail-30",
+    "folder": "30-article-avec-vignette",
+    "output": "media/30-article-avec-vignette-draft.mp4"
+  },
+  "mail-31": {
+    "label": "Article avec vignette et lien",
+    "family": "Cartes",
+    "representative": "mail-31",
+    "folder": "31-article-avec-vignette-et-lien",
+    "output": "media/31-article-avec-vignette-et-lien-draft.mp4"
+  },
+  "mail-32": {
+    "label": "Appel à contribution",
+    "family": "Cartes",
+    "representative": "mail-32",
+    "folder": "32-appel-a-contribution",
+    "output": "media/32-appel-a-contribution-draft.mp4"
+  },
+  "mail-33": {
+    "label": "Appel à contribution et bouton",
+    "family": "Cartes",
+    "representative": "mail-33",
+    "folder": "33-appel-a-contribution-et-bouton",
+    "output": "media/33-appel-a-contribution-et-bouton-draft.mp4"
+  },
+  "mail-34": {
+    "label": "Chiffres clés et liste",
+    "family": "Mises en avant",
+    "representative": "mail-34",
+    "folder": "34-chiffres-cles-et-liste",
+    "output": "media/34-chiffres-cles-et-liste-draft.mp4"
+  },
+  "mail-35": {
+    "label": "Mise en avant · lavande",
+    "family": "Mises en avant",
+    "representative": "mail-35",
+    "folder": "35-mise-en-avant",
+    "output": "media/35-mise-en-avant-draft.mp4"
+  },
+  "mail-36": {
+    "label": "Mise en avant · gris",
+    "family": "Mises en avant",
+    "representative": "mail-35",
+    "folder": "35-mise-en-avant",
+    "output": "media/35-mise-en-avant-draft.mp4"
+  },
+  "mail-37": {
+    "label": "Partie illustrée avec sous-sections",
+    "family": "Images",
+    "representative": "mail-37",
+    "folder": "37-partie-illustree-avec-sous-sections",
+    "output": "media/37-partie-illustree-avec-sous-sections-draft.mp4"
+  },
+  "mail-38": {
+    "label": "Partie illustrée",
+    "family": "Images",
+    "representative": "mail-38",
+    "folder": "38-partie-illustree",
+    "output": "media/38-partie-illustree-draft.mp4"
+  },
+  "mail-39": {
+    "label": "Contact de service",
+    "family": "Contacts",
+    "representative": "mail-39",
+    "folder": "39-contact-de-service",
+    "output": "media/39-contact-de-service-draft.mp4"
+  },
+  "mail-40": {
+    "label": "Bouton primaire",
+    "family": "Actions",
+    "representative": "mail-40",
+    "folder": "../bouton-primaire",
+    "output": "media/bouton-primaire.mp4"
+  },
+  "mail-41": {
+    "label": "Bouton secondaire",
+    "family": "Actions",
+    "representative": "mail-41",
+    "folder": "41-bouton-secondaire",
+    "output": "media/41-bouton-secondaire-draft.mp4"
+  },
+  "mail-42": {
+    "label": "Bouton tertiaire",
+    "family": "Actions",
+    "representative": "mail-42",
+    "folder": "42-bouton-tertiaire",
+    "output": "media/42-bouton-tertiaire-draft.mp4"
+  },
+  "mail-43": {
+    "label": "Liens d’action et de texte",
+    "family": "Actions",
+    "representative": "mail-43",
+    "folder": "43-liens-daction-et-de-texte",
+    "output": "media/43-liens-daction-et-de-texte-draft.mp4"
+  },
+  "mail-44": {
+    "label": "Chiffre clé et séparateur",
+    "family": "Mises en avant",
+    "representative": "mail-44",
+    "folder": "44-chiffre-cle-et-separateur",
+    "output": "media/44-chiffre-cle-et-separateur-draft.mp4"
+  },
+  "mail-45": {
+    "label": "Invitation à devenir partenaire",
+    "family": "Actions",
+    "representative": "mail-45",
+    "folder": "45-invitation-a-devenir-partenaire",
+    "output": "media/45-invitation-a-devenir-partenaire-draft.mp4"
+  },
+  "mail-46": {
+    "label": "Deux cartes d’information",
+    "family": "Cartes",
+    "representative": "mail-46",
+    "folder": "46-deux-cartes-dinformation",
+    "output": "media/46-deux-cartes-dinformation-draft.mp4"
+  },
+  "mail-47": {
+    "label": "Pied de page Marianne",
+    "family": "Pieds de page",
+    "representative": "mail-47",
+    "folder": "47-pied-de-page-marianne",
+    "output": "media/47-pied-de-page-marianne-draft.mp4"
+  },
+  "mail-48": {
+    "label": "Pied de page avec logo opérateur",
+    "family": "Pieds de page",
+    "representative": "mail-48",
+    "folder": "48-pied-de-page-avec-logo-operateur",
+    "output": "media/48-pied-de-page-avec-logo-operateur-draft.mp4"
+  },
+  "mail-49": {
+    "label": "Lien de désabonnement",
+    "family": "Pieds de page",
+    "representative": "mail-49",
+    "folder": "49-lien-de-desabonnement",
+    "output": "media/49-lien-de-desabonnement-draft.mp4"
+  },
+  "mail-50": {
+    "label": "Gestion des abonnements",
+    "family": "Pieds de page",
+    "representative": "mail-50",
+    "folder": "50-gestion-des-abonnements",
+    "output": "media/50-gestion-des-abonnements-draft.mp4"
+  },
+  "mail-51": {
+    "label": "Texte de clôture",
+    "family": "Pieds de page",
+    "representative": "mail-51",
+    "folder": "51-texte-de-cloture",
+    "output": "media/51-texte-de-cloture-draft.mp4"
+  }
+}

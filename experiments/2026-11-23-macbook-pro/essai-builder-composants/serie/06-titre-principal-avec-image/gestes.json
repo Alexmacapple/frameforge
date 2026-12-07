@@ -1,0 +1,50 @@
+{
+  "component": {
+    "id": "mail-06",
+    "label": "Titre principal avec image",
+    "family": "Titres",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre principal",
+        "type": "text",
+        "initial": "Titre"
+      },
+      {
+        "key": "f1",
+        "label": "Image d’illustration",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f2",
+        "label": "Alternative textuelle de l’image d’illustration",
+        "type": "alt",
+        "initial": ""
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Les permanences reprennent"
+        },
+        {
+          "key": "f1",
+          "type": "image",
+          "value": "@paysage"
+        },
+        {
+          "key": "f2",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        }
+      ],
+      "phrase": "Renseignez le titre, joignez l’illustration et décrivez-la dans son alternative textuelle."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

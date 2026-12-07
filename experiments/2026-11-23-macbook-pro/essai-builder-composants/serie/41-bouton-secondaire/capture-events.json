@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Voir les horaires",
+      "alt": [],
+      "height": 66
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "https://exemple.invalid/horaires"
+      },
+      {
+        "field": "f1",
+        "value": "Voir les horaires"
+      }
+    ],
+    "resultat": {
+      "text": "Voir les horaires",
+      "alt": [],
+      "height": 66
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.298
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.51
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.063
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

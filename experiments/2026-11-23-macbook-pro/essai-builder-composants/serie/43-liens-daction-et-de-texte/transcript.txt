@@ -1,0 +1,5 @@
+Liens d’action et de texte
+Ce bloc associe deux liens, une action et un lien de texte.
+Donnez une adresse et un intitulé au lien d’action.
+Renseignez ensuite séparément l’adresse et le texte du second lien.
+Les deux liens présentent chacun leur propre intitulé.

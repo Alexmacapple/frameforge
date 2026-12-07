@@ -1,0 +1,62 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Devenez partenaire Aidez-nous à rapprocher le service des habitants. Découvrir le partenariat",
+      "alt": [],
+      "height": 123
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Devenez partenaire"
+      },
+      {
+        "field": "f1",
+        "value": "Aidez-nous à rapprocher le service des habitants."
+      },
+      {
+        "field": "f2",
+        "value": "https://exemple.invalid/partenaires"
+      },
+      {
+        "field": "f3",
+        "value": "Découvrir le partenariat"
+      }
+    ],
+    "resultat": {
+      "text": "Devenez partenaire Aidez-nous à rapprocher le service des habitants. Découvrir le partenariat",
+      "alt": [],
+      "height": 123
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.528
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.898
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.621
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

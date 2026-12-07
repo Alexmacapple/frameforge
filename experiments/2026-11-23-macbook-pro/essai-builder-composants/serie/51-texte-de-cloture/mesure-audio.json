@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "51-texte-de-cloture-draft.mp4",
+  "output_sha256": "93d9abcdc0b747420215f616eca32385ee38905ac0bed0bc15450fe0856eeea4",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.8,
+  "loudness_range_lu": 6.4,
+  "true_peak_dbtp": -6.4,
+  "digital_silence": false
+}

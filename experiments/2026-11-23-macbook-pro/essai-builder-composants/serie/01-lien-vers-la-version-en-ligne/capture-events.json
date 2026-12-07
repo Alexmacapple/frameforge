@@ -1,0 +1,58 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Vous pouvez aussi lire la lettre en ligne",
+      "alt": [],
+      "height": 32
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Vous pouvez aussi"
+      },
+      {
+        "field": "f1",
+        "value": "https://exemple.invalid/lettre"
+      },
+      {
+        "field": "f2",
+        "value": "lire la lettre en ligne"
+      }
+    ],
+    "resultat": {
+      "text": "Vous pouvez aussi lire la lettre en ligne",
+      "alt": [],
+      "height": 32
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.558
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.92
+    },
+    {
+      "name": "saisie1",
+      "script_s": 12.037
+    },
+    {
+      "name": "resultat",
+      "script_s": 13.741
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

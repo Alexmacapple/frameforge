@@ -1,0 +1,17 @@
+1
+00:00:01,800 --> 00:00:04,800
+Ce titre ouvre une section de la lettre.
+
+2
+00:00:05,420 --> 00:00:10,020
+Écrivez l’intitulé de la section avant les
+blocs qui lui appartiennent.
+
+3
+00:00:10,640 --> 00:00:12,657
+Le titre structure la lettre.
+
+4
+00:00:12,657 --> 00:00:16,760
+Les fonds blanc et lavande se remplissent
+de la même façon.

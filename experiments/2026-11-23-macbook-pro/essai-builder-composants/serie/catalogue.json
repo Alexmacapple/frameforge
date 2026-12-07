@@ -1,0 +1,1437 @@
+{
+  "id": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b",
+  "components": [
+    {
+      "id": "mail-00",
+      "label": "Pré-en-tête masqué",
+      "family": "En-têtes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Texte du pré-en-tête masqué",
+          "type": "text",
+          "initial": "Pré-en-tête qui doit être traité en duo avec l'objet de votre email"
+        }
+      ]
+    },
+    {
+      "id": "mail-01",
+      "label": "Lien vers la version en ligne",
+      "family": "En-têtes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Phrase précédant le lien vers la version en ligne",
+          "type": "text",
+          "initial": "Si vous ne parvenez pas à lire ce courriel,"
+        },
+        {
+          "key": "f1",
+          "label": "Adresse HTTPS de la version en ligne",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f2",
+          "label": "Texte du lien vers la version en ligne",
+          "type": "text",
+          "initial": "vous pouvez consulter la version en ligne."
+        }
+      ]
+    },
+    {
+      "id": "mail-02",
+      "label": "En-tête Marianne",
+      "family": "En-têtes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Logo Marianne pour le thème clair",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle du logo Marianne pour le thème clair",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f2",
+          "label": "Logo Marianne pour le thème sombre",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f3",
+          "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f4",
+          "label": "Nom du service",
+          "type": "text",
+          "initial": "Votre service"
+        }
+      ]
+    },
+    {
+      "id": "mail-03",
+      "label": "En-tête avec logo opérateur",
+      "family": "En-têtes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Logo Marianne pour le thème clair",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle du logo Marianne pour le thème clair",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f2",
+          "label": "Logo Marianne pour le thème sombre",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f3",
+          "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f4",
+          "label": "Logo de l’opérateur",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f5",
+          "label": "Alternative textuelle du logo de l’opérateur",
+          "type": "alt",
+          "initial": "Nom de l'opérateur de l'état"
+        },
+        {
+          "key": "f6",
+          "label": "Nom du service",
+          "type": "text",
+          "initial": "Votre service"
+        }
+      ]
+    },
+    {
+      "id": "mail-04",
+      "label": "Bannière de campagne",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Image de la bannière",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de la bannière",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Message de la campagne",
+          "type": "text",
+          "initial": "Jouer collectif au service de l'intérêt général"
+        }
+      ]
+    },
+    {
+      "id": "mail-05",
+      "label": "Titre principal",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre principal",
+          "type": "text",
+          "initial": "Titre"
+        }
+      ]
+    },
+    {
+      "id": "mail-06",
+      "label": "Titre principal avec image",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre principal",
+          "type": "text",
+          "initial": "Titre"
+        },
+        {
+          "key": "f1",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f2",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        }
+      ]
+    },
+    {
+      "id": "mail-07",
+      "label": "Texte de prévisualisation",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Texte de prévisualisation",
+          "type": "text",
+          "initial": "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium."
+        }
+      ]
+    },
+    {
+      "id": "mail-08",
+      "label": "Chapô signé",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Chapô",
+          "type": "text",
+          "initial": "Chapô"
+        },
+        {
+          "key": "f1",
+          "label": "Prénom et nom du signataire",
+          "type": "text",
+          "initial": "Prénom Nom"
+        },
+        {
+          "key": "f2",
+          "label": "Fonction du signataire",
+          "type": "text",
+          "initial": "Titre, Fonction, Département"
+        }
+      ]
+    },
+    {
+      "id": "mail-09",
+      "label": "Chapô de service",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Chapô",
+          "type": "text",
+          "initial": "Chapô"
+        },
+        {
+          "key": "f1",
+          "label": "Service signataire",
+          "type": "text",
+          "initial": "Département"
+        }
+      ]
+    },
+    {
+      "id": "mail-10",
+      "label": "Section et accroche · lavande",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la section",
+          "type": "text",
+          "initial": "Titre de la section"
+        },
+        {
+          "key": "f1",
+          "label": "Accroche de la section",
+          "type": "text",
+          "initial": "Accroche"
+        }
+      ]
+    },
+    {
+      "id": "mail-11",
+      "label": "Section et accroche · blanc",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la section",
+          "type": "text",
+          "initial": "Titre de la section"
+        },
+        {
+          "key": "f1",
+          "label": "Accroche de la section",
+          "type": "text",
+          "initial": "Accroche"
+        }
+      ]
+    },
+    {
+      "id": "mail-12",
+      "label": "Section · lavande",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la section",
+          "type": "text",
+          "initial": "Titre de la section"
+        }
+      ]
+    },
+    {
+      "id": "mail-13",
+      "label": "Section · blanc",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la section",
+          "type": "text",
+          "initial": "Titre de la section"
+        }
+      ]
+    },
+    {
+      "id": "mail-14",
+      "label": "Partie et accroche · lavande",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la partie",
+          "type": "text",
+          "initial": "Titre de la partie"
+        },
+        {
+          "key": "f1",
+          "label": "Accroche de la partie",
+          "type": "text",
+          "initial": "Accroche"
+        }
+      ]
+    },
+    {
+      "id": "mail-15",
+      "label": "Partie et accroche · blanc",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la partie",
+          "type": "text",
+          "initial": "Titre de la partie"
+        },
+        {
+          "key": "f1",
+          "label": "Accroche de la partie",
+          "type": "text",
+          "initial": "Accroche"
+        }
+      ]
+    },
+    {
+      "id": "mail-16",
+      "label": "Partie · lavande",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la partie",
+          "type": "text",
+          "initial": "Titre de la partie"
+        }
+      ]
+    },
+    {
+      "id": "mail-17",
+      "label": "Partie · blanc",
+      "family": "Titres",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la partie",
+          "type": "text",
+          "initial": "Titre de la partie"
+        }
+      ]
+    },
+    {
+      "id": "mail-18",
+      "label": "Paragraphe · lavande",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Texte du paragraphe",
+          "type": "text",
+          "initial": "Texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-19",
+      "label": "Paragraphe · blanc",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Texte du paragraphe",
+          "type": "text",
+          "initial": "Texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-20",
+      "label": "Liste de trois éléments · lavande",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Phrase d’introduction de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f1",
+          "label": "Premier élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f2",
+          "label": "Deuxième élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f3",
+          "label": "Troisième élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-21",
+      "label": "Liste de trois éléments · blanc",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Phrase d’introduction de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f1",
+          "label": "Premier élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f2",
+          "label": "Deuxième élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f3",
+          "label": "Troisième élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-22",
+      "label": "Liste de deux éléments · lavande",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Premier élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f1",
+          "label": "Deuxième élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-23",
+      "label": "Liste de deux éléments · blanc",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Premier élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f1",
+          "label": "Deuxième élément de la liste",
+          "type": "text",
+          "initial": "Texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-24",
+      "label": "Titre et description · lavande",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre du bloc",
+          "type": "text",
+          "initial": "Titre"
+        },
+        {
+          "key": "f1",
+          "label": "Description du bloc",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-25",
+      "label": "Titre et description · blanc",
+      "family": "Textes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre du bloc",
+          "type": "text",
+          "initial": "Titre"
+        },
+        {
+          "key": "f1",
+          "label": "Description du bloc",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-26",
+      "label": "Image 16:9 et source · lavande",
+      "family": "Images",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Légende ou source de l’image",
+          "type": "text",
+          "initial": "Description / Source"
+        }
+      ]
+    },
+    {
+      "id": "mail-27",
+      "label": "Image 16:9 et source · blanc",
+      "family": "Images",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Légende ou source de l’image",
+          "type": "text",
+          "initial": "Description / Source"
+        }
+      ]
+    },
+    {
+      "id": "mail-28",
+      "label": "Image carrée et source · lavande",
+      "family": "Images",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Légende ou source de l’image",
+          "type": "text",
+          "initial": "Description / Source"
+        }
+      ]
+    },
+    {
+      "id": "mail-29",
+      "label": "Image carrée et source · blanc",
+      "family": "Images",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Légende ou source de l’image",
+          "type": "text",
+          "initial": "Description / Source"
+        }
+      ]
+    },
+    {
+      "id": "mail-30",
+      "label": "Article avec vignette",
+      "family": "Cartes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Vignette de l’article",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de la vignette",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Surtitre de l’article",
+          "type": "text",
+          "initial": "Détail"
+        },
+        {
+          "key": "f3",
+          "label": "Titre de l’article",
+          "type": "text",
+          "initial": "Titre"
+        },
+        {
+          "key": "f4",
+          "label": "Auteur de l’article",
+          "type": "text",
+          "initial": "Auteur"
+        },
+        {
+          "key": "f5",
+          "label": "Date et durée de lecture",
+          "type": "text",
+          "initial": ". Date . Durée"
+        }
+      ]
+    },
+    {
+      "id": "mail-31",
+      "label": "Article avec vignette et lien",
+      "family": "Cartes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Vignette de l’article",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f1",
+          "label": "Alternative textuelle de la vignette",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f2",
+          "label": "Surtitre de l’article",
+          "type": "text",
+          "initial": "Détail"
+        },
+        {
+          "key": "f3",
+          "label": "Adresse HTTPS de l’article",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f4",
+          "label": "Titre cliquable de l’article",
+          "type": "text",
+          "initial": "Titre cliquable"
+        },
+        {
+          "key": "f5",
+          "label": "Auteur de l’article",
+          "type": "text",
+          "initial": "Auteur"
+        },
+        {
+          "key": "f6",
+          "label": "Date et durée de lecture",
+          "type": "text",
+          "initial": ". Date . Durée"
+        }
+      ]
+    },
+    {
+      "id": "mail-32",
+      "label": "Appel à contribution",
+      "family": "Cartes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de l’appel à contribution",
+          "type": "text",
+          "initial": "À votre tour"
+        },
+        {
+          "key": "f1",
+          "label": "Texte de l’appel à contribution",
+          "type": "text",
+          "initial": "Une question, une recommandation ? Une idée pour le mot du mois, pour le bad buzz ou le good buzz du mois prochain ? N'hésitez pas à nous écrire."
+        },
+        {
+          "key": "f2",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f3",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        }
+      ]
+    },
+    {
+      "id": "mail-33",
+      "label": "Appel à contribution et bouton",
+      "family": "Cartes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de l’appel à contribution",
+          "type": "text",
+          "initial": "À votre tour"
+        },
+        {
+          "key": "f1",
+          "label": "Texte de l’appel à contribution",
+          "type": "text",
+          "initial": "Une question, une recommandation ? Une idée pour le mot du mois, pour le bad buzz ou le good buzz du mois prochain ? N'hésitez pas à nous écrire."
+        },
+        {
+          "key": "f2",
+          "label": "Adresse HTTPS du bouton",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f3",
+          "label": "Texte du bouton",
+          "type": "text",
+          "initial": "Bouton"
+        },
+        {
+          "key": "f4",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f5",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        }
+      ]
+    },
+    {
+      "id": "mail-34",
+      "label": "Chiffres clés et liste",
+      "family": "Mises en avant",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre des chiffres clés",
+          "type": "text",
+          "initial": "Les chiffres clés"
+        },
+        {
+          "key": "f1",
+          "label": "Premier chiffre clé",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f2",
+          "label": "Deuxième chiffre clé",
+          "type": "text",
+          "initial": "Texte"
+        },
+        {
+          "key": "f3",
+          "label": "Premier sous-titre",
+          "type": "text",
+          "initial": "Le défi"
+        },
+        {
+          "key": "f4",
+          "label": "Texte du premier sous-titre",
+          "type": "text",
+          "initial": "Description"
+        },
+        {
+          "key": "f5",
+          "label": "Deuxième sous-titre",
+          "type": "text",
+          "initial": "La méthode"
+        },
+        {
+          "key": "f6",
+          "label": "Texte du deuxième sous-titre",
+          "type": "text",
+          "initial": "Description"
+        },
+        {
+          "key": "f7",
+          "label": "Troisième sous-titre",
+          "type": "text",
+          "initial": "Le but"
+        },
+        {
+          "key": "f8",
+          "label": "Texte du troisième sous-titre",
+          "type": "text",
+          "initial": "Description"
+        },
+        {
+          "key": "f9",
+          "label": "Quatrième sous-titre",
+          "type": "text",
+          "initial": "Les moyens"
+        },
+        {
+          "key": "f10",
+          "label": "Texte du quatrième sous-titre",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-35",
+      "label": "Mise en avant · lavande",
+      "family": "Mises en avant",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la mise en avant",
+          "type": "text",
+          "initial": "Mise en avant"
+        },
+        {
+          "key": "f1",
+          "label": "Texte de la mise en avant",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-36",
+      "label": "Mise en avant · gris",
+      "family": "Mises en avant",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la mise en avant",
+          "type": "text",
+          "initial": "Mise en avant"
+        },
+        {
+          "key": "f1",
+          "label": "Texte de la mise en avant",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-37",
+      "label": "Partie illustrée avec sous-sections",
+      "family": "Images",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la partie",
+          "type": "text",
+          "initial": "Titre de la partie"
+        },
+        {
+          "key": "f1",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f2",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f3",
+          "label": "Légende ou source de l’image",
+          "type": "text",
+          "initial": "Description / Source"
+        },
+        {
+          "key": "f4",
+          "label": "Premier sous-titre",
+          "type": "text",
+          "initial": "Pourquoi ce partenariat ?"
+        },
+        {
+          "key": "f5",
+          "label": "Texte du premier sous-titre",
+          "type": "text",
+          "initial": "Description"
+        },
+        {
+          "key": "f6",
+          "label": "Deuxième sous-titre",
+          "type": "text",
+          "initial": "Comment ?"
+        },
+        {
+          "key": "f7",
+          "label": "Texte du deuxième sous-titre",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-38",
+      "label": "Partie illustrée",
+      "family": "Images",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la partie",
+          "type": "text",
+          "initial": "Titre de la partie"
+        },
+        {
+          "key": "f1",
+          "label": "Image d’illustration",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f2",
+          "label": "Alternative textuelle de l’image d’illustration",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f3",
+          "label": "Légende ou source de l’image",
+          "type": "text",
+          "initial": "Description / Source"
+        },
+        {
+          "key": "f4",
+          "label": "Texte de la partie",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-39",
+      "label": "Contact de service",
+      "family": "Contacts",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre du contact",
+          "type": "text",
+          "initial": "Contact"
+        },
+        {
+          "key": "f1",
+          "label": "Nom du service",
+          "type": "text",
+          "initial": "Votre service"
+        },
+        {
+          "key": "f2",
+          "label": "Département ou unité",
+          "type": "text",
+          "initial": "Département Partenariats"
+        },
+        {
+          "key": "f3",
+          "label": "Coordonnées du service",
+          "type": "text",
+          "initial": "Adresse du service à renseigner"
+        }
+      ]
+    },
+    {
+      "id": "mail-40",
+      "label": "Bouton primaire",
+      "family": "Actions",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Adresse HTTPS du bouton",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f1",
+          "label": "Texte du bouton",
+          "type": "text",
+          "initial": "Bouton primaire"
+        }
+      ]
+    },
+    {
+      "id": "mail-41",
+      "label": "Bouton secondaire",
+      "family": "Actions",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Adresse HTTPS du bouton",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f1",
+          "label": "Texte du bouton",
+          "type": "text",
+          "initial": "Bouton secondaire"
+        }
+      ]
+    },
+    {
+      "id": "mail-42",
+      "label": "Bouton tertiaire",
+      "family": "Actions",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Adresse HTTPS du bouton",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f1",
+          "label": "Texte du bouton",
+          "type": "text",
+          "initial": "Bouton tertiaire"
+        }
+      ]
+    },
+    {
+      "id": "mail-43",
+      "label": "Liens d’action et de texte",
+      "family": "Actions",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Adresse HTTPS du lien d’action",
+          "type": "url",
+          "initial": "https://www.info.gouv.fr/partenaires-de-letat"
+        },
+        {
+          "key": "f1",
+          "label": "Texte du lien d’action",
+          "type": "text",
+          "initial": "Lien CTA"
+        },
+        {
+          "key": "f2",
+          "label": "Adresse HTTPS du lien au fil du texte",
+          "type": "url",
+          "initial": "https://www.info.gouv.fr/partenaires-de-letat"
+        },
+        {
+          "key": "f3",
+          "label": "Texte du lien au fil du texte",
+          "type": "text",
+          "initial": "Lien au fil du texte"
+        }
+      ]
+    },
+    {
+      "id": "mail-44",
+      "label": "Chiffre clé et séparateur",
+      "family": "Mises en avant",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Chiffre clé",
+          "type": "text",
+          "initial": "Chiffre clé"
+        },
+        {
+          "key": "f1",
+          "label": "Description du chiffre clé",
+          "type": "text",
+          "initial": "Description"
+        }
+      ]
+    },
+    {
+      "id": "mail-45",
+      "label": "Invitation à devenir partenaire",
+      "family": "Actions",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de l’invitation",
+          "type": "text",
+          "initial": "Devenez partenaires de l'État"
+        },
+        {
+          "key": "f1",
+          "label": "Texte de l’invitation",
+          "type": "text",
+          "initial": "Travaillez avec l'État pour porter, à ses côtés, des messages d'intérêt général sur vos causes."
+        },
+        {
+          "key": "f2",
+          "label": "Adresse HTTPS du lien d’invitation",
+          "type": "url",
+          "initial": "https://www.info.gouv.fr/partenaires-de-letat"
+        },
+        {
+          "key": "f3",
+          "label": "Texte du lien d’invitation",
+          "type": "text",
+          "initial": "Devenir partenaire de l'État ➔"
+        }
+      ]
+    },
+    {
+      "id": "mail-46",
+      "label": "Deux cartes d’information",
+      "family": "Cartes",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Titre de la section",
+          "type": "text",
+          "initial": "Titre de la section"
+        },
+        {
+          "key": "f1",
+          "label": "Image de la première carte",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f2",
+          "label": "Alternative textuelle de l’image de la première carte",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f3",
+          "label": "Titre de la première carte",
+          "type": "text",
+          "initial": "Titre"
+        },
+        {
+          "key": "f4",
+          "label": "Description de la première carte",
+          "type": "text",
+          "initial": "Description"
+        },
+        {
+          "key": "f5",
+          "label": "Chiffre clé de la première carte",
+          "type": "text",
+          "initial": "XX XXX XXX € d'aides"
+        },
+        {
+          "key": "f6",
+          "label": "Image de la deuxième carte",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f7",
+          "label": "Alternative textuelle de l’image de la deuxième carte",
+          "type": "alt",
+          "initial": ""
+        },
+        {
+          "key": "f8",
+          "label": "Titre de la deuxième carte",
+          "type": "text",
+          "initial": "Titre"
+        },
+        {
+          "key": "f9",
+          "label": "Description de la deuxième carte",
+          "type": "text",
+          "initial": "Description"
+        },
+        {
+          "key": "f10",
+          "label": "Chiffre clé de la deuxième carte",
+          "type": "text",
+          "initial": "XX XXX XXX € d'aides"
+        }
+      ]
+    },
+    {
+      "id": "mail-47",
+      "label": "Pied de page Marianne",
+      "family": "Pieds de page",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Mention d’abonnement",
+          "type": "text",
+          "initial": "Vous recevez ce message car vous êtes abonné à la liste de diffusion \"Partenariats de l'État\"."
+        },
+        {
+          "key": "f1",
+          "label": "Adresse HTTPS ou mailto de la politique de données personnelles",
+          "type": "url",
+          "initial": "https://www.info.gouv.fr/mentions-legales/donnees-personnelles-et-cookies"
+        },
+        {
+          "key": "f2",
+          "label": "Texte du lien vers la politique de données personnelles",
+          "type": "text",
+          "initial": "Consulter notre politique des données personnelles"
+        },
+        {
+          "key": "f3",
+          "label": "Logo Marianne pour le thème clair",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f4",
+          "label": "Alternative textuelle du logo Marianne pour le thème clair",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f5",
+          "label": "Logo Marianne pour le thème sombre",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f6",
+          "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f7",
+          "label": "Nom du service",
+          "type": "text",
+          "initial": "Votre service"
+        }
+      ]
+    },
+    {
+      "id": "mail-48",
+      "label": "Pied de page avec logo opérateur",
+      "family": "Pieds de page",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Mention d’abonnement",
+          "type": "text",
+          "initial": "Vous recevez ce message car vous êtes abonné à la liste de diffusion \"Partenariats de l'État\"."
+        },
+        {
+          "key": "f1",
+          "label": "Adresse HTTPS ou mailto de la politique de données personnelles",
+          "type": "url",
+          "initial": "https://www.info.gouv.fr/mentions-legales/donnees-personnelles-et-cookies"
+        },
+        {
+          "key": "f2",
+          "label": "Texte du lien vers la politique de données personnelles",
+          "type": "text",
+          "initial": "Consulter notre politique des données personnelles"
+        },
+        {
+          "key": "f3",
+          "label": "Logo Marianne pour le thème clair",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f4",
+          "label": "Alternative textuelle du logo Marianne pour le thème clair",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f5",
+          "label": "Logo Marianne pour le thème sombre",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f6",
+          "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+          "type": "alt",
+          "initial": "République française"
+        },
+        {
+          "key": "f7",
+          "label": "Logo de l’opérateur",
+          "type": "image",
+          "initial": "[image]"
+        },
+        {
+          "key": "f8",
+          "label": "Alternative textuelle du logo de l’opérateur",
+          "type": "alt",
+          "initial": "Nom de l'opérateur de l'état"
+        },
+        {
+          "key": "f9",
+          "label": "Nom du service",
+          "type": "text",
+          "initial": "Votre service"
+        }
+      ]
+    },
+    {
+      "id": "mail-49",
+      "label": "Lien de désabonnement",
+      "family": "Pieds de page",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Phrase précédant le lien de désabonnement",
+          "type": "text",
+          "initial": "Si vous désirez vous désabonner,"
+        },
+        {
+          "key": "f1",
+          "label": "Adresse HTTPS ou mailto de désabonnement",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f2",
+          "label": "Texte du lien de désabonnement",
+          "type": "text",
+          "initial": "cliquez-ici."
+        }
+      ]
+    },
+    {
+      "id": "mail-50",
+      "label": "Gestion des abonnements",
+      "family": "Pieds de page",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Phrase précédant le lien de gestion des abonnements",
+          "type": "text",
+          "initial": "Si vous souhaitez modifier vos abonnements,"
+        },
+        {
+          "key": "f1",
+          "label": "Adresse HTTPS ou mailto de gestion des abonnements",
+          "type": "url",
+          "initial": "https://exemple.invalid/"
+        },
+        {
+          "key": "f2",
+          "label": "Texte du lien de gestion des abonnements",
+          "type": "text",
+          "initial": "cliquez-ici."
+        }
+      ]
+    },
+    {
+      "id": "mail-51",
+      "label": "Texte de clôture",
+      "family": "Pieds de page",
+      "fields": [
+        {
+          "key": "f0",
+          "label": "Texte de clôture",
+          "type": "text",
+          "initial": "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium."
+        }
+      ]
+    }
+  ]
+}

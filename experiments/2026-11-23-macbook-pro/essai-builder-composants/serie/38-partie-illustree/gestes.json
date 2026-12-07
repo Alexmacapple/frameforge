@@ -1,0 +1,77 @@
+{
+  "component": {
+    "id": "mail-38",
+    "label": "Partie illustrée",
+    "family": "Images",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la partie",
+        "type": "text",
+        "initial": "Titre de la partie"
+      },
+      {
+        "key": "f1",
+        "label": "Image d’illustration",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f2",
+        "label": "Alternative textuelle de l’image d’illustration",
+        "type": "alt",
+        "initial": ""
+      },
+      {
+        "key": "f3",
+        "label": "Légende ou source de l’image",
+        "type": "text",
+        "initial": "Description / Source"
+      },
+      {
+        "key": "f4",
+        "label": "Texte de la partie",
+        "type": "text",
+        "initial": "Description"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Le rendez-vous en pratique"
+        },
+        {
+          "key": "f1",
+          "type": "image",
+          "value": "@paysage"
+        },
+        {
+          "key": "f2",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Calendrier du service"
+        }
+      ],
+      "phrase": "Écrivez le titre et ajoutez l’illustration, son alternative et sa légende."
+    },
+    {
+      "actions": [
+        {
+          "key": "f4",
+          "type": "text",
+          "value": "Apportez les justificatifs demandés."
+        }
+      ],
+      "phrase": "Rédigez le texte de la partie."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

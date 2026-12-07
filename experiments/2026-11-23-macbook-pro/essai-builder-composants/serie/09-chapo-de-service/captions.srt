@@ -1,0 +1,14 @@
+1
+00:00:01,800 --> 00:00:05,680
+Ce chapô fait parler le service qui signe
+la lettre.
+
+2
+00:00:06,300 --> 00:00:11,300
+Saisissez le texte d’introduction, puis le
+nom du service signataire.
+
+3
+00:00:11,920 --> 00:00:15,240
+Le nom du service apparaît sous
+l’introduction.

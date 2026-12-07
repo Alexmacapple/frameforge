@@ -1,0 +1,109 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "pre-en-tete",
+    "title": "Pré-en-tête masqué",
+    "capture_zoom": 1,
+    "duration_s": 25,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/pre-en-tete.mp4",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Revue humaine de la version et écoute sans image en attente.",
+      "L’atelier est recadré pour garder les champs et l’aperçu en regard. La lettre et les liens sont fictifs.",
+      "La ligne de boîte de réception est une simulation explicitement légendée. La valeur et son masquage dans le corps de l’aperçu sont vérifiés dans la capture réelle. Aucun envoi de test."
+    ],
+    "inputs_sha256": "4d5a28d141c403afe14602693ca8193b53221633541725c7e16335bc9eaa0db5",
+    "output_sha256": "152937defa9c30163e0cb632abbd30acbbff3d74ae0e08b782ff13469335f92d"
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Copie de travail locale du builder public e41c3bf (e41c3bf97684c31f0714b742f2bb157025d93c24), lettre et liens fictifs, aucun compte de messagerie."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": "De nouveaux créneaux sont ouverts."
+      },
+      "narration": {
+        "text": "Dans cette boîte de réception simulée, le pré-en-tête complète l’objet du courriel.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.72
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.82
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie"
+      ],
+      "result": {
+        "event": "saisie",
+        "observed_key": "saisie",
+        "expected": "De nouveaux créneaux sont ouverts."
+      },
+      "narration": {
+        "text": "Dans Texte du pré-en-tête masqué, écrivez une phrase courte. Ici : De nouveaux créneaux sont ouverts.",
+        "audio_ref": "voice2.wav",
+        "start_s": 7.52,
+        "duration_s": 7.44
+      },
+      "caption": {
+        "start_s": 7.52,
+        "end_s": 15.26
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le pré-en-tête reste masqué dans le corps du courriel. Vérifiez sa présence avec un envoi de test dans votre messagerie.",
+        "audio_ref": "voice3.wav",
+        "start_s": 15.96,
+        "duration_s": 7.52
+      },
+      "caption": {
+        "start_s": 15.96,
+        "end_s": 23.78
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "18-paragraphe-draft.mp4",
+  "output_sha256": "ca1c7ad0fcd227fbda7fe6cf30737d91c003dbbf6e62d94202f7db4d9f6c96d4",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 4.1,
+  "true_peak_dbtp": -6.3,
+  "digital_silence": false
+}

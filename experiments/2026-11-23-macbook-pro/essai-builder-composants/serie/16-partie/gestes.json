@@ -1,0 +1,28 @@
+{
+  "component": {
+    "id": "mail-16",
+    "label": "Partie · lavande",
+    "family": "Titres",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la partie",
+        "type": "text",
+        "initial": "Titre de la partie"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Permanence du jeudi"
+        }
+      ],
+      "phrase": "Dans Titre de la partie, écrivez l’intitulé de ce sous-ensemble."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

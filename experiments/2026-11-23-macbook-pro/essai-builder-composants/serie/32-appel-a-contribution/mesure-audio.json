@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "32-appel-a-contribution-draft.mp4",
+  "output_sha256": "d76f53851282764d81a628ec2dabf699d85d6b62fdfd1f77bfb227b8232f8d96",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.8,
+  "loudness_range_lu": 4.3,
+  "true_peak_dbtp": -6.1,
+  "digital_silence": false
+}

@@ -1,0 +1,4 @@
+Titre principal avec image
+Ce bloc associe le titre principal et une illustration.
+Renseignez le titre, joignez l’illustration et décrivez-la dans son alternative textuelle.
+Le titre et l’image ouvrent ensemble le courriel.

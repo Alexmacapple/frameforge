@@ -5,12 +5,14 @@ Dernière mise à jour : 7 décembre 2026, Mac Studio. `origin/main` est à `1a7
 ## Reprise du 7 décembre 2026, Mac Studio
 
 - **Film Opquast public.** [« Les dix commandements d’une règle Opquast »](https://youtu.be/Vb7hVMnj8sQ), 6 min 13 s, mis en ligne sur accord d’Alex dans la playlist « Opquast ». Sources sur `main` (PR #95), point d’entrée : `experiments/2026-12-06-mac-studio/opquast-dix-commandements-v2/maitre/film/README.md`. Médias sur les deux Mac dans `~/Claude/projets-ne-pas-versionner/youtube-opquast/`, empreintes dans `SHA256SUMS`. Les essais précédents sont dans `youtube-opquast-essais/` sur le MacBook Pro, et dans le worktree `frameforge-opquast-regle-impossible-pilot` sur le Studio, où rien n’est commité.
-- **Licence d’OmniVoice à confirmer**, pour les voix de ce film : voir les limites dans son README. Ne pas le monétiser d’ici là. La même personne peut traiter #39.
+- **Licence d’OmniVoice.** Alex ne monétise pas ses films et ne demande pas de confirmation. À revoir seulement avant un usage commercial ; voir les limites dans le README du film.
 - **#68.** PR #94 fusionnée : cadence du premier témoin et écritures protégées. PR #96 fusionnée : horodatages SRT et VTT impossibles refusés. La veille ffmpeg-skill 4.40.10 et 4.40.11 ne demande aucun code ; contre-revues publiées sur #68 et #91.
 - **#75, Libra-TTS.** Synthèse hors réseau faite sur les deux Mac : huit clips identiques à l’octet, 25 tests verts sur le MacBook Pro. Tous les critères du ticket sont remplis.
 - **Choix d’Alex.** #87 : rester en HyperFrames 0.8.33. #67 : garder les vidéos approuvées comme référence, sans les refaire. #91 : attendre un besoin réel.
-- **Reste à décider par Alex.** Le lecteur de destination des sous-titres (#37, #38) ; « Tenable dans le temps » pour le T de SMART dans le film Opquast.
-- **Arbre principal du Studio à trier avant tout nettoyage.** Il est sur `feature/film-unique`, déjà fusionnée. `essai-builder-composants/`, `film-unique-chapitres/` et `research/hyperframes-qualification-2026-12-04.md` n’y sont pas suivis et ne sont pas sur `main`.
+- **Sous-titres, #37 et #38 fermées.** Destination : YouTube. SRT et VTT y passent : trois phrases au bon moment, accents et apostrophes corrects. Activés sur un film aux sous-titres incrustés, ils doublent le texte. Vidéo de test supprimée.
+- **SMART.** Alex garde « Tenable dans le temps » dans le film Opquast.
+- **Capsules et tutoriels de l’atelier de courriels.** Sources de 41 capsules dans `experiments/2026-11-23-macbook-pro/essai-builder-composants/` et de 9 tutoriels dans `film-unique-chapitres/`. Les 50 vidéos sont sur YouTube, non répertoriées, depuis le 5 décembre. Leurs fiches et recettes gardent le statut `DRAFT` de la fabrication. Les MP4 restent hors du dépôt.
+- **Arbre principal du Studio.** Toujours sur `feature/film-unique`, déjà fusionnée. Ses autres fichiers modifiés ou non suivis sont identiques à `main` ou plus anciens ; rien n’y a été supprimé.
 
 ## Reprise du 5 décembre 2026, Mac Studio
 

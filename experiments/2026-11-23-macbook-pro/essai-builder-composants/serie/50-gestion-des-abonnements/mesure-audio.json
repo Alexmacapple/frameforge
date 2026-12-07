@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "50-gestion-des-abonnements-draft.mp4",
+  "output_sha256": "dee903e8d2f8674f84201ecdadb7fa28d84c995bcde94707d2b7aaa528c48071",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.3,
+  "loudness_range_lu": 6.4,
+  "true_peak_dbtp": -5.7,
+  "digital_silence": false
+}

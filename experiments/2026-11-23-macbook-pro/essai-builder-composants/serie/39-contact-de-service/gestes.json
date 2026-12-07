@@ -1,0 +1,61 @@
+{
+  "component": {
+    "id": "mail-39",
+    "label": "Contact de service",
+    "family": "Contacts",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre du contact",
+        "type": "text",
+        "initial": "Contact"
+      },
+      {
+        "key": "f1",
+        "label": "Nom du service",
+        "type": "text",
+        "initial": "Votre service"
+      },
+      {
+        "key": "f2",
+        "label": "Département ou unité",
+        "type": "text",
+        "initial": "Département Partenariats"
+      },
+      {
+        "key": "f3",
+        "label": "Coordonnées du service",
+        "type": "text",
+        "initial": "Adresse du service à renseigner"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Une question ?"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Service des permanences"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "Unité accueil"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "accueil@exemple.invalid"
+        }
+      ],
+      "phrase": "Saisissez le titre, le service, son unité et les coordonnées de contact."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

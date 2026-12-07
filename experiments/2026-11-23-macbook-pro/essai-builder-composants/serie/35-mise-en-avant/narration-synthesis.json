@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Une mise en avant isole une information à retenir.",
+      "duration_s": 3.92,
+      "source_lufs": -15.34,
+      "gain_db": -7.7,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.68,
+      "sha256": "5495ecc93fee4a59c49418ee3bb7985ca070305ca9a380b97e621c26dcced0a7"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le titre de la mise en avant et son contenu.",
+      "duration_s": 3.44,
+      "source_lufs": -16.35,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.03,
+      "sha256": "85cd797295ff2bd92cdbef48dc30b500c0e4d5b78e9877d711b2f0b71d394d7b"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le texte apparaît dans un encadré. Le gris et le lavande utilisent les mêmes champs.",
+      "duration_s": 5.6,
+      "source_lufs": -16.38,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -7.71,
+      "sha256": "80a2e39610152606fc6537cd960eadc08bd6b8e952f2c174580622a8cc901fd7"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "45-invitation-a-devenir-partenaire-draft.mp4",
+  "output_sha256": "c127cff192271f916f3a1e00f0b83cb41f94bb1507de96849c710bb0c222cb0a",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 5.3,
+  "true_peak_dbtp": -6.2,
+  "digital_silence": false
+}

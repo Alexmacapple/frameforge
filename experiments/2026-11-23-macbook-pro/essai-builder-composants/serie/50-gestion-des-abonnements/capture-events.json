@@ -1,0 +1,70 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Pour modifier vos choix, gérer mes abonnements | Voir les actualités",
+      "alt": [],
+      "height": 48
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Pour modifier vos choix,"
+      },
+      {
+        "field": "f1",
+        "value": "https://exemple.invalid/abonnements"
+      },
+      {
+        "field": "f2",
+        "value": "gérer mes abonnements"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "lien supplémentaire",
+        "url": "https://exemple.invalid/actualites",
+        "value": "Voir les actualités"
+      }
+    ],
+    "resultat": {
+      "text": "Pour modifier vos choix, gérer mes abonnements | Voir les actualités",
+      "alt": [],
+      "height": 48
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.07
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.253
+    },
+    {
+      "name": "saisie2",
+      "script_s": 14.165
+    },
+    {
+      "name": "resultat",
+      "script_s": 20.881
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

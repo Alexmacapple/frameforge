@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le bloc image carrée ajoute un visuel et sa légende dans la lettre.",
+      "duration_s": 4.4,
+      "source_lufs": -15.45,
+      "gain_db": -7.6,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -8.56,
+      "sha256": "935976f145e1071fb7a3cd749c615b5f8a730048dc9fab0498c8f82259cc0c93"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Chargez le fichier carré, indiquez son alternative, puis rédigez sa légende.",
+      "duration_s": 5.44,
+      "source_lufs": -19.16,
+      "gain_db": -3.9,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.54,
+      "sha256": "195b1e6f89fe53b597e23defc973c5369d850cbbb64378669004720e74b2f1f4"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le visuel et la légende occupent le même bloc.",
+      "duration_s": 3.68,
+      "source_lufs": -16.59,
+      "gain_db": -6.5,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.92,
+      "sha256": "fa4453010c66b8b8ddbede0dd8528ec64ab3558b3ed7a5103f7d15e097bf6360"
+    }
+  ]
+}

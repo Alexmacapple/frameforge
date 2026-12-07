@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "02-en-tete-marianne-draft.mp4",
+  "output_sha256": "e1479d7d342047aa4a36c0ea0f036dd5841b8f44b8453f61cf9ab94c35784ce8",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 5.7,
+  "true_peak_dbtp": -7.9,
+  "digital_silence": false
+}

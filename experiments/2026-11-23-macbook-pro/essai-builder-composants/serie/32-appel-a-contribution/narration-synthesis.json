@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "L’appel à contribution affiche une invitation et une illustration.",
+      "duration_s": 4.56,
+      "source_lufs": -16.53,
+      "gain_db": -6.5,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.09,
+      "sha256": "77c05bf91027bbef87304405cbc89a64e5ba971b10e9bee4ec51ef35a3bef00f"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le titre et le texte de l’invitation, puis ajoutez le visuel et son alternative.",
+      "duration_s": 6.08,
+      "source_lufs": -17.31,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.04,
+      "sha256": "336544eefa07b766a115be23661c24f8f92aeabdd91083dfbf666ed510801b04"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le texte d’appel s’affiche avec le visuel.",
+      "duration_s": 3.04,
+      "source_lufs": -15.7,
+      "gain_db": -7.3,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.5,
+      "sha256": "ac3f8beda9d3ecafeab13e6d42084fdc5ec1f259e336f6141300025bd19bee6b"
+    }
+  ]
+}

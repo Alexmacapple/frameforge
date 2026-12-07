@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Un accueil près de chez vous L’équipe vous aide à préparer votre démarche.",
+      "alt": [],
+      "height": 82
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Un accueil près de chez vous"
+      },
+      {
+        "field": "f1",
+        "value": "L’équipe vous aide à préparer votre démarche."
+      }
+    ],
+    "resultat": {
+      "text": "Un accueil près de chez vous L’équipe vous aide à préparer votre démarche.",
+      "alt": [],
+      "height": 82
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.354
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.375
+    },
+    {
+      "name": "resultat",
+      "script_s": 11.502
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

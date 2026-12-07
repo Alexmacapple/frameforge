@@ -1,0 +1,28 @@
+{
+  "component": {
+    "id": "mail-05",
+    "label": "Titre principal",
+    "family": "Titres",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre principal",
+        "type": "text",
+        "initial": "Titre"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Votre service près de chez vous"
+        }
+      ],
+      "phrase": "Dans Titre principal, écrivez un intitulé court qui résume la lettre."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

@@ -1,0 +1,148 @@
+{
+  "component": {
+    "id": "mail-34",
+    "label": "Chiffres clés et liste",
+    "family": "Mises en avant",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre des chiffres clés",
+        "type": "text",
+        "initial": "Les chiffres clés"
+      },
+      {
+        "key": "f1",
+        "label": "Premier chiffre clé",
+        "type": "text",
+        "initial": "Texte"
+      },
+      {
+        "key": "f2",
+        "label": "Deuxième chiffre clé",
+        "type": "text",
+        "initial": "Texte"
+      },
+      {
+        "key": "f3",
+        "label": "Premier sous-titre",
+        "type": "text",
+        "initial": "Le défi"
+      },
+      {
+        "key": "f4",
+        "label": "Texte du premier sous-titre",
+        "type": "text",
+        "initial": "Description"
+      },
+      {
+        "key": "f5",
+        "label": "Deuxième sous-titre",
+        "type": "text",
+        "initial": "La méthode"
+      },
+      {
+        "key": "f6",
+        "label": "Texte du deuxième sous-titre",
+        "type": "text",
+        "initial": "Description"
+      },
+      {
+        "key": "f7",
+        "label": "Troisième sous-titre",
+        "type": "text",
+        "initial": "Le but"
+      },
+      {
+        "key": "f8",
+        "label": "Texte du troisième sous-titre",
+        "type": "text",
+        "initial": "Description"
+      },
+      {
+        "key": "f9",
+        "label": "Quatrième sous-titre",
+        "type": "text",
+        "initial": "Les moyens"
+      },
+      {
+        "key": "f10",
+        "label": "Texte du quatrième sous-titre",
+        "type": "text",
+        "initial": "Description"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "L’accueil en chiffres"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "3 lieux d’accueil"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "18 créneaux par semaine"
+        }
+      ],
+      "phrase": "Écrivez le titre, puis les deux chiffres et leur unité."
+    },
+    {
+      "actions": [
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Le lundi"
+        },
+        {
+          "key": "f4",
+          "type": "text",
+          "value": "Accueil de quartier."
+        },
+        {
+          "key": "f5",
+          "type": "text",
+          "value": "Le mardi"
+        },
+        {
+          "key": "f6",
+          "type": "text",
+          "value": "Maison des démarches."
+        }
+      ],
+      "phrase": "Renseignez les deux premiers sous-titres et leurs textes."
+    },
+    {
+      "actions": [
+        {
+          "key": "f7",
+          "type": "text",
+          "value": "Le jeudi"
+        },
+        {
+          "key": "f8",
+          "type": "text",
+          "value": "Accueil en mairie."
+        },
+        {
+          "key": "f9",
+          "type": "text",
+          "value": "À prévoir"
+        },
+        {
+          "key": "f10",
+          "type": "text",
+          "value": "Apportez votre dossier."
+        }
+      ],
+      "phrase": "Complétez les deux derniers sous-titres et leurs textes."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

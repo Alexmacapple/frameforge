@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "43-liens-daction-et-de-texte-draft.mp4",
+  "output_sha256": "d1ea9d49d81c9eab3c181906813721464c255d2e00712b8531f992be7d571f26",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.7,
+  "loudness_range_lu": 6.1,
+  "true_peak_dbtp": -7.4,
+  "digital_silence": false
+}

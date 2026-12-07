@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "47-pied-de-page-marianne-draft.mp4",
+  "output_sha256": "469dd0f9990c0d0e24754130c5386a2b8fe7d841a17c7729fd142c129d36b6c7",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 5.1,
+  "true_peak_dbtp": -5.9,
+  "digital_silence": false
+}

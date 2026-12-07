@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Cet article rassemble une vignette, un surtitre et les informations de lecture.",
+      "duration_s": 5.12,
+      "source_lufs": -17.34,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.26,
+      "sha256": "6a18996d40b80b750155e1b22bb4318b08e49ff26b4e7d762fa28cd92b69ad85"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Chargez la vignette, renseignez son alternative, puis écrivez le surtitre et le titre.",
+      "duration_s": 6.64,
+      "source_lufs": -18.4,
+      "gain_db": -4.7,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -7.3,
+      "sha256": "1ff387700e970005c6349528805f277a21b74250ce155e4d39e974b46c4e0e41"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Indiquez le nom de l’auteur, puis la date et la durée de lecture.",
+      "duration_s": 3.92,
+      "source_lufs": -17.74,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.23,
+      "sha256": "dc04ffa05184ea3c78e1cebc2111de42ebcdf561151d5c520928eeea6fa4ea3d"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le titre, la vignette et les informations de lecture sont réunis dans le courriel.",
+      "duration_s": 5.52,
+      "source_lufs": -16.52,
+      "gain_db": -6.5,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.36,
+      "sha256": "82dc2f1d2a9ccd481fe90304940df6a87a9e5d9e29b92a20eb4f311402fcce56"
+    }
+  ]
+}

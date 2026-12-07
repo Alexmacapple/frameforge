@@ -1,0 +1,50 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Les lieux d’accueil",
+      "alt": [],
+      "height": 62
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Les lieux d’accueil"
+      }
+    ],
+    "resultat": {
+      "text": "Les lieux d’accueil",
+      "alt": [],
+      "height": 62
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.295
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 6.035
+    },
+    {
+      "name": "resultat",
+      "script_s": 10.942
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -1,0 +1,4 @@
+Contact de service
+Le bloc de contact indique quel service joindre et comment.
+Saisissez le titre, le service, son unité et les coordonnées de contact.
+Le courriel rassemble ces informations au même endroit.

@@ -1,0 +1,50 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Permanence du jeudi",
+      "alt": [],
+      "height": 57
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Permanence du jeudi"
+      }
+    ],
+    "resultat": {
+      "text": "Permanence du jeudi",
+      "alt": [],
+      "height": 57
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.103
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 7.404
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.301
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

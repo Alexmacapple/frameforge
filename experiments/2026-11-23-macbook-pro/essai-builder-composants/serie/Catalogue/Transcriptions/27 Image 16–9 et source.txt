@@ -1,0 +1,7 @@
+Image 16:9 et source
+Cette illustration au format paysage présente le calendrier des permanences de janvier.
+Dans Image d’illustration, choisissez un fichier depuis votre ordinateur. L’illustration apparaît dans l’aperçu.
+Décrivez l’illustration dans le champ Alternative textuelle. Ici : Calendrier des permanences de janvier.
+Dans Légende ou source de l’image, ajoutez le texte visible sous l’illustration. Ici : Illustration du service.
+Pour renvoyer vers les dates détaillées, indiquez une adresse dans Lien source, puis donnez un intitulé à ce lien.
+Sous l’illustration, on retrouve la légende et un lien pour consulter les dates. L’alternative textuelle est associée à l’image.

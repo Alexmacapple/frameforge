@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "09-chapo-de-service-draft.mp4",
+  "output_sha256": "66a0046d6cae43b5944dccf2ab9ab78d400b9b226db721a00cf980b0d505b570",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.9,
+  "loudness_range_lu": 4.5,
+  "true_peak_dbtp": -8.3,
+  "digital_silence": false
+}

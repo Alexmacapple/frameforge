@@ -1,0 +1,5 @@
+Article avec vignette et lien
+Dans cette carte d’article, le titre ouvre la page de l’article.
+Préparez la vignette, son alternative et le surtitre.
+Indiquez l’adresse de l’article, écrivez le titre cliquable, puis renseignez l’auteur, la date et la durée.
+Le titre est le lien de la carte. La date et l’auteur apparaissent à côté du contenu.

@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le pied de désabonnement indique comment quitter la liste.",
+      "duration_s": 3.92,
+      "source_lufs": -15.09,
+      "gain_db": -8.0,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -9.51,
+      "sha256": "7627b33e2221d120c20171cb05203a2c3f2d923aed29d46a161109abebdab26e"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez le début de la phrase, la destination de désabonnement et l’intitulé du lien.",
+      "duration_s": 6.0,
+      "source_lufs": -16.29,
+      "gain_db": -6.8,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -8.52,
+      "sha256": "848fcc224b6e2da97afd69c7c8c26c2e3440a832bcc10204df5cb563f1c7e133"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le lien apparaît dans le pied du courriel. Vérifiez sa destination lors d’un envoi de test.",
+      "duration_s": 6.32,
+      "source_lufs": -16.84,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -7.3,
+      "sha256": "29c9329b7e861c47feea534486ce27a38399c76b848db42b32ec0f7fc739f7d0"
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le paragraphe apporte une information dans le corps de la lettre.",
+      "duration_s": 3.92,
+      "source_lufs": -17.7,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -6.29,
+      "sha256": "5f64152a0615393cee78407a3faef8fa910f16392ddb7fbef4da54fc0999b90b"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Saisissez le texte du paragraphe dans son champ.",
+      "duration_s": 3.04,
+      "source_lufs": -17.35,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.55,
+      "sha256": "df39904a05afdd89b07a83cd51b7a637b095cbc719d8cc1ad8b13f0bb2aa00bf"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le même texte peut s’afficher sur fond blanc ou lavande.",
+      "duration_s": 4.0,
+      "source_lufs": -14.9,
+      "gain_db": -8.1,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -9.35,
+      "sha256": "680d353e466ae792a816c91169a1fd0ee436e836c6443fb84ecc2833be8cfb4f"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "30-article-avec-vignette-draft.mp4",
+  "output_sha256": "66bd6eb495588666cc7db5005da951683389522af1430bae4a69339aa3c2dc35",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 4.7,
+  "true_peak_dbtp": -7.2,
+  "digital_silence": false
+}

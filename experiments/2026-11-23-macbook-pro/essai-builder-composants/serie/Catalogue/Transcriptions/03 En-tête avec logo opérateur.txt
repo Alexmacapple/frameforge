@@ -1,0 +1,6 @@
+En-tête avec logo opérateur
+Cet en-tête place le logo de l’opérateur à côté de l’identité du service.
+Chargez le fichier pour le thème clair et complétez son alternative.
+Faites de même pour le thème sombre.
+Joignez le logo de l’opérateur, son alternative et le nom du service.
+Les deux identités sont réunies dans l’en-tête. Les logos montrés ici sont fictifs.

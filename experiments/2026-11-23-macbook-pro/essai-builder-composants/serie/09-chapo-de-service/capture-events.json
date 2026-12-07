@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "En janvier, nous ouvrons de nouveaux créneaux. Service des permanences",
+      "alt": [],
+      "height": 107
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "En janvier, nous ouvrons de nouveaux créneaux."
+      },
+      {
+        "field": "f1",
+        "value": "Service des permanences"
+      }
+    ],
+    "resultat": {
+      "text": "En janvier, nous ouvrons de nouveaux créneaux. Service des permanences",
+      "alt": [],
+      "height": 107
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.086
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 10.569
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.225
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

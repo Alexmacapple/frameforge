@@ -1,0 +1,107 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "08-chapo-signe",
+    "title": "Chapô signé",
+    "capture_zoom": 1,
+    "duration_s": 19,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/08-chapo-signe.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Un chapô signé présente l’édition et nomme la personne qui l’introduit.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.24
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.32
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Écrivez le chapô, puis renseignez le prénom, le nom et la fonction du signataire.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.94,
+        "duration_s": 5.68
+      },
+      "caption": {
+        "start_s": 6.94,
+        "end_s": 12.9
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le texte d’introduction est suivi de la signature.",
+        "audio_ref": "voice3.wav",
+        "start_s": 13.52,
+        "duration_s": 3.44
+      },
+      "caption": {
+        "start_s": 13.52,
+        "end_s": 17.24
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

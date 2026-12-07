@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "20-liste-de-trois-elements-draft.mp4",
+  "output_sha256": "adfadb6d171438de3e7f88eaee50d46f28e3006497cc34317e093832b0bd6b2f",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 4.8,
+  "true_peak_dbtp": -4.6,
+  "digital_silence": false
+}

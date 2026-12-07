@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "12-section-draft.mp4",
+  "output_sha256": "9c7f267bb7d0a7ac7dcec6c37451d92b278f99e75333cbce65711dacd67835f7",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 4.2,
+  "true_peak_dbtp": -6.1,
+  "digital_silence": false
+}

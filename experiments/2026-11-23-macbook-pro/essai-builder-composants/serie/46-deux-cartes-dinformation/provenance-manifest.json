@@ -1,0 +1,153 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "46-deux-cartes-dinformation",
+    "title": "Deux cartes d’information",
+    "capture_zoom": 1,
+    "duration_s": 30,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/46-deux-cartes-dinformation.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Deux cartes permettent de présenter deux offres côte à côte.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 3.6
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 5.68
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Saisissez d’abord le titre commun aux deux cartes.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.3,
+        "duration_s": 3.28
+      },
+      "caption": {
+        "start_s": 6.3,
+        "end_s": 9.86
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie2",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie2"
+      ],
+      "result": {
+        "event": "saisie2",
+        "observed_key": "saisie2",
+        "expected": true
+      },
+      "narration": {
+        "text": "Pour la première carte, renseignez l’image, son alternative, le titre, la description et le repère.",
+        "audio_ref": "voice3.wav",
+        "start_s": 10.48,
+        "duration_s": 8.08
+      },
+      "caption": {
+        "start_s": 10.48,
+        "end_s": 18.84
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie3",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie3"
+      ],
+      "result": {
+        "event": "saisie3",
+        "observed_key": "saisie3",
+        "expected": true
+      },
+      "narration": {
+        "text": "Complétez les mêmes champs pour la deuxième carte avec son propre contenu.",
+        "audio_ref": "voice4.wav",
+        "start_s": 19.46,
+        "duration_s": 4.24
+      },
+      "caption": {
+        "start_s": 19.46,
+        "end_s": 23.98
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Les deux cartes s’affichent ensemble, sous le titre commun.",
+        "audio_ref": "voice5.wav",
+        "start_s": 24.6,
+        "duration_s": 3.6
+      },
+      "caption": {
+        "start_s": 24.6,
+        "end_s": 28.48
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

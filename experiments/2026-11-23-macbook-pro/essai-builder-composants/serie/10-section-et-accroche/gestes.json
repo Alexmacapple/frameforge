@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-10",
+    "label": "Section et accroche · lavande",
+    "family": "Titres",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la section",
+        "type": "text",
+        "initial": "Titre de la section"
+      },
+      {
+        "key": "f1",
+        "label": "Accroche de la section",
+        "type": "text",
+        "initial": "Accroche"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Choisir un lieu d’accueil"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Trois permanences sont ouvertes dans le secteur."
+        }
+      ],
+      "phrase": "Renseignez le titre de la section, puis écrivez la phrase d’accroche."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

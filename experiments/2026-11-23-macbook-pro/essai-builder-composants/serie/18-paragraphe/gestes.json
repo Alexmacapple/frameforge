@@ -1,0 +1,28 @@
+{
+  "component": {
+    "id": "mail-18",
+    "label": "Paragraphe · lavande",
+    "family": "Textes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Texte du paragraphe",
+        "type": "text",
+        "initial": "Texte"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "L’accueil se fait sur rendez-vous. Prévoyez votre numéro de dossier."
+        }
+      ],
+      "phrase": "Saisissez le texte du paragraphe dans son champ."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

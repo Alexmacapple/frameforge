@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "03-en-tete-avec-logo-operateur-draft.mp4",
+  "output_sha256": "73679644e165eaa0bc39199d61115ce97732ee3c06e8a4957311bf40df77d7bd",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 5.7,
+  "true_peak_dbtp": -7.1,
+  "digital_silence": false
+}

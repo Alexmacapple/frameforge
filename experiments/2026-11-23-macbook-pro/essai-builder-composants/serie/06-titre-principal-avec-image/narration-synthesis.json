@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce bloc associe le titre principal et une illustration.",
+      "duration_s": 4.08,
+      "source_lufs": -16.84,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.26,
+      "sha256": "c0890f0deeb5e734a6b3e2e9a518666c441520c6a6da4d26f930e88485ba7ae3"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez le titre, joignez l’illustration et décrivez-la dans son alternative textuelle.",
+      "duration_s": 6.64,
+      "source_lufs": -15.75,
+      "gain_db": -7.3,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -8.1,
+      "sha256": "fd3204f57ab2c130a3b9885ce97e2f73ec931f7517b30c333bb15b1aae8d0f09"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le titre et l’image ouvrent ensemble le courriel.",
+      "duration_s": 3.36,
+      "source_lufs": -14.55,
+      "gain_db": -8.5,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -9.82,
+      "sha256": "7e44fdf6e91a32fb392530f6c99971ea6d6b6c988349f507b9d9d640ef90985b"
+    }
+  ]
+}

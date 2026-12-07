@@ -1,0 +1,4 @@
+Section et accroche
+La section avec accroche ouvre un sujet et l’introduit en une phrase.
+Renseignez le titre de la section, puis écrivez la phrase d’accroche.
+L’accroche apparaît sous le titre. Les fonds blanc et lavande se remplissent de la même façon.

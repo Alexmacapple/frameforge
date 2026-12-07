@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "14-partie-et-accroche-draft.mp4",
+  "output_sha256": "a89ee67eb6c8202562c669590256d8d1f75d393fde29b799d2c8561e7b17b3bb",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 4.6,
+  "true_peak_dbtp": -6.3,
+  "digital_silence": false
+}

@@ -1,0 +1,18 @@
+1
+00:00:04,000 --> 00:00:05,966
+Pour importer un fichier JSON,
+
+2
+00:00:05,966 --> 00:00:10,225
+travailler dans plusieurs fenêtres ou
+récupérer après une erreur,
+
+3
+00:00:10,225 --> 00:00:12,780
+le guide d'utilisation vous accompagne.
+
+4
+00:00:14,980 --> 00:00:19,160
+Vous pouvez revenir à Mes newsletters pour
+reprendre votre travail.
+

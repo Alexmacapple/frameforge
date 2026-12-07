@@ -1,0 +1,5 @@
+Bannière de campagne
+La bannière met la campagne en tête de la lettre.
+Ajoutez le visuel de la campagne, puis son alternative textuelle.
+Saisissez le message de la campagne.
+L’image et son message forment le bandeau d’ouverture.

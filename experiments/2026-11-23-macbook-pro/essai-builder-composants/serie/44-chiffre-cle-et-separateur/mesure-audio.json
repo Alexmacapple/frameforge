@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "44-chiffre-cle-et-separateur-draft.mp4",
+  "output_sha256": "1c7777d783749489e98b4ddf2957cac5444c1252305846dc97f2bda4d5f84782",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 4.8,
+  "true_peak_dbtp": -4.4,
+  "digital_silence": false
+}

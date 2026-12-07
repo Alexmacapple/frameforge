@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-35",
+    "label": "Mise en avant · lavande",
+    "family": "Mises en avant",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la mise en avant",
+        "type": "text",
+        "initial": "Mise en avant"
+      },
+      {
+        "key": "f1",
+        "label": "Texte de la mise en avant",
+        "type": "text",
+        "initial": "Description"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "À retenir"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Les rendez-vous de janvier sont ouverts."
+        }
+      ],
+      "phrase": "Écrivez le titre de la mise en avant et son contenu."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

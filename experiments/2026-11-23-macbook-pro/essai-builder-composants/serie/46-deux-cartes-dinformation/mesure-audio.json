@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "46-deux-cartes-dinformation-draft.mp4",
+  "output_sha256": "0c7608a9089f262877eef51498193c44961b6a68b50985c6af9a9e80e7594184",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 7.1,
+  "true_peak_dbtp": -5.6,
+  "digital_silence": false
+}

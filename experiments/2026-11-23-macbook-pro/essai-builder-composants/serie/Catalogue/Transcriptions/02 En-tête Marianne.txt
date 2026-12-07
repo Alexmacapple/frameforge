@@ -1,0 +1,6 @@
+En-tête Marianne
+L’en-tête Marianne identifie le service qui signe le courriel.
+Chargez le logo prévu pour le thème clair et renseignez son alternative.
+Préparez aussi le fichier pour le thème sombre et son alternative.
+Dans Nom du service, indiquez qui prend la parole.
+Ici, l’aperçu en thème clair montre le logo d’exercice et le nom du service.

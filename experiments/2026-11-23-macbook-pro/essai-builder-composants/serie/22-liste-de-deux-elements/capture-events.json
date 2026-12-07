@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Accueil sur rendez-vous Accès de plain-pied",
+      "alt": [],
+      "height": 76
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Accueil sur rendez-vous"
+      },
+      {
+        "field": "f1",
+        "value": "Accès de plain-pied"
+      }
+    ],
+    "resultat": {
+      "text": "Accueil sur rendez-vous Accès de plain-pied",
+      "alt": [],
+      "height": 76
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.108
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 8.646
+    },
+    {
+      "name": "resultat",
+      "script_s": 11.422
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

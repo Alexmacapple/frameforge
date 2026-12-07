@@ -1,0 +1,110 @@
+{
+  "component": {
+    "id": "mail-37",
+    "label": "Partie illustrée avec sous-sections",
+    "family": "Images",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la partie",
+        "type": "text",
+        "initial": "Titre de la partie"
+      },
+      {
+        "key": "f1",
+        "label": "Image d’illustration",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f2",
+        "label": "Alternative textuelle de l’image d’illustration",
+        "type": "alt",
+        "initial": ""
+      },
+      {
+        "key": "f3",
+        "label": "Légende ou source de l’image",
+        "type": "text",
+        "initial": "Description / Source"
+      },
+      {
+        "key": "f4",
+        "label": "Premier sous-titre",
+        "type": "text",
+        "initial": "Pourquoi ce partenariat ?"
+      },
+      {
+        "key": "f5",
+        "label": "Texte du premier sous-titre",
+        "type": "text",
+        "initial": "Description"
+      },
+      {
+        "key": "f6",
+        "label": "Deuxième sous-titre",
+        "type": "text",
+        "initial": "Comment ?"
+      },
+      {
+        "key": "f7",
+        "label": "Texte du deuxième sous-titre",
+        "type": "text",
+        "initial": "Description"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Préparer sa visite"
+        },
+        {
+          "key": "f1",
+          "type": "image",
+          "value": "@paysage"
+        },
+        {
+          "key": "f2",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Calendrier du service"
+        }
+      ],
+      "phrase": "Saisissez le titre, puis préparez l’image, son alternative et sa légende."
+    },
+    {
+      "actions": [
+        {
+          "key": "f4",
+          "type": "text",
+          "value": "Avant la visite"
+        },
+        {
+          "key": "f5",
+          "type": "text",
+          "value": "Rassemblez les documents utiles."
+        },
+        {
+          "key": "f6",
+          "type": "text",
+          "value": "Le jour même"
+        },
+        {
+          "key": "f7",
+          "type": "text",
+          "value": "Présentez-vous à l’heure du rendez-vous."
+        }
+      ],
+      "phrase": "Pour chaque sous-section, saisissez un sous-titre suivi de son texte."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

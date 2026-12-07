@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "04-banniere-de-campagne-draft.mp4",
+  "output_sha256": "623688bfd556da2bd180a363314ca8eaeeb49f15ffcf4fda31ba4f6a0ec69dda",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 5.7,
+  "true_peak_dbtp": -7.7,
+  "digital_silence": false
+}

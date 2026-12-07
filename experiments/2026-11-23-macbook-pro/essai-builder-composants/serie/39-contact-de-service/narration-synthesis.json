@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le bloc de contact indique quel service joindre et comment.",
+      "duration_s": 4.08,
+      "source_lufs": -17.65,
+      "gain_db": -5.4,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.73,
+      "sha256": "a451d8a99b28dbad5baa92693f816417fef2b828a731bbf1a1cc15f60cb2126d"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Saisissez le titre, le service, son unité et les coordonnées de contact.",
+      "duration_s": 5.28,
+      "source_lufs": -15.41,
+      "gain_db": -7.6,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -8.61,
+      "sha256": "8c612dff73448852acd7e5347107cb81476a222406596134c9224bd0e87fdc78"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le courriel rassemble ces informations au même endroit.",
+      "duration_s": 3.6,
+      "source_lufs": -15.82,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.59,
+      "sha256": "ee40e00dc1ed10de59ca6c22dfd984fb3a07cb871e84a0d6f010cc4f21186fa1"
+    }
+  ]
+}

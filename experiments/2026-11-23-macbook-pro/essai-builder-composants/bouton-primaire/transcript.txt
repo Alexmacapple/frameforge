@@ -1,0 +1,5 @@
+Bouton primaire
+Voici le bouton principal de cette lettre. Il invite à prendre rendez-vous.
+Dans le texte du bouton, écrivez l’action à faire. Ici : Prendre rendez-vous.
+Dans Adresse HTTPS du bouton, renseignez l’adresse de la page de réservation.
+Le lecteur voit Prendre rendez-vous. Le bouton mène à la page dont vous avez saisi l’adresse.

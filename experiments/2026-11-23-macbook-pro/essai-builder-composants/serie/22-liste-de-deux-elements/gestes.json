@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-22",
+    "label": "Liste de deux éléments · lavande",
+    "family": "Textes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Premier élément de la liste",
+        "type": "text",
+        "initial": "Texte"
+      },
+      {
+        "key": "f1",
+        "label": "Deuxième élément de la liste",
+        "type": "text",
+        "initial": "Texte"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Accueil sur rendez-vous"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Accès de plain-pied"
+        }
+      ],
+      "phrase": "Renseignez les deux champs, un élément par champ."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

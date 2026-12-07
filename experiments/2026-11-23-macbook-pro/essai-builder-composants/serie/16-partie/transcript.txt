@@ -1,0 +1,4 @@
+Partie
+Un titre de partie découpe une section en sujets plus précis.
+Dans Titre de la partie, écrivez l’intitulé de ce sous-ensemble.
+Le titre de partie apparaît après le titre de section.

@@ -1,0 +1,61 @@
+{
+  "component": {
+    "id": "mail-20",
+    "label": "Liste de trois éléments · lavande",
+    "family": "Textes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Phrase d’introduction de la liste",
+        "type": "text",
+        "initial": "Texte"
+      },
+      {
+        "key": "f1",
+        "label": "Premier élément de la liste",
+        "type": "text",
+        "initial": "Texte"
+      },
+      {
+        "key": "f2",
+        "label": "Deuxième élément de la liste",
+        "type": "text",
+        "initial": "Texte"
+      },
+      {
+        "key": "f3",
+        "label": "Troisième élément de la liste",
+        "type": "text",
+        "initial": "Texte"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Pour votre rendez-vous, prévoyez :"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Une pièce d’identité"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "Votre numéro de dossier"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Les documents demandés"
+        }
+      ],
+      "phrase": "Rédigez la phrase d’introduction, puis renseignez les trois éléments dans leurs champs."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Cette liste présente deux éléments dans un bloc compact.",
+      "duration_s": 3.68,
+      "source_lufs": -16.33,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.14,
+      "sha256": "c367b6804d480a2b08c090a0e1ec7b470530b666b09185cc6d760f6bd0fca272"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez les deux champs, un élément par champ.",
+      "duration_s": 3.84,
+      "source_lufs": -15.33,
+      "gain_db": -7.7,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -10.31,
+      "sha256": "95001d05de0ca113941abb055bddb252776411cee421c01ce7b0dee4e2cb9788"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le courriel affiche une liste de deux puces.",
+      "duration_s": 3.28,
+      "source_lufs": -17.12,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -6.71,
+      "sha256": "c7c123cabc919b4cb3720115d380a8c241f9fc586d04f540ca0a105dc46c65fd"
+    }
+  ]
+}

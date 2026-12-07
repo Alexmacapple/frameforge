@@ -1,0 +1,62 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Les permanences reprennent",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 144
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Les permanences reprennent"
+      },
+      {
+        "field": "f1",
+        "asset": "paysage.png"
+      },
+      {
+        "field": "f2",
+        "value": "Calendrier stylisé avec une date en évidence"
+      }
+    ],
+    "resultat": {
+      "text": "Les permanences reprennent",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 144
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.32
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 10.413
+    },
+    {
+      "name": "resultat",
+      "script_s": 14.621
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

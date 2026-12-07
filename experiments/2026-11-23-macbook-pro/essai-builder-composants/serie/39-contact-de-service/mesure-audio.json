@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "39-contact-de-service-draft.mp4",
+  "output_sha256": "99ea94817db0566f1cbcbed461a9c9efb06fa7b5e6f8728ddcebce8f5c425495",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.9,
+  "loudness_range_lu": 4.7,
+  "true_peak_dbtp": -6.7,
+  "digital_silence": false
+}

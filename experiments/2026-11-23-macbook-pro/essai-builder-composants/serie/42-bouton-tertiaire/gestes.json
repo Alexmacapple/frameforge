@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-42",
+    "label": "Bouton tertiaire",
+    "family": "Actions",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Adresse HTTPS du bouton",
+        "type": "url",
+        "initial": "https://exemple.invalid/"
+      },
+      {
+        "key": "f1",
+        "label": "Texte du bouton",
+        "type": "text",
+        "initial": "Bouton tertiaire"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "url",
+          "value": "https://exemple.invalid/acces"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Voir le plan d’accès"
+        }
+      ],
+      "phrase": "Indiquez l’adresse de destination puis le texte de l’action."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}
