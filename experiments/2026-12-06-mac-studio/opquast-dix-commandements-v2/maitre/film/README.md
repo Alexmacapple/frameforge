@@ -31,6 +31,7 @@ Film public depuis le 7 décembre 2026 : [vidéo](https://youtu.be/Vb7hVMnj8sQ),
 
 ## Limites
 
+- **Licence de la voix à confirmer.** La copie d'OmniVoice utilisée (avril 2026) se déclare sous Apache 2.0. Relevé le 7 décembre 2026, la [page du modèle](https://huggingface.co/k2-fsa/OmniVoice) annonce CC-BY-NC pour le modèle, sans usage commercial. Non établi : la licence qui vaut pour cette copie, et son effet sur les voix produites. D'ici là, ne pas monétiser le film. La description YouTube crédite OmniVoice depuis le 7 décembre 2026.
 - Les voix `c8` et `c9` viennent de prises choisies (graines 13 et 12). Plusieurs autres ont été coupées au début : voir `coupe_debut_s` dans `narration-synthesis.json`. Relancer `enregistrer.py` après suppression d'une voix ne refait pas ces choix.
 - Le rendu long demande `PRODUCER_STREAMING_ENCODE_MAX_DURATION_SECONDS=900` et `--workers=1`, posés par `rendre.py`. Sans cela, HyperFrames passe par une capture sur disque trop volumineuse.
 - Les personnages sont des images fixes : la caméra et les textes bougent, pas les bouches.
