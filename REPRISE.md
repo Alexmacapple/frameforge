@@ -1,6 +1,16 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 5 décembre 2026, Mac Studio. `origin/main` est à `9682fc6` (fusions des PR #90 et #92) ; #41 est fermée. Aucun média n’a été transmis.
+Dernière mise à jour : 7 décembre 2026, Mac Studio. `origin/main` est à `ad5ef64` (fusions des PR #94 et #95).
+
+## Reprise du 7 décembre 2026, Mac Studio
+
+- **Film Opquast public.** [« Les dix commandements d’une règle Opquast »](https://youtu.be/Vb7hVMnj8sQ), 6 min 13 s, mis en ligne sur accord d’Alex dans la playlist « Opquast ». Sources sur `main` (PR #95), point d’entrée : `experiments/2026-12-06-mac-studio/opquast-dix-commandements-v2/maitre/film/README.md`. Médias sur les deux Mac dans `~/Claude/projets-ne-pas-versionner/youtube-opquast/`, empreintes dans `SHA256SUMS`. Les essais précédents sont dans `youtube-opquast-essais/` sur le MacBook Pro, et dans le worktree `frameforge-opquast-regle-impossible-pilot` sur le Studio, où rien n’est commité.
+- **Licence d’OmniVoice à confirmer**, pour les voix de ce film : voir les limites dans son README. Ne pas le monétiser d’ici là. La même personne peut traiter #39.
+- **#68.** PR #94 fusionnée : cadence du premier témoin et écritures protégées. PR #96 ouverte : horodatages SRT et VTT impossibles refusés. La veille ffmpeg-skill 4.40.10 et 4.40.11 ne demande aucun code ; contre-revues publiées sur #68 et #91.
+- **#75, Libra-TTS.** Synthèse hors réseau faite sur les deux Mac : huit clips identiques à l’octet, 25 tests verts sur le MacBook Pro. Tous les critères du ticket sont remplis.
+- **Choix d’Alex.** #87 : rester en HyperFrames 0.8.33. #67 : garder les vidéos approuvées comme référence, sans les refaire. #91 : attendre un besoin réel.
+- **Reste à décider par Alex.** Le lecteur de destination des sous-titres (#37, #38) ; « Tenable dans le temps » pour le T de SMART dans le film Opquast.
+- **Arbre principal du Studio à trier avant tout nettoyage.** Il est sur `feature/film-unique`, déjà fusionnée. `essai-builder-composants/`, `film-unique-chapitres/` et `research/hyperframes-qualification-2026-12-04.md` n’y sont pas suivis et ne sont pas sur `main`.
 
 ## Reprise du 5 décembre 2026, Mac Studio
 

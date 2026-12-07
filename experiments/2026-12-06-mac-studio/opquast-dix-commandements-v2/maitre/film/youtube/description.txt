@@ -25,3 +25,4 @@ Sources
 
 SMART est un aide-mémoire ajouté pour ce film ; il ne vient pas d’Opquast.
 Les images et les voix sont de synthèse. Les personnages sont originaux.
+Voix : OmniVoice (k2-fsa), https://github.com/k2-fsa/OmniVoice

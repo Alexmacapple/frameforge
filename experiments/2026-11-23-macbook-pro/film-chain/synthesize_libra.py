@@ -13,7 +13,7 @@ Trois règles, contrôlées avant de charger le modèle :
 - un clip s'écrit dans le dossier du film, sous un nom simple.
 
 La synthèse se fait sans réseau. Sur le Mac Studio, le 28 novembre 2026, deux passages ont donné
-les mêmes clips à l'octet près ; ce n'est pas vérifié d'une machine à l'autre.
+les mêmes clips à l'octet près ; le 7 décembre 2026, huit phrases sont identiques sur les deux Mac.
 """
 
 import argparse
