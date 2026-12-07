@@ -159,6 +159,37 @@ class TextFileTests(FilmCopy):
         self.edit("captions.vtt", r"00:00:01\.500 --> ", "00:00:01.500 -> --> ")
         self.expect("captions", "captions.vtt : repères différents de la fiche")
 
+    def test_impossible_timing_with_the_right_value_is_refused(self):
+        # Ticket 68 : « 00:00:00,1500 » vaut 1,5 s au calcul, mais aucun lecteur ne le garantit.
+        self.assertEqual(self.details()["captions"][0], "PASS")
+        self.edit("captions.srt", r"00:00:01,500 --> ", "00:00:00,1500 --> ")
+        self.expect("captions", "captions.srt : repères différents de la fiche")
+
+    def test_minutes_and_seconds_stop_at_59(self):
+        def start(clock):
+            return m.cues(f"1\n{clock} --> 101:00:00,000\nPhrase.\n")[0][0]
+
+        for clock, seconds in (
+            ("00:00:59,999", 59.999),
+            ("00:01:00,000", 60),
+            ("00:59:59.000", 3599),
+            ("100:00:00,000", 360000),
+        ):
+            with self.subTest(clock=clock):
+                self.assertAlmostEqual(start(clock), seconds)
+        for clock in (
+            "00:00:60,000",
+            "00:60:00,000",
+            "0:00:01,000",
+            "00:0:01,000",
+            "00:00:1,000",
+            "00:00:01,00",
+        ):
+            with self.subTest(clock=clock):
+                self.assertEqual(start(clock), -1.0)
+        ends = m.cues("1\n00:00:01,000 --> 00:00:60,000\nPhrase.\n")
+        self.assertEqual(ends, [(-1.0, -1.0, "Phrase.")])
+
 
 class CompositionTests(FilmCopy):
     def test_embedded_subtitle_duration_is_compared(self):

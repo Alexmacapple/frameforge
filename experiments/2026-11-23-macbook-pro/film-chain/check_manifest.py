@@ -71,7 +71,9 @@ FIELDS = {
     "narration": {"text", "audio_ref", "start_s", "duration_s"},
     "caption": {"start_s", "end_s"},
 }
-CUE_TIME = re.compile(r"(\d+):(\d+):(\d+)[,.](\d+) --> (\d+):(\d+):(\d+)[,.](\d+)")
+# Minutes et secondes de 00 à 59, millièmes sur trois chiffres : « 00:00:60,000 » est illisible.
+CLOCK = r"([0-9]{2,}):([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
+CUE_TIME = re.compile(f"{CLOCK} --> {CLOCK}")
 AUDIO = re.compile(
     r'<audio[^>]*\ssrc="([^"]+)"[^>]*data-start="([\d.]+)"[^>]*data-duration="([\d.]+)"'
 )
