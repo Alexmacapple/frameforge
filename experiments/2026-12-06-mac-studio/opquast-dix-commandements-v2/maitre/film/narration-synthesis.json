@@ -1,0 +1,504 @@
+{
+ "engine": "OmniVoice local, clonage des échantillons M1 et A1 créés par description",
+ "clips": [
+  {
+   "key": "o1",
+   "who": "A",
+   "text": "Maître ! J'ai écrit une règle : la navigation doit être intuitive !",
+   "audio_ref": "voix/o1.wav",
+   "duration_s": 3.923
+  },
+  {
+   "key": "o2",
+   "who": "M",
+   "text": "Intuitive, la navigation doit être ?",
+   "audio_ref": "voix/o2.wav",
+   "duration_s": 2.361
+  },
+  {
+   "key": "o3",
+   "who": "M",
+   "text": "Toi, qui regardes : au dernier site visité, pense. Cette règle, respecte-t-il ? Trois secondes, tu as.",
+   "audio_ref": "voix/o3.wav",
+   "duration_s": 7.256
+  },
+  {
+   "key": "o4",
+   "who": "M",
+   "text": "Oui, tu as dit ? Non, ton voisin a dit. Raison, vous avez tous les deux.",
+   "audio_ref": "voix/o4.wav",
+   "duration_s": 4.853
+  },
+  {
+   "key": "o5",
+   "who": "M",
+   "text": "Tenir, cette règle ne peut pas.",
+   "audio_ref": "voix/o5.wav",
+   "duration_s": 2.163
+  },
+  {
+   "key": "o6",
+   "who": "A",
+   "text": "Alors, comment savoir si une règle est respectée ?",
+   "audio_ref": "voix/o6.wav",
+   "duration_s": 2.843
+  },
+  {
+   "key": "o7",
+   "who": "M",
+   "text": "Dix commandements, tu apprendras. Un par un.",
+   "audio_ref": "voix/o7.wav",
+   "duration_s": 3.035
+  },
+  {
+   "key": "c1",
+   "who": "M",
+   "text": "Premier commandement. Des bonnes pratiques vérifiables en ligne tu proposeras.",
+   "audio_ref": "voix/c1.wav",
+   "duration_s": 6.014
+  },
+  {
+   "key": "c1a",
+   "who": "A",
+   "text": "J'ai compris ! Les liens sont vérifiés chaque semaine !",
+   "audio_ref": "voix/c1a.wav",
+   "duration_s": 3.019
+  },
+  {
+   "key": "c1b",
+   "who": "M",
+   "text": "Chaque semaine, tu les vérifies ? Le voir, personne ne peut.",
+   "audio_ref": "voix/c1b.wav",
+   "duration_s": 3.816,
+   "coupe_debut_s": 0.451
+  },
+  {
+   "key": "c1c",
+   "who": "A",
+   "text": "Alors : le site est exempt de liens morts ?",
+   "audio_ref": "voix/c1c.wav",
+   "duration_s": 2.173
+  },
+  {
+   "key": "c1d",
+   "who": "M",
+   "text": "Cela, le constater, tout le monde peut.",
+   "audio_ref": "voix/c1d.wav",
+   "duration_s": 2.757
+  },
+  {
+   "key": "c2a",
+   "who": "A",
+   "text": "Ma règle exige un plan du site et un moteur de recherche !",
+   "audio_ref": "voix/c2a.wav",
+   "duration_s": 3.241
+  },
+  {
+   "key": "c2",
+   "who": "M",
+   "text": "Deuxième commandement. L'évaluation de la conformité tu anticiperas.",
+   "audio_ref": "voix/c2.wav",
+   "duration_s": 4.453,
+   "coupe_debut_s": 0.756
+  },
+  {
+   "key": "c2b",
+   "who": "M",
+   "text": "Le plan, il y a. Le moteur, il n'y a pas. Quel verdict rends-tu ?",
+   "audio_ref": "voix/c2b.wav",
+   "duration_s": 4.27
+  },
+  {
+   "key": "c2c",
+   "who": "A",
+   "text": "Euh, à moitié respectée ?",
+   "audio_ref": "voix/c2c.wav",
+   "duration_s": 1.715
+  },
+  {
+   "key": "c2d",
+   "who": "M",
+   "text": "Un seul objectif, chaque règle doit avoir.",
+   "audio_ref": "voix/c2d.wav",
+   "duration_s": 3.048
+  },
+  {
+   "key": "c3a",
+   "who": "A",
+   "text": "Il faut fluidifier la synergie de l'expérience !",
+   "audio_ref": "voix/c3a.wav",
+   "duration_s": 2.856
+  },
+  {
+   "key": "c3",
+   "who": "M",
+   "text": "Troisième commandement. La formulation de chaque bonne pratique tu soigneras.",
+   "audio_ref": "voix/c3.wav",
+   "duration_s": 5.909
+  },
+  {
+   "key": "c3b",
+   "who": "M",
+   "text": "Claire, précise et simple, la règle doit être.",
+   "audio_ref": "voix/c3b.wav",
+   "duration_s": 3.274
+  },
+  {
+   "key": "c4a",
+   "who": "A",
+   "text": "C'est obligatoire, c'est la loi de mon pays !",
+   "audio_ref": "voix/c4a.wav",
+   "duration_s": 2.498
+  },
+  {
+   "key": "c4",
+   "who": "M",
+   "text": "Quatrième commandement. Toute référence à une législation nationale sans pitié tu rejeteras.",
+   "audio_ref": "voix/c4.wav",
+   "duration_s": 7.067
+  },
+  {
+   "key": "c4b",
+   "who": "M",
+   "text": "À la frontière, la loi s'arrête. Dans le monde entier, la règle s'applique.",
+   "audio_ref": "voix/c4b.wav",
+   "duration_s": 5.35
+  },
+  {
+   "key": "c5a",
+   "who": "A",
+   "text": "Et si tous les sites passaient en hologramme ?",
+   "audio_ref": "voix/c5a.wav",
+   "duration_s": 2.523
+  },
+  {
+   "key": "c5",
+   "who": "M",
+   "text": "Cinquième commandement. Les bonnes pratiques innovantes avec circonspection tu soutiendras.",
+   "audio_ref": "voix/c5.wav",
+   "duration_s": 7.098
+  },
+  {
+   "key": "c5b",
+   "who": "M",
+   "text": "Excellente, une idée peut être. Trop tôt, elle peut arriver.",
+   "audio_ref": "voix/c5b.wav",
+   "duration_s": 3.95,
+   "coupe_debut_s": 0.365
+  },
+  {
+   "key": "c6a",
+   "who": "A",
+   "text": "Tous les liens dans une nouvelle fenêtre ! Moi, j'adore !",
+   "audio_ref": "voix/c6a.wav",
+   "duration_s": 3.29
+  },
+  {
+   "key": "c6",
+   "who": "M",
+   "text": "Sixième commandement. Les bonnes pratiques non-consensuelles de côté tu accepteras de laisser.",
+   "audio_ref": "voix/c6.wav",
+   "duration_s": 6.565,
+   "coupe_debut_s": 0.479
+  },
+  {
+   "key": "c6b",
+   "who": "M",
+   "text": "Les uns adorent, les autres détestent. Sans consensus, pas de règle.",
+   "audio_ref": "voix/c6b.wav",
+   "duration_s": 4.953
+  },
+  {
+   "key": "c7a",
+   "who": "A",
+   "text": "Mon idée est facile. Premier niveau, pour tout le monde !",
+   "audio_ref": "voix/c7a.wav",
+   "duration_s": 3.106
+  },
+  {
+   "key": "c7",
+   "who": "M",
+   "text": "Septième commandement. Les niveaux de qualité judicieusement tu utiliseras.",
+   "audio_ref": "voix/c7.wav",
+   "duration_s": 5.805
+  },
+  {
+   "key": "c7b",
+   "who": "M",
+   "text": "Facile pour toi, facile pour tous n'est pas. Ces niveaux, depuis, ont été supprimés de la liste principale.",
+   "audio_ref": "voix/c7b.wav",
+   "duration_s": 7.538
+  },
+  {
+   "key": "c8a",
+   "who": "A",
+   "text": "Cette règle est nulle !",
+   "audio_ref": "voix/c8a.wav",
+   "duration_s": 1.68
+  },
+  {
+   "key": "c8",
+   "who": "M",
+   "text": "Huitième commandement. Les critiques de l'existant par des propositions constructives tu remplaceras.",
+   "audio_ref": "voix/c8.wav",
+   "duration_s": 7.752,
+   "graine": 13
+  },
+  {
+   "key": "c8b",
+   "who": "M",
+   "text": "Critiquer, tu sais. Mieux, que proposes-tu ?",
+   "audio_ref": "voix/c8b.wav",
+   "duration_s": 3.022
+  },
+  {
+   "key": "c9a",
+   "who": "A",
+   "text": "Avec ma règle, les experts seront impressionnés !",
+   "audio_ref": "voix/c9a.wav",
+   "duration_s": 2.918
+  },
+  {
+   "key": "c9",
+   "who": "M",
+   "text": "Neuvième commandement. L'intérêt des bonnes pratiques pour les utilisateurs toujours à l'esprit garder tu dois.",
+   "audio_ref": "voix/c9.wav",
+   "duration_s": 7.898,
+   "graine": 12
+  },
+  {
+   "key": "c9b",
+   "who": "M",
+   "text": "Et la personne qui utilise le site, que gagne-t-elle ?",
+   "audio_ref": "voix/c9b.wav",
+   "duration_s": 3.736
+  },
+  {
+   "key": "c10a",
+   "who": "A",
+   "text": "Sur mon site, ça marche !",
+   "audio_ref": "voix/c10a.wav",
+   "duration_s": 1.523
+  },
+  {
+   "key": "c10",
+   "who": "M",
+   "text": "Dixième commandement. À la mise en application pratique par tous les sites de tes contributions toujours tu penseras.",
+   "audio_ref": "voix/c10.wav",
+   "duration_s": 7.736,
+   "coupe_debut_s": 1.094
+  },
+  {
+   "key": "c10b",
+   "who": "M",
+   "text": "Sur ton site, oui. À tous les autres, as-tu pensé ?",
+   "audio_ref": "voix/c10b.wav",
+   "duration_s": 3.443
+  },
+  {
+   "key": "k1",
+   "who": "M",
+   "text": "Pour écrire, six critères Opquast te donne. Universelle, utile, vérifiable, réaliste et unique, la règle doit être. De chiffre arbitraire, elle n'a pas.",
+   "audio_ref": "voix/k1.wav",
+   "duration_s": 11.208
+  },
+  {
+   "key": "k2",
+   "who": "A",
+   "text": "Dix commandements, six critères. Comment tout retenir ?",
+   "audio_ref": "voix/k2.wav",
+   "duration_s": 3.17
+  },
+  {
+   "key": "k3",
+   "who": "M",
+   "text": "Un seul mot te suffit : smart. Ta règle, reprends.",
+   "audio_ref": "voix/k3.wav",
+   "duration_s": 3.472
+  },
+  {
+   "key": "s1",
+   "who": "M",
+   "text": "La lettre S. Spécifique, ta règle sera.",
+   "audio_ref": "voix/s1.wav",
+   "duration_s": 2.772
+  },
+  {
+   "key": "s2",
+   "who": "A",
+   "text": "La navigation doit être intuitive.",
+   "audio_ref": "voix/s2.wav",
+   "duration_s": 1.876
+  },
+  {
+   "key": "s3",
+   "who": "M",
+   "text": "Les liens, l'accueil, la position : trois attentes, tu mélanges. Une seule, garde.",
+   "audio_ref": "voix/s3.wav",
+   "duration_s": 5.849
+  },
+  {
+   "key": "s4",
+   "who": "A",
+   "text": "On retrouve facilement l'accueil !",
+   "audio_ref": "voix/s4.wav",
+   "duration_s": 2.024
+  },
+  {
+   "key": "m1",
+   "who": "M",
+   "text": "La lettre M. Mesurable, ta règle sera. Facilement ? Une opinion, c'est. Un fait, il me faut.",
+   "audio_ref": "voix/m1.wav",
+   "duration_s": 6.434
+  },
+  {
+   "key": "m2",
+   "who": "A",
+   "text": "Il est possible de revenir à la page d'accueil depuis toutes les pages !",
+   "audio_ref": "voix/m2.wav",
+   "duration_s": 4.047
+  },
+  {
+   "key": "m3",
+   "who": "M",
+   "text": "Une seule page sans retour, et respectée, la règle n'est pas.",
+   "audio_ref": "voix/m3.wav",
+   "duration_s": 4.358
+  },
+  {
+   "key": "m4",
+   "who": "M",
+   "text": "Un chiffre ? Seulement si un standard international le justifie.",
+   "audio_ref": "voix/m4.wav",
+   "duration_s": 4.759
+  },
+  {
+   "key": "a1",
+   "who": "M",
+   "text": "La lettre A. Atteignable, ta règle sera.",
+   "audio_ref": "voix/a1.wav",
+   "duration_s": 2.844
+  },
+  {
+   "key": "a2",
+   "who": "A",
+   "text": "Un lien vers l'accueil sur chaque page. Tout le monde peut le faire !",
+   "audio_ref": "voix/a2.wav",
+   "duration_s": 3.663
+  },
+  {
+   "key": "a3",
+   "who": "M",
+   "text": "Une boutique, un journal, un service public. Réaliste, c'est.",
+   "audio_ref": "voix/a3.wav",
+   "duration_s": 4.398
+  },
+  {
+   "key": "r1",
+   "who": "M",
+   "text": "La lettre R. Pertinente, ta règle sera. Qui aides-tu ?",
+   "audio_ref": "voix/r1.wav",
+   "duration_s": 3.656
+  },
+  {
+   "key": "r2",
+   "who": "A",
+   "text": "La personne perdue, ou arrivée par un moteur de recherche.",
+   "audio_ref": "voix/r2.wav",
+   "duration_s": 3.45
+  },
+  {
+   "key": "r3",
+   "who": "M",
+   "text": "Dans tous les pays, utile, elle sera.",
+   "audio_ref": "voix/r3.wav",
+   "duration_s": 2.562
+  },
+  {
+   "key": "t1",
+   "who": "M",
+   "text": "La lettre T. Tenable dans le temps, ta règle sera. Dans cinq ans, sera-t-elle encore valable ?",
+   "audio_ref": "voix/t1.wav",
+   "duration_s": 6.694
+  },
+  {
+   "key": "t2",
+   "who": "A",
+   "text": "Oui ! Elle décrit un résultat, pas une technologie.",
+   "audio_ref": "voix/t2.wav",
+   "duration_s": 2.975
+  },
+  {
+   "key": "e1",
+   "who": "M",
+   "text": "À deux personnes, ta règle, donne.",
+   "audio_ref": "voix/e1.wav",
+   "duration_s": 2.405
+  },
+  {
+   "key": "e2",
+   "who": "A",
+   "text": "Toutes les pages ramènent à l'accueil ? Respectée ! Une seule page l'oublie ? Non respectée !",
+   "audio_ref": "voix/e2.wav",
+   "duration_s": 5.434
+  },
+  {
+   "key": "e3",
+   "who": "M",
+   "text": "Deux personnes, un seul verdict.",
+   "audio_ref": "voix/e3.wav",
+   "duration_s": 2.284
+  },
+  {
+   "key": "z1",
+   "who": "M",
+   "text": "Il est possible de revenir à la page d'accueil depuis toutes les pages. Mot pour mot, une règle Opquast, c'est.",
+   "audio_ref": "voix/z1.wav",
+   "duration_s": 7.153,
+   "coupe_debut_s": 0.856
+  },
+  {
+   "key": "f1",
+   "who": "M",
+   "text": "À sa seule phrase, une règle ne se réduit pas. Le libellé, l'objectif, la mise en œuvre et le contrôle, dans la fiche, tu écriras.",
+   "audio_ref": "voix/f1.wav",
+   "duration_s": 9.239
+  },
+  {
+   "key": "q1",
+   "who": "M",
+   "text": "Avant de proposer, quatre questions, pose-toi.",
+   "audio_ref": "voix/q1.wav",
+   "duration_s": 3.028,
+   "coupe_debut_s": 0.377
+  },
+  {
+   "key": "q2",
+   "who": "M",
+   "text": "Quel préjudice précis évite-t-elle ? Quel résultat peut-on observer ? Quel contrôle donne à tous le même verdict ? Quelle objection a changé la règle ?",
+   "audio_ref": "voix/q2.wav",
+   "duration_s": 10.965
+  },
+  {
+   "key": "q3",
+   "who": "M",
+   "text": "Si ces réponses tiennent ensemble, partageable, ta règle est.",
+   "audio_ref": "voix/q3.wav",
+   "duration_s": 4.53
+  },
+  {
+   "key": "x1",
+   "who": "A",
+   "text": "J'ai compris, maître ! Nouvelle règle : le site doit être joli !",
+   "audio_ref": "voix/x1.wav",
+   "duration_s": 3.619
+  },
+  {
+   "key": "x2",
+   "who": "M",
+   "text": "Au premier commandement, retourner, nous devons.",
+   "audio_ref": "voix/x2.wav",
+   "duration_s": 3.569
+  }
+ ]
+}

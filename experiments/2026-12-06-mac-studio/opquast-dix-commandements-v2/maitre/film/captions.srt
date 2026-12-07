@@ -1,0 +1,551 @@
+1
+00:00:01,600 --> 00:00:02,660
+Maître !
+
+2
+00:00:02,660 --> 00:00:05,723
+J’ai écrit une règle : la navigation doit
+être intuitive !
+
+3
+00:00:05,920 --> 00:00:08,481
+Intuitive, la navigation doit être ?
+
+4
+00:00:08,680 --> 00:00:13,000
+Toi, qui regardes : au dernier site
+visité, pense.
+
+5
+00:00:13,000 --> 00:00:14,880
+Cette règle, respecte-t-il ?
+
+6
+00:00:14,880 --> 00:00:16,136
+Trois secondes, tu as.
+
+7
+00:00:19,440 --> 00:00:21,420
+Oui, tu as dit ?
+
+8
+00:00:21,420 --> 00:00:23,180
+Non, ton voisin a dit.
+
+9
+00:00:23,180 --> 00:00:24,493
+Raison, vous avez tous les deux.
+
+10
+00:00:24,790 --> 00:00:27,153
+Tenir, cette règle ne peut pas.
+
+11
+00:00:28,260 --> 00:00:31,303
+Alors, comment savoir si une règle est
+respectée ?
+
+12
+00:00:31,500 --> 00:00:34,180
+Dix commandements, tu apprendras.
+
+13
+00:00:34,180 --> 00:00:34,735
+Un par un.
+
+14
+00:00:36,480 --> 00:00:39,880
+Premier commandement.
+
+15
+00:00:39,880 --> 00:00:42,694
+Des bonnes pratiques vérifiables en ligne
+tu proposeras.
+
+16
+00:00:43,250 --> 00:00:44,550
+J’ai compris !
+
+17
+00:00:44,550 --> 00:00:46,469
+Les liens sont vérifiés chaque semaine !
+
+18
+00:00:46,670 --> 00:00:48,990
+Chaque semaine, tu les vérifies ?
+
+19
+00:00:48,990 --> 00:00:50,686
+Le voir, personne ne peut.
+
+20
+00:00:50,880 --> 00:00:53,253
+Alors : le site est exempt de liens
+morts ?
+
+21
+00:00:53,920 --> 00:00:56,417
+Cela, le constater, tout le monde peut.
+
+22
+00:00:57,210 --> 00:01:00,651
+Ma règle exige un plan du site et un
+moteur de recherche !
+
+23
+00:01:01,200 --> 00:01:03,040
+Deuxième commandement.
+
+24
+00:01:03,040 --> 00:01:05,853
+L’évaluation de la conformité tu
+anticiperas.
+
+25
+00:01:06,410 --> 00:01:08,130
+Le plan, il y a.
+
+26
+00:01:08,130 --> 00:01:09,670
+Le moteur, il n’y a pas.
+
+27
+00:01:09,670 --> 00:01:10,880
+Quel verdict rends-tu ?
+
+28
+00:01:11,380 --> 00:01:13,295
+Euh, à moitié respectée ?
+
+29
+00:01:13,490 --> 00:01:16,738
+Un seul objectif, chaque règle doit avoir.
+
+30
+00:01:17,540 --> 00:01:20,596
+Il faut fluidifier la synergie de
+l’expérience !
+
+31
+00:01:21,150 --> 00:01:24,170
+Troisième commandement.
+
+32
+00:01:24,170 --> 00:01:27,259
+La formulation de chaque bonne pratique tu
+soigneras.
+
+33
+00:01:27,810 --> 00:01:31,284
+Claire, précise et simple, la règle doit
+être.
+
+34
+00:01:32,080 --> 00:01:34,778
+C’est obligatoire, c’est la loi de mon
+pays !
+
+35
+00:01:35,330 --> 00:01:38,410
+Quatrième commandement.
+
+36
+00:01:38,410 --> 00:01:42,597
+Toute référence à une législation
+nationale sans pitié tu rejeteras.
+
+37
+00:01:43,140 --> 00:01:46,360
+À la frontière, la loi s’arrête.
+
+38
+00:01:46,360 --> 00:01:48,690
+Dans le monde entier, la règle s’applique.
+
+39
+00:01:49,490 --> 00:01:52,213
+Et si tous les sites passaient en
+hologramme ?
+
+40
+00:01:52,770 --> 00:01:55,210
+Cinquième commandement.
+
+41
+00:01:55,210 --> 00:02:00,068
+Les bonnes pratiques innovantes avec
+circonspection tu soutiendras.
+
+42
+00:02:00,610 --> 00:02:02,970
+Excellente, une idée peut être.
+
+43
+00:02:02,970 --> 00:02:04,760
+Trop tôt, elle peut arriver.
+
+44
+00:02:05,560 --> 00:02:07,980
+Tous les liens dans une nouvelle fenêtre !
+
+45
+00:02:07,980 --> 00:02:09,050
+Moi, j’adore !
+
+46
+00:02:09,600 --> 00:02:11,940
+Sixième commandement.
+
+47
+00:02:11,940 --> 00:02:16,365
+Les bonnes pratiques non-consensuelles de
+côté tu accepteras de laisser.
+
+48
+00:02:16,920 --> 00:02:20,080
+Les uns adorent, les autres détestent.
+
+49
+00:02:20,080 --> 00:02:22,073
+Sans consensus, pas de règle.
+
+50
+00:02:22,870 --> 00:02:24,610
+Mon idée est facile.
+
+51
+00:02:24,610 --> 00:02:26,176
+Premier niveau, pour tout le monde !
+
+52
+00:02:26,730 --> 00:02:29,790
+Septième commandement.
+
+53
+00:02:29,790 --> 00:02:32,735
+Les niveaux de qualité judicieusement tu
+utiliseras.
+
+54
+00:02:33,280 --> 00:02:37,500
+Facile pour toi, facile pour tous n’est
+pas.
+
+55
+00:02:37,500 --> 00:02:41,018
+Ces niveaux, depuis, ont été supprimés de
+la liste principale.
+
+56
+00:02:41,820 --> 00:02:43,700
+Cette règle est nulle !
+
+57
+00:02:44,250 --> 00:02:47,810
+Huitième commandement.
+
+58
+00:02:47,810 --> 00:02:52,202
+Les critiques de l’existant par des
+propositions constructives tu remplaceras.
+
+59
+00:02:52,750 --> 00:02:54,390
+Critiquer, tu sais.
+
+60
+00:02:54,390 --> 00:02:55,972
+Mieux, que proposes-tu ?
+
+61
+00:02:56,780 --> 00:02:59,898
+Avec ma règle, les experts seront
+impressionnés !
+
+62
+00:03:00,440 --> 00:03:03,620
+Neuvième commandement.
+
+63
+00:03:03,620 --> 00:03:07,680
+L’intérêt des bonnes pratiques pour les
+utilisateurs toujours à l’esprit garder tu
+
+64
+00:03:07,680 --> 00:03:08,538
+dois.
+
+65
+00:03:09,690 --> 00:03:13,026
+Et la personne qui utilise le site, que
+gagne-t-elle ?
+
+66
+00:03:13,830 --> 00:03:15,553
+Sur mon site, ça marche !
+
+67
+00:03:16,100 --> 00:03:18,580
+Dixième commandement.
+
+68
+00:03:18,580 --> 00:03:23,400
+À la mise en application pratique par tous
+les sites de tes contributions toujours tu
+
+69
+00:03:23,400 --> 00:03:24,036
+penseras.
+
+70
+00:03:24,590 --> 00:03:26,430
+Sur ton site, oui.
+
+71
+00:03:26,430 --> 00:03:28,233
+À tous les autres, as-tu pensé ?
+
+72
+00:03:29,030 --> 00:03:33,010
+Pour écrire, six critères Opquast te
+donne.
+
+73
+00:03:33,010 --> 00:03:38,470
+Universelle, utile, vérifiable, réaliste
+et unique, la règle doit être.
+
+74
+00:03:38,470 --> 00:03:40,438
+De chiffre arbitraire, elle n’a pas.
+
+75
+00:03:41,140 --> 00:03:43,480
+Dix commandements, six critères.
+
+76
+00:03:43,480 --> 00:03:44,510
+Comment tout retenir ?
+
+77
+00:03:44,710 --> 00:03:47,290
+Un seul mot te suffit : smart.
+
+78
+00:03:47,290 --> 00:03:48,382
+Ta règle, reprends.
+
+79
+00:03:49,580 --> 00:03:50,740
+La lettre S.
+
+80
+00:03:50,740 --> 00:03:52,552
+Spécifique, ta règle sera.
+
+81
+00:03:52,750 --> 00:03:54,826
+La navigation doit être intuitive.
+
+82
+00:03:55,030 --> 00:03:59,690
+Les liens, l’accueil, la position : trois
+attentes, tu mélanges.
+
+83
+00:03:59,690 --> 00:04:01,079
+Une seule, garde.
+
+84
+00:04:01,280 --> 00:04:03,504
+On retrouve facilement l’accueil !
+
+85
+00:04:04,200 --> 00:04:05,440
+La lettre M.
+
+86
+00:04:05,440 --> 00:04:07,060
+Mesurable, ta règle sera.
+
+87
+00:04:07,060 --> 00:04:08,200
+Facilement ?
+
+88
+00:04:08,200 --> 00:04:09,920
+Une opinion, c’est.
+
+89
+00:04:09,920 --> 00:04:10,834
+Un fait, il me faut.
+
+90
+00:04:11,040 --> 00:04:15,287
+Il est possible de revenir à la page
+d’accueil depuis toutes les pages !
+
+91
+00:04:15,480 --> 00:04:20,038
+Une seule page sans retour, et respectée,
+la règle n’est pas.
+
+92
+00:04:20,240 --> 00:04:22,260
+Un chiffre ?
+
+93
+00:04:22,260 --> 00:04:25,199
+Seulement si un standard international le
+justifie.
+
+94
+00:04:25,900 --> 00:04:27,600
+La lettre A.
+
+95
+00:04:27,600 --> 00:04:28,944
+Atteignable, ta règle sera.
+
+96
+00:04:29,140 --> 00:04:31,420
+Un lien vers l’accueil sur chaque page.
+
+97
+00:04:31,420 --> 00:04:33,003
+Tout le monde peut le faire !
+
+98
+00:04:33,210 --> 00:04:36,690
+Une boutique, un journal, un service
+public.
+
+99
+00:04:36,690 --> 00:04:37,808
+Réaliste, c’est.
+
+100
+00:04:38,500 --> 00:04:39,520
+La lettre R.
+
+101
+00:04:39,520 --> 00:04:41,240
+Pertinente, ta règle sera.
+
+102
+00:04:41,240 --> 00:04:42,356
+Qui aides-tu ?
+
+103
+00:04:42,560 --> 00:04:46,210
+La personne perdue, ou arrivée par un
+moteur de recherche.
+
+104
+00:04:46,410 --> 00:04:49,172
+Dans tous les pays, utile, elle sera.
+
+105
+00:04:49,870 --> 00:04:51,790
+La lettre T.
+
+106
+00:04:51,790 --> 00:04:54,550
+Tenable dans le temps, ta règle sera.
+
+107
+00:04:54,550 --> 00:04:56,764
+Dans cinq ans, sera-t-elle encore
+valable ?
+
+108
+00:04:56,970 --> 00:04:57,690
+Oui !
+
+109
+00:04:57,690 --> 00:05:00,145
+Elle décrit un résultat, pas une
+technologie.
+
+110
+00:05:00,840 --> 00:05:03,445
+À deux personnes, ta règle, donne.
+
+111
+00:05:03,650 --> 00:05:05,550
+Toutes les pages ramènent à l’accueil ?
+
+112
+00:05:05,550 --> 00:05:06,630
+Respectée !
+
+113
+00:05:06,630 --> 00:05:08,190
+Une seule page l’oublie ?
+
+114
+00:05:08,190 --> 00:05:09,284
+Non respectée !
+
+115
+00:05:09,480 --> 00:05:11,964
+Deux personnes, un seul verdict.
+
+116
+00:05:12,760 --> 00:05:17,080
+Il est possible de revenir à la page
+d’accueil depuis toutes les pages.
+
+117
+00:05:17,080 --> 00:05:20,113
+Mot pour mot, une règle Opquast, c’est.
+
+118
+00:05:21,720 --> 00:05:25,580
+À sa seule phrase, une règle ne se réduit
+pas.
+
+119
+00:05:25,580 --> 00:05:31,159
+Le libellé, l’objectif, la mise en œuvre
+et le contrôle, dans la fiche, tu écriras.
+
+120
+00:05:31,960 --> 00:05:35,188
+Avant de proposer, quatre questions,
+pose-toi.
+
+121
+00:05:35,380 --> 00:05:39,040
+Quel préjudice précis évite-t-elle ?
+
+122
+00:05:39,040 --> 00:05:41,180
+Quel résultat peut-on observer ?
+
+123
+00:05:41,180 --> 00:05:44,540
+Quel contrôle donne à tous le même
+verdict ?
+
+124
+00:05:44,540 --> 00:05:46,545
+Quelle objection a changé la règle ?
+
+125
+00:05:47,150 --> 00:05:51,880
+Si ces réponses tiennent ensemble,
+partageable, ta règle est.
+
+126
+00:05:53,280 --> 00:05:55,060
+J’ai compris, maître !
+
+127
+00:05:55,060 --> 00:05:57,099
+Nouvelle règle : le site doit être joli !
+
+128
+00:05:58,200 --> 00:06:01,969
+Au premier commandement, retourner, nous
+devons.
