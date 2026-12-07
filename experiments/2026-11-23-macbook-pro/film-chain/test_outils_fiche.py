@@ -10,6 +10,7 @@ le 25 novembre 2026 ; les outils doivent redonner exactement les mêmes valeurs.
 
 import importlib
 import json
+import resource
 import shutil
 import subprocess
 import sys
@@ -27,13 +28,19 @@ DRAFT = FILM / "media/fenetres-modales-draft.mp4"
 HAS_CLIPS = all((FILM / c).is_file() for c in CLIPS)
 
 
-def run(tool, *args):
+def almost_full_disk():
+    """Tout fichier écrit s'arrête à 64 octets : l'écriture commence, puis échoue."""
+    resource.setrlimit(resource.RLIMIT_FSIZE, (64, 64))
+
+
+def run(tool, *args, **options):
     return subprocess.run(
         [sys.executable, "-B", str(CHAIN / tool), *map(str, args)],
         check=False,
         capture_output=True,
         text=True,
         timeout=120,
+        **options,
     )
 
 
@@ -112,8 +119,38 @@ class PlaceCuesTests(unittest.TestCase):
             before = path.read_bytes()
             out = run("place_cues.py", path)
             self.assertNotEqual(out.returncode, 0)
-            self.assertIn(CLIPS[3], out.stdout + out.stderr)
+            self.assertIn("clip absent", out.stdout)
+            self.assertIn(CLIPS[3], out.stdout)
             self.assertEqual(path.read_bytes(), before)
+
+    def test_refuse_un_clip_illisible_sans_rien_ecrire(self):
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            path = draft_copy(root)
+            (root / CLIPS[3]).write_text("pas un son")
+            before = path.read_bytes()
+            out = run("place_cues.py", path)
+            self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+            self.assertIn("clip illisible", out.stdout)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_refuse_une_duree_negative(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = draft_copy(Path(t))
+            before = path.read_bytes()
+            out = run("place_cues.py", path, "--gap", "-1")
+            self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+            self.assertEqual(path.read_bytes(), before)
+
+    def test_une_ecriture_interrompue_garde_la_fiche(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = draft_copy(Path(t))
+            before, files = path.read_bytes(), sorted(Path(t).iterdir())
+            out = run("place_cues.py", path, preexec_fn=almost_full_disk)
+            self.assertEqual(path.read_bytes(), before)
+            self.assertEqual(sorted(Path(t).iterdir()), files)
+            self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+            self.assertEqual(json.loads(out.stdout)["status"], "BLOCKED")
 
     def test_refuse_un_premier_repere_sur_le_titre(self):
         with tempfile.TemporaryDirectory() as t:
@@ -157,6 +194,27 @@ class WitnessReferenceTests(unittest.TestCase):
             out = run("witness_reference.py", root, "--from", DRAFT)
             self.assertNotEqual(out.returncode, 0)
             self.assertFalse((root / "output-reference.json").exists())
+
+
+class GenerationTests(unittest.TestCase):
+    def test_une_ecriture_interrompue_garde_les_fichiers_generes(self):
+        film = FICHE["film"]
+        names = [film["composition_ref"], film["transcript_ref"], *film["caption_refs"]]
+        with tempfile.TemporaryDirectory() as t:
+            root = Path(t)
+            path = draft_copy(root)
+            old = b"ancien contenu\n" * 20
+            for name in names:
+                (root / name).write_bytes(old)
+            files = sorted(root.iterdir())
+            out = run("build_from_fiche.py", path, preexec_fn=almost_full_disk)
+            self.assertEqual([(root / name).read_bytes() for name in names], [old] * 4)
+            self.assertEqual(sorted(root.iterdir()), files)
+            self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+            self.assertEqual(json.loads(out.stdout)["status"], "BLOCKED")
+            # La place revenue, la même commande génère tout.
+            self.assertEqual(run("build_from_fiche.py", path).returncode, 0)
+            self.assertEqual(run("build_from_fiche.py", "--check", path).returncode, 0)
 
 
 class MissingPinsTests(unittest.TestCase):

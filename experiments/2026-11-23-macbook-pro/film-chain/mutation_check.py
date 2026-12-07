@@ -52,9 +52,11 @@ SUITES = (
             "test_soustitres_v3",
             "test_inserts_v4",
             "test_rendu_hors_ligne",
-            # test_composition_check n'est pas rejoué ici : aucun mutant ne touche
-            # composition_check.py ni witness_reference.py, et ses trois tests avec le vrai
-            # HyperFrames ajouteraient près de quatre minutes à chacun des mutants.
+            "test_content_check",
+            # Le reste de test_composition_check n'est pas rejoué ici : aucun mutant ne touche
+            # composition_check.py, et ses trois tests avec le vrai HyperFrames ajouteraient près
+            # de quatre minutes à chacun des mutants.
+            "test_composition_check.Witness",
         ),
     ),
     (
@@ -117,8 +119,13 @@ def mutants():
                 rank,
             )
         )
-    # Refus des deux autres outils : chaque « raise ValueError( » devient une simple expression.
-    for name in ("repin.py", "build_from_fiche.py"):
+    # Refus des autres outils : chaque « raise ValueError( » devient une simple expression.
+    for name in (
+        "repin.py",
+        "build_from_fiche.py",
+        "witness_reference.py",
+        "place_cues.py",
+    ):
         text = (CHAIN / name).read_text()
         for rank, match in enumerate(re.finditer(r"raise ValueError\(", text)):
             line = text[: match.start()].count("\n") + 1
@@ -131,6 +138,26 @@ def mutants():
                     rank,
                 )
             )
+    # Écriture remise en place : une panne tronquerait de nouveau le fichier précédent.
+    for name in ("witness_reference.py", "build_from_fiche.py", "place_cues.py"):
+        out.append(
+            (
+                f"{name}:écriture",
+                name,
+                "atomic_text.write_text(",
+                "Path.write_text(",
+                0,
+            )
+        )
+    out.append(
+        (
+            "witness_reference.py:cadence",
+            "witness_reference.py",
+            "retouche_locale.cadence(",
+            "(lambda *_: None)(",
+            0,
+        )
+    )
     header = "    def verdict(check, problems):\n"
     for name in re.findall(r'verdict(?:_or_unverified)?\(\s*"(\w+)"', check):
         patch = header + f'        if check == "{name}":\n            problems = []\n'
@@ -191,7 +218,11 @@ def suites_pass(root):
     """Vrai si toutes les suites passent ; s'arrête à la première qui échoue."""
     for folder, modules in SUITES:
         # Un module de test absent ne doit pas passer pour une suite verte.
-        absent = [m for m in modules if not (root / folder / f"{m}.py").is_file()]
+        absent = [
+            m
+            for m in modules
+            if not (root / folder / f"{m.split('.')[0]}.py").is_file()
+        ]
         if absent:
             raise ValueError(f"suite de tests absente dans {folder} : {absent}")
         try:

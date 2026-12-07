@@ -193,6 +193,24 @@ class Witness(unittest.TestCase):
         render.assert_not_called()
         self.assertFalse((root / "media/essai-draft.mp4").exists())
 
+    def test_temoin_existant_refuse_avant_tout_controle(self):
+        root, guard = self.film()
+        (root / "media").mkdir()
+        (root / "media/essai-draft.mp4").write_bytes(b"ancien")
+        with (
+            mock.patch.object(witness, "load_guard", return_value=guard),
+            mock.patch.object(witness.composition_check, "run") as check,
+            self.assertRaisesRegex(ValueError, "témoin existant, non écrasé"),
+        ):
+            witness.render_witness(root)
+        check.assert_not_called()
+        self.assertEqual((root / "media/essai-draft.mp4").read_bytes(), b"ancien")
+
+    def test_film_sans_garde_refuse(self):
+        root, _ = self.film()
+        with self.assertRaisesRegex(ValueError, "garde du film introuvable"):
+            witness.render_witness(root)
+
     def test_composition_acceptee_le_temoin_est_rendu(self):
         root, guard = self.film()
         seen = []

@@ -9,7 +9,7 @@ caption.start_s, caption.end_s et film.duration_s sont écrits ; tout le reste d
 
 Refusé, sans rien écrire : une fiche qui porte déjà l'empreinte d'un film rendu (ses repères
 décrivent ce film), un clip absent ou illisible, un premier repère qui tombe sur le titre d'ouverture
-d'une fiche en version 2. Créé le 25 novembre 2026 depuis le script écrit à la main pour le film 47.
+d'une fiche en version 2. Si l'écriture échoue, la fiche garde son ancien contenu. Créé le 25 novembre 2026 depuis le script écrit à la main pour le film 47.
 """
 
 import argparse
@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import atomic_text
 from build_from_fiche import TITLE_END
 from check_manifest import is_ref
 
@@ -91,10 +92,12 @@ def main():
     try:
         fiche = json.loads(path.read_text())
         placed = place(fiche, path.parent, args.first, args.gap, args.pad, args.tail)
+        atomic_text.write_text(
+            path, json.dumps(placed, indent=2, ensure_ascii=False) + "\n"
+        )
     except (OSError, ValueError, KeyError, TypeError) as exc:
         print(json.dumps({"status": "BLOCKED", "reason": str(exc)}, ensure_ascii=False))
         return 2
-    path.write_text(json.dumps(placed, indent=2, ensure_ascii=False) + "\n")
     scenes = [
         (s["scene_id"], s["narration"]["start_s"], s["narration"]["duration_s"])
         for s in placed["scenes"]
