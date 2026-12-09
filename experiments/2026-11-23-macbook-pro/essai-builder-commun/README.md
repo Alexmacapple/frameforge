@@ -75,7 +75,7 @@ Issus de [videos-manquantes.md](videos-manquantes.md), priorités 1 et 2. Chacun
 
 Durée totale : 10 min 6 s.
 
-« La vérification » a été refait le 9 décembre 2026 sur l'atelier au commit `19d047c` : l'image d'exemple y est désormais signalée avant la copie (ticket 260, corrigé par #274). « Les filets de sécurité » décrit une limite de l'atelier au commit `8442667` et serait à refaire si elle est corrigée (« Restaurer l'état précédent », ticket 261).
+« La vérification » a été refait le 9 décembre 2026 sur l'atelier au commit `19d047c` : l'image d'exemple y est désormais signalée avant la copie (ticket 260, corrigé par #274). « Les filets de sécurité » a été vérifié le 9 décembre 2026 en rejouant sa capture sur l'atelier au commit `19d047c` : la correction du ticket 261 (#272) ne touche que les messages de « Restaurer une sauvegarde », absents du film, et les cinq comportements montrés sont inchangés. Seul écart : le composant « Article sans image » s'appelle désormais « Article sans vignette, avec lien », nom visible à l'image mais jamais prononcé.
 
 ## Ce qui reste sans film
 
