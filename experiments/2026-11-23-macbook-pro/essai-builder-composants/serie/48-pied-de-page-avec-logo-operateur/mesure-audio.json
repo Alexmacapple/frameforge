@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "48-pied-de-page-avec-logo-operateur-draft.mp4",
+  "output_sha256": "a7e40338cb53af0982d4b2e769fb4d526ef9bab5fc0a0ed0aee6c68fb6d32f67",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 7.2,
+  "true_peak_dbtp": -6.3,
+  "digital_silence": false
+}

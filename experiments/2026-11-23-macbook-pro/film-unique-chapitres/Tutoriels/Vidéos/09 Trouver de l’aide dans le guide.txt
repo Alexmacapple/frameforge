@@ -1,0 +1,7 @@
+Pour importer un fichier JSON,
+
+travailler dans plusieurs fenêtres ou récupérer après une erreur,
+
+le guide d'utilisation vous accompagne.
+
+Vous pouvez revenir à Mes newsletters pour reprendre votre travail.

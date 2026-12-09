@@ -1,0 +1,4 @@
+Pré-en-tête masqué
+Dans cette boîte de réception simulée, le pré-en-tête complète l’objet du courriel.
+Dans Texte du pré-en-tête masqué, écrivez une phrase courte. Ici : De nouveaux créneaux sont ouverts.
+Le pré-en-tête reste masqué dans le corps du courriel. Vérifiez sa présence avec un envoi de test dans votre messagerie.

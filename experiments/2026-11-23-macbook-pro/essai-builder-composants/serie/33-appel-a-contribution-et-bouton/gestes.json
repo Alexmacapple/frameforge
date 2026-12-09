@@ -1,0 +1,88 @@
+{
+  "component": {
+    "id": "mail-33",
+    "label": "Appel à contribution et bouton",
+    "family": "Cartes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de l’appel à contribution",
+        "type": "text",
+        "initial": "À votre tour"
+      },
+      {
+        "key": "f1",
+        "label": "Texte de l’appel à contribution",
+        "type": "text",
+        "initial": "Une question, une recommandation ? Une idée pour le mot du mois, pour le bad buzz ou le good buzz du mois prochain ? N'hésitez pas à nous écrire."
+      },
+      {
+        "key": "f2",
+        "label": "Adresse HTTPS du bouton",
+        "type": "url",
+        "initial": "https://exemple.invalid/"
+      },
+      {
+        "key": "f3",
+        "label": "Texte du bouton",
+        "type": "text",
+        "initial": "Bouton"
+      },
+      {
+        "key": "f4",
+        "label": "Image d’illustration",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f5",
+        "label": "Alternative textuelle de l’image d’illustration",
+        "type": "alt",
+        "initial": ""
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Partagez vos idées"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Dites-nous ce qui faciliterait vos démarches."
+        },
+        {
+          "key": "f2",
+          "type": "url",
+          "value": "https://exemple.invalid/participer"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Donner mon avis"
+        }
+      ],
+      "phrase": "Saisissez le titre et le texte de l’appel, puis l’adresse et l’intitulé du bouton."
+    },
+    {
+      "actions": [
+        {
+          "key": "f4",
+          "type": "image",
+          "value": "@paysage"
+        },
+        {
+          "key": "f5",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        }
+      ],
+      "phrase": "Ajoutez l’illustration et son alternative textuelle."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

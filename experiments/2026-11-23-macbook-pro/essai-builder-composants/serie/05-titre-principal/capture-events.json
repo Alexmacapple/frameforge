@@ -1,0 +1,50 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Votre service près de chez vous",
+      "alt": [],
+      "height": 72
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Votre service près de chez vous"
+      }
+    ],
+    "resultat": {
+      "text": "Votre service près de chez vous",
+      "alt": [],
+      "height": 72
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.339
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.156
+    },
+    {
+      "name": "saisie1",
+      "script_s": 8.794
+    },
+    {
+      "name": "resultat",
+      "script_s": 12.061
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

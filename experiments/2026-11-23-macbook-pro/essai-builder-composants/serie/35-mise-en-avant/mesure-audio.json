@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "35-mise-en-avant-draft.mp4",
+  "output_sha256": "2780d5044140c95aa76d905f34022cdc24a74f4810f694985a7ae6e647bafa18",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.7,
+  "loudness_range_lu": 5.2,
+  "true_peak_dbtp": -7.0,
+  "digital_silence": false
+}

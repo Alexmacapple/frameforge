@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "image-16-9.mp4",
+  "output_sha256": "d6adc16683ef0d32e4069031f33d131484969f909bd5ce49ace50f9063bbf2fc",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 4.8,
+  "true_peak_dbtp": -6.1,
+  "digital_silence": false
+}

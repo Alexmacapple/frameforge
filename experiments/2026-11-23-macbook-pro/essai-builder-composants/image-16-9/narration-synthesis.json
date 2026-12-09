@@ -1,0 +1,78 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Cette illustration au format paysage présente le calendrier des permanences de janvier.",
+      "duration_s": 4.88,
+      "source_lufs": -16.76,
+      "gain_db": -6.3,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -8.82,
+      "sha256": "3e29aed0d6ade9b68809114c4342dbdeaf60075c17e775efad91cb3a596deb89"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans Image d’illustration, choisissez un fichier depuis votre ordinateur. L’illustration apparaît dans l’aperçu.",
+      "duration_s": 6.64,
+      "source_lufs": -17.09,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.4,
+      "sha256": "46bd217fe0c435aaf9e26300bcb457c56728537202e70edd5ffe37cd374db604"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Décrivez l’illustration dans le champ Alternative textuelle. Ici : Calendrier des permanences de janvier.",
+      "duration_s": 7.28,
+      "source_lufs": -16.95,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.08,
+      "sha256": "c064a6d92b8f9040ba38ebbcb28a4df1a8c9de50c0e2dc0979673a83ee559859"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Dans Légende ou source de l’image, ajoutez le texte visible sous l’illustration. Ici : Illustration du service.",
+      "duration_s": 8.24,
+      "source_lufs": -17.88,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.59,
+      "sha256": "cdbae899627714f1423cccc650bc3d3e657bedd97f77e2043f7db387bfecdecc"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Pour renvoyer vers les dates détaillées, indiquez une adresse dans Lien source, puis donnez un intitulé à ce lien.",
+      "duration_s": 7.36,
+      "source_lufs": -16.95,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.64,
+      "sha256": "6a9e46d270b88b7157fb708e148d3d72af6cb7a65fd9fcd418b9206dc12fd8d0"
+    },
+    {
+      "audio_ref": "voice6.wav",
+      "text": "Sous l’illustration, on retrouve la légende et un lien pour consulter les dates. L’alternative textuelle est associée à l’image.",
+      "duration_s": 8.48,
+      "source_lufs": -16.86,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.36,
+      "sha256": "cdeaf1c50cebfe4234cd35079b5b042dd3f3c5bb4c33ed428e989b92b5ba2587"
+    }
+  ]
+}

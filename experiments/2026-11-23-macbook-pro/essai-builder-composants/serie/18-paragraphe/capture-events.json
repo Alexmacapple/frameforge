@@ -1,0 +1,50 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "L’accueil se fait sur rendez-vous. Prévoyez votre numéro de dossier.",
+      "alt": [],
+      "height": 51
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "L’accueil se fait sur rendez-vous. Prévoyez votre numéro de dossier."
+      }
+    ],
+    "resultat": {
+      "text": "L’accueil se fait sur rendez-vous. Prévoyez votre numéro de dossier.",
+      "alt": [],
+      "height": 51
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.149
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 7.535
+    },
+    {
+      "name": "resultat",
+      "script_s": 10.862
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

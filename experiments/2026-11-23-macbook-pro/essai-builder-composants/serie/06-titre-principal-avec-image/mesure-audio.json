@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "06-titre-principal-avec-image-draft.mp4",
+  "output_sha256": "7ef5ad7edbaf1373bdb118a5d6d7107601c5aa81449aaf24eb45899179139b69",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 5.6,
+  "true_peak_dbtp": -8.1,
+  "digital_silence": false
+}

@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Dans cette carte d’article, le titre ouvre la page de l’article.",
+      "duration_s": 4.24,
+      "source_lufs": -16.62,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -7.56,
+      "sha256": "b672ae23d0155430f1b707b01ee974b6d3a46f5bc3f154932d0704e0a72ff2e7"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Préparez la vignette, son alternative et le surtitre.",
+      "duration_s": 4.56,
+      "source_lufs": -17.32,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.88,
+      "sha256": "c24792b3e7849d888e6704cfb6b1429ac08700fba45599f739906c60a65ea299"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Indiquez l’adresse de l’article, écrivez le titre cliquable, puis renseignez l’auteur, la date et la durée.",
+      "duration_s": 7.84,
+      "source_lufs": -17.17,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -7.53,
+      "sha256": "02873628ba35c19d4d9d98d92ec11c01b126d1bc486ffcaa2060b9245a6f4e80"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le titre est le lien de la carte. La date et l’auteur apparaissent à côté du contenu.",
+      "duration_s": 6.08,
+      "source_lufs": -17.01,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.74,
+      "sha256": "accff855fc99d839eab896d61e41820abf5f1af1d2c1d5c9a222e5c5a2dfe2bd"
+    }
+  ]
+}

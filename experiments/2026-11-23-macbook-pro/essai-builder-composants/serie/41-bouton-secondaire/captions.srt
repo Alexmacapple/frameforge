@@ -1,0 +1,14 @@
+1
+00:00:01,800 --> 00:00:05,440
+Le bouton secondaire propose une action
+complémentaire.
+
+2
+00:00:06,060 --> 00:00:11,140
+Indiquez l’adresse de destination puis
+écrivez l’intitulé de l’action.
+
+3
+00:00:11,760 --> 00:00:15,960
+Le bouton affiche Voir les horaires avec
+le style secondaire.

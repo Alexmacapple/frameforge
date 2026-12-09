@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "41-bouton-secondaire-draft.mp4",
+  "output_sha256": "c3ac66e883062c970c2f5846a1452b10f814571eb2f13410eade811b1a5b8181",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.4,
+  "loudness_range_lu": 5.0,
+  "true_peak_dbtp": -6.4,
+  "digital_silence": false
+}

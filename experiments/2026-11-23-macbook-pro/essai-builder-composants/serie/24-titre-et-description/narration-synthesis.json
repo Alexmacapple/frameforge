@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce bloc associe un titre court à un texte descriptif.",
+      "duration_s": 4.08,
+      "source_lufs": -17.25,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.67,
+      "sha256": "589afe62ad42d969fed7a57637d9dda95087b09f3233d6054b6dbd359f5d37b0"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez le titre, puis la description du bloc.",
+      "duration_s": 3.52,
+      "source_lufs": -14.84,
+      "gain_db": -8.2,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -9.74,
+      "sha256": "5fadb0443d1bac69c13774697c2fa3b299b186040bd78f885a84bf298e9f0afd"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "La description se place sous le titre.",
+      "duration_s": 2.72,
+      "source_lufs": -15.03,
+      "gain_db": -8.0,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.93,
+      "sha256": "1b3d6312337cf99bb42c08f9973b161c95180012703debe23890b60d6f819441"
+    }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "component": {
+    "id": "mail-45",
+    "label": "Invitation à devenir partenaire",
+    "family": "Actions",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de l’invitation",
+        "type": "text",
+        "initial": "Devenez partenaires de l'État"
+      },
+      {
+        "key": "f1",
+        "label": "Texte de l’invitation",
+        "type": "text",
+        "initial": "Travaillez avec l'État pour porter, à ses côtés, des messages d'intérêt général sur vos causes."
+      },
+      {
+        "key": "f2",
+        "label": "Adresse HTTPS du lien d’invitation",
+        "type": "url",
+        "initial": "https://www.info.gouv.fr/partenaires-de-letat"
+      },
+      {
+        "key": "f3",
+        "label": "Texte du lien d’invitation",
+        "type": "text",
+        "initial": "Devenir partenaire de l'État ➔"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Devenez partenaire"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Aidez-nous à rapprocher le service des habitants."
+        },
+        {
+          "key": "f2",
+          "type": "url",
+          "value": "https://exemple.invalid/partenaires"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Découvrir le partenariat"
+        }
+      ],
+      "phrase": "Saisissez le titre et le message, puis l’adresse et l’intitulé du lien d’invitation."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

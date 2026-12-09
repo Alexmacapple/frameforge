@@ -1,0 +1,4 @@
+Chapô signé
+Un chapô signé présente l’édition et nomme la personne qui l’introduit.
+Écrivez le chapô, puis renseignez le prénom, le nom et la fonction du signataire.
+Le texte d’introduction est suivi de la signature.

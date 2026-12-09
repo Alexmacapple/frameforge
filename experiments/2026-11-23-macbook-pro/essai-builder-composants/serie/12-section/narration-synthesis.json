@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce titre ouvre une section de la lettre.",
+      "duration_s": 2.72,
+      "source_lufs": -17.96,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.89,
+      "sha256": "34075e0152ee4483acd0c744460edb7a8024c30af5331bb5522d25e7c2a14977"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez l’intitulé de la section avant les blocs qui lui appartiennent.",
+      "duration_s": 4.32,
+      "source_lufs": -16.05,
+      "gain_db": -7.0,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -6.97,
+      "sha256": "449870367fcd709dbb12ff0b23fe6d4a7b3db185df764db6925eae6f3a6c1db8"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le titre structure la lettre. Les fonds blanc et lavande se remplissent de la même façon.",
+      "duration_s": 5.84,
+      "source_lufs": -17.78,
+      "gain_db": -5.3,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -6.05,
+      "sha256": "f384ab9a977ff86b6ddf44eaf4f5da84661736f2c5bdfc604bb91651f024ec06"
+    }
+  ]
+}

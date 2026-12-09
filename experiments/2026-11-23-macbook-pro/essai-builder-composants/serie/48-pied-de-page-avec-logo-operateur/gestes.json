@@ -1,0 +1,137 @@
+{
+  "component": {
+    "id": "mail-48",
+    "label": "Pied de page avec logo opérateur",
+    "family": "Pieds de page",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Mention d’abonnement",
+        "type": "text",
+        "initial": "Vous recevez ce message car vous êtes abonné à la liste de diffusion \"Partenariats de l'État\"."
+      },
+      {
+        "key": "f1",
+        "label": "Adresse HTTPS ou mailto de la politique de données personnelles",
+        "type": "url",
+        "initial": "https://www.info.gouv.fr/mentions-legales/donnees-personnelles-et-cookies"
+      },
+      {
+        "key": "f2",
+        "label": "Texte du lien vers la politique de données personnelles",
+        "type": "text",
+        "initial": "Consulter notre politique des données personnelles"
+      },
+      {
+        "key": "f3",
+        "label": "Logo Marianne pour le thème clair",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f4",
+        "label": "Alternative textuelle du logo Marianne pour le thème clair",
+        "type": "alt",
+        "initial": "République française"
+      },
+      {
+        "key": "f5",
+        "label": "Logo Marianne pour le thème sombre",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f6",
+        "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+        "type": "alt",
+        "initial": "République française"
+      },
+      {
+        "key": "f7",
+        "label": "Logo de l’opérateur",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f8",
+        "label": "Alternative textuelle du logo de l’opérateur",
+        "type": "alt",
+        "initial": "Nom de l'opérateur de l'état"
+      },
+      {
+        "key": "f9",
+        "label": "Nom du service",
+        "type": "text",
+        "initial": "Votre service"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Vous recevez cette lettre car vous êtes abonné."
+        },
+        {
+          "key": "f1",
+          "type": "url",
+          "value": "https://exemple.invalid/confidentialite"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "Politique de confidentialité"
+        }
+      ],
+      "phrase": "Écrivez la mention d’abonnement puis renseignez l’adresse et l’intitulé du lien de confidentialité."
+    },
+    {
+      "actions": [
+        {
+          "key": "f3",
+          "type": "image",
+          "value": "@logo-clair"
+        },
+        {
+          "key": "f4",
+          "type": "alt",
+          "value": "Emblème d’exercice du service"
+        },
+        {
+          "key": "f5",
+          "type": "image",
+          "value": "@logo-sombre"
+        },
+        {
+          "key": "f6",
+          "type": "alt",
+          "value": "Emblème d’exercice du service"
+        }
+      ],
+      "phrase": "Chargez les logos pour les thèmes clair et sombre, avec leurs alternatives."
+    },
+    {
+      "actions": [
+        {
+          "key": "f7",
+          "type": "image",
+          "value": "@operateur"
+        },
+        {
+          "key": "f8",
+          "type": "alt",
+          "value": "Logo d’exercice de la Maison des démarches"
+        },
+        {
+          "key": "f9",
+          "type": "text",
+          "value": "Service des permanences"
+        }
+      ],
+      "phrase": "Ajoutez le logo de l’opérateur et son alternative, puis le nom du service."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

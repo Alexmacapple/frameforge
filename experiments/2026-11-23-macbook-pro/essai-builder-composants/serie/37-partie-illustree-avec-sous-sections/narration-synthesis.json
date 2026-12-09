@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Cette partie illustrée organise un sujet en deux sous-sections.",
+      "duration_s": 4.16,
+      "source_lufs": -17.1,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.42,
+      "sha256": "91266e5e4903c3ef86750400dccdec1b138a79048d60bed69f9beacb9492b9a8"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Saisissez le titre, puis préparez l’image, son alternative et sa légende.",
+      "duration_s": 6.08,
+      "source_lufs": -17.95,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -5.74,
+      "sha256": "2e097db6eeb8d8234e3e390a33700a9bc67ca14c08dab139c9262635e2da8986"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Pour chaque sous-section, saisissez un sous-titre suivi de son texte.",
+      "duration_s": 4.4,
+      "source_lufs": -18.57,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -5.96,
+      "sha256": "b916504d19d3aa434063f766d45c3ec1f157d982dd29a411d53b5bca722e83c6"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "On retrouve l’image et les deux rubriques dans la même partie.",
+      "duration_s": 3.84,
+      "source_lufs": -15.5,
+      "gain_db": -7.5,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -8.7,
+      "sha256": "0d80d78a2345b4260b0173b0b4d15cf70e8d93bc18e99e2db8fced9545a83962"
+    }
+  ]
+}

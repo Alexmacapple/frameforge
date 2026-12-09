@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "05-titre-principal-draft.mp4",
+  "output_sha256": "e87f2120bbcbf287ddc78ac2232f9efbd4fbb3dbae82df94c64a4abb1228bd61",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -20.0,
+  "loudness_range_lu": 3.9,
+  "true_peak_dbtp": -6.1,
+  "digital_silence": false
+}

@@ -1,0 +1,4 @@
+Bouton tertiaire
+Le bouton tertiaire propose une action avec un traitement plus discret.
+Indiquez l’adresse de destination puis le texte de l’action.
+Voir le plan d’accès apparaît dans le style tertiaire.

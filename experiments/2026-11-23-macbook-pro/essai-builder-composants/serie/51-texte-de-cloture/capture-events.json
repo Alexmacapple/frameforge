@@ -1,0 +1,50 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Merci de votre lecture. À bientôt !",
+      "alt": [],
+      "height": 38
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Merci de votre lecture. À bientôt !"
+      }
+    ],
+    "resultat": {
+      "text": "Merci de votre lecture. À bientôt !",
+      "alt": [],
+      "height": 38
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.061
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.151
+    },
+    {
+      "name": "saisie1",
+      "script_s": 6.976
+    },
+    {
+      "name": "resultat",
+      "script_s": 11.261
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

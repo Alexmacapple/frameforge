@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "38-partie-illustree-draft.mp4",
+  "output_sha256": "27dc72e7864a6e6e1ed67b250d82ad7b7aed16a107f07b4034313c65f15b1297",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.7,
+  "loudness_range_lu": 4.4,
+  "true_peak_dbtp": -7.2,
+  "digital_silence": false
+}

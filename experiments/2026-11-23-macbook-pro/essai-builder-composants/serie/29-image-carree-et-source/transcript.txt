@@ -1,0 +1,4 @@
+Image carrée et source
+Le bloc image carrée ajoute un visuel et sa légende dans la lettre.
+Chargez le fichier carré, indiquez son alternative, puis rédigez sa légende.
+Le visuel et la légende occupent le même bloc.

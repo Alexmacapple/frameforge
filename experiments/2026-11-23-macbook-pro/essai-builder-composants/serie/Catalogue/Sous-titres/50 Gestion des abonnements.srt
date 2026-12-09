@@ -1,0 +1,23 @@
+1
+00:00:01,800 --> 00:00:06,000
+Ce pied renvoie vers la page où le lecteur
+gère ses abonnements.
+
+2
+00:00:06,620 --> 00:00:12,340
+Écrivez le début de la phrase, puis
+l’adresse et le texte du lien principal.
+
+3
+00:00:12,960 --> 00:00:18,227
+Le bouton Ajouter un lien permet aussi de
+renseigner un lien supplémentaire,
+
+4
+00:00:18,227 --> 00:00:19,960
+avec son propre intitulé.
+
+5
+00:00:20,580 --> 00:00:26,860
+L’aperçu affiche le lien de gestion et,
+ici, un second lien vers les actualités.

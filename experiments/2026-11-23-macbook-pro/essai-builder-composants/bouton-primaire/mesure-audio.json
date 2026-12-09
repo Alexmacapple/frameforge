@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "bouton-primaire.mp4",
+  "output_sha256": "dbcbc4247b5cb8b18a29d9d93d595d74b86e6b4e8b548920dc41be5bae8d2963",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.8,
+  "loudness_range_lu": 3.6,
+  "true_peak_dbtp": -6.6,
+  "digital_silence": false
+}

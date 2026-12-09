@@ -1,0 +1,66 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Partagez vos idées Dites-nous ce qui faciliterait vos rendez-vous.",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 194
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Partagez vos idées"
+      },
+      {
+        "field": "f1",
+        "value": "Dites-nous ce qui faciliterait vos rendez-vous."
+      },
+      {
+        "field": "f2",
+        "asset": "paysage.png"
+      },
+      {
+        "field": "f3",
+        "value": "Calendrier stylisé avec une date en évidence"
+      }
+    ],
+    "resultat": {
+      "text": "Partagez vos idées Dites-nous ce qui faciliterait vos rendez-vous.",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 194
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.118
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 13.295
+    },
+    {
+      "name": "resultat",
+      "script_s": 14.547
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

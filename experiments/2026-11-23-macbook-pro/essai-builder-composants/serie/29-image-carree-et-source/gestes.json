@@ -1,0 +1,50 @@
+{
+  "component": {
+    "id": "mail-29",
+    "label": "Image carrée et source · blanc",
+    "family": "Images",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Image d’illustration",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f1",
+        "label": "Alternative textuelle de l’image d’illustration",
+        "type": "alt",
+        "initial": ""
+      },
+      {
+        "key": "f2",
+        "label": "Légende ou source de l’image",
+        "type": "text",
+        "initial": "Description / Source"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "image",
+          "value": "@carre"
+        },
+        {
+          "key": "f1",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "Illustration du service"
+        }
+      ],
+      "phrase": "Chargez le fichier carré, indiquez son alternative, puis rédigez sa légende."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

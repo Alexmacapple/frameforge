@@ -1,0 +1,28 @@
+{
+  "observed": {
+    "ouverture": "De nouveaux créneaux sont ouverts.",
+    "saisie": "De nouveaux créneaux sont ouverts.",
+    "resultat": true
+  },
+  "framing": "Champs et aperçu natifs recadrés. Boîte de réception simulée pour le pré-en-tête.",
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.09
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.101
+    },
+    {
+      "name": "saisie",
+      "script_s": 9.98
+    },
+    {
+      "name": "resultat",
+      "script_s": 16.271
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

@@ -1,0 +1,4 @@
+Titre principal
+Le titre principal annonce le sujet de la lettre.
+Dans Titre principal, écrivez un intitulé court qui résume la lettre.
+Le titre s’affiche en tête du contenu.

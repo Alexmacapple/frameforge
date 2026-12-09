@@ -1,0 +1,148 @@
+{
+  "component": {
+    "id": "mail-46",
+    "label": "Deux cartes d’information",
+    "family": "Cartes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la section",
+        "type": "text",
+        "initial": "Titre de la section"
+      },
+      {
+        "key": "f1",
+        "label": "Image de la première carte",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f2",
+        "label": "Alternative textuelle de l’image de la première carte",
+        "type": "alt",
+        "initial": ""
+      },
+      {
+        "key": "f3",
+        "label": "Titre de la première carte",
+        "type": "text",
+        "initial": "Titre"
+      },
+      {
+        "key": "f4",
+        "label": "Description de la première carte",
+        "type": "text",
+        "initial": "Description"
+      },
+      {
+        "key": "f5",
+        "label": "Chiffre clé de la première carte",
+        "type": "text",
+        "initial": "XX XXX XXX € d'aides"
+      },
+      {
+        "key": "f6",
+        "label": "Image de la deuxième carte",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f7",
+        "label": "Alternative textuelle de l’image de la deuxième carte",
+        "type": "alt",
+        "initial": ""
+      },
+      {
+        "key": "f8",
+        "label": "Titre de la deuxième carte",
+        "type": "text",
+        "initial": "Titre"
+      },
+      {
+        "key": "f9",
+        "label": "Description de la deuxième carte",
+        "type": "text",
+        "initial": "Description"
+      },
+      {
+        "key": "f10",
+        "label": "Chiffre clé de la deuxième carte",
+        "type": "text",
+        "initial": "XX XXX XXX € d'aides"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Deux façons de nous rencontrer"
+        }
+      ],
+      "phrase": "Saisissez d’abord le titre commun aux deux cartes."
+    },
+    {
+      "actions": [
+        {
+          "key": "f1",
+          "type": "image",
+          "value": "@carre"
+        },
+        {
+          "key": "f2",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        },
+        {
+          "key": "f3",
+          "type": "text",
+          "value": "Accueil en mairie"
+        },
+        {
+          "key": "f4",
+          "type": "text",
+          "value": "Pour préparer votre dossier."
+        },
+        {
+          "key": "f5",
+          "type": "text",
+          "value": "Le lundi"
+        }
+      ],
+      "phrase": "Pour la première carte, renseignez l’image, son alternative, le titre, la description et le repère."
+    },
+    {
+      "actions": [
+        {
+          "key": "f6",
+          "type": "image",
+          "value": "@operateur"
+        },
+        {
+          "key": "f7",
+          "type": "alt",
+          "value": "Logo d’exercice de la Maison des démarches"
+        },
+        {
+          "key": "f8",
+          "type": "text",
+          "value": "Maison des démarches"
+        },
+        {
+          "key": "f9",
+          "type": "text",
+          "value": "Pour être accompagné en ligne."
+        },
+        {
+          "key": "f10",
+          "type": "text",
+          "value": "Le jeudi"
+        }
+      ],
+      "phrase": "Complétez les mêmes champs pour la deuxième carte avec son propre contenu."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

@@ -1,0 +1,4 @@
+Invitation à devenir partenaire
+Le bloc d’invitation propose une démarche aux partenaires.
+Saisissez le titre et le message, puis l’adresse et l’intitulé du lien d’invitation.
+Le courriel affiche le message et le lien pour poursuivre.

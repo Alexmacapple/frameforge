@@ -1,0 +1,5 @@
+Appel à contribution et bouton
+Cette version ajoute un bouton pour répondre à l’appel.
+Saisissez le titre et le texte de l’appel, puis l’adresse et l’intitulé du bouton.
+Ajoutez l’illustration et son alternative textuelle.
+Le bloc réunit l’appel, le visuel et le bouton pour répondre.

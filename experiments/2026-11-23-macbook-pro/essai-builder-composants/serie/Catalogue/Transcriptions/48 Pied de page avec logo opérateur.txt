@@ -1,0 +1,6 @@
+Pied de page avec logo opérateur
+Ce pied de page comporte en plus le logo de l’opérateur.
+Écrivez la mention d’abonnement puis renseignez l’adresse et l’intitulé du lien de confidentialité.
+Chargez les logos pour les thèmes clair et sombre, avec leurs alternatives.
+Ajoutez le logo de l’opérateur et son alternative, puis le nom du service.
+Le pied réunit les mentions et l’identité des deux acteurs. Les logos sont fictifs.

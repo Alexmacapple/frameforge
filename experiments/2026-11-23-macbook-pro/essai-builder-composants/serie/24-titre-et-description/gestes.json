@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-24",
+    "label": "Titre et description · lavande",
+    "family": "Textes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre du bloc",
+        "type": "text",
+        "initial": "Titre"
+      },
+      {
+        "key": "f1",
+        "label": "Description du bloc",
+        "type": "text",
+        "initial": "Description"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Un accueil près de chez vous"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "L’équipe vous aide à préparer votre démarche."
+        }
+      ],
+      "phrase": "Renseignez le titre, puis la description du bloc."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

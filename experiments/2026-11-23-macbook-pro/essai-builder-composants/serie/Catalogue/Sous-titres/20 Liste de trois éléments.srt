@@ -1,0 +1,18 @@
+1
+00:00:01,800 --> 00:00:06,080
+Ce bloc donne une phrase d’introduction
+suivie de trois puces.
+
+2
+00:00:06,700 --> 00:00:08,803
+Rédigez la phrase d’introduction,
+
+3
+00:00:08,803 --> 00:00:12,180
+puis renseignez les trois éléments dans
+leurs champs.
+
+4
+00:00:12,800 --> 00:00:17,800
+Les trois éléments s’affichent sous la
+phrase, à raison d’une puce par champ.

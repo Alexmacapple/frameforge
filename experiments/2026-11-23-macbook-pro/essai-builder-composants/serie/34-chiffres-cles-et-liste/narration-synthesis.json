@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce bloc réunit deux chiffres clés et une liste structurée.",
+      "duration_s": 4.16,
+      "source_lufs": -17.81,
+      "gain_db": -5.2,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.41,
+      "sha256": "1d1ce77913362c587f859b7c287d4fc8df6fd89aebff0f777518fc012882107a"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le titre, puis les deux chiffres et leur unité.",
+      "duration_s": 3.68,
+      "source_lufs": -15.06,
+      "gain_db": -8.0,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.98,
+      "sha256": "51bcab0b1f82f39d5852602b6ffcfd585d4cf2de81c78d4385c2f451ea2375c0"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Renseignez les deux premiers sous-titres et leurs textes.",
+      "duration_s": 3.52,
+      "source_lufs": -15.83,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -9.92,
+      "sha256": "e20d72dbd0ff0551d086988c59ba13cb75a5056450dd6e6034a6c4b394b8abff"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Complétez les deux derniers sous-titres et leurs textes.",
+      "duration_s": 2.88,
+      "source_lufs": -14.96,
+      "gain_db": -8.1,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -8.87,
+      "sha256": "6a700497034c386221bb08f3a2b0301111d7af809e4b77ce9b09155fe6401dae"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Les deux chiffres ouvrent le bloc et les quatre rubriques apportent le détail.",
+      "duration_s": 4.88,
+      "source_lufs": -17.93,
+      "gain_db": -5.1,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -6.1,
+      "sha256": "b7f1b8ccaf4e576b69729de99f4195b95133a9d48564645333f148439f5cc440"
+    }
+  ]
+}

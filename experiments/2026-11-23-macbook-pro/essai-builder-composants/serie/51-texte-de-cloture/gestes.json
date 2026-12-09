@@ -1,0 +1,28 @@
+{
+  "component": {
+    "id": "mail-51",
+    "label": "Texte de clôture",
+    "family": "Pieds de page",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Texte de clôture",
+        "type": "text",
+        "initial": "Lorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum. Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Merci de votre lecture. À bientôt !"
+        }
+      ],
+      "phrase": "Écrivez votre formule dans le champ Texte de clôture."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

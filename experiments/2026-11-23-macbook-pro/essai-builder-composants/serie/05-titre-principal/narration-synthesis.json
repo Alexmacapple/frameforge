@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le titre principal annonce le sujet de la lettre.",
+      "duration_s": 3.52,
+      "source_lufs": -17.27,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -6.05,
+      "sha256": "af992b86c7f204a4af8183ff3ff3217336a84f960a7d5305100513efae8ce616"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans Titre principal, écrivez un intitulé court qui résume la lettre.",
+      "duration_s": 4.64,
+      "source_lufs": -16.3,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -8.24,
+      "sha256": "7ef95b67b72570d43bcb05183325552dcceafda32e45c490b603fadea00edf84"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le titre s’affiche en tête du contenu.",
+      "duration_s": 2.8,
+      "source_lufs": -17.27,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -6.42,
+      "sha256": "13b44efdb992ffcc7f50fbc80bbdc05b14897f59d4656a647bb853337e257c6f"
+    }
+  ]
+}

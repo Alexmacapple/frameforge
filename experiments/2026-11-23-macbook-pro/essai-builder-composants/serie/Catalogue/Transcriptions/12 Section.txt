@@ -1,0 +1,4 @@
+Section
+Ce titre ouvre une section de la lettre.
+Écrivez l’intitulé de la section avant les blocs qui lui appartiennent.
+Le titre structure la lettre. Les fonds blanc et lavande se remplissent de la même façon.

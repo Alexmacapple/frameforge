@@ -1,0 +1,39 @@
+{
+  "component": {
+    "id": "mail-14",
+    "label": "Partie et accroche · lavande",
+    "family": "Titres",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la partie",
+        "type": "text",
+        "initial": "Titre de la partie"
+      },
+      {
+        "key": "f1",
+        "label": "Accroche de la partie",
+        "type": "text",
+        "initial": "Accroche"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Permanence du lundi"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "L’équipe vous accueille en début de semaine."
+        }
+      ],
+      "phrase": "Donnez un titre à la partie, puis rédigez l’accroche qui l’introduit."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

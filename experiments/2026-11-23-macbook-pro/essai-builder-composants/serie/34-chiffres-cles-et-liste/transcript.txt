@@ -1,0 +1,6 @@
+Chiffres clés et liste
+Ce bloc réunit deux chiffres clés et une liste structurée.
+Écrivez le titre, puis les deux chiffres et leur unité.
+Renseignez les deux premiers sous-titres et leurs textes.
+Complétez les deux derniers sous-titres et leurs textes.
+Les deux chiffres ouvrent le bloc et les quatre rubriques apportent le détail.

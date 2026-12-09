@@ -1,0 +1,15 @@
+{
+  "index.html": "c2fdbd5967b8a923f21d5efc4574134bb4f84c50b66787452dde9fe196bc6c1d",
+  "hyperframes.json": "53dbce1e19aa713cbb12ee0bc4d206143b45ab15e6ffbfcaa8f69572d4d24d50",
+  "package.json": "fdada27a8aa7c718878c3dfe0718461fbf19a330e6dcd741271fad1bf77d6a3e",
+  "captions.srt": "f28e0e01e3de6a7f37b0745962c7fb321b67dcacb97aff244593c8e4b16724ed",
+  "captions.vtt": "93ea4ab666021cc2b0255cdbd4bc4c693c6017afef98aab3a185db981beac011",
+  "transcript.txt": "e72d08d83e7ed728f635170f6ed6a0d5cf26931a501ddd83ad77481005551682",
+  "capture-events.json": "a5d890c7951ce3ef7ddacdad6f5280a9489ba9430f3a0637d31b2970db8fc8d2",
+  "provenance-manifest.json": "1a5f86eb995adb2700a466eb702a480a1f1885a290da47545a79386ca27c8151",
+  "capture.mp4": "7e0ab2605413ce480de5b22bc0e1006c3fa6a7604fae0e788ba23619e83f4229",
+  "voice1.wav": "b672ae23d0155430f1b707b01ee974b6d3a46f5bc3f154932d0704e0a72ff2e7",
+  "voice2.wav": "c24792b3e7849d888e6704cfb6b1429ac08700fba45599f739906c60a65ea299",
+  "voice3.wav": "02873628ba35c19d4d9d98d92ec11c01b126d1bc486ffcaa2060b9245a6f4e80",
+  "voice4.wav": "accff855fc99d839eab896d61e41820abf5f1af1d2c1d5c9a222e5c5a2dfe2bd"
+}

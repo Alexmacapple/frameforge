@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "10-section-et-accroche-draft.mp4",
+  "output_sha256": "546316f8dac4072375815e4c40ad1d4abfe14ef122ae61dfb42165ae7bca6552",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.6,
+  "loudness_range_lu": 4.6,
+  "true_peak_dbtp": -6.8,
+  "digital_silence": false
+}

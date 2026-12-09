@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Cet en-tête place le logo de l’opérateur à côté de l’identité du service.",
+      "duration_s": 4.8,
+      "source_lufs": -16.93,
+      "gain_db": -6.1,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.1,
+      "sha256": "8b05e42db41550f214d6efbd29ac43b6c71e690728016be8240dab24091059f9"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Chargez le fichier pour le thème clair et complétez son alternative.",
+      "duration_s": 4.48,
+      "source_lufs": -18.23,
+      "gain_db": -4.8,
+      "peak_limited": false,
+      "lufs": -23.03,
+      "true_peak_dbtp": -7.82,
+      "sha256": "0043205c77942da9196dcd97e987b7db474ec098de0e8a565abc8fe8fce2984c"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Faites de même pour le thème sombre.",
+      "duration_s": 2.24,
+      "source_lufs": -18.5,
+      "gain_db": -4.5,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.44,
+      "sha256": "7c5c4a04089357f57817521a4611b48cf19ad0dcb8d15ef867ac015e0235557d"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Joignez le logo de l’opérateur, son alternative et le nom du service.",
+      "duration_s": 5.28,
+      "source_lufs": -16.67,
+      "gain_db": -6.4,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -8.8,
+      "sha256": "6bf2982729d2bc2033e11c178deb621cc9aacea31fd538ff2c8d9b1fa434bb1d"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Les deux identités sont réunies dans l’en-tête. Les logos montrés ici sont fictifs.",
+      "duration_s": 5.36,
+      "source_lufs": -14.61,
+      "gain_db": -8.4,
+      "peak_limited": false,
+      "lufs": -22.87,
+      "true_peak_dbtp": -9.14,
+      "sha256": "b69c5b3630eeb0a8b4cafce8a9fa6598a7a57313572d4c8f6339551b421d5529"
+    }
+  ]
+}

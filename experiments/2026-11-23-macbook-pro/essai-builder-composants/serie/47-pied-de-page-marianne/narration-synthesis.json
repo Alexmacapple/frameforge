@@ -1,0 +1,67 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce pied de page associe la mention d’abonnement, le lien de confidentialité et l’identité du service.",
+      "duration_s": 6.88,
+      "source_lufs": -18.14,
+      "gain_db": -4.9,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -5.88,
+      "sha256": "a264744b4e48eb1e0018f36f3cc2cf5e3af19568004b86cbfa99e402a336b11b"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez la mention d’abonnement, l’adresse de la politique de données et le texte du lien.",
+      "duration_s": 6.08,
+      "source_lufs": -17.46,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.65,
+      "sha256": "bd7773970f8dd36d6641ced1b689cf0307a880ab2289a3fbc107479c5831ebfc"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Chargez les logos pour les thèmes clair et sombre, et renseignez leurs alternatives.",
+      "duration_s": 5.44,
+      "source_lufs": -16.34,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -9.01,
+      "sha256": "194c63044652e8bb2692443a05f798e2bad542260caeea5c6355800c26855de1"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Indiquez enfin le nom du service.",
+      "duration_s": 2.72,
+      "source_lufs": -14.87,
+      "gain_db": -8.2,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -10.1,
+      "sha256": "059f791c5ab9a3fed989b4c3aeb6e4e48154b0eae6c6a5798544d9011fcd782f"
+    },
+    {
+      "audio_ref": "voice5.wav",
+      "text": "Les mentions et l’identité figurent en bas du courriel. Le logo montré est un logo d’exercice.",
+      "duration_s": 6.88,
+      "source_lufs": -15.39,
+      "gain_db": -7.7,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.73,
+      "sha256": "24045eb2cc600e24de3840d237c0f962b8e53b56d42611918153b3e0d1eb8556"
+    }
+  ]
+}

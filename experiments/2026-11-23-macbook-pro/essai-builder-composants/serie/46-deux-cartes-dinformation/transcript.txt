@@ -1,0 +1,6 @@
+Deux cartes d’information
+Deux cartes permettent de présenter deux offres côte à côte.
+Saisissez d’abord le titre commun aux deux cartes.
+Pour la première carte, renseignez l’image, son alternative, le titre, la description et le repère.
+Complétez les mêmes champs pour la deuxième carte avec son propre contenu.
+Les deux cartes s’affichent ensemble, sous le titre commun.

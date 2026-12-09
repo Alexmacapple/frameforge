@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le texte de clôture termine la lettre par une formule de fin.",
+      "duration_s": 3.76,
+      "source_lufs": -15.12,
+      "gain_db": -7.9,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -8.05,
+      "sha256": "0457c1baaea4d7dce6644a1cdecdca44433342c1632643c974dc5b0addd50291"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez votre formule dans le champ Texte de clôture.",
+      "duration_s": 3.6,
+      "source_lufs": -17.01,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.36,
+      "sha256": "63afa74929e723828e8abd4d01965ead02b6122219f9c7b90020502f1417b5aa"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "La formule apparaît à la fin du courriel.",
+      "duration_s": 2.96,
+      "source_lufs": -15.37,
+      "gain_db": -7.7,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -9.4,
+      "sha256": "9c7633eb8f2e7e9eef81900c19fa5b7b1b51efdb109c6825e0009a0698c365d6"
+    }
+  ]
+}

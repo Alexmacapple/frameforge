@@ -1,0 +1,23 @@
+Avant de copier, l'atelier vérifie. Ici, il reste un lien de démonstration.
+
+Annuler ne copie rien.
+
+Copier quand même copie malgré tout : à éviter pour un vrai envoi.
+
+Aller au bloc vous mène droit au champ à corriger.
+
+Dans une vraie newsletter,
+
+mettez l'adresse qui permet de se désabonner de votre liste,
+
+et accordez le texte du lien.
+
+Plus rien n'est signalé : la copie se fait sans rouvrir la fenêtre.
+
+Télécharger le HTML garde le courriel en fichier. Pour Outlook,
+
+passez toujours par Copier le courriel : le fichier décale les articles.
+
+Jusqu'au collage, ne copiez rien d'autre :
+
+saisissez destinataire et objet au clavier.

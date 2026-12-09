@@ -1,0 +1,104 @@
+{
+  "component": {
+    "id": "mail-03",
+    "label": "En-tête avec logo opérateur",
+    "family": "En-têtes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Logo Marianne pour le thème clair",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f1",
+        "label": "Alternative textuelle du logo Marianne pour le thème clair",
+        "type": "alt",
+        "initial": "République française"
+      },
+      {
+        "key": "f2",
+        "label": "Logo Marianne pour le thème sombre",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f3",
+        "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+        "type": "alt",
+        "initial": "République française"
+      },
+      {
+        "key": "f4",
+        "label": "Logo de l’opérateur",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f5",
+        "label": "Alternative textuelle du logo de l’opérateur",
+        "type": "alt",
+        "initial": "Nom de l'opérateur de l'état"
+      },
+      {
+        "key": "f6",
+        "label": "Nom du service",
+        "type": "text",
+        "initial": "Votre service"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "image",
+          "value": "@logo-clair"
+        },
+        {
+          "key": "f1",
+          "type": "alt",
+          "value": "Emblème d’exercice du service"
+        }
+      ],
+      "phrase": "Chargez le fichier pour le thème clair et complétez son alternative."
+    },
+    {
+      "actions": [
+        {
+          "key": "f2",
+          "type": "image",
+          "value": "@logo-sombre"
+        },
+        {
+          "key": "f3",
+          "type": "alt",
+          "value": "Emblème d’exercice du service"
+        }
+      ],
+      "phrase": "Faites de même pour le thème sombre."
+    },
+    {
+      "actions": [
+        {
+          "key": "f4",
+          "type": "image",
+          "value": "@operateur"
+        },
+        {
+          "key": "f5",
+          "type": "alt",
+          "value": "Logo d’exercice de la Maison des démarches"
+        },
+        {
+          "key": "f6",
+          "type": "text",
+          "value": "Service des permanences"
+        }
+      ],
+      "phrase": "Joignez le logo de l’opérateur, son alternative et le nom du service."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

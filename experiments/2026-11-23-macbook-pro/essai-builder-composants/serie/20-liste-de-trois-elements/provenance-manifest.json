@@ -1,0 +1,107 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "20-liste-de-trois-elements",
+    "title": "Liste de trois éléments",
+    "capture_zoom": 1,
+    "duration_s": 19,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/20-liste-de-trois-elements.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ce bloc donne une phrase d’introduction suivie de trois puces.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.0
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.08
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Rédigez la phrase d’introduction, puis renseignez les trois éléments dans leurs champs.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.7,
+        "duration_s": 5.2
+      },
+      "caption": {
+        "start_s": 6.7,
+        "end_s": 12.18
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Les trois éléments s’affichent sous la phrase, à raison d’une puce par champ.",
+        "audio_ref": "voice3.wav",
+        "start_s": 12.8,
+        "duration_s": 4.72
+      },
+      "caption": {
+        "start_s": 12.8,
+        "end_s": 17.8
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

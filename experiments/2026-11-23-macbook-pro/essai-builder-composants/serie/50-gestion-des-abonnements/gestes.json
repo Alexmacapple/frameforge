@@ -1,0 +1,61 @@
+{
+  "component": {
+    "id": "mail-50",
+    "label": "Gestion des abonnements",
+    "family": "Pieds de page",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Phrase précédant le lien de gestion des abonnements",
+        "type": "text",
+        "initial": "Si vous souhaitez modifier vos abonnements,"
+      },
+      {
+        "key": "f1",
+        "label": "Adresse HTTPS ou mailto de gestion des abonnements",
+        "type": "url",
+        "initial": "https://exemple.invalid/"
+      },
+      {
+        "key": "f2",
+        "label": "Texte du lien de gestion des abonnements",
+        "type": "text",
+        "initial": "cliquez-ici."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Pour modifier vos choix,"
+        },
+        {
+          "key": "f1",
+          "type": "url",
+          "value": "https://exemple.invalid/abonnements"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "gérer mes abonnements"
+        }
+      ],
+      "phrase": "Écrivez le début de la phrase, puis l’adresse et le texte du lien principal."
+    },
+    {
+      "actions": [
+        {
+          "key": "extra",
+          "type": "additional",
+          "url": "https://exemple.invalid/actualites",
+          "value": "Voir les actualités"
+        }
+      ],
+      "phrase": "Le bouton Ajouter un lien permet aussi de renseigner un lien supplémentaire, avec son propre intitulé."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

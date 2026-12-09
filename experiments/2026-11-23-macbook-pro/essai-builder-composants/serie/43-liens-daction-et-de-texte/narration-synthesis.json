@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce bloc associe deux liens, une action et un lien de texte.",
+      "duration_s": 4.32,
+      "source_lufs": -15.37,
+      "gain_db": -7.7,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -8.68,
+      "sha256": "d48ddf3b49d31af6ff217b62182aa89e9f81beaa90d0eed9b41755207d60ffea"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Donnez une adresse et un intitulé au lien d’action.",
+      "duration_s": 3.28,
+      "source_lufs": -15.17,
+      "gain_db": -7.9,
+      "peak_limited": false,
+      "lufs": -23.07,
+      "true_peak_dbtp": -10.96,
+      "sha256": "6fe5a5aff2b42fc4fd10ae620dbddd44140c3eac3b82045a9b3fbe2d45c8cb38"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Renseignez ensuite séparément l’adresse et le texte du second lien.",
+      "duration_s": 4.32,
+      "source_lufs": -17.09,
+      "gain_db": -6.0,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -7.42,
+      "sha256": "bc2d507a071be9a9e75aa4e80836004207ac0a84b66270fdddd20b750b56bef2"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Les deux liens présentent chacun leur propre intitulé.",
+      "duration_s": 3.44,
+      "source_lufs": -15.29,
+      "gain_db": -7.8,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -8.3,
+      "sha256": "70920a7f1dba5e21786fa5368ddda177af5a4abb61f8201dce805181407288d6"
+    }
+  ]
+}

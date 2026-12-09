@@ -1,0 +1,23 @@
+1
+00:00:01,800 --> 00:00:07,200
+Cet article rassemble une vignette, un
+surtitre et les informations de lecture.
+
+2
+00:00:07,820 --> 00:00:11,728
+Chargez la vignette, renseignez son
+alternative,
+
+3
+00:00:11,728 --> 00:00:14,740
+puis écrivez le surtitre et le titre.
+
+4
+00:00:15,360 --> 00:00:19,560
+Indiquez le nom de l’auteur, puis la date
+et la durée de lecture.
+
+5
+00:00:20,180 --> 00:00:25,980
+Le titre, la vignette et les informations
+de lecture sont réunis dans le courriel.

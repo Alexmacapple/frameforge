@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "37-partie-illustree-avec-sous-sections-draft.mp4",
+  "output_sha256": "14e3cd623a403111e9cba8b2171b688ca93685dee1f6162024f0fc046a62c3db",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.7,
+  "loudness_range_lu": 5.5,
+  "true_peak_dbtp": -5.7,
+  "digital_silence": false
+}

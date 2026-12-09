@@ -1,0 +1,14 @@
+1
+00:00:01,800 --> 00:00:06,000
+Une mise en avant isole une information à
+retenir.
+
+2
+00:00:06,620 --> 00:00:10,340
+Écrivez le titre de la mise en avant et
+son contenu.
+
+3
+00:00:10,960 --> 00:00:16,840
+Le texte apparaît dans un encadré. Le gris
+et le lavande utilisent les mêmes champs.

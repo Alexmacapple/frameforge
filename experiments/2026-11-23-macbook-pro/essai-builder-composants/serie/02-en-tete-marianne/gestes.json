@@ -1,0 +1,82 @@
+{
+  "component": {
+    "id": "mail-02",
+    "label": "En-tête Marianne",
+    "family": "En-têtes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Logo Marianne pour le thème clair",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f1",
+        "label": "Alternative textuelle du logo Marianne pour le thème clair",
+        "type": "alt",
+        "initial": "République française"
+      },
+      {
+        "key": "f2",
+        "label": "Logo Marianne pour le thème sombre",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f3",
+        "label": "Alternative textuelle du logo Marianne pour le thème sombre",
+        "type": "alt",
+        "initial": "République française"
+      },
+      {
+        "key": "f4",
+        "label": "Nom du service",
+        "type": "text",
+        "initial": "Votre service"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "image",
+          "value": "@logo-clair"
+        },
+        {
+          "key": "f1",
+          "type": "alt",
+          "value": "Emblème d’exercice du service"
+        }
+      ],
+      "phrase": "Chargez le logo prévu pour le thème clair et renseignez son alternative."
+    },
+    {
+      "actions": [
+        {
+          "key": "f2",
+          "type": "image",
+          "value": "@logo-sombre"
+        },
+        {
+          "key": "f3",
+          "type": "alt",
+          "value": "Emblème d’exercice du service"
+        }
+      ],
+      "phrase": "Préparez aussi le fichier pour le thème sombre et son alternative."
+    },
+    {
+      "actions": [
+        {
+          "key": "f4",
+          "type": "text",
+          "value": "Service des permanences"
+        }
+      ],
+      "phrase": "Dans Nom du service, indiquez qui prend la parole."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

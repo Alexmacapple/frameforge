@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le chiffre clé attire l’attention sur une donnée et son unité.",
+      "duration_s": 4.4,
+      "source_lufs": -17.38,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -7.12,
+      "sha256": "e9fb291e2a18e960b3ba091a8d87a29e5bbdea1ddaf07f68ffb41cc6e51f5de3"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le chiffre, puis sa description pour dire ce qu’il mesure.",
+      "duration_s": 4.16,
+      "source_lufs": -18.92,
+      "gain_db": -4.1,
+      "peak_limited": false,
+      "lufs": -23.02,
+      "true_peak_dbtp": -4.37,
+      "sha256": "8dc7f761ac2dad586b7caf3c76407bc30117c480ff7644c782a351115f89e2d0"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le nombre est mis en évidence et sa description lui donne son sens.",
+      "duration_s": 4.56,
+      "source_lufs": -15.88,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -8.18,
+      "sha256": "a824e2aa2ab92608ad7a081c0d6707a2834543d398000f350c0a55a4f5f9093c"
+    }
+  ]
+}

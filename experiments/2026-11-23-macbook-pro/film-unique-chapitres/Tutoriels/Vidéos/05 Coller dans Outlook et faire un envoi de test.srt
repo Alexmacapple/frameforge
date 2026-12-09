@@ -1,0 +1,87 @@
+1
+00:00:00,000 --> 00:00:04,420
+Avant d’ouvrir Outlook, copiez votre
+courriel depuis l’atelier.
+
+2
+00:00:06,533 --> 00:00:12,833
+Ouvrez un nouveau message au format HTML,
+ni en texte brut, ni en texte enrichi.
+
+3
+00:00:15,033 --> 00:00:19,732
+Dans l'Outlook classique, cliquez dans le
+corps et faites Ctrl+V.
+
+4
+00:00:19,732 --> 00:00:21,973
+Aucun réglage n'est nécessaire.
+
+5
+00:00:24,173 --> 00:00:27,978
+Si la police Marianne n'est pas installée
+sur le poste,
+
+6
+00:00:27,978 --> 00:00:30,953
+le texte s'affiche en Arial : c'est
+normal.
+
+7
+00:00:33,153 --> 00:00:37,764
+Dans le nouvel Outlook, réglez une fois le
+collage : bouton Coller,
+
+8
+00:00:37,764 --> 00:00:40,173
+puis Définir le collage par défaut.
+
+9
+00:00:42,373 --> 00:00:47,118
+Pour les autres applications, choisissez
+Conserver la mise en forme source,
+
+10
+00:00:47,118 --> 00:00:48,193
+puis enregistrez.
+
+11
+00:00:50,393 --> 00:00:55,573
+Désormais, Ctrl+V colle le courriel avec
+la mise en forme de l'atelier.
+
+12
+00:00:57,773 --> 00:01:01,059
+Sans ce réglage, passez par le bouton
+Coller,
+
+13
+00:01:01,059 --> 00:01:05,513
+Conserver le formatage de la source, puis
+Coller malgré tout.
+
+14
+00:01:07,713 --> 00:01:13,373
+Recopiez l'objet, mettez votre propre
+adresse en destinataire, et envoyez.
+
+15
+00:01:15,573 --> 00:01:20,430
+Ouvrez le message reçu : vérifiez la mise
+en page, les images,
+
+16
+00:01:20,430 --> 00:01:24,033
+et ouvrez chaque lien. C'est lui qui fait
+foi.
+
+17
+00:01:26,233 --> 00:01:31,354
+Couleurs ou images perdues ? Souvent, le
+message était en texte brut.
+
+18
+00:01:31,354 --> 00:01:35,733
+Passez-le au format HTML, copiez de
+nouveau, puis recollez.
+

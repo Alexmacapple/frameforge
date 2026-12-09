@@ -1,0 +1,99 @@
+{
+  "component": {
+    "id": "mail-31",
+    "label": "Article avec vignette et lien",
+    "family": "Cartes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Vignette de l’article",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f1",
+        "label": "Alternative textuelle de la vignette",
+        "type": "alt",
+        "initial": ""
+      },
+      {
+        "key": "f2",
+        "label": "Surtitre de l’article",
+        "type": "text",
+        "initial": "Détail"
+      },
+      {
+        "key": "f3",
+        "label": "Adresse HTTPS de l’article",
+        "type": "url",
+        "initial": "https://exemple.invalid/"
+      },
+      {
+        "key": "f4",
+        "label": "Titre cliquable de l’article",
+        "type": "text",
+        "initial": "Titre cliquable"
+      },
+      {
+        "key": "f5",
+        "label": "Auteur de l’article",
+        "type": "text",
+        "initial": "Auteur"
+      },
+      {
+        "key": "f6",
+        "label": "Date et durée de lecture",
+        "type": "text",
+        "initial": ". Date . Durée"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "image",
+          "value": "@carre"
+        },
+        {
+          "key": "f1",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "Vie du service"
+        }
+      ],
+      "phrase": "Préparez la vignette, son alternative et le surtitre."
+    },
+    {
+      "actions": [
+        {
+          "key": "f3",
+          "type": "url",
+          "value": "https://exemple.invalid/article"
+        },
+        {
+          "key": "f4",
+          "type": "text",
+          "value": "Comment préparer son rendez-vous"
+        },
+        {
+          "key": "f5",
+          "type": "text",
+          "value": "Camille Martin (exemple)"
+        },
+        {
+          "key": "f6",
+          "type": "text",
+          "value": "8 janvier · 3 min"
+        }
+      ],
+      "phrase": "Indiquez l’adresse de l’article, écrivez le titre cliquable, puis renseignez l’auteur, la date et la durée."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

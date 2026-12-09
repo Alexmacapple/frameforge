@@ -1,0 +1,4 @@
+Lien de désabonnement
+Le pied de désabonnement indique comment quitter la liste.
+Renseignez le début de la phrase, la destination de désabonnement et l’intitulé du lien.
+Le lien apparaît dans le pied du courriel. Vérifiez sa destination lors d’un envoi de test.

@@ -1,0 +1,6 @@
+Pied de page Marianne
+Ce pied de page associe la mention d’abonnement, le lien de confidentialité et l’identité du service.
+Renseignez la mention d’abonnement, l’adresse de la politique de données et le texte du lien.
+Chargez les logos pour les thèmes clair et sombre, et renseignez leurs alternatives.
+Indiquez enfin le nom du service.
+Les mentions et l’identité figurent en bas du courriel. Le logo montré est un logo d’exercice.

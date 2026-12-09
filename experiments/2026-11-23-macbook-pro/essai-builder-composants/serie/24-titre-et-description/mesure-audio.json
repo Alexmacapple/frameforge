@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "24-titre-et-description-draft.mp4",
+  "output_sha256": "045e265d49352cc8dc8f2bdce3f4905f1b7e2e15ca3fa1a8f92facb5ff3df441",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.8,
+  "loudness_range_lu": 6.0,
+  "true_peak_dbtp": -6.7,
+  "digital_silence": false
+}

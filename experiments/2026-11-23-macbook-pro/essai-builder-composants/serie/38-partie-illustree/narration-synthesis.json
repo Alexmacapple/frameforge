@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "La partie illustrée associe un titre, une image et un texte.",
+      "duration_s": 4.56,
+      "source_lufs": -16.0,
+      "gain_db": -7.0,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.64,
+      "sha256": "bb8e3df70abf65eff220781a324691ec5ba3b717869a62450f26bde83f4344f8"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le titre et ajoutez l’illustration, son alternative et sa légende.",
+      "duration_s": 5.44,
+      "source_lufs": -15.88,
+      "gain_db": -7.2,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -7.18,
+      "sha256": "62083f8c59501edecd6fa7fad6849ed22c748a2bbb2d49e9219db4a2fa13c0e6"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Rédigez le texte de la partie.",
+      "duration_s": 2.48,
+      "source_lufs": -15.78,
+      "gain_db": -7.3,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -9.38,
+      "sha256": "288f56e453291e850b64d437fce8eaab851e3d43fc8e2cdfa81079507acbbeb6"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le visuel accompagne le texte de la partie.",
+      "duration_s": 3.2,
+      "source_lufs": -14.99,
+      "gain_db": -8.1,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -9.48,
+      "sha256": "d41c951200799565a5e63e3677472ef44f0f0c67902abdb7889192be8e529f48"
+    }
+  ]
+}

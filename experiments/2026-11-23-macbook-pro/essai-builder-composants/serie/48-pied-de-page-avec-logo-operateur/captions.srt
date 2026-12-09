@@ -1,0 +1,28 @@
+1
+00:00:01,800 --> 00:00:05,680
+Ce pied de page comporte en plus le logo
+de l’opérateur.
+
+2
+00:00:06,300 --> 00:00:11,749
+Écrivez la mention d’abonnement puis
+renseignez l’adresse et l’intitulé du lien
+
+3
+00:00:11,749 --> 00:00:13,060
+de confidentialité.
+
+4
+00:00:13,680 --> 00:00:18,840
+Chargez les logos pour les thèmes clair et
+sombre, avec leurs alternatives.
+
+5
+00:00:19,460 --> 00:00:25,580
+Ajoutez le logo de l’opérateur et son
+alternative, puis le nom du service.
+
+6
+00:00:26,200 --> 00:00:32,400
+Le pied réunit les mentions et l’identité
+des deux acteurs. Les logos sont fictifs.

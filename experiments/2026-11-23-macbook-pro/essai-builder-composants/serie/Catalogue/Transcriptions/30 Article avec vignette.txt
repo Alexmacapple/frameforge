@@ -1,0 +1,5 @@
+Article avec vignette
+Cet article rassemble une vignette, un surtitre et les informations de lecture.
+Chargez la vignette, renseignez son alternative, puis écrivez le surtitre et le titre.
+Indiquez le nom de l’auteur, puis la date et la durée de lecture.
+Le titre, la vignette et les informations de lecture sont réunis dans le courriel.

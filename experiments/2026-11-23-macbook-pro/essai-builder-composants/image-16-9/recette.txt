@@ -1,0 +1,16 @@
+PASS       schema
+PASS       source
+PASS       pinned_media
+PASS       texts
+PASS       captions
+PASS       composition
+PASS       timeline
+PASS       gestures
+PASS       results
+PASS       statuses
+PASS       approval
+PASS       measured_audio
+PASS       output_film
+UNVERIFIED open_check — Revue humaine de la version et écoute sans image en attente.
+UNVERIFIED open_check — L’atelier est recadré pour garder les champs et l’aperçu en regard. La lettre et les liens sont fictifs.
+UNVERIFIED open_check — Le script remet le fichier original au champ de l’atelier. Le sélecteur natif n’apparaît pas.

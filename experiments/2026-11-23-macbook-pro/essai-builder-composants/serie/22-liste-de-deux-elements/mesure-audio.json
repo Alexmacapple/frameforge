@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "22-liste-de-deux-elements-draft.mp4",
+  "output_sha256": "ee0d12e9dfdc9d5435bde05f0b0c42262b3ca586fb533ec2cb22fe51cc7968af",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 4.3,
+  "true_peak_dbtp": -6.7,
+  "digital_silence": false
+}

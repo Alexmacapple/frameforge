@@ -1,0 +1,28 @@
+{
+  "component": {
+    "id": "mail-12",
+    "label": "Section · lavande",
+    "family": "Titres",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de la section",
+        "type": "text",
+        "initial": "Titre de la section"
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Les lieux d’accueil"
+        }
+      ],
+      "phrase": "Écrivez l’intitulé de la section avant les blocs qui lui appartiennent."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

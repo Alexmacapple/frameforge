@@ -1,0 +1,5 @@
+Gestion des abonnements
+Ce pied renvoie vers la page où le lecteur gère ses abonnements.
+Écrivez le début de la phrase, puis l’adresse et le texte du lien principal.
+Le bouton Ajouter un lien permet aussi de renseigner un lien supplémentaire, avec son propre intitulé.
+L’aperçu affiche le lien de gestion et, ici, un second lien vers les actualités.

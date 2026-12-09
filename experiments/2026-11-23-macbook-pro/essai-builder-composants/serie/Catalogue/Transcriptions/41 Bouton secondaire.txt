@@ -1,0 +1,4 @@
+Bouton secondaire
+Le bouton secondaire propose une action complémentaire.
+Indiquez l’adresse de destination puis écrivez l’intitulé de l’action.
+Le bouton affiche Voir les horaires avec le style secondaire.

@@ -1,0 +1,86 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "saisie3": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Service des permanences",
+      "alt": [
+        "Emblème d’exercice du service",
+        "Emblème d’exercice du service"
+      ],
+      "height": 111
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "asset": "logo-clair.png"
+      },
+      {
+        "field": "f1",
+        "value": "Emblème d’exercice du service"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "f2",
+        "asset": "logo-sombre.png"
+      },
+      {
+        "field": "f3",
+        "value": "Emblème d’exercice du service"
+      }
+    ],
+    "saisie3": [
+      {
+        "field": "f4",
+        "value": "Service des permanences"
+      }
+    ],
+    "resultat": {
+      "text": "Service des permanences",
+      "alt": [
+        "Emblème d’exercice du service",
+        "Emblème d’exercice du service"
+      ],
+      "height": 111
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.212
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 8.905
+    },
+    {
+      "name": "saisie2",
+      "script_s": 14.509
+    },
+    {
+      "name": "saisie3",
+      "script_s": 18.643
+    },
+    {
+      "name": "resultat",
+      "script_s": 22.582
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

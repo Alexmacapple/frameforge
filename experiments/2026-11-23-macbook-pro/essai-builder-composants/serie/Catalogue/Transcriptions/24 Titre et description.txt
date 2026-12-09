@@ -1,0 +1,4 @@
+Titre et description
+Ce bloc associe un titre court à un texte descriptif.
+Renseignez le titre, puis la description du bloc.
+La description se place sous le titre.

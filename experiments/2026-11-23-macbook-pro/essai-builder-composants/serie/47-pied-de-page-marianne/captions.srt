@@ -1,0 +1,36 @@
+1
+00:00:01,800 --> 00:00:05,237
+Ce pied de page associe la mention
+d’abonnement,
+
+2
+00:00:05,237 --> 00:00:08,960
+le lien de confidentialité et l’identité
+du service.
+
+3
+00:00:09,580 --> 00:00:12,000
+Renseignez la mention d’abonnement,
+
+4
+00:00:12,000 --> 00:00:15,940
+l’adresse de la politique de données et le
+texte du lien.
+
+5
+00:00:16,560 --> 00:00:22,280
+Chargez les logos pour les thèmes clair et
+sombre, et renseignez leurs alternatives.
+
+6
+00:00:22,900 --> 00:00:25,900
+Indiquez enfin le nom du service.
+
+7
+00:00:26,520 --> 00:00:30,754
+Les mentions et l’identité figurent en bas
+du courriel.
+
+8
+00:00:30,754 --> 00:00:33,680
+Le logo montré est un logo d’exercice.

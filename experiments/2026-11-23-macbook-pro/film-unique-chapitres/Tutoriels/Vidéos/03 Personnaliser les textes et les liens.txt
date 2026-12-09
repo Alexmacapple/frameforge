@@ -1,0 +1,25 @@
+Le nom sert à retrouver la newsletter.
+
+L'objet est un aide-mémoire : vous le recopierez dans votre messagerie.
+
+Cliquez sur un bloc : ses champs s'ouvrent juste en dessous.
+
+Remplacez Votre service par le nom de votre service.
+
+L'aperçu se met à jour dès que vous marquez une pause.
+
+Voir ce bloc dans l'aperçu vous y emmène.
+
+Revenir au champ vous ramène là où vous étiez.
+
+Même geste pour le titre : cliquez sur le bloc, remplacez le texte.
+
+Pour l'exemple, nos liens mènent à Service public.
+
+Vérifiez chaque adresse dans son champ : les liens de l'aperçu ne s'ouvrent pas.
+
+Remplacez de même les textes de l'exemple. Ici, nous accélérons.
+
+Le pied dit pourquoi on reçoit le message et où lire votre politique de données.
+
+Remplacez-le, puis relisez tout le courriel.

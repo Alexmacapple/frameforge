@@ -1,0 +1,54 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "À retenir Les rendez-vous de janvier sont ouverts.",
+      "alt": [],
+      "height": 95
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "À retenir"
+      },
+      {
+        "field": "f1",
+        "value": "Les rendez-vous de janvier sont ouverts."
+      }
+    ],
+    "resultat": {
+      "text": "À retenir Les rendez-vous de janvier sont ouverts.",
+      "alt": [],
+      "height": 95
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.211
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.152
+    },
+    {
+      "name": "saisie1",
+      "script_s": 9.73
+    },
+    {
+      "name": "resultat",
+      "script_s": 11.262
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

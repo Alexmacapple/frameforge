@@ -1,0 +1,13 @@
+1
+00:00:01,800 --> 00:00:06,160
+Ce bloc associe un titre court à un texte
+descriptif.
+
+2
+00:00:06,780 --> 00:00:10,580
+Renseignez le titre, puis la description
+du bloc.
+
+3
+00:00:11,200 --> 00:00:14,200
+La description se place sous le titre.

@@ -1,0 +1,90 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Préparer sa visite Calendrier du service Avant la visite Rassemblez les documents utiles. Le jour même Présentez-vous à l’heure du rendez-vous.",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 547.25
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Préparer sa visite"
+      },
+      {
+        "field": "f1",
+        "asset": "paysage.png"
+      },
+      {
+        "field": "f2",
+        "value": "Calendrier stylisé avec une date en évidence"
+      },
+      {
+        "field": "f3",
+        "value": "Calendrier du service"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "f4",
+        "value": "Avant la visite"
+      },
+      {
+        "field": "f5",
+        "value": "Rassemblez les documents utiles."
+      },
+      {
+        "field": "f6",
+        "value": "Le jour même"
+      },
+      {
+        "field": "f7",
+        "value": "Présentez-vous à l’heure du rendez-vous."
+      }
+    ],
+    "resultat": {
+      "text": "Préparer sa visite Calendrier du service Avant la visite Rassemblez les documents utiles. Le jour même Présentez-vous à l’heure du rendez-vous.",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 547.5
+    }
+  },
+  "layoutRevision": 2,
+  "fileNoteBelow": true,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.115
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.154
+    },
+    {
+      "name": "saisie1",
+      "script_s": 10.503
+    },
+    {
+      "name": "saisie2",
+      "script_s": 16.769
+    },
+    {
+      "name": "resultat",
+      "script_s": 19.442
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

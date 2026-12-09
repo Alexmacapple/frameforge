@@ -1,0 +1,153 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "48-pied-de-page-avec-logo-operateur",
+    "title": "Pied de page avec logo opérateur",
+    "capture_zoom": 1,
+    "duration_s": 34,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/48-pied-de-page-avec-logo-operateur.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ce pied de page comporte en plus le logo de l’opérateur.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 3.6
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 5.68
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Écrivez la mention d’abonnement puis renseignez l’adresse et l’intitulé du lien de confidentialité.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.3,
+        "duration_s": 6.48
+      },
+      "caption": {
+        "start_s": 6.3,
+        "end_s": 13.06
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie2",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie2"
+      ],
+      "result": {
+        "event": "saisie2",
+        "observed_key": "saisie2",
+        "expected": true
+      },
+      "narration": {
+        "text": "Chargez les logos pour les thèmes clair et sombre, avec leurs alternatives.",
+        "audio_ref": "voice3.wav",
+        "start_s": 13.68,
+        "duration_s": 4.88
+      },
+      "caption": {
+        "start_s": 13.68,
+        "end_s": 18.84
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie3",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie3"
+      ],
+      "result": {
+        "event": "saisie3",
+        "observed_key": "saisie3",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ajoutez le logo de l’opérateur et son alternative, puis le nom du service.",
+        "audio_ref": "voice4.wav",
+        "start_s": 19.46,
+        "duration_s": 5.84
+      },
+      "caption": {
+        "start_s": 19.46,
+        "end_s": 25.58
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le pied réunit les mentions et l’identité des deux acteurs. Les logos sont fictifs.",
+        "audio_ref": "voice5.wav",
+        "start_s": 26.2,
+        "duration_s": 5.92
+      },
+      "caption": {
+        "start_s": 26.2,
+        "end_s": 32.4
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

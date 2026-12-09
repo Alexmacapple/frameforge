@@ -1,0 +1,4 @@
+Liste de deux éléments
+Cette liste présente deux éléments dans un bloc compact.
+Renseignez les deux champs, un élément par champ.
+Le courriel affiche une liste de deux puces.

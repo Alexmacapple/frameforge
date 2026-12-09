@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Voici le bouton principal de cette lettre. Il invite à prendre rendez-vous.",
+      "duration_s": 4.64,
+      "source_lufs": -19.29,
+      "gain_db": -3.8,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -6.64,
+      "sha256": "ace618a7ae3259b3aa7dfbf3860f811ff0a29b3f5dec0d41e45efa45c6cb1d8e"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Dans le texte du bouton, écrivez l’action à faire. Ici : Prendre rendez-vous.",
+      "duration_s": 6.32,
+      "source_lufs": -17.11,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -8.21,
+      "sha256": "e89b28f2e3424c743f1b852f6adf15a128a37c4033ffdf3cbc4babd1eae2db7d"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Dans Adresse HTTPS du bouton, renseignez l’adresse de la page de réservation.",
+      "duration_s": 5.76,
+      "source_lufs": -17.56,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.23,
+      "sha256": "1a9cea5f8266e5b9d63fef16ba5139bf6c258f6fa883ae76429a85f08363b62b"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "Le lecteur voit Prendre rendez-vous. Le bouton mène à la page dont vous avez saisi l’adresse.",
+      "duration_s": 5.92,
+      "source_lufs": -16.2,
+      "gain_db": -6.8,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.4,
+      "sha256": "13f5527434fa1c296a14725affdbb55f6d65cc0b1c56df09e9d02f91a32b1bc4"
+    }
+  ]
+}

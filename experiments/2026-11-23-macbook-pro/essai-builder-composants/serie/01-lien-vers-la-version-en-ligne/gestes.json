@@ -1,0 +1,50 @@
+{
+  "component": {
+    "id": "mail-01",
+    "label": "Lien vers la version en ligne",
+    "family": "En-têtes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Phrase précédant le lien vers la version en ligne",
+        "type": "text",
+        "initial": "Si vous ne parvenez pas à lire ce courriel,"
+      },
+      {
+        "key": "f1",
+        "label": "Adresse HTTPS de la version en ligne",
+        "type": "url",
+        "initial": "https://exemple.invalid/"
+      },
+      {
+        "key": "f2",
+        "label": "Texte du lien vers la version en ligne",
+        "type": "text",
+        "initial": "vous pouvez consulter la version en ligne."
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Vous pouvez aussi"
+        },
+        {
+          "key": "f1",
+          "type": "url",
+          "value": "https://exemple.invalid/lettre"
+        },
+        {
+          "key": "f2",
+          "type": "text",
+          "value": "lire la lettre en ligne"
+        }
+      ],
+      "phrase": "Renseignez le début de la phrase, l’adresse de la version web, puis le texte du lien."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

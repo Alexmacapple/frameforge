@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "42-bouton-tertiaire-draft.mp4",
+  "output_sha256": "12133ff0cd10b09a636968d6b140b520674feccc4f022d5e170d8ec2383d4876",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.3,
+  "loudness_range_lu": 5.8,
+  "true_peak_dbtp": -7.2,
+  "digital_silence": false
+}

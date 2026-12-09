@@ -1,0 +1,61 @@
+{
+  "component": {
+    "id": "mail-32",
+    "label": "Appel à contribution",
+    "family": "Cartes",
+    "fields": [
+      {
+        "key": "f0",
+        "label": "Titre de l’appel à contribution",
+        "type": "text",
+        "initial": "À votre tour"
+      },
+      {
+        "key": "f1",
+        "label": "Texte de l’appel à contribution",
+        "type": "text",
+        "initial": "Une question, une recommandation ? Une idée pour le mot du mois, pour le bad buzz ou le good buzz du mois prochain ? N'hésitez pas à nous écrire."
+      },
+      {
+        "key": "f2",
+        "label": "Image d’illustration",
+        "type": "image",
+        "initial": "[image]"
+      },
+      {
+        "key": "f3",
+        "label": "Alternative textuelle de l’image d’illustration",
+        "type": "alt",
+        "initial": ""
+      }
+    ]
+  },
+  "steps": [
+    {
+      "actions": [
+        {
+          "key": "f0",
+          "type": "text",
+          "value": "Partagez vos idées"
+        },
+        {
+          "key": "f1",
+          "type": "text",
+          "value": "Dites-nous ce qui faciliterait vos rendez-vous."
+        },
+        {
+          "key": "f2",
+          "type": "image",
+          "value": "@paysage"
+        },
+        {
+          "key": "f3",
+          "type": "alt",
+          "value": "Calendrier stylisé avec une date en évidence"
+        }
+      ],
+      "phrase": "Écrivez le titre et le texte de l’invitation, puis ajoutez le visuel et son alternative."
+    }
+  ],
+  "catalogue": "6ca8ea12a0dcbdd6e59f287b6435b06367b8a44c4278f74858e8cddd6e72af8b"
+}

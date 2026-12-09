@@ -1,0 +1,4 @@
+Mise en avant
+Une mise en avant isole une information à retenir.
+Écrivez le titre de la mise en avant et son contenu.
+Le texte apparaît dans un encadré. Le gris et le lavande utilisent les mêmes champs.

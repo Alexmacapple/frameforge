@@ -1,0 +1,107 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "22-liste-de-deux-elements",
+    "title": "Liste de deux éléments",
+    "capture_zoom": 1,
+    "duration_s": 16,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/22-liste-de-deux-elements.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Cette liste présente deux éléments dans un bloc compact.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 3.68
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 5.76
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Renseignez les deux champs, un élément par champ.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.38,
+        "duration_s": 3.84
+      },
+      "caption": {
+        "start_s": 6.38,
+        "end_s": 10.5
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le courriel affiche une liste de deux puces.",
+        "audio_ref": "voice3.wav",
+        "start_s": 11.12,
+        "duration_s": 3.28
+      },
+      "caption": {
+        "start_s": 11.12,
+        "end_s": 14.68
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

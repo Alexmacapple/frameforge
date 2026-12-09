@@ -1,0 +1,77 @@
+{
+  "observed": {
+    "ouverture": true,
+    "saisie1": true,
+    "saisie2": true,
+    "resultat": true
+  },
+  "details": {
+    "ouverture": {
+      "text": "Le rendez-vous en pratique Calendrier du service Apportez les justificatifs demandés.",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 472.25
+    },
+    "saisie1": [
+      {
+        "field": "f0",
+        "value": "Le rendez-vous en pratique"
+      },
+      {
+        "field": "f1",
+        "asset": "paysage.png"
+      },
+      {
+        "field": "f2",
+        "value": "Calendrier stylisé avec une date en évidence"
+      },
+      {
+        "field": "f3",
+        "value": "Calendrier du service"
+      }
+    ],
+    "saisie2": [
+      {
+        "field": "f4",
+        "value": "Apportez les justificatifs demandés."
+      }
+    ],
+    "resultat": {
+      "text": "Le rendez-vous en pratique Calendrier du service Apportez les justificatifs demandés.",
+      "alt": [
+        "Calendrier stylisé avec une date en évidence"
+      ],
+      "height": 472.5
+    }
+  },
+  "layoutRevision": 2,
+  "sourceVersions": {
+    "builder": "e41c3bf",
+    "playwright": "1.64.1"
+  },
+  "events": [
+    {
+      "name": "page_loaded",
+      "script_s": 0.194
+    },
+    {
+      "name": "ouverture",
+      "script_s": 2.153
+    },
+    {
+      "name": "saisie1",
+      "script_s": 11.069
+    },
+    {
+      "name": "saisie2",
+      "script_s": 14.438
+    },
+    {
+      "name": "resultat",
+      "script_s": 17.283
+    }
+  ],
+  "pointer": "dessiné par script injecté, positions des événements souris réels",
+  "browser_lang": "fr-FR"
+}

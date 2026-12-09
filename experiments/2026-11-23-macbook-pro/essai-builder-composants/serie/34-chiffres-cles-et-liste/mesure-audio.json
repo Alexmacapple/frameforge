@@ -1,0 +1,11 @@
+{
+  "status": "PASS",
+  "video": "34-chiffres-cles-et-liste-draft.mp4",
+  "output_sha256": "ef7a691bd6380adc6446cad03cda1b1817680cfce457df0dad62d63d09819f69",
+  "ffmpeg_version": "9.0.2",
+  "audio_stream": "0:a:0",
+  "integrated_lufs": -19.5,
+  "loudness_range_lu": 5.7,
+  "true_peak_dbtp": -6.1,
+  "digital_silence": false
+}

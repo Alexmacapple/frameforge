@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Ce pied renvoie vers la page où le lecteur gère ses abonnements.",
+      "duration_s": 3.92,
+      "source_lufs": -17.25,
+      "gain_db": -5.8,
+      "peak_limited": false,
+      "lufs": -23.05,
+      "true_peak_dbtp": -7.23,
+      "sha256": "064c0442ea4606013d204db1e57bf320b2d169bb9137d07d784b75fcdc8b50c1"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Écrivez le début de la phrase, puis l’adresse et le texte du lien principal.",
+      "duration_s": 5.44,
+      "source_lufs": -17.3,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -5.68,
+      "sha256": "7ab061393450f1582c72f114619a8b0e8ce7cc3bfc9953afff76496a0852481f"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le bouton Ajouter un lien permet aussi de renseigner un lien supplémentaire, avec son propre intitulé.",
+      "duration_s": 6.72,
+      "source_lufs": -17.46,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -6.82,
+      "sha256": "92ca6c772d3930e3cc8b2bb99fb685aeead70f0cc8e64782885f34ec711cde66"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "L’aperçu affiche le lien de gestion et, ici, un second lien vers les actualités.",
+      "duration_s": 6.0,
+      "source_lufs": -16.4,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.1,
+      "true_peak_dbtp": -7.71,
+      "sha256": "ae8acb12eb1583a2d907cd19df56c45dddcbb2f7955d71366c4dd826208666c6"
+    }
+  ]
+}

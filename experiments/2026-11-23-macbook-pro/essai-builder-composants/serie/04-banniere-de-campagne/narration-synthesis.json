@@ -1,0 +1,56 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "La bannière met la campagne en tête de la lettre.",
+      "duration_s": 3.44,
+      "source_lufs": -14.94,
+      "gain_db": -8.1,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -8.84,
+      "sha256": "a99803f50e647fcd6f250d6a8fc59d6587307207321d50ba84b1f3806d35597c"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Ajoutez le visuel de la campagne, puis son alternative textuelle.",
+      "duration_s": 4.64,
+      "source_lufs": -17.1,
+      "gain_db": -5.9,
+      "peak_limited": false,
+      "lufs": -23.0,
+      "true_peak_dbtp": -7.74,
+      "sha256": "fb2ec6673fa19e7f1e7a4c2f5efec8fa22d0623e5443cd83655a9c384cae5a77"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Saisissez le message de la campagne.",
+      "duration_s": 2.72,
+      "source_lufs": -15.56,
+      "gain_db": -7.5,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -8.84,
+      "sha256": "5d74c0e8c374fd12cd7c7fcdb876d6d93acf86acdb15cb34ee3bcbccbc29823b"
+    },
+    {
+      "audio_ref": "voice4.wav",
+      "text": "L’image et son message forment le bandeau d’ouverture.",
+      "duration_s": 3.68,
+      "source_lufs": -14.68,
+      "gain_db": -8.4,
+      "peak_limited": false,
+      "lufs": -23.08,
+      "true_peak_dbtp": -9.56,
+      "sha256": "f062d954db6ceec161c87dde7d4a25b65923ab13b2660601eb1bd3c277396f9f"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+Liste de trois éléments
+Ce bloc donne une phrase d’introduction suivie de trois puces.
+Rédigez la phrase d’introduction, puis renseignez les trois éléments dans leurs champs.
+Les trois éléments s’affichent sous la phrase, à raison d’une puce par champ.

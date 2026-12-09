@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Le bouton secondaire propose une action complémentaire.",
+      "duration_s": 3.36,
+      "source_lufs": -14.76,
+      "gain_db": -8.3,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -8.59,
+      "sha256": "cd49282299859c38d7d45ca64273f6f5892259f9edda5d10aabe467fa1463bc5"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Indiquez l’adresse de destination puis écrivez l’intitulé de l’action.",
+      "duration_s": 4.8,
+      "source_lufs": -16.39,
+      "gain_db": -6.7,
+      "peak_limited": false,
+      "lufs": -23.09,
+      "true_peak_dbtp": -9.54,
+      "sha256": "763062cc632cc1a74e26d042d0c6372ab81b51f164a1b626cc3acbcdb549bd77"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le bouton affiche Voir les horaires avec le style secondaire.",
+      "duration_s": 3.92,
+      "source_lufs": -17.34,
+      "gain_db": -5.7,
+      "peak_limited": false,
+      "lufs": -23.04,
+      "true_peak_dbtp": -6.37,
+      "sha256": "f96830de525bb25d9812216b1b149033c0990f76d853c79461c806e37375ba9c"
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+1
+00:00:01,800 --> 00:00:06,080
+Un titre de partie découpe une section en
+sujets plus précis.
+
+2
+00:00:06,700 --> 00:00:11,380
+Dans Titre de la partie, écrivez
+l’intitulé de ce sous-ensemble.
+
+3
+00:00:12,000 --> 00:00:16,040
+Le titre de partie apparaît après le titre
+de section.

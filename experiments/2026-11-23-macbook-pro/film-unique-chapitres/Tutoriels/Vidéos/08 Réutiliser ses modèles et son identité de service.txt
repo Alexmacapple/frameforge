@@ -1,0 +1,25 @@
+Une newsletter qui revient chaque mois devient un modèle.
+
+Le mois suivant, créez depuis ce modèle : une nouvelle newsletter,
+
+avec les mêmes blocs, à mettre à jour.
+
+Retirer le modèle le supprime,
+
+sans toucher aux newsletters déjà créées avec lui.
+
+L'identité de service enregistre l'en-tête et les pieds de page de cette newsletter.
+
+Vous invitez les mêmes partenaires à un événement : partez du plan Invitation.
+
+L'invitation prend l'en-tête et les pieds de la lettre.
+
+Si vous les aviez modifiés, l'atelier montrerait d'abord ce qui serait perdu.
+
+Retirer l'identité la supprime,
+
+sans toucher aux newsletters où vous l'avez appliquée.
+
+Pour changer de newsletter, choisissez-la dans Newsletter ouverte,
+
+puis Ouvrir cette newsletter.

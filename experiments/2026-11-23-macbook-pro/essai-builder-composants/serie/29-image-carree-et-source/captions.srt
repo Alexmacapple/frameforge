@@ -1,0 +1,14 @@
+1
+00:00:01,800 --> 00:00:06,480
+Le bloc image carrée ajoute un visuel et
+sa légende dans la lettre.
+
+2
+00:00:07,100 --> 00:00:12,820
+Chargez le fichier carré, indiquez son
+alternative, puis rédigez sa légende.
+
+3
+00:00:13,440 --> 00:00:17,400
+Le visuel et la légende occupent le même
+bloc.

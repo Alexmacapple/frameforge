@@ -1,0 +1,14 @@
+1
+00:00:01,800 --> 00:00:06,160
+Le bloc de contact indique quel service
+joindre et comment.
+
+2
+00:00:06,780 --> 00:00:12,340
+Saisissez le titre, le service, son unité
+et les coordonnées de contact.
+
+3
+00:00:12,960 --> 00:00:16,840
+Le courriel rassemble ces informations au
+même endroit.

@@ -1,0 +1,4 @@
+Texte de prévisualisation
+Ce texte donne un aperçu du contenu, au début du corps du courriel.
+Résumez en une phrase ce que la personne va trouver dans la lettre.
+Le texte figure dans le corps du courriel. L’aperçu dans une boîte de réception dépend de la messagerie.

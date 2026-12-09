@@ -1,0 +1,107 @@
+{
+  "manifest_version": 3,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "06-titre-principal-avec-image",
+    "title": "Titre principal avec image",
+    "capture_zoom": 1,
+    "duration_s": 19,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/06-titre-principal-avec-image.mp4",
+    "output_sha256": null,
+    "inputs_sha256": null,
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Écoute éditoriale et visionnage humain en attente."
+    ]
+  },
+  "source": {
+    "ref": "local/portable.html",
+    "sha256": "0da5574995853fdd48c76fb23b6dc489ee71c6cfa3a8e5c999c3151c50b58cad",
+    "captured_on": "2026-12-03",
+    "authorization": "Atelier portable e41c3bf, lettre et adresses fictives. Copie locale."
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "ouverture",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "ouverture"
+      ],
+      "result": {
+        "event": "ouverture",
+        "observed_key": "ouverture",
+        "expected": true
+      },
+      "narration": {
+        "text": "Ce bloc associe le titre principal et une illustration.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.8,
+        "duration_s": 4.08
+      },
+      "caption": {
+        "start_s": 1.8,
+        "end_s": 6.16
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "saisie1",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "saisie1"
+      ],
+      "result": {
+        "event": "saisie1",
+        "observed_key": "saisie1",
+        "expected": true
+      },
+      "narration": {
+        "text": "Renseignez le titre, joignez l’illustration et décrivez-la dans son alternative textuelle.",
+        "audio_ref": "voice2.wav",
+        "start_s": 6.78,
+        "duration_s": 6.64
+      },
+      "caption": {
+        "start_s": 6.78,
+        "end_s": 13.7
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "resultat",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "resultat"
+      ],
+      "result": {
+        "event": "resultat",
+        "observed_key": "resultat",
+        "expected": true
+      },
+      "narration": {
+        "text": "Le titre et l’image ouvrent ensemble le courriel.",
+        "audio_ref": "voice3.wav",
+        "start_s": 14.32,
+        "duration_s": 3.36
+      },
+      "caption": {
+        "start_s": 14.32,
+        "end_s": 17.96
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}

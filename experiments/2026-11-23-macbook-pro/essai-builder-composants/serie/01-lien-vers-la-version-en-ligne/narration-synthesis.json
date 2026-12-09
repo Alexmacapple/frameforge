@@ -1,0 +1,45 @@
+{
+  "engine": "libra-tts",
+  "code_commit": "2642632179db91866041ba1a90d0988705217a09",
+  "model": "Ekam/Libra-TTS",
+  "model_revision": "a29b9e64155bffd08966f180502ca412cb358c92",
+  "voice": "nina",
+  "lang": "fr",
+  "seed": 0,
+  "target_lufs": -23.0,
+  "clips": [
+    {
+      "audio_ref": "voice1.wav",
+      "text": "Un lien en tête du courriel ouvre sa version web.",
+      "duration_s": 3.76,
+      "source_lufs": -17.56,
+      "gain_db": -5.5,
+      "peak_limited": false,
+      "lufs": -23.06,
+      "true_peak_dbtp": -7.62,
+      "sha256": "ab96d280cbbed4bb082bdf4aff397c50abb60212d92145fc0ee379dc80fbbbcf"
+    },
+    {
+      "audio_ref": "voice2.wav",
+      "text": "Renseignez le début de la phrase, l’adresse de la version web, puis le texte du lien.",
+      "duration_s": 6.08,
+      "source_lufs": -17.41,
+      "gain_db": -5.6,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -7.55,
+      "sha256": "24ed1addbeb784301c5ca4f41c66123608b7cc1acd15d45468d1e2d3abc75144"
+    },
+    {
+      "audio_ref": "voice3.wav",
+      "text": "Le texte du lien s’insère à la fin de la phrase.",
+      "duration_s": 3.6,
+      "source_lufs": -16.81,
+      "gain_db": -6.2,
+      "peak_limited": false,
+      "lufs": -23.01,
+      "true_peak_dbtp": -6.97,
+      "sha256": "97cc92f3196230d35b374a5f9f05d77d7001234c481c8e788915db59943744e3"
+    }
+  ]
+}
