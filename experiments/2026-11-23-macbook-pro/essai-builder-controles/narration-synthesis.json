@@ -54,14 +54,14 @@
     },
     {
       "audio_ref": "voice5.wav",
-      "text": "Mais la vérification ne voit pas tout. Cette image est encore l'illustration d'exemple du catalogue, et la copie passe sans rien dire. Les images, c'est à vous de les relire.",
-      "duration_s": 11.04,
-      "source_lufs": -19.71,
-      "gain_db": -3.3,
+      "text": "Elle regarde aussi les images : celle-ci est encore l'illustration d'exemple du catalogue, et l'atelier la signale. Mais ce qu'une image montre, la vérification ne le juge pas. Les images, c'est à vous de les relire.",
+      "duration_s": 13.36,
+      "source_lufs": -18.45,
+      "gain_db": -4.6,
       "peak_limited": false,
-      "lufs": -23.01,
-      "true_peak_dbtp": -5.41,
-      "sha256": "aff20c2ca7c26e715a80c4fcbd303117f7049eda15fccb04dcbc29b48e3b3640"
+      "lufs": -22.99,
+      "true_peak_dbtp": -7.01,
+      "sha256": "0eefa55b92ebc9edc37074b39e0c4b4cd6d70c6042761c2795989f5db699f64f"
     }
   ]
 }

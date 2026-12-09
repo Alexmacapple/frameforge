@@ -29,10 +29,10 @@ CONFIG = (
     "capture-events.json",
     "lettre-preparee.json",
 )
-PIN_MANIFEST_SHA256 = "203ae7571d9a59b8c7cc7bbdedab2adbb4593d4557352328df460577084551c2"
-PIN_HTML_SHA256 = "7336e01d25189ea0c4dc172e7db23ecc6c3ea70a891ea99e4801739465aac052"
+PIN_MANIFEST_SHA256 = "6760c3e22ead448e5ea702e50e0fb9a2ccbcf264fd63ddd06f1af37e3ed36a89"
+PIN_HTML_SHA256 = "02a84b032bbd8be3d9dba167e7be74648a9963b8211928dbf14dbc3b7db68ee6"
 PIN_OUTPUT_REFERENCE_SHA256 = (
-    "4df54e2b07d6dda608c94380dc55dc0cfaca915c8046a29975aa95baddc65ccc"
+    "244cbba1d64dccc93f46961f71075679d3ece0f489ed2db5cfe93adcaa124463"
 )
 
 GUARD = film_guard.FilmGuard(

@@ -63,7 +63,7 @@ Issus de [videos-manquantes.md](videos-manquantes.md), priorités 1 et 2. Chacun
 | Écrire dans un bloc | `essai-builder-ecrire` | 45 s | figé, approuvé | Guide d'utilisation, « Composer » |
 | Les liens : la règle, l'erreur, la sortie | `essai-builder-adresses` | 51 s | figé, approuvé | Guide d'utilisation, « Erreurs et récupération » |
 | Déplacer un bloc de plusieurs rangs | `essai-builder-deplacer` | 39 s | figé, approuvé | Guide d'utilisation, « Composer », point 4 |
-| La vérification : ce qu'elle voit, ce qu'elle ne voit pas | `essai-builder-controles` | 53 s | figé, approuvé | Guide d'utilisation, « Récupérer le courriel » |
+| La vérification : ce qu'elle voit, ce qu'elle ne voit pas | `essai-builder-controles` | 55 s | figé, approuvé | Guide d'utilisation, « Récupérer le courriel » |
 | Avant d'envoyer : ce que l'atelier ne garantit pas | `essai-builder-garanties` | 50 s | figé, approuvé | Prise en main, section 5 ; README, « Bon à savoir » |
 | En-têtes et pieds de page : deux logos à changer | `essai-builder-entetes` | 43 s | figé, approuvé | Guide d'utilisation, « Images et identité du service » |
 | Abonnement et désabonnement | `essai-builder-abonnement` | 45 s | figé, approuvé | Guide d'utilisation, « Composer » |
@@ -73,9 +73,9 @@ Issus de [videos-manquantes.md](videos-manquantes.md), priorités 1 et 2. Chacun
 | Les filets de sécurité et leurs limites | `essai-builder-filets` | 62 s | figé, approuvé | Guide d'utilisation, « Composer », point 4 ; « Erreurs et récupération » |
 | Télécharger le HTML : le courriel dans un fichier | `essai-builder-html` | 59 s | figé, approuvé | Guide d'utilisation, « Récupérer le courriel » |
 
-Durée totale : 10 min 4 s.
+Durée totale : 10 min 6 s.
 
-Deux de ces films décrivent une limite de l'atelier au commit `8442667` et seraient à refaire si elle est corrigée : « La vérification » (image d'exemple non signalée, ticket 260 du builder) et « Les filets de sécurité » (« Restaurer l'état précédent », ticket 261).
+« La vérification » a été refait le 9 décembre 2026 sur l'atelier au commit `19d047c` : l'image d'exemple y est désormais signalée avant la copie (ticket 260, corrigé par #274). « Les filets de sécurité » décrit une limite de l'atelier au commit `8442667` et serait à refaire si elle est corrigée (« Restaurer l'état précédent », ticket 261).
 
 ## Ce qui reste sans film
 

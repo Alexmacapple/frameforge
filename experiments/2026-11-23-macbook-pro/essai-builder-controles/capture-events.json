@@ -5,82 +5,81 @@
       "2. Titre principal",
       "3. Section et accroche · lavande",
       "4. Image 16:9 et source · blanc",
-      "5. Article sans image",
+      "5. Article sans vignette, avec lien",
       "6. Pied de page Marianne",
       "7. Lien de désabonnement"
     ],
     "typed_title": "Déclarer sur impots.gouv.fr",
     "link_of_article": "https://www.service-public.fr/",
-    "check_text": "Vérifier avant de copier 1 point à vérifier. Ces avertissements ne bloquent pas : corrigez le bloc concerné ou poursuivez. Bloc 5 « Article sans image » : l’intitulé annonce impots.gouv.fr, mais le lien mène à www.service-public.fr. Aller au bloc 5 Annuler Copier quand même",
-    "check_points": 1,
+    "check_text": "Vérifier avant de copier 2 points à vérifier. Ces avertissements ne bloquent pas : corrigez le bloc concerné ou poursuivez. Bloc 4 « Image 16:9 et source · blanc » : image d’exemple du catalogue inchangée (Image d’illustration) : chargez votre image. Aller au bloc 4 Bloc 5 « Article sans vignette, avec lien » : l’intitulé annonce impots.gouv.fr, mais le lien mène à www.service-public.fr. Aller au bloc 5 Annuler Copier quand même",
+    "check_points": 2,
     "mismatch_flagged": true,
     "empty_title_error": "Erreur : Renseignez l’intitulé du lien.",
     "copy_error": "Corrigez les champs signalés ou annulez leur modification avant cette action.",
     "empty_title_blocks_copy": true,
     "fixed_title": "Nos permanences d’accompagnement reprennent en janvier",
-    "copy_notice": "Courriel copié en HTML et texte. Avant d’envoyer, faites-vous un envoi de test et vérifiez les liens et les images.",
-    "example_image": [
-      [
-        "",
-        1920
-      ]
-    ],
-    "copied_with_example_image": true
+    "final_check_text": "Vérifier avant de copier 1 point à vérifier. Ces avertissements ne bloquent pas : corrigez le bloc concerné ou poursuivez. Bloc 4 « Image 16:9 et source · blanc » : image d’exemple du catalogue inchangée (Image d’illustration) : chargez votre image. Aller au bloc 4 Annuler Copier quand même",
+    "final_check_points": 1,
+    "example_image_flagged": true,
+    "focused_after_goto": "field-f0"
   },
   "events": [
     {
       "name": "page_loaded",
-      "script_s": 0.085
+      "script_s": 0.101
     },
     {
       "name": "letter_prepared",
-      "script_s": 1.276
+      "script_s": 1.302
     },
     {
       "name": "article_clicked",
-      "script_s": 5.045
+      "script_s": 5.032
     },
     {
       "name": "misleading_title_typed",
-      "script_s": 9.314
+      "script_s": 9.188
     },
     {
       "name": "copy_clicked",
-      "script_s": 15.144
+      "script_s": 15.174
     },
     {
       "name": "mismatch_shown",
-      "script_s": 15.146
+      "script_s": 15.176
     },
     {
       "name": "goto_clicked",
-      "script_s": 22.253
+      "script_s": 22.145
     },
     {
       "name": "title_emptied",
-      "script_s": 25.078
+      "script_s": 25.067
     },
     {
       "name": "empty_refused",
-      "script_s": 29.302
+      "script_s": 29.251
     },
     {
       "name": "title_fixed",
-      "script_s": 36.051
+      "script_s": 36.075
     },
     {
       "name": "image_block_clicked",
-      "script_s": 40.467
+      "script_s": 40.411
     },
     {
       "name": "copy_clicked_again",
-      "script_s": 46.929
+      "script_s": 46.604
     },
     {
-      "name": "copied_without_warning",
-      "script_s": 48.656
+      "name": "example_image_flagged",
+      "script_s": 46.606
+    },
+    {
+      "name": "goto_image_clicked",
+      "script_s": 49.37
     }
   ],
-  "pointer": "dessiné par script injecté, positions des événements souris réels",
-  "browser_lang": "fr-FR"
+  "pointer": "dessiné par script injecté, positions des événements souris réels"
 }

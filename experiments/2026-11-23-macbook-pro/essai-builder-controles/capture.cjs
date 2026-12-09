@@ -1,5 +1,5 @@
 // Capture de l'atelier portable de courriels : la vérification avant copie. Un intitulé trompeur
-// signalé, un intitulé vide qui bloque, et une limite : l'image d'exemple qui passe sans avertissement.
+// signalé, un intitulé vide qui bloque, et l'image d'exemple signalée elle aussi (#274, ticket 260).
 // Navigateur, pointeur, horloge, journal et conversion viennent de film-chain/capture_lib.cjs ;
 // défilements, visées et clics de essai-builder-commun/gestes.cjs.
 //
@@ -8,8 +8,8 @@
 // le courriel reste sous le repère de poids (sinon la fenêtre s'ouvrirait pour le poids et masquerait
 // la limite montrée) ; ajout d'un bloc « Image 16:9 et source · blanc » laissé à son illustration
 // d'exemple, légende seule saisie.
-// « Aller au bloc » est cliqué entre deux phrases. La limite de la dernière scène est celle du ticket
-// 260 du builder : si elle est corrigée, ce film ne décrit plus l'atelier.
+// « Aller au bloc » est cliqué entre deux phrases. Depuis le commit 19d047c de l'atelier, la fenêtre
+// de la deuxième scène liste aussi l'image d'exemple, en premier : le bloc image précède l'article.
 // Agrandissement 1,25 : zone montrée x 192 à 1728, y 0 à 864, sous-titres au-delà de y 700 environ.
 const fs = require('fs');
 const path = require('path');
@@ -93,7 +93,7 @@ record({
     await parkNow();
 
     // 3. « Aller au bloc », entre deux phrases ; puis un intitulé vide, qui bloque la copie.
-    await click(dialog.getByRole('button', { name: /Aller au bloc/ }).first(), start(2) - 1.2, 'goto_clicked');
+    await click(dialog.locator('li', { hasText: 'impots.gouv.fr' }).getByRole('button', { name: /Aller au bloc/ }), start(2) - 1.2, 'goto_clicked');
     await page.waitForFunction(() => !document.querySelector('#check-dialog').open);
     await page.waitForTimeout(300);
     await bring(title, 300, 500);
@@ -129,26 +129,29 @@ record({
     await parkNow();
     await saved();
 
-    // 5. La limite : le bloc image porte encore l'illustration d'exemple, et la copie passe.
+    // 5. Le bloc image porte encore l'illustration d'exemple : la vérification la signale.
     const show = editor.locator('[data-show-in-preview]');
     await at(start(4) - 1.5);
     await bring(entry(3), 330, 900);
-    await click(entry(3), start(4) + 1.0, 'image_block_clicked');
+    await click(entry(3), start(4) + 0.8, 'image_block_clicked');
     await appear('#block-editor [data-show-in-preview]');
     await page.waitForTimeout(350);
     await bring(show, 420, 500);
-    await click(show, start(4) + 3.4);
+    await click(show, start(4) + 2.6);
     await appear('#preview-highlight');
     await page.waitForTimeout(1300);
     await bring(copy, 330, 800);
-    await click(copy, start(4) + 7.4, 'copy_clicked_again');
-    await noticed('Courriel copié');
-    await page.waitForTimeout(250);
-    await bring(page.locator('#notice'), 300, 800);
-    mark('copied_without_warning');
-    observed.copy_notice = (await page.locator('#notice').innerText()).trim();
-    observed.example_image = await page.frameLocator('#preview').locator('img').evaluateAll((imgs) => imgs.filter((i) => i.naturalWidth > 1000).map((i) => [i.alt, i.naturalWidth]));
-    observed.copied_with_example_image = observed.copy_notice.startsWith('Courriel copié') && !(await dialog.isVisible()) && observed.example_image.length === 1;
+    await click(copy, start(4) + 5.2, 'copy_clicked_again');
+    await appear('#check-dialog[open]');
+    mark('example_image_flagged');
+    observed.final_check_text = (await dialog.innerText()).replace(/\s+/g, ' ').trim();
+    observed.final_check_points = await dialog.getByRole('button', { name: /Aller au bloc/ }).count();
+    observed.example_image_flagged = observed.final_check_text.includes('image d’exemple du catalogue inchangée')
+      && observed.final_check_points === 1;
+    await parkNow();
+    await click(dialog.getByRole('button', { name: /Aller au bloc/ }), start(4) + 10.0, 'goto_image_clicked');
+    await page.waitForFunction(() => !document.querySelector('#check-dialog').open);
+    observed.focused_after_goto = await page.evaluate(() => document.activeElement?.closest('[id^="field-"], .fr-input-group, .fr-upload-group')?.innerText?.split('\n')[0] || document.activeElement?.id || '');
     await parkNow();
 
     await at(FICHE.film.duration_s - 0.4);
