@@ -1,9 +1,9 @@
 {
-  "expected_pcm_sha256": "b8b8ac8763fbbac66a1e922e029009e9982f6265d822f1eae8be1f1d9c858317",
-  "expected_video_stream_sha256": "b03fd8d3128da8b070fdfe00bf8370cabb4a6face8f165fb2d2a14eb3d72c7e9",
-  "expected_duration_s": 53,
+  "expected_pcm_sha256": "6a1df485ae4cec840ff59a5935928e06af7c609f90a8d82b53f4516a68898f80",
+  "expected_video_stream_sha256": "4f553a03067e7e86a0612eb54c20832df1c6f7cbcbc682cf5f575387c7913f3e",
+  "expected_duration_s": 55,
   "expected_fps": 30,
-  "expected_packets_sha256": "00aa8c2580579f3975460b366386d4144d884ad3d73311199323547251d1252a",
+  "expected_packets_sha256": "b7ddd04543f5ef808a2dc9b169a12bce8380683d539cf4b9876cca66b9feada9",
   "expected_format_tags": {
     "minor_version": "512;512",
     "major_brand": "isom;isom",

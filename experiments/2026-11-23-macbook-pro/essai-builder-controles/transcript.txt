@@ -3,4 +3,4 @@ La vérification avant copie ne s'arrête pas aux contenus d'exemple. Ici, le ti
 Au moment de copier, l'atelier le dit : l'intitulé annonce un site, le lien en ouvre un autre.
 Autre cas : un intitulé de lien vide. Ce n'est plus un avertissement. L'atelier le refuse, et la copie est bloquée.
 On remet un titre fidèle à son lien.
-Mais la vérification ne voit pas tout. Cette image est encore l'illustration d'exemple du catalogue, et la copie passe sans rien dire. Les images, c'est à vous de les relire.
+Elle regarde aussi les images : celle-ci est encore l'illustration d'exemple du catalogue, et l'atelier la signale. Mais ce qu'une image montre, la vérification ne le juge pas. Les images, c'est à vous de les relire.

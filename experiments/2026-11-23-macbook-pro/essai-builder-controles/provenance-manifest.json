@@ -3,7 +3,7 @@
   "pins_ref": "input-pins.json",
   "film": {
     "id": "builder-controles",
-    "duration_s": 53,
+    "duration_s": 55,
     "composition_ref": "index.html",
     "transcript_ref": "transcript.txt",
     "caption_refs": [
@@ -11,8 +11,6 @@
       "captions.vtt"
     ],
     "output_ref": "media/builder-controles.mp4",
-    "output_sha256": "20642c4473f18487f7ffa98f4391002036bbd2ece2ab858e525e3ae8207d6cf4",
-    "inputs_sha256": "87c370483b01ef153db62009ee2e32506363f0e676fde5475afa872ed3195135",
     "approval": {
       "status": "REVIEWED",
       "ref": "EDITORIAL-APPROVAL.md"
@@ -22,19 +20,22 @@
       "Voix Libra-TTS : prononciation et rythme non écoutés sur ces phrases",
       "Préparatifs faits par le script avant la première phrase : import de la lettre, nom du service, retrait de deux blocs pour rester sous le repère de poids, ajout d'un bloc image laissé à son illustration d'exemple, saisie de sa légende",
       "Deux contrôles sur cinq sont montrés (intitulé trompeur, contenus d'exemple vus dans un autre film) ; les caractères cachés et les alphabets mélangés ne le sont pas",
-      "La limite montrée, une image d'exemple non signalée, fait l'objet du ticket 260 du builder : le film décrit l'atelier au commit 8442667 et devra être refait si elle est corrigée",
       "« Aller au bloc » est cliqué entre deux phrases, quand aucun sous-titre ne le couvre",
       "Agrandissement 1,25 pour montrer la fenêtre de vérification : lisibilité non mesurée",
-      "Compréhension du film sans l'image : non testée"
+      "Compréhension du film sans l'image : non testée",
+      "Nouvelle version du 9 décembre 2026 : l'atelier au commit 19d047c signale l'image d'exemple avant copie (#274, ticket 260) ; la dernière scène le montre et la fenêtre de la deuxième scène liste aussi ce point",
+      "Ce que la vérification ne voit pas, dit sans le montrer : le contenu d'une image n'est pas jugé"
     ],
     "title": "La vérification : ce qu'elle voit, ce qu'elle ne voit pas",
-    "capture_zoom": 1.25
+    "capture_zoom": 1.25,
+    "output_sha256": "7a541af05a35e61a0e886b470f3c0d47e0706c28e123d36c22f85856427490ec",
+    "inputs_sha256": "19cab4a3b2df80b00a2506e0e2652693231925d841fba0b6256da0c207e2066d"
   },
   "source": {
     "ref": "portable.html",
-    "sha256": "d346bd19d20db29f07c739b806112de734e0901e9e2f71239e418f3731794df8",
-    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 8442667). La newsletter vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs), allégée et complétée d'un bloc image par le script : contenus fictifs, aucun compte ni session réels.",
-    "captured_on": "2026-11-28"
+    "sha256": "835f7a1296795594deb5674036b484abc15c608778db93f9cb5aa31455853b17",
+    "authorization": "Copie de l'atelier portable du dépôt public builder-mail-dsfr (app/distribution/portable.html, commit 19d047c). La newsletter vient de lettre-preparee.json (essai-builder-copier-envoyer/prepare.cjs), allégée et complétée d'un bloc image par le script : contenus fictifs, aucun compte ni session réels.",
+    "captured_on": "2026-12-09"
   },
   "capture": {
     "media_ref": "capture.mp4",
@@ -143,22 +144,22 @@
       "gesture_events": [
         "image_block_clicked",
         "copy_clicked_again",
-        "copied_without_warning"
+        "example_image_flagged"
       ],
       "result": {
-        "event": "copied_without_warning",
-        "observed_key": "copied_with_example_image",
+        "event": "example_image_flagged",
+        "observed_key": "example_image_flagged",
         "expected": true
       },
       "narration": {
-        "text": "Mais la vérification ne voit pas tout. Cette image est encore l'illustration d'exemple du catalogue, et la copie passe sans rien dire. Les images, c'est à vous de les relire.",
+        "text": "Elle regarde aussi les images : celle-ci est encore l'illustration d'exemple du catalogue, et l'atelier la signale. Mais ce qu'une image montre, la vérification ne le juge pas. Les images, c'est à vous de les relire.",
         "audio_ref": "voice5.wav",
         "start_s": 39.24,
-        "duration_s": 11.04
+        "duration_s": 13.36
       },
       "caption": {
         "start_s": 39.24,
-        "end_s": 50.58
+        "end_s": 52.9
       },
       "evidence_status": "observed"
     }
