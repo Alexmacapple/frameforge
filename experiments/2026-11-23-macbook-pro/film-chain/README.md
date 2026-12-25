@@ -76,6 +76,7 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
    ```
 
    `PASS` (code 0) signifie que la mesure a abouti. En cas de silence numérique, les trois valeurs sont `null` et `digital_silence` vaut `true`. Un fichier illisible, sans audio ou modifié pendant la lecture donne `UNVERIFIED` (code 2). L’interprétation du relevé se fait à l’écoute.
+   Passer ensuite la recette sur le même fichier (voir « Passer la recette du film livré ») et corriger tout `FAIL` avant de faire regarder le film.
 9. Faire regarder et écouter le film, relire sa fiche, puis consigner l’approbation éditoriale avec l’empreinte du MP4. Passer la fiche à `REVIEWED` et renseigner `film.approval.ref`. Dans `film-chain`, calculer l’empreinte du contenu relu, la reporter dans le document de validation sous cette forme, puis refiger avec `python3 repin.py DOSSIER` et vérifier la fiche.
 
    ```text
