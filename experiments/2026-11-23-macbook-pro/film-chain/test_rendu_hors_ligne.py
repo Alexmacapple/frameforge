@@ -62,6 +62,9 @@ class RenderCommand(unittest.TestCase):
             [
                 "npx",
                 "--yes",
+                # Sans cette option, npm redemande le registre dès que son cache expire : le bac
+                # à sable refuse, et chaque rendu attend plus d'une minute avant de démarrer.
+                "--offline",
                 "hyperframes@0.8.33",
                 "render",
                 "/projet",
