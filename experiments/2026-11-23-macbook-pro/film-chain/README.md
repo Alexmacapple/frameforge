@@ -33,6 +33,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_habillage_v2.py` : la version 1 génère les fichiers d'avant ; ce que la version 2 ajoute, motif par motif.
 - `mutation_check.py` : supprime chaque contrôle l'un après l'autre et signale ceux dont aucun test ne s'aperçoit. Il rejoue toutes les suites pour chacun des 106 contrôles : 66 minutes sur le MacBook Pro au 27 novembre 2026. À lancer en arrière-plan, une fois après une série de changements du garde plutôt qu'à chaque PR ; il ne modifie rien dans le dépôt. Ne rien modifier dans `film-chain` pendant sa première minute, le temps qu'il copie les fichiers.
 - `synthesize_libra.py`, `libra-requirements.txt` : seconde voix de synthèse, Libra-TTS, pour un film neuf (voir « Installer la seconde voix »). `test_synthesize_libra.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si Libra-TTS n'est pas installé sur le Mac.
+- `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
 
@@ -154,7 +155,27 @@ Puis, pour synthétiser les phrases de la fiche d'un film neuf :
 - Vérifié le 28 novembre 2026 sur le Mac Studio (macOS 27.0), réseau coupé par `sandbox-exec` : les trois phrases de la réservation ressortent identiques à l'octet d'un passage à l'autre, et identiques aux clips de l'essai, produits par un autre environnement installé séparément. Le 7 décembre 2026, réseau coupé de la même façon, ces trois phrases et les cinq du film « En-têtes » ressortent identiques à l'octet sur le Mac Studio (macOS 27.2.1, FFmpeg 9.0.2) et sur le MacBook Pro (macOS 26.5.2, FFmpeg 9.0.1) ; les cinq clips des « En-têtes » sont ceux du film approuvé.
 - Projet publié le 19 novembre 2026, un seul auteur, aucune version publiée : rien ne garantit son suivi. Tant que les empreintes ci-dessus tiennent, la synthèse ne dépend pas de lui.
 
+## Contrôler la narration
+
+À lancer après la synthèse, avec l'interface `cohere-transcribe-ui` ouverte sur le Mac par `server.py --full` :
+
+```bash
+python3 controler_narration.py DOSSIER_DU_FILM --rapport RAPPORT.json
+python3 controler_narration.py --paires PAIRES.json --rapport RAPPORT.json --ecoutes DOSSIER
+```
+
+La seconde forme sert à un autre audio, un podcast par exemple : `PAIRES.json` est une liste de `{"nom", "audio", "texte"}`, avec des chemins relatifs à ce fichier.
+
+- **Codes de sortie** : 0 (`PASS`, rien à écouter), 1 (`FAIL`, refus ou moteur absent), 2 (`UNVERIFIED`, passages à écouter).
+- **Niveaux** : `confirme`, les deux modèles entendent la même chose ; `incertain`, ils entendent deux choses différentes ; `nombre`, un nombre est en cause, même pour un seul modèle ; `isole`, un seul modèle doute, noté dans le rapport sans être demandé à l'écoute.
+- **Mot récurrent** : signalé cinq fois ou plus, un même mot n'est annoncé qu'une fois, avec son compte.
+- **Ce que le contrôle ne dit pas** : le ton, les pauses, la qualité de la voix, et les fautes qui ne changent presque pas le son, comme un accord muet. Une alerte peut venir du modèle plutôt que de la voix. `PASS` ne remplace pas l'écoute humaine.
+- **Avant une série** : produire et écouter en entier un seul audio, choisi avec des numéros, des sigles et des mots anglais. Vingt-six podcasts ont été produits sans leur annonce d'ouverture, faute de cet essai (décembre 2026).
+- **Avant de corriger une alerte** : refaire transcrire un extrait d'une quinzaine de secondes autour de l'instant signalé. Sur un fichier long, les modèles répètent ou déforment parfois un mot bien dit : quatre alertes sur huit ont disparu ainsi le 24 décembre 2026.
+
 ## Pièges constatés
+
+- **Écrire les nombres en lettres pour Libra-TTS.** Le 23 décembre 2026, voix nina, même phrase et vingt numéros de trois chiffres : 15 bien entendus par les deux modèles en chiffres, 20 en lettres. « 199 » s'entend « 180 » ou « 1980 ».
 
 - **Les médias figés n'existent qu'en un exemplaire local.** Une capture, un clip ou un film n'est pas versionné : l'écraser, c'est perdre le film approuvé. `capture_lib.cjs` refuse d'écraser une capture existante ; pour un essai, définir `FF_CAPTURE_OUT`. Une copie des médias des trois films approuvés est conservée hors dépôt, sur le même Mac, dans `~/Claude-worktrees/frameforge-medias-approuves/`, avec ses empreintes ; elle est à refaire après chaque nouvelle approbation.
 - **Refiger n'est pas approuver.** `repin.py` rend cohérentes des empreintes ; il ne dit pas que le changement est voulu. Relire ce qu'il affiche avant de commiter.
