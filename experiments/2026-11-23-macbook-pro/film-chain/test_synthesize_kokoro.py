@@ -1,6 +1,8 @@
 """Contrôle du dépôt des clips Kokoro et de la reprise après un échec en milieu de film."""
 
+import contextlib
 import hashlib
+import io
 import json
 import os
 import tempfile
@@ -8,7 +10,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from synthesize_kokoro import REPORT, synthesize
+from narration_paths import LEXICON, compare
+from synthesize_kokoro import REPORT, main, synthesize
 
 
 class KokoroPublication(unittest.TestCase):
@@ -71,6 +74,91 @@ class KokoroPublication(unittest.TestCase):
         self.assertEqual(set(self.film.iterdir()), {self.fiche, other})
         with self.assertRaisesRegex(ValueError, "clip_deja_present:voice2.wav"):
             synthesize(self.film, load=lambda: self.write)
+
+    def lexicon(self, words):
+        (self.film / LEXICON).write_text(json.dumps(words))
+
+    def test_lexicon_changes_the_voice_and_never_the_written_text(self):
+        self.lexicon({"première": "preumière"})
+        before = self.fiche.read_bytes()
+        report = synthesize(self.film, load=lambda: self.write)
+        self.assertEqual((self.film / "voice1.wav").read_text(), "preumière.")
+        self.assertEqual(report["clips"][0]["text"], "Première.")
+        self.assertEqual(report["clips"][0]["spoken"], "preumière.")
+        self.assertNotIn("spoken", report["clips"][1])
+        self.assertEqual(self.fiche.read_bytes(), before)
+
+    def test_unusable_lexicon_is_refused_before_loading_the_voice(self):
+        for content in ("[]", '{"DSFR": ""}', '{"": "vide"}', '{"DSFR": 3}', "{"):
+            with self.subTest(content=content):
+                (self.film / LEXICON).write_text(content)
+                with self.assertRaisesRegex(ValueError, "lexique_illisible"):
+                    synthesize(self.film, load=lambda: self.fail("voix chargée"))
+
+    def test_no_old_audio_is_reused_when_a_parameter_changes(self):
+        synthesize(self.film, load=lambda: self.write)
+        clips = {p.name: p.read_bytes() for p in self.film.glob("*.wav")}
+        fiche = self.fiche.read_text()
+        changes = {
+            "texte": lambda: self.fiche.write_text(fiche.replace("Seconde", "Autre")),
+            "lexique": lambda: self.lexicon({"seconde": "ségonde"}),
+            "voix": lambda: patch("synthesize_kokoro.VOICE", "autre").start(),
+            "débit": lambda: patch("synthesize_kokoro.SPEED", 1.0).start(),
+        }
+        self.addCleanup(patch.stopall)
+        for name, change in changes.items():
+            with self.subTest(name):
+                change()
+                # Refus franc : ni succès annoncé, ni ancien clip rendu comme neuf.
+                with self.assertRaisesRegex(ValueError, "rapport_deja_present"):
+                    synthesize(self.film, load=lambda: self.write)
+                self.assertEqual(
+                    {p.name: p.read_bytes() for p in self.film.glob("*.wav")}, clips
+                )
+
+    def test_command_reports_a_failed_synthesis(self):
+        with (
+            patch("sys.argv", ["synthesize_kokoro.py", str(self.film)]),
+            patch("synthesize_kokoro.synthesize", side_effect=ValueError("aucun_son")),
+            contextlib.redirect_stdout(io.StringIO()) as output,
+        ):
+            self.assertEqual(main(), 1)
+        self.assertEqual(json.loads(output.getvalue())["status"], "FAIL")
+
+
+class StaleNarration(unittest.TestCase):
+    """Le rapport de synthèse doit décrire la fiche, le lexique et les clips actuels."""
+
+    def setUp(self):
+        KokoroPublication.setUp(self)
+        synthesize(self.film, load=lambda: lambda path, text: path.write_text(text))
+
+    def check(self):
+        return compare(self.film, json.loads(self.fiche.read_text()))
+
+    def test_unchanged_narration_is_accepted(self):
+        self.assertEqual(self.check(), ([], []))
+
+    def test_changed_text_lexicon_or_clip_is_named(self):
+        fiche = self.fiche.read_text()
+        self.fiche.write_text(fiche.replace("Seconde", "Autre"))
+        self.assertEqual(self.check()[0], ["voice2.wav : texte changé depuis la voix"])
+        self.fiche.write_text(fiche)
+        (self.film / LEXICON).write_text('{"seconde": "ségonde"}')
+        self.assertEqual(
+            self.check()[0], ["voice2.wav : prononciation changée depuis la voix"]
+        )
+        (self.film / LEXICON).unlink()
+        (self.film / "voice1.wav").write_text("autre son")
+        self.assertEqual(self.check()[0], ["voice1.wav : clip remplacé depuis la voix"])
+
+    def test_missing_report_or_clip_is_unverified(self):
+        report = json.loads((self.film / REPORT).read_text())
+        report["clips"].pop()
+        (self.film / REPORT).write_text(json.dumps(report))
+        self.assertEqual(self.check(), ([], ["voice2.wav : absent du rapport de voix"]))
+        (self.film / REPORT).unlink()
+        self.assertEqual(self.check(), ([], ["rapport de voix absent"]))
 
 
 if __name__ == "__main__":

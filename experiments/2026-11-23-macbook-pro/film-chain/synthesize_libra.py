@@ -25,7 +25,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from narration_paths import REPORT, clips
+from narration_paths import REPORT, clip_record, clips, spoken
 
 ENGINE = "libra-tts"
 CODE_COMMIT = "2642632179db91866041ba1a90d0988705217a09"
@@ -173,6 +173,7 @@ def synthesize(film, model, voice, load=LibraEngine, expected=None):
     if voice not in VOICES:
         raise ValueError(f"voix_inconnue:{voice}")
     todo = clips(film)
+    said = {ref: spoken(film, text) for text, ref, _ in todo}
     check_model(model, MODEL_SHA256 if expected is None else expected)
     engine = load(model)
     report = {
@@ -187,18 +188,19 @@ def synthesize(film, model, voice, load=LibraEngine, expected=None):
         "clips": [],
     }
     for text, ref, target in todo:
-        duration = engine.write(target, text, voice)
+        duration = engine.write(target, said[ref], voice)
         if not duration or not target.is_file():
             raise ValueError(f"aucun_son:{ref}")
         levels = level(target, ref)
         report["clips"].append(
-            {
-                "audio_ref": ref,
-                "text": text,
-                "duration_s": round(duration, 3),
+            clip_record(
+                film,
+                text,
+                ref,
+                duration_s=round(duration, 3),
                 **levels,
-                "sha256": sha(target),
-            }
+                sha256=sha(target),
+            )
         )
     (film / REPORT).write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n")
     return report

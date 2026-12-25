@@ -198,6 +198,24 @@ class RecetteTests(unittest.TestCase):
         self.livrer(voix=VOIX + r"+between(t\,1.67\,1.69)")
         self.assertEqual(self.lancer()[1]["voix"]["statut"], "PASS")
 
+    def test_voice_made_from_an_older_text_fails(self):
+        clips = [
+            {
+                "audio_ref": s["narration"]["audio_ref"],
+                "text": s["narration"]["text"],
+                "sha256": hashlib.sha256(
+                    (self.film / s["narration"]["audio_ref"]).read_bytes()
+                ).hexdigest(),
+            }
+            for s in self.fiche["scenes"]
+        ]
+        rapport = self.film / "narration-synthesis.json"
+        rapport.write_text(json.dumps({"clips": clips}))
+        self.assertEqual(self.lancer()[1]["synthese"]["statut"], "PASS")
+        clips[1]["text"] = "Ancienne phrase."
+        rapport.write_text(json.dumps({"clips": clips}))
+        self.refuse("synthese", "voice2.wav : texte changé")
+
     def test_missing_sentence_fails(self):
         self.livrer(voix=r"between(t\,0.7\,1.4)")
         self.refuse("voix", "voix_absente:2")

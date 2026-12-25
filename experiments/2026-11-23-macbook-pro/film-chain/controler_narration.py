@@ -244,7 +244,14 @@ def controler(options):
             ]
             par_modele.append(comparer(prevus, entendus))
         ecarts = classer(par_modele)
-        clips.append({"nom": nom, "mots_prevus": len(prevus), "ecarts": ecarts})
+        clips.append(
+            {
+                "nom": nom,
+                "sha256": hashlib.sha256(audio.read_bytes()).hexdigest(),
+                "mots_prevus": len(prevus),
+                "ecarts": ecarts,
+            }
+        )
     a_ecouter = [
         (clip["nom"], e)
         for clip in clips
