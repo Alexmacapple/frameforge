@@ -4,14 +4,16 @@ Usage :
   python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport R.json [--changee SCENE]
 
 Sont comparés : durée, nombre d'images, image et son de chaque scène, repères et textes. Une scène
-nommée par `--changee` peut différer, et doit différer : sinon le nouveau rendu est l'ancien. Une
-scène va du début de sa phrase au début de la suivante ; la première commence avec le film.
+nommée par `--changee` peut différer, et son image ou son son doit différer : sinon le nouveau rendu
+est l'ancien. Les textes des autres scènes restent comparés. Une scène va du début de sa phrase au début de la suivante ; la première commence avec le film.
 
 Tolérances mesurées le 26 décembre 2026 sur le film de réservation. Chaque image est réduite à
-96 × 54 cases ; l'écart est celui de la pire case, sur 255. Même Mac : 0. Deux Mac différents : 4.
-Réencodage : 6. Image décalée d'un pixel : 116. Le seuil est à 16. Le son est la différence des deux
-pistes, en moyenne quadratique par dixième de seconde. Réencodage : -41 dBFS. Volume baissé de 3 dB :
--28. Mot coupé : -19. Le seuil est à -34 ; un écart de volume de 1 dB passe donc.
+96 × 54 cases ; l'écart est celui de la pire case et de la pire couleur, sur 255. Même Mac : 0. Deux
+Mac différents : 4. Réencodage fort (CRF 28) : 12. Image décalée d'un pixel : 116. Le seuil est à 16 :
+un détail plus petit qu'une case, comme un chiffre changé en petits caractères, peut passer. Le son est
+la différence des deux pistes, en moyenne quadratique par dixième de seconde. Réencodage AAC : -40 dBFS.
+AAC à 96 kbit/s : -33, refusé. Volume baissé de 3 dB : -28. Mot coupé : -19. Le seuil est à -34 ; un écart
+de volume de 1 dB passe donc.
 
 Sortie : 0 (`PASS`), 1 (`FAIL`). Un `PASS` dit que les rendus se valent, pas qu'ils sont bons.
 """
@@ -25,9 +27,10 @@ import sys
 from pathlib import Path
 
 from atomic_text import write_text
+from check_manifest import cues
 
 COLONNES, LIGNES = 96, 54
-CASES = COLONNES * LIGNES
+VALEURS = 3 * COLONNES * LIGNES
 CADENCE = 30
 ECHANTILLONS = 48000
 ECART_IMAGE = 16
@@ -57,23 +60,31 @@ def duree_et_images(video):
             timeout=600,
         )
     )  # fmt: skip
+    if not lu["streams"]:
+        raise ValueError(f"piste_video_absente:{video.name}")
     return float(lu["format"]["duration"]), int(lu["streams"][0]["nb_read_frames"])
 
 
 def ecarts_image(avant, apres):
-    """Pire case de chaque image, de 0 à 255."""
+    """Pire case de chaque image, de 0 à 255 : rouge, vert et bleu sont comptés à part."""
     filtre = (
         "[0:v]format=gbrp[a];[1:v]format=gbrp[b];[a][b]blend=all_mode=difference,"
-        f"format=gray,scale={COLONNES}:{LIGNES}:flags=area"
+        f"scale={COLONNES}:{LIGNES}:flags=area,format=rgb24"
     )
     brut = ffmpeg("-i", str(avant), "-i", str(apres), "-lavfi", filtre,
                   "-f", "rawvideo", "-")  # fmt: skip
-    return [max(brut[i : i + CASES]) for i in range(0, len(brut), CASES)]
+    return [max(brut[i : i + VALEURS]) for i in range(0, len(brut), VALEURS)]
 
 
-def ecart_son(avant, apres):
-    """Différence des deux pistes, échantillon par échantillon."""
-    mono = f"aformat=channel_layouts=mono:sample_rates={ECHANTILLONS}"
+def ecart_son(avant, apres, duree):
+    """Différence des deux pistes, échantillon par échantillon.
+
+    La plus courte est prolongée par du silence : une voix coupée doit donner un écart.
+    """
+    mono = (
+        f"aformat=channel_layouts=mono:sample_rates={ECHANTILLONS},"
+        f"apad=whole_dur={duree + 1:.3f}"
+    )
     filtre = f"[0:a]{mono}[a];[1:a]{mono}[b];[a][b]amerge,pan=mono|c0=c0-c1"
     return array.array(
         "h",
@@ -102,6 +113,30 @@ def lire(film):
     return fiche, video
 
 
+def hors_scenes(film, fiche, nom, changees):
+    """Contenu d'un fichier de texte, sans ce qui revient aux scènes annoncées changées."""
+    if not (film / nom).is_file():
+        raise ValueError(f"texte_absent:{film.name}/{nom}")
+    contenu = (film / nom).read_text("utf-8")
+    scenes = [s for s in fiche["scenes"] if s["scene_id"] in changees]
+    if not scenes:
+        return contenu
+    if nom == fiche["film"]["transcript_ref"]:
+        lignes = contenu.splitlines()
+        for scene in scenes:
+            if scene["narration"]["text"] in lignes:
+                lignes.remove(scene["narration"]["text"])
+        return lignes
+    fenetres = [(s["caption"]["start_s"], s["caption"]["end_s"]) for s in scenes]
+    return [
+        repere
+        for repere in cues(contenu)
+        if not any(
+            a - 0.002 <= repere[0] <= repere[1] <= b + 0.002 for a, b in fenetres
+        )
+    ]
+
+
 def comparer(avant, apres, changees=()):
     (fiche_a, video_a), (fiche_b, video_b) = lire(avant), lire(apres)
     noms = [s["scene_id"] for s in fiche_a["scenes"]]
@@ -122,7 +157,10 @@ def comparer(avant, apres, changees=()):
     ]:
         ecarts.append("scènes : liste ou débuts différents")
     if not ecarts:
-        images, son = ecarts_image(video_a, video_b), ecart_son(video_a, video_b)
+        images, son = (
+            ecarts_image(video_a, video_b),
+            ecart_son(video_a, video_b, duree_a),
+        )
         bornes = [0, *debuts[1:], duree_a + 1]
         for rang, nom in enumerate(noms):
             debut, fin = bornes[rang], bornes[rang + 1]
@@ -136,10 +174,14 @@ def comparer(avant, apres, changees=()):
                 differences.append(f"{nom} : son différent ({niveau:.0f} dBFS)")
             if any(a[cle] != b[cle] for cle in ("narration", "caption")):
                 differences.append(f"{nom} : texte ou repères différents")
+            # La fiche dit ce qui était voulu ; seul le film dit ce qui a été rendu.
+            rendue = image > ECART_IMAGE or niveau > ECART_SON_DBFS
             if nom not in changees:
                 ecarts += differences
-            elif not differences:
-                ecarts.append(f"{nom} : annoncée changée, aucun changement")
+            elif not rendue:
+                ecarts.append(
+                    f"{nom} : annoncée changée, aucun changement dans le film"
+                )
             scenes.append(
                 {
                     "scene": nom,
@@ -149,18 +191,18 @@ def comparer(avant, apres, changees=()):
                     "differences": differences,
                 }
             )
-    # Les fichiers de texte sont générés depuis la fiche : ils changent avec une scène annoncée.
     textes_a, textes_b = (
         [f["film"]["transcript_ref"], *f["film"]["caption_refs"]]
         for f in (fiche_a, fiche_b)
     )
     if textes_a != textes_b:
         ecarts.append("sous-titres ou transcription : liste différente")
-    elif not changees:
+    else:
         ecarts += [
             f"{nom} : contenu différent"
             for nom in textes_a
-            if (avant / nom).read_bytes() != (apres / nom).read_bytes()
+            if hors_scenes(avant, fiche_a, nom, changees)
+            != hors_scenes(apres, fiche_b, nom, changees)
         ]
     return {
         "statut": "FAIL" if ecarts else "PASS",
