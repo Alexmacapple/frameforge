@@ -430,7 +430,8 @@ record({
   mediaRef: 'capture.mp4',
   eventsRef: 'capture-events.json',
   play: async ({ page, aim, glide, clickHere }) => {
-    const target = await aim(process.argv[5], process.argv[6]);
+    const target = await aim(process.argv[5], process.argv[6],
+      ...(process.argv[8] ? [page.frameLocator(process.argv[8])] : []));
     const box = await target.boundingBox();
     await glide({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, 60);
     // Ce qui arrive à la page entre la visée et le clic.
@@ -452,7 +453,7 @@ class AimedTargetTests(unittest.TestCase):
 
     Le serveur note les envois reçus : la preuve ne vient ni de la page ni du journal."""
 
-    def play(self, body, role="button", name="Envoyer", meanwhile="0"):
+    def play(self, body, role="button", name="Envoyer", meanwhile="0", frame=""):
         received = []
 
         class Handler(BaseHTTPRequestHandler):
@@ -481,7 +482,7 @@ class AimedTargetTests(unittest.TestCase):
         (root / "film").mkdir()
         done = subprocess.run(
             ["node", root / "drive.cjs", CHAIN / "capture_lib.cjs", root / "film"]
-            + [f"http://127.0.0.1:{server.server_port}/", role, name, meanwhile],
+            + [f"http://127.0.0.1:{server.server_port}/", role, name, meanwhile, frame],
             env={"PATH": os.environ["PATH"], "FF_PLAYWRIGHT": str(REAL_PLAYWRIGHT)},
             check=False,
             capture_output=True,
@@ -528,6 +529,41 @@ class AimedTargetTests(unittest.TestCase):
             "'<div data-kind=\"voile\" style=\"position:fixed;inset:0\"></div>')"
         )
         self.assert_refused("autre élément sous le pointeur", SEND, meanwhile=cover)
+
+    def framed(self, depth=1):
+        """La cible, dans un cadre de la page, ou dans un cadre de ce cadre."""
+        send = "parent" + ".parent" * (depth - 1)
+        body = (
+            f"<button onclick=\"{send}.document.body.click();"
+            f"{send}.fetch('/envoi',{{method:'POST'}})"
+            f".then(()=>{{{send}.document.body.dataset.sent='envoi'}})\">Envoyer</button>"
+        )
+        for _ in range(depth):
+            body = (
+                '<iframe style="margin:30px;width:500px;height:300px" srcdoc="'
+                + body.replace("&", "&amp;").replace('"', "&quot;")
+                + '"></iframe>'
+            )
+        return body
+
+    def test_a_target_inside_a_frame_is_clicked(self):
+        for depth, frame in ((1, "iframe"), (2, "iframe >> internal:control=enter-frame >> iframe")):
+            with self.subTest(depth=depth):
+                done, received, _ = self.play(self.framed(depth), frame=frame)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(received, ["envoi"])
+
+    def test_a_frame_covered_by_the_page_is_refused(self):
+        cover = (
+            "document.body.insertAdjacentHTML('beforeend',"
+            "'<div data-kind=\"voile\" style=\"position:fixed;inset:0\"></div>')"
+        )
+        self.assert_refused(
+            "autre élément sous le pointeur",
+            self.framed(),
+            meanwhile=cover,
+            frame="iframe",
+        )
 
     def test_a_target_that_moved_before_the_click_is_refused(self):
         move = "document.querySelector('button').style.marginTop = '400px'"

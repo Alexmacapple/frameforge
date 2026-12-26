@@ -158,16 +158,29 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       await target.waitFor({ timeout: AIM_MS }).catch((e) => refuse(target, e.message));
       return target;
     };
+    // Dans une page intégrée, la cible peut être dégagée alors que la page qui l'entoure la couvre :
+    // l'élément sous le pointeur est vérifié à chaque niveau, jusqu'à la page filmée.
+    const underPointer = async (handle) => {
+      const box = await handle.boundingBox();
+      return Boolean(box) && handle.evaluate((el, { x, y }) => {
+        const r = el.getBoundingClientRect();
+        const under = el.getRootNode().elementFromPoint(r.left + x, r.top + y);
+        return [el, ...(el.labels || [])].some((node) => node.contains(under));
+      }, { x: pos.x - box.x, y: pos.y - box.y });
+    };
     // Sans cible, clickHere garde son comportement d'origine, dont dépendent les anciens films.
     const clickHere = async (delay, target) => {
       if (target) {
         const box = await target.boundingBox({ timeout: AIM_MS }).catch((e) => refuse(target, e.message));
         if (!box) refuse(target, 'plus affichée');
-        const hit = await target.evaluate((el, { x, y }) => {
-          const r = el.getBoundingClientRect();
-          const under = el.getRootNode().elementFromPoint(r.left + x, r.top + y);
-          return [el, ...(el.labels || [])].some((node) => node.contains(under));
-        }, { x: pos.x - box.x, y: pos.y - box.y }, { timeout: AIM_MS }).catch((e) => refuse(target, e.message));
+        const hit = await (async () => {
+          const handle = await target.elementHandle({ timeout: AIM_MS });
+          if (!await underPointer(handle)) return false;
+          for (let frame = await handle.ownerFrame(); frame && frame.parentFrame(); frame = frame.parentFrame()) {
+            if (!await underPointer(await frame.frameElement())) return false;
+          }
+          return true;
+        })().catch((e) => refuse(target, e.message));
         if (!hit) refuse(target, 'autre élément sous le pointeur');
       }
       await page.mouse.click(pos.x, pos.y, { delay });
