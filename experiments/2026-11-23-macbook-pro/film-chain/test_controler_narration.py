@@ -120,6 +120,25 @@ class ControlerNarration(unittest.TestCase):
         entendu = "Les WCAG 2.0 et la licence 4.0."
         self.assertEqual(self.lancer(entendu, texte=texte).returncode, 0)
 
+    def test_singulier_entendu_pour_un_pluriel(self):
+        for texte, entendu in (
+            ("Ouvrez les fichiers.", "Ouvrez le fichier."),
+            ("Choisissez des options.", "Choisissez de options."),
+        ):
+            with self.subTest(texte=texte):
+                self.rapport.unlink(missing_ok=True)
+                self.assertEqual(self.lancer(entendu, texte=texte).returncode, 2)
+
+    def test_nombre_proche_d_un_autre_mot(self):
+        for texte, entendu in (
+            ("Il en reste six ici.", "Il en reste si ici."),
+            ("Il en reste dix ici.", "Il en reste dit ici."),
+        ):
+            with self.subTest(texte=texte):
+                self.rapport.unlink(missing_ok=True)
+                self.assertEqual(self.lancer(entendu, texte=texte).returncode, 2)
+                self.assertEqual(self.ecarts()[0]["niveau"], "nombre")
+
     def test_homophones_ignores(self):
         texte = (
             "Les données indiquées nécessitent un contrôle + des fichiers compressés."

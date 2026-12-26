@@ -56,6 +56,7 @@ UNITES = (
 DIZAINES = ("vingt", "trente", "quarante", "cinquante", "soixante")
 NOMBRES = {m for mot in UNITES for m in mot.split("-")} | {*DIZAINES, "cent", "mille"}
 NOMBRES |= {"vingts", "cents"}
+PLURIELS = {"les", "des", "mes", "tes", "ses", "ces"}
 
 
 def en_lettres(n):
@@ -95,10 +96,14 @@ def son(mot):
     """Approche le son d'un mot : accords muets, lettres doubles et c doux ne comptent pas.
 
     Les accents sont déjà perdus : « indiquer », « indiqué » et « indiquent » sont confondus.
+    La finale d'un nombre et le s de « les » s'entendent : « six » n'est pas « si », « les » pas « le ».
     """
+    if mot in ("vingts", "cents"):
+        mot = mot[:-1]
+    finale_dite = mot in NOMBRES or mot in PLURIELS
     mot = re.sub(r"c(?=[eiy])", "s", mot)
     for muettes, longueur in ((r"(ent|[sxt]+)$", 2), (r"e[rz]$", 4), (r"e+$", 2)):
-        if len(mot) > longueur:
+        if len(mot) > longueur and not (finale_dite and "sxt" in muettes):
             mot = re.sub(muettes, "", mot)
     return re.sub(r"(.)\1", r"\1", mot)
 
