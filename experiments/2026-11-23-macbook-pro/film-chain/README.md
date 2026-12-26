@@ -23,15 +23,17 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
 - `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
-- `test_capture_lib.py` : le dépôt d'une capture n'écrase rien et n'écrit rien à travers un lien, avec un faux navigateur et le vrai ffmpeg. Avec un vrai navigateur : un clic douteux arrête la prise, et un serveur local vérifie que rien n'a été envoyé.
+- `test_capture_lib.py` : le dépôt d'une capture n'écrase rien et n'écrit rien à travers un lien, avec un faux navigateur et le vrai ffmpeg. Avec un vrai navigateur : un clic douteux arrête la prise, et un serveur local vérifie que rien n'a été envoyé. Ces tests sont sautés sans Playwright ; donner son dossier par `FF_PLAYWRIGHT` (sur le Mac Studio, celui du projet `oui-dire`).
 - `test_guard_main.py` : verdict, code de sortie et reçu de rendu du garde, sans média.
+- `test_rendu_garde.py` : l'enveloppe de rendu ne dépose ni un film refusé par son contrôle, ni un film dont une source a changé pendant le rendu ; HyperFrames y est remplacé par une copie de fichier.
+- `test_corriger_narration.py` : pour les trois voix, une panne ne laisse rien derrière elle et une phrase changée se refait seule.
 - `test_interruption.py` : l'arrêt d'un rendu ne laisse aucun processus en vie.
 - `test_review_findings.py` : un test par constat corrigé de la revue du 23 novembre, sur une copie du film de réservation.
 - `test_codex_findings.py` : un test par constat des deux revues indépendantes de Codex du 24 novembre (générateur qui écrasait une entrée ou la fiche, composition mal adressée, journal de capture absent ou vide, mutants illisibles).
 - `test_film_guard.py` : films trafiqués, précontrôle et forme du film, joués sur chaque film.
 - `test_fiche_checks.py` : chaque motif de refus du contrôle de fiche, joué sur chaque film.
 - `test_habillage_v2.py` : la version 1 génère les fichiers d'avant ; ce que la version 2 ajoute, motif par motif.
-- `mutation_check.py` : supprime chaque contrôle l'un après l'autre et signale ceux dont aucun test ne s'aperçoit. Il rejoue toutes les suites pour chacun des 106 contrôles : 66 minutes sur le MacBook Pro au 27 novembre 2026. À lancer en arrière-plan, une fois après une série de changements du garde plutôt qu'à chaque PR ; il ne modifie rien dans le dépôt. Ne rien modifier dans `film-chain` pendant sa première minute, le temps qu'il copie les fichiers.
+- `mutation_check.py` : supprime chaque contrôle l'un après l'autre et signale ceux dont aucun test ne s'aperçoit. Il rejoue toutes les suites pour chacun des 129 contrôles ; compter plus d'une heure (66 minutes pour 106 contrôles sur le MacBook Pro, le 27 novembre 2026). À lancer en arrière-plan, une fois après une série de changements du garde plutôt qu'à chaque PR ; il ne modifie rien dans le dépôt. Ne rien modifier dans `film-chain` pendant sa première minute, le temps qu'il copie les fichiers.
 - `synthesize_libra.py`, `libra-requirements.txt` : seconde voix de synthèse, Libra-TTS, pour un film neuf (voir « Installer la seconde voix »). `test_synthesize_libra.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si Libra-TTS n'est pas installé sur le Mac.
 - `synthesize_qwen.py`, `qwen-requirements.txt` : troisième voix, celle d'une personne qui s'est enregistrée, par Qwen3-TTS (voir « Utiliser une voix enregistrée »). `test_synthesize_qwen.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si le modèle ou la voix manque sur le Mac.
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
@@ -67,8 +69,8 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
 
 1. Écrire la fiche avec les phrases, statut `DRAFT`, sans empreinte de film, en version 3 (version 4 si le film finit par un insert animé).
 2. Produire les clips de narration et mesurer leurs durées.
-3. `python3 place_cues.py CHEMIN_DE_LA_FICHE` (écarts réglables : `--first`, `--gap`, `--pad`, `--tail`), puis `python3 build_from_fiche.py CHEMIN_DE_LA_FICHE`. Le titre d'ouverture reste affiché selon sa longueur : 2 secondes au moins, 17 caractères par seconde au plus. La première phrase commence 0,4 seconde après. Donner `--first` remplace ce calcul : le titre peut alors passer trop vite. Les films existants ne changent pas.
-4. Écrire `capture.cjs` et capturer. Avant chaque clic, prendre la cible avec `aim(rôle, nom exact)`, puis cliquer avec `clickHere(ms, cible)` : la prise s'arrête, sans rien déposer, si le nom manque ou existe en double, ou si un autre élément se trouve sous le pointeur. Ne pas ajouter `.first()`, qui ferait taire ce refus. Un nom partiel ou un choix par position reste possible avec Playwright seul ; écrire pourquoi dans le script du film. Les scripts des films déjà faits ne changent pas.
+3. `python3 place_cues.py CHEMIN_DE_LA_FICHE` (écarts réglables : `--first`, `--gap`, `--pad`, `--tail` ; `--pad` ne dépasse jamais `--gap`, sinon deux sous-titres s'afficheraient ensemble), puis `python3 build_from_fiche.py CHEMIN_DE_LA_FICHE`. Le titre d'ouverture reste affiché selon sa longueur : 2 secondes au moins, 17 caractères par seconde au plus. La première phrase commence 0,4 seconde après. Donner `--first` remplace ce calcul : le titre peut alors passer trop vite. Les films existants ne changent pas.
+4. Écrire `capture.cjs` et capturer. Avant chaque clic, prendre la cible avec `aim(rôle, nom exact)`, puis cliquer avec `clickHere(ms, cible)` : la prise s'arrête, sans rien déposer, si le nom manque ou existe en double, ou si un autre élément se trouve sous le pointeur, y compris un bandeau de la page posé sur un cadre (`iframe`) qui contient la cible. Ne pas ajouter `.first()`, qui ferait taire ce refus. Un nom partiel ou un choix par position reste possible avec Playwright seul ; écrire pourquoi dans le script du film. Les scripts des films déjà faits ne changent pas.
 5. Écrire le fichier d'empreintes, y inclure `provenance-manifest.json`, puis écrire le `render_guarded.py` du film, et copier `index.html` en `baseline.html` : le garde exige cette copie et refuse de rendre sans elle. `python3 repin.py DOSSIER` vient après le témoin, qui écrit la référence de sortie dont il a besoin.
 6. `python3 witness_reference.py DOSSIER` contrôle la composition (refus sans rendu si un texte est illisible ou déborde), rend le brouillon témoin, contrôle son contenu (refus sans référence s'il est muet, noir, figé, à cadence irrégulière ou s'il manque une voix) et écrit la référence de sortie ; regarder le témoin (`python3 contact_sheet.py VIDEO`), puis refiger.
 7. `python3 render_guarded.py`, puis `python3 repin.py DOSSIER --record-output`, puis rendre de nouveau. Le garde écrit un reçu à côté du film (`…mp4.receipt.json`, non versionné) : `--record-output` refuse un film sans reçu, ou si le contenu de la fiche ou une autre entrée a changé depuis le rendu. La commande peut être relancée avec le même reçu après avoir inscrit les deux empreintes qu’il atteste. Un ancien reçu sans empreinte de fiche exige un nouveau rendu. Dès que la fiche porte l'empreinte d'un film, le garde refuse tout rendu qui ne redonne pas ce film, fichier entier. Pour rendre de nouveau, déplacer d'abord le film existant ailleurs : le garde ne l'écrase pas.
@@ -122,8 +124,9 @@ HF_HUB_OFFLINE=1 .venv-voice/bin/python experiments/2026-11-23-macbook-pro/film-
 
 La commande prépare les WAV à côté de la fiche et les dépose après la synthèse de toutes les
 phrases. Elle écrit `narration-synthesis.json` en dernier. Si une phrase échoue, corriger la
-cause et relancer sur le même dossier. Pour une nouvelle version d’un film, repartir d’une
-copie de travail avec les destinations WAV et le rapport libres. Les scripts propres aux films
+cause et relancer sur le même dossier. Les deux autres voix font de même. Pour changer une phrase
+d’un brouillon, voir « Refaire une seule phrase ». Pour une nouvelle version d’un film rendu,
+repartir d’une copie de travail avec les destinations WAV et le rapport libres. Les scripts propres aux films
 historiques restent à leur emplacement pour documenter leur fabrication.
 
 - `.venv-voice/` pèse environ 900 Mo et n'est pas suivi par Git. Jusqu'au 24 novembre 2026, l'environnement était dans `/tmp`, que macOS vide.
@@ -185,6 +188,19 @@ uv pip install --python .venv-qwen/bin/python --require-hashes -r experiments/20
 - Durée de l'enregistrement : 30 secondes pour la voix `alex`. Comparée à 8, 9 et 16 secondes sur quatre phrases, cette durée ressemble un peu plus à la vraie voix (0,969 contre 0,957 à 0,964, mesure du timbre par le modèle lui-même) ; à l'oreille, Alex n'a pas entendu de différence nette.
 - Compter environ 9 secondes de calcul par phrase, et reposer les instants de la fiche : les durées diffèrent de celles des autres voix.
 
+## Refaire une seule phrase
+
+Pour un brouillon dont une phrase, ou sa prononciation, a changé après la voix. Corriger la fiche ou `prononciation.json`, puis relancer la même commande, avec la même voix, en ajoutant `--corriger` :
+
+```bash
+.venv-qwen/bin/python experiments/2026-11-23-macbook-pro/film-chain/synthesize_qwen.py CHEMIN_DU_FILM --voice alex --corriger
+```
+
+- Seules les phrases changées, ajoutées ou dont le son manque sont redites. Les autres sons ne bougent pas, y compris une prise remplacée à la main.
+- Les anciens sons remplacés et leur rapport vont dans `local/voix-remplacees/`, que Git ignore. Pour refaire une phrase inchangée, déplacer d'abord son WAV ailleurs.
+- La durée de la phrase change : relancer ensuite `place_cues.py` et `build_from_fiche.py`, puis réécouter.
+- Refusé sans rien écrire : film déjà rendu ou approuvé, autre voix ou autre réglage que ceux du rapport, rien à corriger. Une panne remet les anciens sons.
+
 ## Contrôler la narration
 
 À lancer après la synthèse, avec l'interface `cohere-transcribe-ui` ouverte sur le Mac par `server.py --full` :
@@ -199,15 +215,15 @@ La seconde forme sert à un autre audio, un podcast par exemple : `PAIRES.json` 
 - **Codes de sortie** : 0 (`PASS`, rien à écouter), 1 (`FAIL`, refus ou moteur absent), 2 (`UNVERIFIED`, passages à écouter).
 - **Niveaux** : `confirme`, les deux modèles entendent la même chose ; `incertain`, ils entendent deux choses différentes ; `nombre`, un nombre est en cause, même pour un seul modèle ; `isole`, un seul modèle doute, noté dans le rapport sans être demandé à l'écoute.
 - **Mot récurrent** : signalé cinq fois ou plus, un même mot n'est annoncé qu'une fois, avec son compte.
-- **Ce que le contrôle ne dit pas** : le ton, les pauses, la qualité de la voix, et les fautes qui ne changent presque pas le son, comme un accord muet. Une alerte peut venir du modèle plutôt que de la voix. `PASS` ne remplace pas l'écoute humaine.
+- **Ce que le contrôle ne dit pas** : le ton, les pauses, la qualité de la voix, et les fautes qui ne changent presque pas le son, comme un accord muet : « fichiers » et « fichier » s'entendent pareil. « Les » et « le », « six » et « si » sont distingués depuis le 26 décembre 2026. Une alerte peut venir du modèle plutôt que de la voix. `PASS` ne remplace pas l'écoute humaine.
 - **Avant une série** : produire et écouter en entier un seul audio, choisi avec des numéros, des sigles et des mots anglais. Vingt-six podcasts ont été produits sans leur annonce d'ouverture, faute de cet essai (décembre 2026).
 - **Avant de corriger une alerte** : refaire transcrire un extrait d'une quinzaine de secondes autour de l'instant signalé. Sur un fichier long, les modèles répètent ou déforment parfois un mot bien dit : quatre alertes sur huit ont disparu ainsi le 24 décembre 2026.
 
 ## Corriger une prononciation sans changer le texte écrit
 
-Écrire `prononciation.json` dans le dossier du film : `{"vidéoprojecteur": "projecteur vidéo"}`. Les deux synthèses donnent la valeur de droite à la voix. La fiche, les sous-titres et la transcription gardent le mot écrit. Seuls les mots entiers sont remplacés, sans tenir compte des majuscules, et le rapport de synthèse garde les deux textes. `controler_narration.py` signale alors l'écart entre le mot écrit et le mot entendu : c'est voulu, une personne doit l'accepter.
+Écrire `prononciation.json` dans le dossier du film : `{"vidéoprojecteur": "projecteur vidéo"}`. Les trois synthèses donnent la valeur de droite à la voix. La fiche, les sous-titres et la transcription gardent le mot écrit. Seuls les mots entiers sont remplacés, sans tenir compte des majuscules ni de la forme de l'apostrophe (droite ou courbe), et le rapport de synthèse garde les deux textes. `controler_narration.py` signale alors l'écart entre le mot écrit et le mot entendu : c'est voulu, une personne doit l'accepter.
 
-Il n'y a pas de cache de voix. Une synthèse relancée refuse d'écraser un clip, quel que soit le réglage changé. La recette compare ensuite le rapport de synthèse à la fiche, au lexique et aux clips : un texte ou une prononciation changés après la voix donnent `FAIL`. Une voix ou une vitesse changée dans le code ne se voit pas ici : le rapport dit seulement laquelle a servi.
+Il n'y a pas de cache de voix. Une synthèse relancée refuse d'écraser un clip, quel que soit le réglage changé ; `--corriger` refait les seules phrases changées d'un brouillon. La recette compare ensuite le rapport de synthèse à la fiche, au lexique et aux clips : un texte ou une prononciation changés après la voix donnent `FAIL`. Une voix ou une vitesse changée dans le code ne se voit pas ici : le rapport dit seulement laquelle a servi.
 
 ## Passer la recette du film livré
 
@@ -242,7 +258,7 @@ Relevé du 26 décembre 2026 sur le film de réservation, HyperFrames 0.8.33 : s
 
 ### Reprendre sans refaire ni recommencer à l'aveugle
 
-- **Une seule scène change** : refaire son clip, ses repères et le film ; garder les autres clips. L'ancienne approbation ne vaut plus, la recette est à repasser sur le film entier.
+- **Une seule scène change** : refaire son clip (« Refaire une seule phrase » pour un brouillon, une copie de travail pour un film rendu), ses repères et le film ; garder les autres clips. L'ancienne approbation ne vaut plus, la recette est à repasser sur le film entier.
 - **Pages filmées** : la chaîne filme des pages locales, qui repartent de zéro à chaque ouverture. Pour une application qui enregistre sur un serveur, une nouvelle session de navigateur n'efface rien : restaurer une copie connue des données de démonstration avant chaque prise, et le noter au journal. Sans ce moyen, ne pas filmer.
 - **Réponses réseau rejouées** : Playwright sait déjà les enregistrer et les rejouer (`routeFromHAR`). La chaîne n'en a pas eu besoin jusqu'ici. Si un film l'utilise un jour, le dire dans le film et dans la fiche : c'est une simulation, pas une observation.
 - **Appel extérieur au résultat incertain, payant ou non** : regarder d'abord si l'opération a eu lieu, puis décider. Aucune relance automatique.
@@ -256,7 +272,7 @@ python3 copier_approuves.py .. /Volumes/SUPPORT/frameforge-approuves
 python3 copier_approuves.py .. /Volumes/SUPPORT/frameforge-approuves --verifier
 ```
 
-La première commande copie ce qui manque, la seconde relit le support sans rien écrire. Créer d'abord le dossier de destination : un support débranché est refusé. Un fichier qui ne correspond plus à sa fiche n'est pas copié, et une copie différente n'est jamais remplacée. Code de sortie : 0 si tout est à l'abri, 1 sinon.
+La première commande copie ce qui manque, la seconde relit le support sans rien écrire. Créer d'abord le dossier de destination : un support débranché est refusé. Un fichier qui ne correspond plus à sa fiche n'est pas copié, et une copie différente n'est jamais remplacée. Un film dit approuvé dont la fiche échoue à `check_manifest.py` est copié, mais signalé (`fiche_en_echec`). Code de sortie : 0 si tout est à l'abri, 1 sinon.
 
 Support choisi par Alex le 26 décembre 2026 : le MacBook Pro, dossier `~/Claude/projets-ne-pas-versionner/frameforge-films-approuves/`. Depuis le Mac Studio, faire la première commande vers un dossier temporaire vide, l'envoyer avec `rsync -a --ignore-existing`, puis lancer `--verifier` **sur le MacBook Pro**, dépôt à jour, avec `.venv-voice/bin/python` (le Python du système est trop ancien). Copie du 26 décembre 2026 : 34 films, 575 fichiers, 727 Mo, relecture sur place en code 0.
 
