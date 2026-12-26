@@ -40,7 +40,8 @@ def render_command(snapshot, rendered):
     sandbox = shutil.which("sandbox-exec")
     if sandbox is None:
         raise ValueError("no_network_sandbox_unavailable")
-    return [sandbox, "-p", NO_NETWORK_PROFILE, "npx", "--yes", "hyperframes@0.8.33", "render",
+    return [sandbox, "-p", NO_NETWORK_PROFILE, "npx", "--yes", "--offline",
+            "hyperframes@0.8.33", "render",
             str(snapshot), "--output="+str(rendered), "--workers=2", "--no-best-effort"]
 
 def digest(path):

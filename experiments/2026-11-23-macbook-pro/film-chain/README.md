@@ -175,6 +175,8 @@ La seconde forme sert à un autre audio, un podcast par exemple : `PAIRES.json` 
 
 ## Pièges constatés
 
+- **`ENOTCACHED` au lancement d'un rendu : la fiche de HyperFrames manque dans le cache npm.** Le rendu n'a pas de réseau et ne peut pas la redemander. Lancer une fois, avec le réseau, `HYPERFRAMES_NO_TELEMETRY=1 npx --yes hyperframes@0.8.33 --version`, puis rendre de nouveau. Constaté le 26 décembre 2026 sur le Mac Studio.
+
 - **Écrire les nombres en lettres pour Libra-TTS.** Le 23 décembre 2026, voix nina, même phrase et vingt numéros de trois chiffres : 15 bien entendus par les deux modèles en chiffres, 20 en lettres. « 199 » s'entend « 180 » ou « 1980 ».
 
 - **Les médias figés n'existent qu'en un exemplaire local.** Une capture, un clip ou un film n'est pas versionné : l'écraser, c'est perdre le film approuvé. `capture_lib.cjs` refuse d'écraser une capture existante ; pour un essai, définir `FF_CAPTURE_OUT`. Une copie des médias des trois films approuvés est conservée hors dépôt, sur le même Mac, dans `~/Claude-worktrees/frameforge-medias-approuves/`, avec ses empreintes ; elle est à refaire après chaque nouvelle approbation.
