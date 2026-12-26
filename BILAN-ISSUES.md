@@ -1,6 +1,6 @@
 # Bilan des 18 issues ouvertes
 
-26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Sur son accord, #5, #6, #7, #8, #9, #10, #11, #44, #48, #61 et #102 sont fermées ; les sept autres restent ouvertes.
+26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Sur son accord, quinze issues sont fermées. Restent ouvertes : #35 (écoute par une personne qui découvre le film), #105 et #106 (règles retenues, pas encore codées).
 
 **Verdict : la recette refuse un film abîmé sans bloquer un film sain, dans tous les cas essayés, avec une réserve.** Un mot rendu muet au milieu d'une phrase n'est pas un refus automatique : l'écoute le signale, et une personne doit lire ce signalement.
 
@@ -17,7 +17,7 @@
 2. **#44** : sur quel support copier les films approuvés (725 Mo) ? **Réglé le 26 décembre** : le MacBook Pro, choisi par Alex. 34 films, 575 fichiers, relus sur place sans erreur.
 3. **#35** : qui, sans avoir jamais vu le film, peut l'écouter ? La feuille est prête. Alex s'est proposé, mais connaît le film : le critère demande une autre personne.
 4. **#48** : quelles deux vidéos peut-on utiliser, avec leur origine et le droit de les utiliser ? **Réglé le 26 décembre** : Alex abandonne l'essai, #11 compris.
-5. **#103** : autoriser ou non l'essai, qui envoie du code à un service extérieur ? Recommandation : non pour l'instant.
+5. **#103** : autoriser ou non l'essai, qui envoie du code à un service extérieur ? **Réglé le 26 décembre** : non, issue fermée.
 
 ## PR fusionnées, dans l'ordre
 
