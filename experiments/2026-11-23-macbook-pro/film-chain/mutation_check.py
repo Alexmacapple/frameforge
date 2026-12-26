@@ -45,6 +45,7 @@ SUITES = (
             "test_fiche_checks",
             "test_habillage_v2",
             "test_guard_main",
+            "test_rendu_garde",
             "test_interruption",
             "test_review_findings",
             "test_codex_findings",
