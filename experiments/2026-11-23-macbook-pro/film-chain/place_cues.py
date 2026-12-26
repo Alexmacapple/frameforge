@@ -4,7 +4,8 @@ Usage : python3 place_cues.py CHEMIN_DE_LA_FICHE [--first S] [--gap S] [--pad S]
 
 Chaque phrase commence --gap secondes après la fin de la précédente, la première à --first. Sans
 --first, la première attend que le titre d'ouverture ait pu être lu (issue 106). Son
-sous-titre l'encadre et reste --pad secondes après elle ; le film dure jusqu'à --tail secondes après
+sous-titre l'encadre et reste --pad secondes après elle, 0,3 au plus sans ce réglage et jamais
+au-delà de --gap ; le film dure jusqu'à --tail secondes après
 la dernière phrase, arrondi à la seconde. Seuls narration.start_s, narration.duration_s,
 caption.start_s, caption.end_s et film.duration_s sont écrits ; tout le reste de la fiche est gardé.
 
@@ -25,8 +26,9 @@ import atomic_text
 from build_from_fiche import TITLE_END, TITLE_GAP, TITLE_START
 from check_manifest import is_ref
 
-DEFAULTS = {"first": None, "gap": 1.2, "pad": 0.3, "tail": 2.5}
+DEFAULTS = {"first": None, "gap": 1.2, "pad": None, "tail": 2.5}
 FIRST_WITHOUT_TITLE = 1.8
+PAD = 0.3
 # Repère interne et non norme : 17 caractères lus par seconde, 2 s au moins. Règle adoptée par Alex le
 # 26 décembre 2026 : les 31 titres approuvés restaient 1,2 s, soit 22 à 55 caractères par seconde.
 READ_CHARS_PER_S, TITLE_MIN_S = 17, 2.0
@@ -71,8 +73,14 @@ def place(fiche, root, first, gap, pad, tail):
         raise ValueError(
             f"premier repère à {first} s, avant la fin du titre d'ouverture ({TITLE_END} s)"
         )
+    if pad is None:
+        pad = min(PAD, gap)
     if min(first, gap, pad, tail) < 0:
         raise ValueError("durée négative refusée")
+    if pad > gap:
+        raise ValueError(
+            f"--pad {pad} dépasse --gap {gap} : deux sous-titres seraient affichés ensemble"
+        )
     durations = []
     for scene in fiche["scenes"]:
         ref = scene["narration"]["audio_ref"]

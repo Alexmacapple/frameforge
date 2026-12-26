@@ -170,6 +170,23 @@ class PlaceCuesTests(unittest.TestCase):
             self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
             self.assertEqual(path.read_bytes(), before)
 
+    def test_un_sous_titre_ne_deborde_pas_sur_la_phrase_suivante(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = draft_copy(Path(t))
+            before = path.read_bytes()
+            out = run("place_cues.py", path, "--gap", "0.2", "--pad", "1")
+            self.assertEqual(out.returncode, 2, out.stdout + out.stderr)
+            self.assertIn("--pad", out.stdout)
+            self.assertEqual(path.read_bytes(), before)
+            # Sans --pad, un petit écart raccourcit le sous-titre au lieu d'être refusé.
+            out = run("place_cues.py", path, "--gap", "0.1")
+            self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+            scenes = json.loads(path.read_text())["scenes"]
+            for scene, following in zip(scenes, scenes[1:]):
+                self.assertLessEqual(
+                    scene["caption"]["end_s"], following["caption"]["start_s"]
+                )
+
     def test_une_ecriture_interrompue_garde_la_fiche(self):
         with tempfile.TemporaryDirectory() as t:
             path = draft_copy(Path(t))

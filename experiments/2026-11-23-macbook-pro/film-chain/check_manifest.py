@@ -494,21 +494,26 @@ def check_data(data, root, events=None):
         problems.append("titre incrusté différent de la fiche")
     verdict("composition", problems)
 
-    problems, previous_end = [], 0.0
+    problems, previous_end, shown_until = [], 0.0, 0.0
     if "title" in film and scenes[0]["caption"]["start_s"] < TITLE_END:
         problems.append("pas de place pour le titre avant le premier sous-titre")
     for s in scenes:
-        start, end = (
-            s["narration"]["start_s"],
-            s["narration"]["start_s"] + s["narration"]["duration_s"],
-        )
+        # Au millième, comme les repères : 1,8 + 2,345 donne 4,1450000000000005 en machine.
+        start = s["narration"]["start_s"]
+        end = round(start + s["narration"]["duration_s"], 3)
         if start < previous_end:
             problems.append(f"{s['scene_id']} : narration qui chevauche la précédente")
         if end > film["duration_s"]:
             problems.append(f"{s['scene_id']} : narration au-delà de la fin du film")
         if s["caption"]["start_s"] > start or s["caption"]["end_s"] < end:
             problems.append(f"{s['scene_id']} : le sous-titre n'encadre pas la phrase")
-        previous_end = end
+        if s["caption"]["start_s"] < shown_until:
+            problems.append(
+                f"{s['scene_id']} : sous-titre affiché en même temps que le précédent"
+            )
+        if s["caption"]["end_s"] > film["duration_s"]:
+            problems.append(f"{s['scene_id']} : sous-titre au-delà de la fin du film")
+        previous_end, shown_until = end, s["caption"]["end_s"]
     verdict("timeline", problems)
 
     # Un insert ne filme rien : il schématise ce que les scènes filmées ont observé. Il vient donc
