@@ -1,0 +1,109 @@
+{
+  "manifest_version": 1,
+  "pins_ref": "input-pins.json",
+  "film": {
+    "id": "room-booking",
+    "duration_s": 15,
+    "composition_ref": "index.html",
+    "transcript_ref": "transcript.txt",
+    "caption_refs": [
+      "captions.srt",
+      "captions.vtt"
+    ],
+    "output_ref": "media/room-booking.mp4",
+    "output_sha256": "9ae6faf37864d142c57c5ee3a2a490af0a2382c2b45d8850b999ef403828bc07",
+    "inputs_sha256": "2e43eca30e6f3081f57eb114ca60eddf3dc6a65bb286340d1abed6c09f78e6da",
+    "approval": {
+      "status": "DRAFT",
+      "ref": null
+    },
+    "open_checks": [
+      "Compréhension du film sans l'image",
+      "Conformité de la voix au texte de narration"
+    ]
+  },
+  "source": {
+    "ref": "booking.html",
+    "sha256": "876ca09e82e52244f2fa4712d108438dba112ada5a0d0c435bd810ab62c4162e",
+    "authorization": "Fixture locale du dépôt, données fictives, aucun compte ni session réels.",
+    "captured_on": "2026-11-23"
+  },
+  "capture": {
+    "media_ref": "capture.mp4",
+    "events_ref": "capture-events.json"
+  },
+  "scenes": [
+    {
+      "scene_id": "choix-salle",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "room_clicked",
+        "room_selected"
+      ],
+      "result": {
+        "event": "room_selected",
+        "observed_key": "room",
+        "expected": "Salle Érable"
+      },
+      "narration": {
+        "text": "La salle Érable est choisie parmi les trois salles.",
+        "audio_ref": "voice1.wav",
+        "start_s": 1.5,
+        "duration_s": 2.775
+      },
+      "caption": {
+        "start_s": 1.5,
+        "end_s": 4.4
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "option-videoprojecteur",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "projector_clicked",
+        "projector_checked"
+      ],
+      "result": {
+        "event": "projector_checked",
+        "observed_key": "projector",
+        "expected": true
+      },
+      "narration": {
+        "text": "L'option vidéoprojecteur est cochée.",
+        "audio_ref": "voice2.wav",
+        "start_s": 5.4,
+        "duration_s": 2.25
+      },
+      "caption": {
+        "start_s": 5.4,
+        "end_s": 7.8
+      },
+      "evidence_status": "observed"
+    },
+    {
+      "scene_id": "reservation-confirmee",
+      "shot_type": "continuous_action",
+      "gesture_events": [
+        "book_clicked",
+        "confirmation_visible"
+      ],
+      "result": {
+        "event": "confirmation_visible",
+        "observed_key": "confirmation",
+        "expected": "Salle Érable réservée avec vidéoprojecteur."
+      },
+      "narration": {
+        "text": "Le bouton Réserver est activé. Un message confirme la salle et l'option.",
+        "audio_ref": "voice3.wav",
+        "start_s": 9.0,
+        "duration_s": 4.225
+      },
+      "caption": {
+        "start_s": 9.0,
+        "end_s": 13.4
+      },
+      "evidence_status": "observed"
+    }
+  ]
+}
