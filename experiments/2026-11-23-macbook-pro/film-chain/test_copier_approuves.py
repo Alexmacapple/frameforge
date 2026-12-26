@@ -5,6 +5,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import copier_approuves
 
@@ -21,6 +22,10 @@ class CopierApprouvesTest(unittest.TestCase):
         self.dest = Path(tmp.name) / "support"
         self.dest.mkdir()
         self.film("approuve", "REVIEWED")
+        # Ces fiches réduites ne passent pas le contrôle complet : il est joué à part.
+        review = mock.patch.object(copier_approuves, "failed_checks", return_value=[])
+        self.review = review.start()
+        self.addCleanup(review.stop)
         self.film("brouillon", "DRAFT")
 
     def film(self, name, status):
@@ -112,10 +117,34 @@ class CopierApprouvesTest(unittest.TestCase):
         self.assertEqual("FAIL", report["status"])
         self.assertIn("fiche_illisible", json.dumps(report))
 
+    def test_film_dont_la_fiche_echoue_est_copie_et_signale(self):
+        self.review.return_value = ["approval", "schema"]
+        for check in (False, True):
+            with self.subTest(verifier=check):
+                report = copier_approuves.copy_approved(self.root, self.dest, check)
+                self.assertEqual("FAIL", report["status"])
+                self.assertEqual(
+                    [["fiche_en_echec", "approuve", "approval, schema"]],
+                    report["problems"],
+                )
+        self.assertTrue((self.dest / "approuve/media/film.mp4").is_file())
+
     def test_support_absent_refuse(self):
         report = copier_approuves.copy_approved(self.root, self.dest / "debranche")
         self.assertEqual("FAIL", report["status"])
         self.assertFalse((self.dest / "debranche").exists())
+
+
+class ControleDeFicheTest(unittest.TestCase):
+    def test_une_fiche_incomplete_est_en_echec(self):
+        with tempfile.TemporaryDirectory() as folder:
+            fiche = {"film": {"approval": {"status": "REVIEWED"}}}
+            self.assertTrue(copier_approuves.failed_checks(fiche, Path(folder)))
+
+    def test_un_vrai_film_approuve_n_a_pas_d_echec(self):
+        folder = Path(__file__).resolve().parent.parent / "ff04-room-booking-film-v2"
+        fiche = json.loads((folder / "provenance-manifest.json").read_text())
+        self.assertEqual([], copier_approuves.failed_checks(fiche, folder))
 
 
 if __name__ == "__main__":
