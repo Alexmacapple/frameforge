@@ -1,6 +1,6 @@
 # Bilan des 18 issues ouvertes
 
-26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Sur son accord, seize issues sont fermées. Restent ouvertes : #35 (écoute par une personne qui découvre le film) et #106 (temps de lecture minimal, à essayer).
+26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Sur son accord, dix-sept issues sont fermées. Reste ouverte : #35 (écoute par une personne qui découvre le film).
 
 **Verdict : la recette refuse un film abîmé sans bloquer un film sain, dans tous les cas essayés, avec une réserve.** Un mot rendu muet au milieu d'une phrase n'est pas un refus automatique : l'écoute le signale, et une personne doit lire ce signalement.
 
@@ -90,7 +90,7 @@ Les médias et les journaux d'essai restent hors de Git.
 - **#103, WATCH** : `research/eval-builder-etude-103-2026-12-26.md`. Aucun essai, aucun envoi.
 - **#104, REUSE_EXISTING** : `research/mutations-gardes-etude-104-2026-12-26.md`.
 - **#105, EXTRACT_ONLY** : `research/capture-rejouable-etude-105-2026-12-26.md`. Règle reprise dans `capture_lib.cjs` : une cible unique au nom exact avant chaque clic, avec `aim` et `clickHere`.
-- **#106, EXTRACT_ONLY** : `research/grammaire-editoriale-etude-106-2026-12-26.md`. À essayer : un temps de lecture minimal. Pas encore codé.
+- **#106, EXTRACT_ONLY** : `research/grammaire-editoriale-etude-106-2026-12-26.md`. Règle reprise pour les prochains films : `place_cues.py` laisse le temps de lire le titre d'ouverture.
 - **#107, EXTRACT_ONLY** : `research/arec-rushes-etude-107-2026-12-26.md`. L'empreinte des clips est dans le rapport d'écoute (#111).
 
 **Écart** : #104 et #105 demandaient un accord séparé avant tout essai. De petits essais ont eu lieu quand même, sur des copies jetables. Rien du dépôt n'a changé.

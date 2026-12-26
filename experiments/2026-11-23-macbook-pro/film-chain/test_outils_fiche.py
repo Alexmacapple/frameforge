@@ -88,6 +88,34 @@ class PlaceCuesTests(unittest.TestCase):
                 self.assertEqual(mine["narration"], ref["narration"], ref["scene_id"])
                 self.assertEqual(mine["caption"], ref["caption"], ref["scene_id"])
 
+    def test_le_titre_a_le_temps_d_etre_lu(self):
+        # Issue 106 : titre court, titre long, puis fiche sans titre (version 1).
+        for title, start in (("Au clavier", 2.6), ("a" * 34, 2.6), ("a" * 66, 4.5), (None, 1.8)):
+            with self.subTest(title=title), tempfile.TemporaryDirectory() as t:
+                path = draft_copy(Path(t))
+                fiche = json.loads(path.read_text())
+                fiche["film"].pop("title")
+                if title:
+                    fiche["film"]["title"] = title
+                path.write_text(json.dumps(fiche))
+                out = run("place_cues.py", path)
+                self.assertEqual(out.returncode, 0, out.stdout + out.stderr)
+                first = json.loads(path.read_text())["scenes"][0]
+                self.assertEqual(first["narration"]["start_s"], start)
+                self.assertEqual(first["caption"]["start_s"], start)
+
+    def test_refuse_un_premier_repere_sur_le_titre_en_version_4(self):
+        with tempfile.TemporaryDirectory() as t:
+            path = draft_copy(Path(t))
+            fiche = json.loads(path.read_text())
+            fiche["manifest_version"] = 4
+            path.write_text(json.dumps(fiche))
+            before = path.read_bytes()
+            out = run("place_cues.py", path, "--first", "1")
+            self.assertEqual(out.returncode, 2, out.stdout)
+            self.assertIn("titre d'ouverture", out.stdout)
+            self.assertEqual(path.read_bytes(), before)
+
     def test_ne_touche_que_les_reperes(self):
         with tempfile.TemporaryDirectory() as t:
             path = draft_copy(Path(t))

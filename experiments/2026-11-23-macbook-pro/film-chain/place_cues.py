@@ -2,14 +2,15 @@
 
 Usage : python3 place_cues.py CHEMIN_DE_LA_FICHE [--first S] [--gap S] [--pad S] [--tail S]
 
-Chaque phrase commence --gap secondes après la fin de la précédente, la première à --first ; son
+Chaque phrase commence --gap secondes après la fin de la précédente, la première à --first. Sans
+--first, la première attend que le titre d'ouverture ait pu être lu (issue 106). Son
 sous-titre l'encadre et reste --pad secondes après elle ; le film dure jusqu'à --tail secondes après
 la dernière phrase, arrondi à la seconde. Seuls narration.start_s, narration.duration_s,
 caption.start_s, caption.end_s et film.duration_s sont écrits ; tout le reste de la fiche est gardé.
 
 Refusé, sans rien écrire : une fiche qui porte déjà l'empreinte d'un film rendu (ses repères
 décrivent ce film), un clip absent ou illisible, un premier repère qui tombe sur le titre d'ouverture
-d'une fiche en version 2. Si l'écriture échoue, la fiche garde son ancien contenu. Créé le 25 novembre 2026 depuis le script écrit à la main pour le film 47.
+de la fiche. Si l'écriture échoue, la fiche garde son ancien contenu. Créé le 25 novembre 2026 depuis le script écrit à la main pour le film 47.
 """
 
 import argparse
@@ -21,10 +22,22 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import atomic_text
-from build_from_fiche import TITLE_END
+from build_from_fiche import TITLE_END, TITLE_GAP, TITLE_START
 from check_manifest import is_ref
 
-DEFAULTS = {"first": 1.8, "gap": 1.2, "pad": 0.3, "tail": 2.5}
+DEFAULTS = {"first": None, "gap": 1.2, "pad": 0.3, "tail": 2.5}
+FIRST_WITHOUT_TITLE = 1.8
+# Repère interne et non norme : 17 caractères lus par seconde, 2 s au moins. Règle adoptée par Alex le
+# 26 décembre 2026 : les 31 titres approuvés restaient 1,2 s, soit 22 à 55 caractères par seconde.
+READ_CHARS_PER_S, TITLE_MIN_S = 17, 2.0
+
+
+def first_cue(film):
+    """Début de la première phrase, au dixième de seconde, une fois le titre lu."""
+    if "title" not in film:
+        return FIRST_WITHOUT_TITLE
+    shown = max(TITLE_MIN_S, len(film["title"]) / READ_CHARS_PER_S)
+    return math.ceil(round((TITLE_START + shown + TITLE_GAP) * 10, 6)) / 10
 
 
 def measured(clip):
@@ -52,7 +65,9 @@ def place(fiche, root, first, gap, pad, tail):
         raise ValueError(
             "fiche d'un film déjà rendu : ses repères décrivent ce film, rien n'est écrit"
         )
-    if fiche.get("manifest_version") in (2, 3) and first < TITLE_END:
+    if first is None:
+        first = first_cue(film)
+    if "title" in film and first < TITLE_END:
         raise ValueError(
             f"premier repère à {first} s, avant la fin du titre d'ouverture ({TITLE_END} s)"
         )
