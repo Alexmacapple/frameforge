@@ -43,6 +43,8 @@ DEFAULT_MODEL = Path.home() / ".cache" / "frameforge" / "qwen3-tts" / MODEL_REVI
 VOICES = Path.home() / ".local" / "share" / "frameforge" / "voix"
 AUDIO, TEXT = "reference.wav", "reference.txt"
 LANG, SEED = "french", 0
+# Le moteur s'arrête souvent sur la dernière syllabe : sans ce silence, la recette croit la phrase coupée.
+FINAL_SILENCE_S = 0.2
 
 
 def recorded_voice(voices, name):
@@ -85,9 +87,11 @@ class QwenEngine:
         ]
         if not parts:
             return 0.0
-        sound = np.concatenate(parts)
-        soundfile.write(str(target), sound, self.tts.sample_rate)
-        return len(sound) / self.tts.sample_rate
+        rate = self.tts.sample_rate
+        silence = np.zeros(int(FINAL_SILENCE_S * rate), parts[0].dtype)
+        sound = np.concatenate([*parts, silence])
+        soundfile.write(str(target), sound, rate)
+        return len(sound) / rate
 
 
 def synthesize(
@@ -103,6 +107,7 @@ def synthesize(
         "lang": LANG,
         "seed": SEED,
         "target_lufs": TARGET_LUFS,
+        "final_silence_s": FINAL_SILENCE_S,
     }
     todo = to_say(film, settings, redo)
     # Un lexique illisible se refuse avant le chargement de la voix.

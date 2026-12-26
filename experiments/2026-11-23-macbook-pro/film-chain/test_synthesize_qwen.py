@@ -11,6 +11,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+import wave
 from pathlib import Path
 
 CHAIN = Path(__file__).resolve().parent
@@ -178,6 +179,10 @@ class RealSynthesisTests(unittest.TestCase):
             for name in ("voice1.wav", "voice2.wav"):
                 clip = Path(a, name).read_bytes()
                 self.assertGreater(len(clip), 24000)
+                # La recette refuse une phrase dont le son va jusqu'au bout de son créneau.
+                with wave.open(str(Path(a, name))) as sound:
+                    sound.setpos(sound.getnframes() - int(0.15 * sound.getframerate()))
+                    self.assertEqual(set(sound.readframes(sound.getnframes())), {0})
                 self.assertEqual(clip, Path(b, name).read_bytes())
 
 
