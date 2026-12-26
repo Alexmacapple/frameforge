@@ -53,6 +53,7 @@ def tone(target, source="sine=frequency=220:duration=2", volume="0.5"):
     subprocess.run(
         [
             "ffmpeg",
+            "-nostdin",
             "-v",
             "error",
             "-f",
@@ -303,7 +304,7 @@ class LevelTests(FilmCase):
         with mock.patch.object(libra.subprocess, "run", side_effect=run):
             with self.assertRaisesRegex(ValueError, "niveau_non_regle:voice1.wav"):
                 self.run_synthesis()
-        self.assertEqual(self.written(), ["voice1.wav"])
+        self.assertEqual(self.written(), [])
 
     def test_peak_still_too_high_after_the_change_is_refused(self):
         # Ne doit pas arriver, le gain étant plafonné : si cela arrive, le clip n'est pas rapporté.

@@ -1,14 +1,11 @@
 """Synthétise les phrases d’un film neuf avec Kokoro, puis dépose les WAV et leur rapport."""
 
 import argparse
-import hashlib
 import json
-import os
 import sys
 from pathlib import Path
-from tempfile import TemporaryDirectory
 
-from narration_paths import REPORT, clip_record, clips, spoken
+from narration_paths import REDO_HELP, deposit, spoken, to_say
 
 REPO = "hexgrad/Kokoro-82M"
 VOICE, LANG, SPEED, SEED, RATE = "ff_siwis", "f", 1.2, 20261123, 24000
@@ -39,56 +36,26 @@ def load_engine():
     return write
 
 
-def synthesize(film, load=load_engine):
-    pending = clips(film)
-    if not pending:
-        raise ValueError("aucune_phrase")
-    if any(target.suffix.lower() != ".wav" for _, _, target in pending):
-        raise ValueError("un_clip_doit_etre_un_wav")
-    said = {ref: spoken(film, text) for text, ref, _ in pending}
+def synthesize(film, load=load_engine, redo=False):
+    settings = {"voice": VOICE, "lang": LANG, "speed": SPEED, "seed": SEED}
+    todo = to_say(film, settings, redo)
+    # Un lexique illisible se refuse avant le chargement de la voix.
+    spoken(film, "")
     write = load()
-    report = {"voice": VOICE, "lang": LANG, "speed": SPEED, "seed": SEED, "clips": []}
-    with TemporaryDirectory(prefix=".kokoro-", dir=film) as directory:
-        staged = Path(directory)
-        for text, ref, _ in pending:
-            clip = staged / ref
-            duration = write(clip, said[ref])
-            if duration <= 0 or not clip.is_file():
-                raise ValueError(f"aucun_son:{ref}")
-            with clip.open("rb") as source:
-                fingerprint = hashlib.file_digest(source, "sha256").hexdigest()
-            report["clips"].append(
-                clip_record(
-                    film,
-                    text,
-                    ref,
-                    duration_s=round(duration, 3),
-                    sha256=fingerprint,
-                )
-            )
-        (staged / REPORT).write_text(
-            json.dumps(report, indent=2, ensure_ascii=False) + "\n"
-        )
 
-        # Le rapport est visible seulement après le dépôt de tous les clips.
-        published = []
-        try:
-            for target in [item[2] for item in pending] + [film / REPORT]:
-                published.append(target)
-                os.link(staged / target.name, target)
-        except BaseException:
-            for target in reversed(published):
-                if target.exists() and target.samefile(staged / target.name):
-                    target.unlink()
-            raise
-    return report
+    def say(target, text):
+        return {"duration_s": round(write(target, text), 3)}
+
+    return deposit(film, settings, todo, say, redo)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("film", type=Path)
+    parser.add_argument("--corriger", action="store_true", help=REDO_HELP)
+    args = parser.parse_args()
     try:
-        report = synthesize(parser.parse_args().film.resolve())
+        report = synthesize(args.film.resolve(), redo=args.corriger)
     except (OSError, ValueError, RuntimeError, ImportError) as exc:
         print(json.dumps({"status": "FAIL", "reason": str(exc)}, ensure_ascii=False))
         return 1

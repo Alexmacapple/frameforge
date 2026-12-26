@@ -11,8 +11,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from narration_paths import LEXICON, compare, spoken
-from synthesize_kokoro import REPORT, main, synthesize
+from narration_paths import LEXICON, REPORT, compare, spoken
+from synthesize_kokoro import main, synthesize
 
 
 class KokoroPublication(unittest.TestCase):
@@ -66,7 +66,7 @@ class KokoroPublication(unittest.TestCase):
             return real_link(source, target)
 
         with (
-            patch("synthesize_kokoro.os.link", side_effect=concurrent_link),
+            patch("narration_paths.os.link", side_effect=concurrent_link),
             self.assertRaises(FileExistsError),
         ):
             synthesize(self.film, load=lambda: self.write)
@@ -100,6 +100,16 @@ class KokoroPublication(unittest.TestCase):
         self.assertEqual(spoken(self.film, other), other)
         self.lexicon({"i": "y"})
         self.assertEqual(spoken(self.film, "İ"), "İ")
+
+    def test_lexicon_finds_a_word_whatever_its_apostrophe(self):
+        for written, listed in (("L’API", "l'API"), ("L'API", "l’API")):
+            with self.subTest(written=written):
+                self.lexicon({listed: "la pé i"})
+                self.assertEqual(
+                    spoken(self.film, f"Ouvrez {written}."), "Ouvrez la pé i."
+                )
+        # Sans mot du lexique, l'apostrophe écrite reste telle quelle.
+        self.assertEqual(spoken(self.film, "L’écran."), "L’écran.")
 
     def test_unusable_lexicon_is_refused_before_loading_the_voice(self):
         for content in (
