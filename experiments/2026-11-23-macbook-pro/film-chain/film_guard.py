@@ -162,7 +162,7 @@ class FilmGuard:
         return sorted({r["check"] for r in results if r["status"] == "FAIL"})
 
     def differs_from_fiche(self, fiche):
-        """Ce que le garde déclare autrement que la fiche : empreintes, film de sortie, médias."""
+        """Ce que le garde déclare autrement que la fiche : empreintes, film de sortie, médias, page."""
         cited = (
             {fiche["capture"]["media_ref"]}
             | {scene["narration"]["audio_ref"] for scene in fiche["scenes"]}
@@ -173,6 +173,8 @@ class FilmGuard:
             ("pins_ref", fiche["pins_ref"] != self.pins_ref),
             ("output", self.root / fiche["film"]["output_ref"] != self.output),
             ("media", cited != set(self.media)),
+            # Seul index.html est rendu : une fiche qui décrit une autre page décrit un autre film.
+            ("composition", fiche["film"]["composition_ref"] != "index.html"),
         )
         return [name for name, differs in checks if differs]
 
@@ -186,7 +188,13 @@ class FilmGuard:
         manifest = root / self.pins_ref
         if sha(manifest) != self.pin_manifest:
             raise self.refuse("manifest_changed")
-        for name, expected in json.loads(manifest.read_text()).items():
+        frozen = json.loads(manifest.read_text())
+        # Un fichier du rendu absent de cette liste pourrait changer sans que rien ne le voie.
+        own = {self.pins_ref, self.reference_ref}
+        loose = sorted({*self.media, *self.config} - {*frozen} - own)
+        if loose:
+            raise self.refuse("guard_file_not_pinned:" + ",".join(loose))
+        for name, expected in frozen.items():
             asset = root / name
             if not asset.is_file() or sha(asset) != expected:
                 raise self.refuse("asset_changed:" + name)

@@ -118,6 +118,32 @@ class FicheCheckTests(unittest.TestCase):
             lambda d: d["film"].update(duration_s=12),
         )
 
+    def test_caption_still_shown_when_the_next_one_starts(self):
+        def change(d):
+            d["scenes"][0]["caption"]["end_s"] = (
+                d["scenes"][1]["caption"]["start_s"] + 0.2
+            )
+
+        self.expect("timeline", "sous-titre affiché en même temps", change)
+
+    def test_caption_beyond_end_of_film(self):
+        self.expect(
+            "timeline",
+            "sous-titre au-delà de la fin du film",
+            lambda d: d["scenes"][-1]["caption"].update(end_s=60),
+        )
+
+    def test_caption_that_ends_with_its_sentence_is_accepted(self):
+        # 1,8 + 2,345 vaut 4,1450000000000005 en machine : ce n'est pas un dépassement.
+        def change(d):
+            scene = d["scenes"][0]
+            scene["narration"].update(start_s=1.8, duration_s=2.345)
+            scene["caption"].update(start_s=1.8, end_s=4.145)
+
+        for name, root in FILMS.items():
+            with self.subTest(film=name):
+                self.assertNotIn("n'encadre pas", details(root, change)["timeline"][1])
+
     def test_caption_not_framing_its_sentence(self):
         def change(d):
             d["scenes"][0]["caption"]["end_s"] = (

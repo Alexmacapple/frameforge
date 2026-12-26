@@ -1,6 +1,6 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #114 sont sur `main` (`2525a02`).
+Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #119 sont sur `main` (`f84caa9`).
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
@@ -9,6 +9,8 @@ Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #114 sont
 - **Film de réservation** : la version 2 (`ff04-room-booking-film-v2`, PR #115) remplace « La réservation est envoyée » par « Le bouton Réserver est activé ». Alex l'a approuvée ; aucune diffusion autorisée. Retour d'écoute #35 et ses limites : [LISTENING-2026-12-26.md](experiments/2026-11-23-macbook-pro/ff04-room-booking-film-v2/LISTENING-2026-12-26.md).
 - **#44** : les 34 films approuvés sont copiés et relus sur le MacBook Pro, dans `~/Claude/projets-ne-pas-versionner/frameforge-films-approuves/`.
 - **Voix d'Alex** : troisième voix, par Qwen3-TTS (`film-chain/synthesize_qwen.py --voice alex`). La demander en commandant un film : « avec ma voix ». Installée sur le Mac Studio seulement ; l'enregistrement reste dans `~/.local/share/frameforge/voix/alex/`, jamais dans le dépôt. Kokoro reste la voix par défaut.
+- **Contrôle ShipGuard du 26 décembre** : aucun défaut grave, neuf défauts corrigés sur `fix/controle-shipguard`. Prononciation avec apostrophe, phrase refaite seule (`--corriger`), panne de voix sans reste, réécoute de « six » et « les », sous-titres qui se chevauchent, clic sous un bandeau, garde des films, copie de sauvegarde, chemin du poste. Les 87 fiches passent sans refus et les films approuvés n'ont pas bougé.
+- **Brouillon à reprendre** : `film-unique-partie4` est refusé par son garde (`film_reference_or_candidate_changed`), déjà avant ces corrections.
 - **Prochaine action** : aucune issue ouverte.
 - **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
 - **Non fait** : essai sur le MacBook Pro, et contrôle par mutation (`mutation_check.py`) sur les nouveaux outils.

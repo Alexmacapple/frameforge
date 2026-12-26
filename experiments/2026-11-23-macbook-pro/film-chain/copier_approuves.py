@@ -5,7 +5,8 @@ Usage : python3 copier_approuves.py DOSSIER_DES_FILMS SUPPORT [--verifier]
 Seuls les films dont la fiche porte l'approbation REVIEWED sont pris. Chaque fichier est comparé à
 l'empreinte de la fiche ou du fichier d'empreintes avant la copie, puis relu sur le support. Une
 copie déjà présente et différente n'est jamais écrasée. Le support doit exister : un disque débranché
-est refusé. --verifier relit le support sans rien copier. Code de sortie : 0 tout est à l'abri, 1 sinon.
+est refusé. Un film dit approuvé dont la fiche échoue à check_manifest.py est copié et signalé.
+--verifier relit le support sans rien copier. Code de sortie : 0 tout est à l'abri, 1 sinon.
 """
 
 import argparse
@@ -16,6 +17,8 @@ import shutil
 import sys
 import tempfile
 from pathlib import Path
+
+import check_manifest
 
 FICHE = "provenance-manifest.json"
 
@@ -32,6 +35,15 @@ def expected_files(folder, fiche):
     files[pins_ref] = sha(folder / pins_ref)
     files[fiche["film"]["output_ref"]] = fiche["film"]["output_sha256"]
     return files
+
+
+def failed_checks(fiche, folder):
+    """Contrôles de la fiche en échec ; une fiche trop abîmée pour être contrôlée en est un."""
+    try:
+        results = check_manifest.check_data(fiche, folder)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as error:
+        return [f"controle_impossible : {type(error).__name__}"]
+    return sorted({r["check"] for r in results if r["status"] == "FAIL"})
 
 
 def copy_file(source, target, digest, check):
@@ -82,6 +94,10 @@ def copy_approved(root, support, check=False):
             report["problems"].append(["fiche_illisible", name, type(error).__name__])
             continue
         report["films"].append(name)
+        # Signalé, et copié quand même : cette copie protège des fichiers absents de Git.
+        failed = failed_checks(fiche, folder)
+        if failed:
+            report["problems"].append(["fiche_en_echec", name, ", ".join(failed)])
         for ref, digest in files.items():
             source = folder / ref
             if not source.resolve().is_relative_to(folder):

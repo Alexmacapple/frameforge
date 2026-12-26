@@ -494,6 +494,29 @@ class GuardAndFicheTests(FilmCopy):
             lambda d: d.update(pins_ref="copie-des-empreintes.json"),
         )
 
+    def test_fiche_describing_another_page_is_refused(self):
+        self.refused(
+            "guard_differs_from_fiche:composition",
+            lambda d: d["film"].update(composition_ref="baseline.html"),
+        )
+
+    def test_file_left_out_of_the_pins_is_refused(self):
+        guard = load_guard(self.root)
+        path = self.root / guard.GUARD.pins_ref
+        pins = json.loads(path.read_text())
+        for name in ("captions.vtt", "capture.mp4"):
+            with self.subTest(name=name):
+                path.write_text(
+                    json.dumps({k: v for k, v in pins.items() if k != name})
+                )
+                guard.GUARD.pin_manifest = film_guard.sha(path)
+                with self.assertRaisesRegex(
+                    ValueError, f"guard_file_not_pinned:{name}"
+                ):
+                    guard.preflight(
+                        self.root / "baseline.html", self.root / "index.html"
+                    )
+
     def test_fiche_naming_another_output_is_refused(self):
         self.refused(
             "guard_differs_from_fiche:output",
