@@ -14,8 +14,8 @@
     "output_sha256": "9ae6faf37864d142c57c5ee3a2a490af0a2382c2b45d8850b999ef403828bc07",
     "inputs_sha256": "2e43eca30e6f3081f57eb114ca60eddf3dc6a65bb286340d1abed6c09f78e6da",
     "approval": {
-      "status": "DRAFT",
-      "ref": null
+      "status": "REVIEWED",
+      "ref": "EDITORIAL-APPROVAL.md"
     },
     "open_checks": [
       "Compréhension du film sans l'image",

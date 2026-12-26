@@ -4,15 +4,15 @@
 
 **Verdict : la recette refuse un film abîmé sans bloquer un film sain, dans tous les cas essayés, avec une réserve.** Un mot rendu muet au milieu d'une phrase n'est pas un refus automatique : l'écoute le signale, et une personne doit lire ce signalement.
 
-- Livrées, 6 : #5, #6, #7, #9, #10, #61.
+- Livrées, 7 : #5, #6, #7, #8, #9, #10, #61.
 - Décidées, 7 : #101 à #107.
-- Attendent Alex, 5 : #8, #11, #35, #44, #48.
+- Attendent Alex, 4 : #11, #35, #44, #48.
 
 « Livrée » veut dire : preuves réunies et PR fusionnée. Le dépôt n'a pas de CI, les tests ont donc tourné sur le Mac Studio seulement.
 
 ## Questions à Alex
 
-1. **#8** : le film de réservation approuvé dit « La réservation est envoyée ». La page de démonstration affiche un message et n'envoie rien. Garder cette phrase, ou refaire la troisième voix avec « Le bouton Réserver est activé » ? Refaire demande une nouvelle approbation.
+1. **#8** : le film de réservation approuvé dit « La réservation est envoyée ». La page de démonstration affiche un message et n'envoie rien. **Réglé le 26 décembre** : la version 2 dit « Le bouton Réserver est activé », et Alex l'a approuvée (PR #115, `ff04-room-booking-film-v2`).
 2. **#44** : sur quel support copier les films approuvés (725 Mo) ?
 3. **#35** : qui, sans avoir jamais vu le film, peut l'écouter ? La feuille est prête.
 4. **#48** : quelles deux vidéos peut-on utiliser, avec leur origine et le droit de les utiliser ? #11 en dépend.
