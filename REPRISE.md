@@ -4,10 +4,11 @@ Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #114 sont
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
-- **Les 18 issues ouvertes ont un état** : 7 livrées, 7 décidées, 4 attendent Alex. Détail, preuves et réserves dans [BILAN-ISSUES.md](BILAN-ISSUES.md).
+- **Les 18 issues ouvertes ont un état** : 8 livrées, 7 décidées, 3 attendent Alex. Détail, preuves et réserves dans [BILAN-ISSUES.md](BILAN-ISSUES.md).
 - **PR #108 à #114 fusionnées** dans l'ordre le 26 décembre, à la demande d'Alex. Sur son accord, #5, #6, #7, #9, #10, #61 et #102 sont fermées ; les onze autres restent ouvertes.
-- **Film de réservation** : la version 2 (`ff04-room-booking-film-v2`, PR #115) remplace « La réservation est envoyée » par « Le bouton Réserver est activé ». Alex l'a approuvée ; aucune diffusion autorisée. L'écoute #35 se fait maintenant sur cette version, dont la feuille d'écoute et le son seul restent à préparer.
-- **Prochaine action** : les réponses d'Alex encore attendues, listées en tête du bilan (#44, #35, #48, #103).
+- **Film de réservation** : la version 2 (`ff04-room-booking-film-v2`, PR #115) remplace « La réservation est envoyée » par « Le bouton Réserver est activé ». Alex l'a approuvée ; aucune diffusion autorisée. L'écoute #35 se fait maintenant sur cette version ; la feuille d'écoute et l'extrait sonore sont prêts.
+- **#44** : les 34 films approuvés sont copiés et relus sur le MacBook Pro, dans `~/Claude/projets-ne-pas-versionner/frameforge-films-approuves/`.
+- **Prochaine action** : les réponses d'Alex encore attendues, listées en tête du bilan (#35, #48, #103).
 - **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
 - **Non fait** : essai sur le MacBook Pro, et contrôle par mutation (`mutation_check.py`) sur les nouveaux outils.
 

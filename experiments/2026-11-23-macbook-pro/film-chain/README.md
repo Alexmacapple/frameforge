@@ -230,7 +230,9 @@ python3 copier_approuves.py .. /Volumes/SUPPORT/frameforge-approuves
 python3 copier_approuves.py .. /Volumes/SUPPORT/frameforge-approuves --verifier
 ```
 
-La première commande copie ce qui manque, la seconde relit le support sans rien écrire. Créer d'abord le dossier de destination : un support débranché est refusé. Un fichier qui ne correspond plus à sa fiche n'est pas copié, et une copie différente n'est jamais remplacée. Code de sortie : 0 si tout est à l'abri, 1 sinon. Essai du 26 décembre 2026 : 33 films, 561 fichiers, 725 Mo. Cet essai était sur le même disque : il prouve l'outil, pas la sauvegarde.
+La première commande copie ce qui manque, la seconde relit le support sans rien écrire. Créer d'abord le dossier de destination : un support débranché est refusé. Un fichier qui ne correspond plus à sa fiche n'est pas copié, et une copie différente n'est jamais remplacée. Code de sortie : 0 si tout est à l'abri, 1 sinon.
+
+Support choisi par Alex le 26 décembre 2026 : le MacBook Pro, dossier `~/Claude/projets-ne-pas-versionner/frameforge-films-approuves/`. Depuis le Mac Studio, faire la première commande vers un dossier temporaire vide, l'envoyer avec `rsync -a --ignore-existing`, puis lancer `--verifier` **sur le MacBook Pro**, dépôt à jour, avec `.venv-voice/bin/python` (le Python du système est trop ancien). Copie du 26 décembre 2026 : 34 films, 575 fichiers, 727 Mo, relecture sur place en code 0.
 
 ## Pièges constatés
 
@@ -238,7 +240,7 @@ La première commande copie ce qui manque, la seconde relit le support sans rien
 
 - **Écrire les nombres en lettres pour Libra-TTS.** Le 23 décembre 2026, voix nina, même phrase et vingt numéros de trois chiffres : 15 bien entendus par les deux modèles en chiffres, 20 en lettres. « 199 » s'entend « 180 » ou « 1980 ».
 
-- **Les médias figés n'existent qu'en un exemplaire local.** Une capture, un clip ou un film n'est pas versionné : l'écraser, c'est perdre le film approuvé. `capture_lib.cjs` refuse d'écraser une capture existante ; pour un essai, définir `FF_CAPTURE_OUT`. Une copie des médias des trois films approuvés est conservée hors dépôt, sur le même Mac, dans `~/Claude-worktrees/frameforge-medias-approuves/`, avec ses empreintes ; elle est à refaire après chaque nouvelle approbation.
+- **Les médias figés ne sont pas dans Git.** Une capture, un clip ou un film n'est pas versionné : l'écraser, c'est perdre le film approuvé. `capture_lib.cjs` refuse d'écraser une capture existante ; pour un essai, définir `FF_CAPTURE_OUT`. Les films approuvés ont une copie vérifiée sur le MacBook Pro, à compléter après chaque nouvelle approbation (voir « Mettre les films approuvés à l'abri »).
 - **Refiger n'est pas approuver.** `repin.py` rend cohérentes des empreintes ; il ne dit pas que le changement est voulu. Relire ce qu'il affiche avant de commiter.
 - **Une nouvelle synthèse de voix peut donner un autre son**, même avec une graine fixe. Elle demande une nouvelle écoute.
 - **Un résultat qui se fait attendre se date avec `appear`, pas avec `locator.waitFor`.** L'attente de Playwright espace ses essais jusqu'à une demi-seconde : le journal datait le résultat de 0,3 à 0,5 s trop tard. `appear(sélecteur)`, fourni à `play`, relit la page à chaque image. Un résultat qui suit aussitôt un clic n'est pas concerné.

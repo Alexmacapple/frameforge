@@ -4,17 +4,17 @@
 
 **Verdict : la recette refuse un film abîmé sans bloquer un film sain, dans tous les cas essayés, avec une réserve.** Un mot rendu muet au milieu d'une phrase n'est pas un refus automatique : l'écoute le signale, et une personne doit lire ce signalement.
 
-- Livrées, 7 : #5, #6, #7, #8, #9, #10, #61.
+- Livrées, 8 : #5, #6, #7, #8, #9, #10, #44, #61.
 - Décidées, 7 : #101 à #107.
-- Attendent Alex, 4 : #11, #35, #44, #48.
+- Attendent Alex, 3 : #11, #35, #48.
 
 « Livrée » veut dire : preuves réunies et PR fusionnée. Le dépôt n'a pas de CI, les tests ont donc tourné sur le Mac Studio seulement.
 
 ## Questions à Alex
 
 1. **#8** : le film de réservation approuvé dit « La réservation est envoyée ». La page de démonstration affiche un message et n'envoie rien. **Réglé le 26 décembre** : la version 2 dit « Le bouton Réserver est activé », et Alex l'a approuvée (PR #115, `ff04-room-booking-film-v2`).
-2. **#44** : sur quel support copier les films approuvés (725 Mo) ?
-3. **#35** : qui, sans avoir jamais vu le film, peut l'écouter ? La feuille est prête.
+2. **#44** : sur quel support copier les films approuvés (725 Mo) ? **Réglé le 26 décembre** : le MacBook Pro, choisi par Alex. 34 films, 575 fichiers, relus sur place sans erreur.
+3. **#35** : qui, sans avoir jamais vu le film, peut l'écouter ? La feuille est prête. Alex s'est proposé, mais connaît le film : le critère demande une autre personne.
 4. **#48** : quelles deux vidéos peut-on utiliser, avec leur origine et le droit de les utiliser ? #11 en dépend.
 5. **#103** : autoriser ou non l'essai, qui envoie du code à un service extérieur ? Recommandation : non pour l'instant.
 
@@ -98,6 +98,6 @@ Les médias et les journaux d'essai restent hors de Git.
 
 - **#8, recette** : l'outil est prêt (#110). La relecture du film a trouvé la phrase de la question 1. Mineur : rien à l'image ne dit qu'il s'agit d'une démonstration.
 - **#11, montage de deux vidéos** : attend #48.
-- **#35, écoute sans l'image** : `ff04-room-booking-film/LISTENING-SHEET.md` et `media/room-booking-son-seul.m4a` sont prêts.
-- **#44, copie des médias** : `copier_approuves.py` est prêt (#113). Essai réussi : 33 films, 561 fichiers, sur le même disque.
+- **#35, écoute sans l'image** : `ff04-room-booking-film-v2/LISTENING-SHEET.md` et `media/room-booking-son-seul.m4a` sont prêts.
+- **#44, copie des médias** : `copier_approuves.py` est prêt (#113). Copie faite sur le MacBook Pro : 34 films, 575 fichiers.
 - **#48, deux vidéos** : seul Alex peut les fournir.
