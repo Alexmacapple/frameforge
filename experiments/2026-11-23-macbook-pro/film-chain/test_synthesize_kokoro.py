@@ -6,11 +6,12 @@ import io
 import json
 import os
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from narration_paths import LEXICON, compare
+from narration_paths import LEXICON, compare, spoken
 from synthesize_kokoro import REPORT, main, synthesize
 
 
@@ -88,14 +89,33 @@ class KokoroPublication(unittest.TestCase):
         self.assertNotIn("spoken", report["clips"][1])
         self.assertEqual(self.fiche.read_bytes(), before)
 
+    def test_lexicon_finds_a_word_whatever_its_accent_encoding(self):
+        decomposed = unicodedata.normalize("NFD", "première")
+        self.lexicon({decomposed: "preumière"})
+        self.assertEqual(spoken(self.film, "Première."), "preumière.")
+        self.lexicon({"première": "preumière"})
+        self.assertEqual(spoken(self.film, f"{decomposed}."), "preumière.")
+        # Sans mot du lexique, le texte écrit est rendu tel quel, à l'octet près.
+        other = unicodedata.normalize("NFD", "été")
+        self.assertEqual(spoken(self.film, other), other)
+        self.lexicon({"i": "y"})
+        self.assertEqual(spoken(self.film, "İ"), "İ")
+
     def test_unusable_lexicon_is_refused_before_loading_the_voice(self):
-        for content in ("[]", '{"DSFR": ""}', '{"": "vide"}', '{"DSFR": 3}', "{"):
+        for content in (
+            "[]",
+            '{"DSFR ": "d"}',
+            '{"DSFR": ""}',
+            '{"": "vide"}',
+            '{"DSFR": 3}',
+            "{",
+        ):
             with self.subTest(content=content):
                 (self.film / LEXICON).write_text(content)
                 with self.assertRaisesRegex(ValueError, "lexique_illisible"):
                     synthesize(self.film, load=lambda: self.fail("voix chargée"))
 
-    def test_no_old_audio_is_reused_when_a_parameter_changes(self):
+    def test_any_rerun_is_refused_whatever_has_changed(self):
         synthesize(self.film, load=lambda: self.write)
         clips = {p.name: p.read_bytes() for p in self.film.glob("*.wav")}
         fiche = self.fiche.read_text()

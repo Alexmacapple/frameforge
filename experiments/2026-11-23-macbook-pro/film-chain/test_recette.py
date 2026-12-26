@@ -215,6 +215,8 @@ class RecetteTests(unittest.TestCase):
         clips[1]["text"] = "Ancienne phrase."
         rapport.write_text(json.dumps({"clips": clips}))
         self.refuse("synthese", "voice2.wav : texte changé")
+        rapport.write_text("[]")
+        self.assertEqual(self.lancer()[1]["synthese"]["statut"], "UNVERIFIED")
 
     def test_missing_sentence_fails(self):
         self.livrer(voix=r"between(t\,0.7\,1.4)")

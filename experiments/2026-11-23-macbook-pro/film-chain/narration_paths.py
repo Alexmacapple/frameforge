@@ -3,6 +3,7 @@
 import hashlib
 import json
 import re
+import unicodedata
 from pathlib import Path
 
 REPORT = "narration-synthesis.json"
@@ -22,21 +23,27 @@ def spoken(film, text):
     except ValueError as error:
         raise ValueError("lexique_illisible") from error
     if not isinstance(lexicon, dict) or not all(
-        isinstance(said, str) and said.strip() and word.strip()
+        isinstance(said, str) and said.strip() and word and word == word.strip()
         for word, said in lexicon.items()
     ):
         raise ValueError("lexique_illisible")
-    sounds = {word.casefold(): said for word, said in lexicon.items()}
+    # Un même accent s'écrit de deux façons en Unicode : la recherche n'en garde qu'une.
+    sounds = {
+        unicodedata.normalize("NFC", word).casefold(): said
+        for word, said in lexicon.items()
+    }
+    written = unicodedata.normalize("NFC", text)
     if not sounds:
         return text
     # Un seul passage, les mots longs d'abord : une prononciation n'est jamais remplacée à son tour.
     words = "|".join(re.escape(w) for w in sorted(sounds, key=len, reverse=True))
-    return re.sub(
+    said = re.sub(
         rf"(?<!\w)(?:{words})(?!\w)",
-        lambda found: sounds[found[0].casefold()],
-        text,
+        lambda found: sounds.get(found[0].casefold(), found[0]),
+        written,
         flags=re.IGNORECASE,
     )
+    return text if said == written else said
 
 
 def clip_record(film, text, ref, **measures):
