@@ -34,6 +34,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `mutation_check.py` : supprime chaque contrôle l'un après l'autre et signale ceux dont aucun test ne s'aperçoit. Il rejoue toutes les suites pour chacun des 106 contrôles : 66 minutes sur le MacBook Pro au 27 novembre 2026. À lancer en arrière-plan, une fois après une série de changements du garde plutôt qu'à chaque PR ; il ne modifie rien dans le dépôt. Ne rien modifier dans `film-chain` pendant sa première minute, le temps qu'il copie les fichiers.
 - `synthesize_libra.py`, `libra-requirements.txt` : seconde voix de synthèse, Libra-TTS, pour un film neuf (voir « Installer la seconde voix »). `test_synthesize_libra.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si Libra-TTS n'est pas installé sur le Mac.
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
+- `recette.py` : contrôle le MP4 livré, ses textes et ce que l'image montre après chaque geste, et rend un seul rapport (voir « Passer la recette du film livré »). `test_recette.py` : un film sain accepté et chaque défaut volontaire refusé, sur des films de quatre secondes fabriqués par FFmpeg.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
 
@@ -75,6 +76,7 @@ Deux dossiers gardent leur propre garde, écrit avant `film-chain` : ils ne sont
    ```
 
    `PASS` (code 0) signifie que la mesure a abouti. En cas de silence numérique, les trois valeurs sont `null` et `digital_silence` vaut `true`. Un fichier illisible, sans audio ou modifié pendant la lecture donne `UNVERIFIED` (code 2). L’interprétation du relevé se fait à l’écoute.
+   Passer ensuite la recette sur le même fichier (voir « Passer la recette du film livré ») et corriger tout `FAIL` avant de faire regarder le film.
 9. Faire regarder et écouter le film, relire sa fiche, puis consigner l’approbation éditoriale avec l’empreinte du MP4. Passer la fiche à `REVIEWED` et renseigner `film.approval.ref`. Dans `film-chain`, calculer l’empreinte du contenu relu, la reporter dans le document de validation sous cette forme, puis refiger avec `python3 repin.py DOSSIER` et vérifier la fiche.
 
    ```text
@@ -172,6 +174,26 @@ La seconde forme sert à un autre audio, un podcast par exemple : `PAIRES.json` 
 - **Ce que le contrôle ne dit pas** : le ton, les pauses, la qualité de la voix, et les fautes qui ne changent presque pas le son, comme un accord muet. Une alerte peut venir du modèle plutôt que de la voix. `PASS` ne remplace pas l'écoute humaine.
 - **Avant une série** : produire et écouter en entier un seul audio, choisi avec des numéros, des sigles et des mots anglais. Vingt-six podcasts ont été produits sans leur annonce d'ouverture, faute de cet essai (décembre 2026).
 - **Avant de corriger une alerte** : refaire transcrire un extrait d'une quinzaine de secondes autour de l'instant signalé. Sur un fichier long, les modèles répètent ou déforment parfois un mot bien dit : quatre alertes sur huit ont disparu ainsi le 24 décembre 2026.
+
+## Passer la recette du film livré
+
+```bash
+python3 recette.py DOSSIER_DU_FILM --rapport RAPPORT.json --ecouter --images DOSSIER
+```
+
+La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manifest.py`, `content_check.py` et `controler_narration.py`, puis ajoute ce qu'ils ne voyaient pas. Le rapport porte l'empreinte du film et de la fiche ; il n'est jamais écrasé.
+
+- **Sorties** : MP4, SRT, VTT et transcription présents et non vides, sinon `FAIL`.
+- **Décodage et durée** : film lu en entier, durée et nombre d'images attendus.
+- **Voix** : phrase absente, phrase coupée en fin de créneau, son en dehors des créneaux. Un silence de plus de 1,5 s dans une phrase ou à sa fin est à écouter. Un mot perdu plus court ne se voit qu'avec `--ecouter`.
+- **Gestes** : le film est comparé à sa propre capture, juste avant et juste après chaque résultat daté du journal, puis à la fin de son sous-titre. À ces trois instants, un gel, un décalage, un cadre qui masque le résultat ou une attente coupée au montage donnent `FAIL`. Un défaut placé entre ces instants n'est pas vu. Un plan fixe voulu est accepté, car la capture est immobile elle aussi. Un changement trop petit pour être mesuré est à regarder.
+- **Métadonnées** : chemins du poste et jetons dans le MP4 et les textes donnent `FAIL` ; une adresse électronique est à confirmer, car elle peut être fictive.
+- **Parole** (`--ecouter`) : les phrases sont extraites du MP4, puis entendues par le moteur local. Un écart est à écouter, jamais un `FAIL` automatique.
+- **Revue humaine** : `UNVERIFIED` tant que ce fichier précis n'est pas approuvé.
+
+Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou à écouter. `--images` garde l'image d'avant et l'image d'après de chaque geste, pour la personne qui relit ; le dossier doit être vide. Un `PASS` n'autorise aucune diffusion.
+
+Seuils relevés le 26 décembre 2026 sur 46 films du dépôt, tous acceptés sans `FAIL`. Limites : la recette ne lit pas le texte affiché, ne juge ni l'intonation ni la clarté du récit, et ne cherche pas de données personnelles dans les images.
 
 ## Pièges constatés
 
