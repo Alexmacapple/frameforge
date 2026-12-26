@@ -1,6 +1,6 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #119 sont sur `main` (`f84caa9`).
+Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #120 sont sur `main` (`23fdbdc`).
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
@@ -13,7 +13,8 @@ Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #119 sont
 - **Brouillon à reprendre** : `film-unique-partie4` est refusé par son garde (`film_reference_or_candidate_changed`), déjà avant ces corrections.
 - **Prochaine action** : aucune issue ouverte.
 - **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
-- **Non fait** : essai sur le MacBook Pro, et contrôle par mutation (`mutation_check.py`) sur les nouveaux outils.
+- **Contrôle par mutation** : bloqué depuis la PR #117 car sa copie ne contenait pas toutes les fiches ; réparé et passé le 26 décembre, 129 contrôles. Il ne couvre toujours pas `narration_paths.py`, `capture_lib.cjs`, `copier_approuves.py`, `recette.py` ni l'enveloppe de rendu.
+- **Film d'essai avec la voix `alex`** : fabriqué en entier le 26 décembre, une phrase refaite par `--corriger`, écouté et accepté par Alex. Essai seulement, ni versionné ni approuvé pour diffusion.
 
 ## Reprise du 7 décembre 2026, Mac Studio
 
