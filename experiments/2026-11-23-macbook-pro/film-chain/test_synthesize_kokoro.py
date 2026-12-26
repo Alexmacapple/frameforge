@@ -9,10 +9,11 @@ import tempfile
 import unicodedata
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from narration_paths import LEXICON, REPORT, compare, spoken
-from synthesize_kokoro import main, synthesize
+from synthesize_kokoro import load_engine, main, synthesize
 
 
 class KokoroPublication(unittest.TestCase):
@@ -146,6 +147,31 @@ class KokoroPublication(unittest.TestCase):
                     {p.name: p.read_bytes() for p in self.film.glob("*.wav")}, clips
                 )
 
+    def test_engine_without_a_sound_is_refused(self):
+        written = []
+        modules = {
+            "numpy": SimpleNamespace(
+                asarray=lambda audio, dtype: audio,
+                concatenate=lambda parts: sum(parts, []),
+                float32=None,
+            ),
+            "soundfile": SimpleNamespace(write=lambda *a, **_: written.append(a)),
+            "torch": SimpleNamespace(manual_seed=lambda seed: None),
+        }
+        for parts, sound in (([], False), ([[]], False), ([[], [0.1] * 24], True)):
+            pipeline = [(None, None, part) for part in parts]
+            modules["kokoro"] = SimpleNamespace(
+                KPipeline=lambda said=pipeline, **_: lambda *a, **k: said
+            )
+            with self.subTest(parts=len(parts)), patch.dict("sys.modules", modules):
+                write = load_engine()
+                if sound:
+                    self.assertEqual(write(Path("voice1.wav"), "Un."), 0.001)
+                else:
+                    with self.assertRaisesRegex(ValueError, "aucun_son:voice1.wav"):
+                        write(Path("voice1.wav"), "Un.")
+        self.assertEqual(len(written), 1)
+
     def test_command_reports_a_failed_synthesis(self):
         with (
             patch("sys.argv", ["synthesize_kokoro.py", str(self.film)]),
@@ -183,6 +209,10 @@ class StaleNarration(unittest.TestCase):
         self.assertEqual(self.check()[0], ["voice1.wav : clip remplacé depuis la voix"])
 
     def test_missing_report_or_clip_is_unverified(self):
+        kept = (self.film / "voice1.wav").read_bytes()
+        (self.film / "voice1.wav").unlink()
+        self.assertEqual(self.check(), ([], ["voice1.wav : clip absent en local"]))
+        (self.film / "voice1.wav").write_bytes(kept)
         report = json.loads((self.film / REPORT).read_text())
         report["clips"].pop()
         (self.film / REPORT).write_text(json.dumps(report))

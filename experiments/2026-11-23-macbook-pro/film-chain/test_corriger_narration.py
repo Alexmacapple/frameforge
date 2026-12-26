@@ -160,6 +160,17 @@ class CorrectionTests(Case):
             self.assertEqual({k: after[k] for k in before}, before)
             run(Voice(), redo=True)
 
+    def test_an_interrupted_deposit_removes_the_new_sound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            film, staged = Path(tmp) / "film", Path(tmp) / "neufs"
+            film.mkdir()
+            staged.mkdir()
+            # Le second fichier manque : le premier, déjà posé, ne doit pas rester seul.
+            (staged / "voice3.wav").write_bytes(b"neuf")
+            with self.assertRaises(FileNotFoundError):
+                narration_paths.replace_files(film, staged, ["voice3.wav", REPORT])
+            self.assertFalse((film / "voice3.wav").exists())
+
     def test_refusals_say_nothing_and_change_nothing(self):
         def rendered(film):
             path = film / "provenance-manifest.json"

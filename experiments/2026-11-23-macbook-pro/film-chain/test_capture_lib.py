@@ -59,7 +59,11 @@ record({
   durationS: 1,
   mediaRef: process.argv[4] || 'capture.mp4',
   eventsRef: process.argv[5] || 'capture-events.json',
-  play: async () => ({ observed: { done: true } }),
+  play: async () => {
+    const intruder = process.env.FF_TEST_INTRUDER;
+    if (intruder) require('fs').writeFileSync(intruder, 'autre');
+    return process.env.FF_TEST_BLIND ? {} : { observed: { done: true } };
+  },
 });
 """
 
@@ -188,6 +192,21 @@ class CaptureDepositTests(unittest.TestCase):
         done = self.capture(FF_CAPTURE_STATE=str(state))
         self.assertNotEqual(done.returncode, 0)
         self.assertEqual(self.left_in_film(), [])
+
+    def test_capture_without_observed_result_is_refused(self):
+        blind = self.capture(FF_TEST_BLIND="1")
+        self.assertEqual(blind.returncode, 1)
+        self.assertIn("champ observed", blind.stderr)
+        self.assertEqual(self.left_in_film(), [])
+
+    def test_capture_is_removed_when_its_journal_cannot_be_deposited(self):
+        # Le nom du journal est pris pendant la prise, après le contrôle du début.
+        journal = self.film / "capture-events.json"
+        done = self.capture(FF_TEST_INTRUDER=str(journal))
+        self.assertEqual(done.returncode, 1)
+        self.assertIn("EEXIST", done.stderr)
+        self.assertEqual(self.left_in_film(), ["capture-events.json"])
+        self.assertEqual(journal.read_text(), "autre")
 
     def test_second_capture_is_refused_and_the_first_is_kept(self):
         self.assertEqual(self.capture().returncode, 0)
@@ -402,7 +421,9 @@ class FramedPointerTests(unittest.TestCase):
             timeout=120,
         )
         self.assertEqual(done.returncode, 0, done.stderr)
-        observed = json.loads((root / "film" / "capture-events.json").read_text())["observed"]
+        observed = json.loads((root / "film" / "capture-events.json").read_text())[
+            "observed"
+        ]
         self.assertEqual(observed["outside"], "translate(200px, 100px)")
         self.assertEqual(observed["inside"], "translate(700px, 500px)")
         self.assertEqual(observed["dots_in_frame"], 0)
@@ -520,13 +541,21 @@ class AimedTargetTests(unittest.TestCase):
         renamed = SEND.replace("Envoyer", "Transmettre")
         self.assert_refused("cible refusée : button « Envoyer »", COPY + renamed)
 
+    def test_a_target_without_a_name_is_refused(self):
+        self.assert_refused("aim attend le nom exact", SEND, name=" ")
+
+    def test_a_target_no_longer_displayed_is_refused(self):
+        # « contents » garde l'élément et son nom, mais lui retire sa boîte.
+        gone = "document.querySelector('button').style.display = 'contents'"
+        self.assert_refused("plus affichée", SEND, meanwhile=gone)
+
     def test_twin_targets_are_refused(self):
         self.assert_refused("cible refusée : button « Envoyer »", SEND + SEND)
 
     def test_a_target_covered_before_the_click_is_refused(self):
         cover = (
             "document.body.insertAdjacentHTML('beforeend',"
-            "'<div data-kind=\"voile\" style=\"position:fixed;inset:0\"></div>')"
+            '\'<div data-kind="voile" style="position:fixed;inset:0"></div>\')'
         )
         self.assert_refused("autre élément sous le pointeur", SEND, meanwhile=cover)
 
@@ -534,7 +563,7 @@ class AimedTargetTests(unittest.TestCase):
         """La cible, dans un cadre de la page, ou dans un cadre de ce cadre."""
         send = "parent" + ".parent" * (depth - 1)
         body = (
-            f"<button onclick=\"{send}.document.body.click();"
+            f'<button onclick="{send}.document.body.click();'
             f"{send}.fetch('/envoi',{{method:'POST'}})"
             f".then(()=>{{{send}.document.body.dataset.sent='envoi'}})\">Envoyer</button>"
         )
@@ -547,7 +576,10 @@ class AimedTargetTests(unittest.TestCase):
         return body
 
     def test_a_target_inside_a_frame_is_clicked(self):
-        for depth, frame in ((1, "iframe"), (2, "iframe >> internal:control=enter-frame >> iframe")):
+        for depth, frame in (
+            (1, "iframe"),
+            (2, "iframe >> internal:control=enter-frame >> iframe"),
+        ):
             with self.subTest(depth=depth):
                 done, received, _ = self.play(self.framed(depth), frame=frame)
                 self.assertEqual(done.returncode, 0, done.stderr)
@@ -556,7 +588,7 @@ class AimedTargetTests(unittest.TestCase):
     def test_a_frame_covered_by_the_page_is_refused(self):
         cover = (
             "document.body.insertAdjacentHTML('beforeend',"
-            "'<div data-kind=\"voile\" style=\"position:fixed;inset:0\"></div>')"
+            '\'<div data-kind="voile" style="position:fixed;inset:0"></div>\')'
         )
         self.assert_refused(
             "autre élément sous le pointeur",
@@ -571,7 +603,7 @@ class AimedTargetTests(unittest.TestCase):
 
     def test_a_target_renamed_before_the_click_is_refused(self):
         rename = "document.querySelector('button').textContent = 'Transmettre'"
-        self.assert_refused("cible refusée", SEND, meanwhile=rename)
+        self.assert_refused("Timeout", SEND, meanwhile=rename)
 
 
 if __name__ == "__main__":

@@ -8,6 +8,9 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+import measure_audio
 
 SCRIPT = Path(__file__).with_name("measure_audio.py")
 
@@ -73,6 +76,43 @@ class MeasureAudio(unittest.TestCase):
         self.assertTrue(report["digital_silence"])
         self.assertIsNone(report["integrated_lufs"])
         self.assertIsNone(report["true_peak_dbtp"])
+
+
+class Refusals(unittest.TestCase):
+    """Chaque refus est nommé : FFmpeg est simulé, le fichier est vrai."""
+
+    SUMMARY = "ffmpeg version 8\n"
+
+    def refused(self, reason, code=0, stderr=SUMMARY, during=None, readings=()):
+        with tempfile.TemporaryDirectory() as tmp:
+            video = Path(tmp) / "film.mp4"
+            video.write_bytes(b"film")
+
+            def run(command, **_):
+                if during:
+                    during(video)
+                return subprocess.CompletedProcess(command, code, None, stderr)
+
+            with (
+                mock.patch.object(measure_audio.subprocess, "run", side_effect=run),
+                mock.patch.object(measure_audio, "SUMMARY") as summary,
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                summary.findall.return_value = list(readings)
+                measure_audio.measure(video)
+
+    def test_each_refusal_has_its_reason(self):
+        one = [("-23.0", "1.0", "-3.0")]
+        with self.assertRaisesRegex(ValueError, "MP4 absent"):
+            measure_audio.measure(Path("/absent/film.mp4"))
+        self.refused("en échec .code 1", code=1, readings=one)
+        self.refused("résumé de mesure", readings=one * 2)
+        self.refused("résumé de mesure", stderr="", readings=one)
+        self.refused(
+            "modifié pendant la mesure",
+            readings=one,
+            during=lambda video: video.write_bytes(b"autre"),
+        )
 
 
 if __name__ == "__main__":

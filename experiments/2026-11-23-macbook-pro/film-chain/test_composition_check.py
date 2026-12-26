@@ -7,7 +7,9 @@ code 0 ; et une erreur de lint laisse les passes suivantes vides et vertes. Le v
 dans les compteurs du rapport, jamais dans « ok » ni dans le code de sortie.
 """
 
+import contextlib
 import importlib
+import io
 import json
 import shutil
 import subprocess
@@ -114,6 +116,11 @@ class Verdict(unittest.TestCase):
             )
         )
         self.assertEqual(seen, ["lint_error:multiple_root_compositions"])
+
+    def test_erreur_de_lint_sans_detail_refusee(self):
+        self.assertEqual(
+            composition.failures(report(lint__errorCount=1)), ["lint_errors:1"]
+        )
 
     def test_erreur_d_execution_refusee(self):
         self.assertEqual(
@@ -271,6 +278,24 @@ class RealComposition(unittest.TestCase):
                 "contrast_not_measured",
             ],
         )
+
+
+class ExitCode(unittest.TestCase):
+    def test_a_refusal_is_a_failed_command(self):
+        for outcome, code in (
+            ({"return_value": []}, 0),
+            ({"return_value": ["motif"]}, 1),
+            ({"side_effect": ValueError("illisible")}, 2),
+        ):
+            with (
+                self.subTest(code=code),
+                mock.patch.object(sys, "argv", ["composition", "film"]),
+                mock.patch.object(composition, "run", **outcome),
+                mock.patch.object(witness, "load_guard"),
+                mock.patch.object(witness, "snapshot"),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(composition.main(), code)
 
 
 if __name__ == "__main__":

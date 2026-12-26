@@ -125,6 +125,16 @@ class RefusalTests(QwenCase):
                 self.refused("voix_absente:moi")
                 (self.voice / name).write_bytes(kept)
 
+    def test_a_refusal_is_a_failed_command(self):
+        done = subprocess.run(
+            [sys.executable, "-B", CHAIN / "synthesize_qwen.py", self.film]
+            + ["--voice", "../moi"],
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn("nom_de_voix_refuse", done.stdout)
+
     def test_voice_with_empty_words_is_refused(self):
         (self.voice / qwen.TEXT).write_text(" \n")
         self.refused("texte_de_voix_vide:moi")

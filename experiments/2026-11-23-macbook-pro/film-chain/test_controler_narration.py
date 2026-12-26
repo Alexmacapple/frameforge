@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -9,6 +10,9 @@ import threading
 import unittest
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from unittest import mock
+
+import controler_narration
 
 SCRIPT = Path(__file__).with_name("controler_narration.py")
 PHRASE = "La règle numéro 102 est essentielle pour les personnes qui utilisent un lecteur d'écran."
@@ -17,6 +21,7 @@ PHRASE = "La règle numéro 102 est essentielle pour les personnes qui utilisent
 class Moteur(BaseHTTPRequestHandler):
     entendu = None
     appels = 0
+    reponse = None
 
     def do_POST(self):
         corps = self.rfile.read(int(self.headers["Content-Length"]))
@@ -28,7 +33,10 @@ class Moteur(BaseHTTPRequestHandler):
             for i, mot in enumerate(texte.split())
         ]
         reponse = json.dumps({"text": texte, "words": mots}).encode()
-        self.send_response(200)
+        statut = 200
+        if self.reponse:
+            statut, reponse = self.reponse
+        self.send_response(statut)
         self.end_headers()
         self.wfile.write(reponse)
 
@@ -215,6 +223,36 @@ class ControlerNarration(unittest.TestCase):
                 self.assertIn(motif, resultat.stdout)
                 self.assertFalse(self.rapport.exists())
         self.assertEqual(Moteur.appels, 0)
+
+    def test_reponse_inutilisable_refusee(self):
+        for statut, corps, motif in (
+            (500, b"panne", "moteur_en_erreur:clip.wav:panne"),
+            (200, b'{"text": "Bonjour"}', "ecoute_sans_horodatage:clip.wav"),
+        ):
+            with (
+                self.subTest(motif),
+                mock.patch.object(Moteur, "reponse", (statut, corps)),
+            ):
+                resultat = self.lancer(PHRASE)
+                self.assertEqual(resultat.returncode, 1)
+                self.assertIn(motif, resultat.stdout)
+                self.assertFalse(self.rapport.exists())
+
+    def test_paires_vides_ou_son_absent_refuses(self):
+        paires = self.dossier / "autres.json"
+        for contenu, motif in (
+            ([], "aucun_clip"),
+            ([{"nom": "a", "audio": "absent.wav", "texte": "Oui."}], "audio_absent:a"),
+        ):
+            paires.write_text(json.dumps(contenu))
+            with self.subTest(motif), self.assertRaisesRegex(ValueError, motif):
+                controler_narration.lire_paires(None, paires)
+
+    def test_le_son_ne_passe_pas_par_un_proxy(self):
+        proxy = {"http_proxy": "http://127.0.0.1:9", "no_proxy": "", "NO_PROXY": ""}
+        with mock.patch.dict(os.environ, proxy):
+            resultat = self.lancer(PHRASE)
+        self.assertEqual(resultat.returncode, 0, resultat.stdout)
 
     def test_moteur_arrete(self):
         resultat = self.lancer(PHRASE, moteur="http://127.0.0.1:9")

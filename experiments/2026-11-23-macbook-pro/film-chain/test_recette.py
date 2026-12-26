@@ -417,6 +417,72 @@ class RecetteTests(unittest.TestCase):
             recette.recetter(self.film, self.rapport)
         self.assertEqual(self.rapport.read_text(), "ancien")
 
+    def test_each_length_defect_is_named(self):
+        # Quatre secondes livrées pour cinq annoncées : la durée et le nombre d'images.
+        self.assertEqual(
+            recette.duree(self.film / "film.mp4", 5),
+            ["4.000 s au lieu de 5 s", "120 images décodées au lieu de 150"],
+        )
+
+    def test_unreadable_picture_or_extract_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "image illisible à 99.00 s"):
+            recette.image(self.film / "film.mp4", 99)
+        images = self.film.parent / "dossier-absent"
+        with self.assertRaisesRegex(ValueError, "image non gardée : scene-1-avant.png"):
+            recette.gestes(self.fiche, self.film, images)
+        self.livrer(voix=None)
+        with self.assertRaisesRegex(ValueError, "extrait illisible : scene-1"):
+            recette.parole(self.fiche, self.film, "http://127.0.0.1:1")
+
+    def test_undated_result_is_to_be_confirmed(self):
+        self.fiche["scenes"][1]["result"]["event"] = "inconnu"
+        problemes, alertes, vus = recette.gestes(self.fiche, self.film)
+        self.assertEqual(
+            (problemes, alertes, vus), ([], ["scene-2 : résultat non daté"], 1)
+        )
+
+    def test_mail_address_is_to_be_confirmed(self):
+        (self.film / "transcript.txt").write_text("Écrire à quelquun@exemple.fr")
+        self.assertEqual(
+            recette.metadonnees(self.fiche, self.film),
+            ([], ["transcript.txt : adresse électronique à confirmer"]),
+        )
+
+    def test_malformed_fiche_is_refused(self):
+        del self.fiche["film"]["duration_s"]
+        self.figer()
+        with self.assertRaisesRegex(ValueError, "fiche_illisible : "):
+            self.lancer()
+
+    def test_absent_cited_file_is_reported(self):
+        absent = FileNotFoundError(2, "absent", "/ailleurs/page.html")
+        with mock.patch.object(
+            recette.check_manifest, "check_data", side_effect=absent
+        ):
+            self.refuse("fiche", "fichier cité absent : page.html")
+
+    def test_film_without_sound_fails_for_voice_and_picture(self):
+        self.livrer(voix=None)
+        self.refuse("voix")
+        self.refuse("image")
+
+    def test_unheard_narration_is_unverified(self):
+        controle = self.lancer()[1]["parole"]
+        self.assertEqual(controle["statut"], "UNVERIFIED")
+        self.assertIn("non demandée", controle["detail"])
+
+    def test_approval_is_only_worth_for_the_approved_file(self):
+        film = self.film / "film.mp4"
+        self.fiche["film"]["approval"] = {"status": "REVIEWED", "ref": "accord.md"}
+        for approuve, statut in (
+            (hashlib.sha256(film.read_bytes()).hexdigest(), "PASS"),
+            ("0" * 64, "UNVERIFIED"),
+        ):
+            with self.subTest(statut=statut):
+                self.fiche["film"]["output_sha256"] = approuve
+                self.figer()
+                self.assertEqual(self.lancer()[1]["revue_humaine"]["statut"], statut)
+
     def test_exit_codes(self):
         def code():
             self.rapport.unlink(missing_ok=True)

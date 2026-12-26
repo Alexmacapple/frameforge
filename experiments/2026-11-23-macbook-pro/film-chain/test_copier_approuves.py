@@ -1,7 +1,10 @@
 """La copie de sauvegarde prend les films approuvés, et eux seuls, sans jamais écraser ni mentir."""
 
+import contextlib
 import hashlib
+import io
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -79,6 +82,16 @@ class CopierApprouvesTest(unittest.TestCase):
         self.assertEqual("FAIL", report["status"])
         self.assertIn("source_absente", json.dumps(report))
 
+    def test_copie_alteree_retiree(self):
+        def altere(_source, target):
+            Path(target).write_bytes(b"abime")
+
+        with mock.patch.object(copier_approuves.shutil, "copyfile", altere):
+            report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("FAIL", report["status"])
+        self.assertEqual({"copie_alteree"}, {p[0] for p in report["problems"]})
+        self.assertEqual([], [p for p in self.dest.rglob("*") if p.is_file()])
+
     def test_copie_existante_differente_jamais_ecrasee(self):
         copier_approuves.copy_approved(self.root, self.dest)
         (self.dest / "approuve/voice1.wav").write_bytes(b"autre")
@@ -132,7 +145,22 @@ class CopierApprouvesTest(unittest.TestCase):
     def test_support_absent_refuse(self):
         report = copier_approuves.copy_approved(self.root, self.dest / "debranche")
         self.assertEqual("FAIL", report["status"])
+        self.assertEqual("support_absent", report["problems"][0][0])
         self.assertFalse((self.dest / "debranche").exists())
+
+
+class CommandeTest(unittest.TestCase):
+    def test_le_code_de_sortie_suit_le_verdict(self):
+        for status, code in (("PASS", 0), ("FAIL", 1)):
+            with (
+                self.subTest(status=status),
+                mock.patch.object(sys, "argv", ["copier", "films", "support"]),
+                mock.patch.object(
+                    copier_approuves, "copy_approved", return_value={"status": status}
+                ),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(code, copier_approuves.main())
 
 
 class ControleDeFicheTest(unittest.TestCase):
@@ -142,7 +170,7 @@ class ControleDeFicheTest(unittest.TestCase):
             self.assertTrue(copier_approuves.failed_checks(fiche, Path(folder)))
 
     def test_un_vrai_film_approuve_n_a_pas_d_echec(self):
-        folder = Path(__file__).resolve().parent.parent / "ff04-room-booking-film-v2"
+        folder = Path(__file__).resolve().parent.parent / "ff04-room-booking-film"
         fiche = json.loads((folder / "provenance-manifest.json").read_text())
         self.assertEqual([], copier_approuves.failed_checks(fiche, folder))
 

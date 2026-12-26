@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import subprocess
+import sys
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -116,6 +117,68 @@ class RetoucheLocaleTest(unittest.TestCase):
                 stream.write(b"\0")
 
         self.refused_with(lambda command: command, "une entrée a changé", after=touch_patch)
+
+    def refuse(self, message, original=None, scene=None, output=None, window=(4, 7)):
+        with self.assertRaisesRegex(ValueError, message):
+            retouche_locale.assemble(
+                original or self.original, scene or self.patch, output or self.output, *window
+            )
+        self.assertFalse(self.output.exists())
+        self.assertFalse(self.receipt.exists())
+
+    def test_refuse_des_entrees_d_une_autre_nature(self):
+        silent = self.patch.with_name("sans-son.mp4")
+        self.render("black", silent, 12)
+        loud = self.patch.with_name("scene-sonore.mp4")
+        self.render("white", loud, 3, audio=True)
+        wide = self.patch.with_name("scene-large.mp4")
+        subprocess.run(
+            ["ffmpeg", "-nostdin", "-v", "error", "-i", str(self.patch), "-vf", "scale=128:96",
+             "-c:v", "libx264", "-pix_fmt", "yuv420p", str(wide)],
+            check=True,
+        )
+        self.refuse("la source doit porter", original=silent)
+        self.refuse("seulement la vidéo", scene=loud)
+        self.refuse("format d’image de la retouche", scene=wide)
+        self.refuse("un fichier MP4", output=self.output.with_suffix(".mkv"))
+        self.refuse("en dehors de la source", window=(10, 13))
+
+    def test_refuse_des_images_illisibles_ou_irregulieres(self):
+        for report, message in (("", "base de temps"), ("#tb 0: 1/30\n", "aucune image")):
+            with (
+                self.subTest(message),
+                patch.object(subprocess, "check_output", return_value=report),
+                self.assertRaisesRegex(ValueError, message),
+            ):
+                retouche_locale.frames(self.original)
+        decoded = retouche_locale.frames(self.original)
+        self.assertEqual(retouche_locale.cadence(decoded), decoded[0].duration)
+        with self.assertRaisesRegex(ValueError, "cadence constante"):
+            retouche_locale.cadence(decoded[:2] + decoded[3:])
+
+    def test_pas_de_film_sans_son_recu(self):
+        link = retouche_locale.os.link
+
+        def full_disk(source, target):
+            if target == self.receipt:
+                raise OSError("disque plein")
+            link(source, target)
+
+        with (
+            patch.object(retouche_locale.os, "link", side_effect=full_disk),
+            self.assertRaisesRegex(OSError, "disque plein"),
+        ):
+            retouche_locale.assemble(self.original, self.patch, self.output, 4, 7)
+        self.assertFalse(self.output.exists())
+
+    def test_un_refus_est_un_echec_de_la_commande(self):
+        done = subprocess.run(
+            [sys.executable, "-B", retouche_locale.__file__, self.original, self.patch, self.output,
+             "--debut-image", "10", "--fin-image-exclue", "13"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(done.returncode, 2, done.stderr)
+        self.assertIn("en dehors de la source", done.stderr)
 
     def test_le_recu_nomme_la_version_de_ffmpeg(self):
         version = subprocess.check_output(["ffmpeg", "-version"], text=True).splitlines()[0]
