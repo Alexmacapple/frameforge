@@ -33,6 +33,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_habillage_v2.py` : la version 1 génère les fichiers d'avant ; ce que la version 2 ajoute, motif par motif.
 - `mutation_check.py` : supprime chaque contrôle l'un après l'autre et signale ceux dont aucun test ne s'aperçoit. Il rejoue toutes les suites pour chacun des 106 contrôles : 66 minutes sur le MacBook Pro au 27 novembre 2026. À lancer en arrière-plan, une fois après une série de changements du garde plutôt qu'à chaque PR ; il ne modifie rien dans le dépôt. Ne rien modifier dans `film-chain` pendant sa première minute, le temps qu'il copie les fichiers.
 - `synthesize_libra.py`, `libra-requirements.txt` : seconde voix de synthèse, Libra-TTS, pour un film neuf (voir « Installer la seconde voix »). `test_synthesize_libra.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si Libra-TTS n'est pas installé sur le Mac.
+- `synthesize_qwen.py`, `qwen-requirements.txt` : troisième voix, celle d'une personne qui s'est enregistrée, par Qwen3-TTS (voir « Utiliser une voix enregistrée »). `test_synthesize_qwen.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si le modèle ou la voix manque sur le Mac.
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
 - `recette.py` : contrôle le MP4 livré, ses textes et ce que l'image montre après chaque geste, et rend un seul rapport (voir « Passer la recette du film livré »). `test_recette.py` : un film sain accepté et chaque défaut volontaire refusé, sur des films de quatre secondes fabriqués par FFmpeg.
 - `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé.
@@ -158,6 +159,31 @@ Puis, pour synthétiser les phrases de la fiche d'un film neuf :
 - Libra-TTS n'a pas de réglage de vitesse : les durées des clips diffèrent de celles de Kokoro (réglé à 1,2), et les instants de la fiche sont à reposer.
 - Vérifié le 28 novembre 2026 sur le Mac Studio (macOS 27.0), réseau coupé par `sandbox-exec` : les trois phrases de la réservation ressortent identiques à l'octet d'un passage à l'autre, et identiques aux clips de l'essai, produits par un autre environnement installé séparément. Le 7 décembre 2026, réseau coupé de la même façon, ces trois phrases et les cinq du film « En-têtes » ressortent identiques à l'octet sur le Mac Studio (macOS 27.2.1, FFmpeg 9.0.2) et sur le MacBook Pro (macOS 26.5.2, FFmpeg 9.0.1) ; les cinq clips des « En-têtes » sont ceux du film approuvé.
 - Projet publié le 19 novembre 2026, un seul auteur, aucune version publiée : rien ne garantit son suivi. Tant que les empreintes ci-dessus tiennent, la synthèse ne dépend pas de lui.
+
+## Utiliser une voix enregistrée, avec Qwen3-TTS
+
+Troisième voix possible pour un film neuf, décidée par Alex le 26 décembre 2026 après écoute. En commandant un film, dire « avec ma voix » : c'est la voix `alex`. Kokoro reste la voix par défaut, et un film approuvé garde ses clips.
+
+```bash
+.venv-qwen/bin/python experiments/2026-11-23-macbook-pro/film-chain/synthesize_qwen.py CHEMIN_DU_FILM --voice alex
+```
+
+**L'enregistrement ne va jamais dans ce dépôt, qui est public.** Une voix est un dossier du Mac, `~/.local/share/frameforge/voix/NOM/`, avec `reference.wav` (l'enregistrement) et `reference.txt` (exactement les mots dits). N'imiter une voix qu'avec l'accord de la personne. Le rapport de synthèse, versionné, ne contient que le nom de la voix et l'empreinte de l'enregistrement.
+
+Installation, depuis la racine du dépôt :
+
+```bash
+uv venv .venv-qwen --python 3.12
+uv pip install --python .venv-qwen/bin/python --require-hashes -r experiments/2026-11-23-macbook-pro/film-chain/qwen-requirements.txt
+.venv-qwen/bin/hf download Qwen/Qwen3-TTS-12Hz-1.7B-Base \
+  --revision fd4b254389122332181a7c3db7f27e918eec64e3 \
+  --local-dir ~/.cache/frameforge/qwen3-tts/fd4b254389122332181a7c3db7f27e918eec64e3
+```
+
+- Modèle Qwen3-TTS (Apache 2.0, 4,2 Go), moteur `mlx-audio` 0.6.13 (MIT). Les onze fichiers du modèle sont contrôlés par empreinte avant chaque synthèse. Sur le Mac Studio, le dossier du modèle est un lien vers celui de VoxQwen, pour ne pas le garder deux fois.
+- Mêmes règles que Libra-TTS : rien n'est écrasé, chaque clip est ramené à −23 LUFS, le lexique `prononciation.json` est suivi, aucun réseau. Langue française, graine 0.
+- Durée de l'enregistrement : 30 secondes pour la voix `alex`. Comparée à 8, 9 et 16 secondes sur quatre phrases, cette durée ressemble un peu plus à la vraie voix (0,969 contre 0,957 à 0,964, mesure du timbre par le modèle lui-même) ; à l'oreille, Alex n'a pas entendu de différence nette.
+- Compter environ 9 secondes de calcul par phrase, et reposer les instants de la fiche : les durées diffèrent de celles des autres voix.
 
 ## Contrôler la narration
 
