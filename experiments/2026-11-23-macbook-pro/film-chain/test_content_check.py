@@ -4,7 +4,9 @@ Les témoins d'essai sont fabriqués par FFmpeg : quatre secondes, deux phrases,
 0,5 à 1,5 s, la seconde de 2,5 à 3,5 s. Aucun rendu HyperFrames n'est lancé.
 """
 
+import contextlib
 import importlib
+import io
 import json
 import resource
 import subprocess
@@ -12,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 CHAIN = Path(__file__).resolve().parent
 sys.path.insert(0, str(CHAIN))
@@ -325,6 +328,22 @@ class ApprovedFilms(unittest.TestCase):
                 self.assertEqual(content.run(root, root / draft), [])
         if not seen:
             self.skipTest("aucun brouillon témoin en local")
+
+
+class ExitCode(unittest.TestCase):
+    def test_a_refusal_is_a_failed_command(self):
+        for outcome, code in (
+            ({"return_value": []}, 0),
+            ({"return_value": ["motif"]}, 1),
+            ({"side_effect": ValueError("illisible")}, 2),
+        ):
+            with (
+                self.subTest(code=code),
+                mock.patch.object(sys, "argv", ["content", "film", "temoin.mp4"]),
+                mock.patch.object(content, "run", **outcome),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                self.assertEqual(content.main(), code)
 
 
 if __name__ == "__main__":

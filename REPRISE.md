@@ -1,6 +1,6 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #120 sont sur `main` (`23fdbdc`).
+Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #121 sont sur `main` (`6b0d6be`).
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
@@ -13,7 +13,7 @@ Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #120 sont
 - **Brouillon à reprendre** : `film-unique-partie4` est refusé par son garde (`film_reference_or_candidate_changed`), déjà avant ces corrections.
 - **Prochaine action** : aucune issue ouverte.
 - **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
-- **Contrôle par mutation** : bloqué depuis la PR #117 car sa copie ne contenait pas toutes les fiches ; réparé et passé le 26 décembre, 129 contrôles. Il ne couvre toujours pas `narration_paths.py`, `capture_lib.cjs`, `copier_approuves.py`, `recette.py` ni l'enveloppe de rendu.
+- **Contrôle par mutation** : bloqué depuis la PR #117 car sa copie ne contenait pas toutes les fiches ; réparé (PR #121), puis étendu le 26 décembre à tous les outils et à l'enveloppe de rendu : 344 contrôles, 343 repérés, un accepté avec sa raison. 63 contrôles n'étaient vus par aucun test ; des tests ont été ajoutés pour 62, sans changer les outils. Restent hors du contrôle : les pilotes archivés `guarded_hyperframes.py` et `guarded_hyperframes_v3.py`, et les gardes propres à chaque film.
 - **Film d'essai avec la voix `alex`** : fabriqué en entier le 26 décembre, une phrase refaite par `--corriger`, écouté et accepté par Alex. Essai seulement, ni versionné ni approuvé pour diffusion.
 
 ## Reprise du 7 décembre 2026, Mac Studio
@@ -105,7 +105,7 @@ Les PR #85 et #86 sont fusionnées. Les 21 MP4 archivés correspondent à leurs 
 - `sandbox-exec` est marqué obsolète par Apple : vérifier qu'il fonctionne après chaque mise à jour de macOS (`test_rendu_hors_ligne.py`).
 - Disque du MacBook Pro plein à 99 % le 25 novembre, ramené à 89 % : un rendu de 66 s demande environ 16 Go temporaires.
 - FFmpeg n'est pas figé : HyperFrames écrit le film avec le FFmpeg de la machine et le film porte sa version. Les films approuvés sortent de FFmpeg 9.0.1 ; ne pas mettre FFmpeg à jour sur le MacBook Pro (Homebrew propose la 9.1) avant la décision #67, où ce point est commenté. Non vérifié : si le rendu en conteneur fige aussi FFmpeg.
-- Contrôle par mutation : dernier passage complet le 27 novembre 2026 sur la PR #74 (106/106, 63 minutes) ; à relancer après la prochaine série de changements du garde. Il ne couvre pas `composition_check.py` ni `witness_reference.py` : leurs refus ne sont pas mutés.
+- Contrôle par mutation : dernier passage complet le 27 novembre 2026 sur la PR #74 (106/106, 63 minutes) ; à relancer après la prochaine série de changements du garde. Il ne couvrait alors ni `composition_check.py` ni `witness_reference.py`.
 - Contrôle de composition : aucun cas réel de débordement de texte n'a été produit ; les textes ne sont relevés qu'à quelques instants du film ; l'interface filmée n'est pas mesurée ; environ 80 secondes de plus avant chaque témoin.
 - Le MacBook Pro accepte la clé SSH du Mac Studio depuis le 27 novembre 2026 (`ssh macbook-pro`, autorisation ajoutée par Alex).
 - #40/#41, #44, #46, thèmes #5–#12/#15 : consulter leur état courant.

@@ -221,10 +221,16 @@ class ContactSheet(unittest.TestCase):
         self.assertEqual(out.returncode, 2)
         self.assertEqual(sheet.read_bytes(), b"deja la")
 
+    def test_grille_impossible_refusee(self):
+        out = run("contact_sheet.py", self.video, "--cols", "0")
+        self.assertEqual(out.returncode, 2)
+        self.assertIn("doivent être positives", json.loads(out.stdout)["reason"])
+
     def test_video_absente_refusee(self):
         out = run("contact_sheet.py", self.root / "absente.mp4")
         self.assertEqual(out.returncode, 2)
         self.assertEqual(json.loads(out.stdout)["status"], "BLOCKED")
+        self.assertIn("vidéo absente", json.loads(out.stdout)["reason"])
 
 
 if __name__ == "__main__":

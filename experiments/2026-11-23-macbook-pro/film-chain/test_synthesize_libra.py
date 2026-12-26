@@ -325,6 +325,26 @@ class LevelTests(FilmCase):
         self.assertEqual((self.film / "voice1.wav").read_bytes(), first)
 
 
+class FailedLevelTests(unittest.TestCase):
+    def test_a_failed_setting_leaves_no_partial_sound(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            clip = Path(tmp) / "voice1.wav"
+            clip.write_bytes(b"son")
+
+            def fail(command, **_):
+                Path(command[-1]).write_bytes(b"partiel")
+                raise subprocess.CalledProcessError(1, command)
+
+            with (
+                mock.patch.object(libra, "measure", return_value=(-20.0, -3.0)),
+                mock.patch.object(libra.subprocess, "run", side_effect=fail),
+                self.assertRaisesRegex(ValueError, "niveau_non_regle:voice1.wav"),
+            ):
+                libra.level(clip, "voice1.wav")
+            self.assertEqual([p.name for p in Path(tmp).iterdir()], ["voice1.wav"])
+            self.assertEqual(clip.read_bytes(), b"son")
+
+
 @unittest.skipUnless(
     VENV_PYTHON.is_file() and (libra.DEFAULT_MODEL / "config.json").is_file(),
     "Libra-TTS non installé sur ce Mac (.venv-libra ou modèle absent)",

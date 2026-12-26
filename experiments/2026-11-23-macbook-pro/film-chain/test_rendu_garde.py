@@ -3,7 +3,9 @@
 HyperFrames est remplacé par une copie locale d'un petit film : tout le reste est le vrai chemin.
 """
 
+import contextlib
 import importlib
+import io
 import subprocess
 import sys
 import tempfile
@@ -33,21 +35,27 @@ class DepositTests(unittest.TestCase):
         for name in ("index.html", "baseline.html", "voice.wav"):
             (self.project / name).write_text(name)
         self.output = self.project / "media" / "film.mp4"
+        self.candidate = "index.html"
 
-    def render(self, validator=lambda path: True, command=None):
+    def render(
+        self,
+        validator=lambda path: True,
+        command=None,
+        preflight=lambda *a: True,
+    ):
         def fake(snapshot, rendered):
             return command or ["cp", str(self.made), str(rendered)]
 
         args = SimpleNamespace(
             project=self.project,
             baseline=self.project / "baseline.html",
-            candidate=self.project / "index.html",
+            candidate=self.project / self.candidate,
             output=self.output,
         )
         with mock.patch.object(wrapper, "render_command", side_effect=fake):
             return wrapper.run(
                 args,
-                preflight_fn=lambda *a: True,
+                preflight_fn=preflight,
                 media=("voice.wav",),
                 config=("index.html",),
                 output_validator=validator,
@@ -78,6 +86,73 @@ class DepositTests(unittest.TestCase):
 
     def test_failed_render_is_not_deposited(self):
         self.refused(RuntimeError, "hyperframes_failed", command=["false"])
+
+    def test_endless_render_is_stopped(self):
+        with mock.patch.object(wrapper, "RENDER_TIMEOUT", 0.3):
+            self.refused(RuntimeError, "hyperframes_timeout", command=["sleep", "60"])
+
+    def test_page_outside_the_project_entry_is_refused(self):
+        self.candidate = "autre.html"
+        (self.project / "autre.html").write_text("index.html")
+        with self.assertRaisesRegex(ValueError, "candidate_not_project_entrypoint"):
+            self.render()
+        self.assertFalse(self.output.exists())
+
+    def test_project_then_its_copy_are_both_checked(self):
+        for refused in (1, 2):
+            seen = []
+
+            def check(baseline, candidate):
+                seen.append(Path(candidate).parent == self.project)
+                if len(seen) == refused:
+                    raise ValueError("composition_refusee")
+
+            with (
+                self.subTest(refused=refused),
+                self.assertRaisesRegex(ValueError, "composition_refusee"),
+            ):
+                self.render(preflight=check)
+            self.assertEqual(seen, [True, False][:refused])
+            self.assertFalse(self.output.exists())
+
+    def test_file_changed_during_the_copy_is_refused(self):
+        def on_the_copy(name):
+            def check(baseline, candidate):
+                if Path(candidate).parent != self.project:
+                    (self.project / name).write_text("autre")
+
+            return check
+
+        self.refused(
+            ValueError,
+            "input_changed_while_snapshotting",
+            preflight=on_the_copy("voice.wav"),
+        )
+        self.refused(
+            ValueError,
+            "baseline_changed_while_snapshotting",
+            preflight=on_the_copy("baseline.html"),
+        )
+        copy = wrapper.shutil.copyfile
+
+        def change_first(source, target):
+            if Path(source).name == "voice.wav":
+                Path(source).write_text("encore une autre")
+            return copy(source, target)
+
+        with mock.patch.object(wrapper.shutil, "copyfile", side_effect=change_first):
+            self.refused(ValueError, "source_changed_during_preflight")
+
+    def test_a_refusal_is_a_failed_command(self):
+        arguments = ["garde"]
+        for name in ("project", "baseline", "candidate", "output"):
+            arguments += [f"--{name}", str(self.project / name)]
+        with (
+            mock.patch.object(sys, "argv", arguments),
+            contextlib.redirect_stdout(io.StringIO()) as said,
+        ):
+            self.assertEqual(wrapper.main(), 2)
+        self.assertIn("candidate_not_project_entrypoint", said.getvalue())
 
     def test_existing_film_is_never_replaced(self):
         self.output.parent.mkdir()

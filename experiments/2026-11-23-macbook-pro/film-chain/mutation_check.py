@@ -4,17 +4,24 @@ Né de la contre-revue du 23 novembre 2026 (issue 15, constat 7) : huit contrôl
 pouvaient disparaître sans qu'aucun test ne rougisse.
 
 Le script copie les dossiers utiles dans un dossier temporaire, y neutralise un contrôle à la fois,
-lance toutes les suites de tests et note les mutants que personne n'a vus. Rien n'est modifié dans
-le dépôt. Durée : quelques minutes.
+lance les suites de tests et note les mutants que personne n'a vus. Rien n'est modifié dans
+le dépôt. Le garde et la fiche sont essayés avec toutes les suites, chaque autre outil avec les
+siennes (mutants_outils.py). Plusieurs copies travaillent en même temps.
 
-  python3 mutation_check.py            tous les mutants ; code 1 s'il reste un survivant non justifié
-  python3 mutation_check.py --list     liste les mutants sans rien lancer
+  python3 mutation_check.py                    tous les mutants ; code 1 s'il reste un survivant non justifié
+  python3 mutation_check.py --fichier NOM.py   un seul outil ; option répétable
+  python3 mutation_check.py --copies 6         nombre de copies en même temps
+  python3 mutation_check.py --list             liste les mutants sans rien lancer
+
+Les mutants de capture_lib.cjs demandent Playwright (FF_PLAYWRIGHT) : sans lui, leurs tests sont
+sautés et ces mutants survivent.
 
 Un mutant survivant est un contrôle que l'on peut retirer sans qu'un test échoue : soit il manque
 un test, soit le contrôle est redondant. Les redondances assumées sont listées dans ACCEPTED, avec
 leur raison.
 """
 
+import argparse
 import ast
 import json
 import re
@@ -22,7 +29,10 @@ import shutil
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
+
+from mutants_outils import TOOLS, tool_mutants
 
 CHAIN = Path(__file__).resolve().parent
 EXPERIMENTS = CHAIN.parent
@@ -71,8 +81,11 @@ SUITES = (
     ),
     ("ff04-room-booking-film", ("test_room_booking",)),
 )
-# Mutants que l'on accepte de voir survivre, avec la raison. Vide tant que rien n'est justifié.
-ACCEPTED = {}
+# Mutants que l'on accepte de voir survivre, avec la raison. Le numéro de ligne en fait partie :
+# si le fichier change, la raison est à relire.
+ACCEPTED = {
+    "capture_lib.cjs:L183": "sans ce refus, la ligne suivante refuse : la cible n'est pas vue",
+}
 
 
 def mutants():
@@ -163,7 +176,7 @@ def mutants():
     for name in re.findall(r'verdict(?:_or_unverified)?\(\s*"(\w+)"', check):
         patch = header + f'        if check == "{name}":\n            problems = []\n'
         out.append((f"fiche:contrôle {name}", "check_manifest.py", header, patch, 0))
-    return out
+    return out + tool_mutants()
 
 
 def apply(path, old, new, rank):
@@ -184,6 +197,10 @@ def apply(path, old, new, rank):
         except SyntaxError as exc:
             raise ValueError(f"mutant illisible dans {path.name} : {exc}") from exc
     path.write_text(mutated)
+    if path.suffix == ".cjs":
+        done = subprocess.run(["node", "--check", path], capture_output=True)
+        if done.returncode:
+            raise ValueError(f"mutant illisible dans {path.name}")
 
 
 def without_cause(text, at):
@@ -215,32 +232,35 @@ def without_cause(text, at):
     return text
 
 
-def suites_pass(root):
-    """Vrai si toutes les suites passent ; s'arrête à la première qui échoue."""
-    for folder, modules in SUITES:
-        # Un module de test absent ne doit pas passer pour une suite verte.
-        absent = [
-            m
-            for m in modules
-            if not (root / folder / f"{m.split('.')[0]}.py").is_file()
-        ]
-        if absent:
-            raise ValueError(f"suite de tests absente dans {folder} : {absent}")
-        try:
-            done = subprocess.run(
-                [sys.executable, "-B", "-m", "unittest", *modules],
-                cwd=root / folder,
-                check=False,
-                capture_output=True,
-                text=True,
-                timeout=600,
-            )
-        except subprocess.TimeoutExpired:
-            # Un mutant qui fait tourner les tests sans fin est vu : il est tenu pour tué.
-            return False
-        if done.returncode != 0:
-            return False
-    return True
+def suites_for(name):
+    """Suites qui doivent voir un contrôle retiré de ce fichier."""
+    if name in TOOLS:
+        return (("film-chain", TOOLS[name]),)
+    return SUITES
+
+
+def failing_suite(root, suites):
+    """Première suite qui échoue, au premier test qui échoue ; None si toutes passent."""
+    for folder, modules in suites:
+        for module in modules:
+            # Un module de test absent ne doit pas passer pour une suite verte.
+            if not (root / folder / f"{module.split('.')[0]}.py").is_file():
+                raise ValueError(f"suite de tests absente dans {folder} : {module}")
+            try:
+                done = subprocess.run(
+                    [sys.executable, "-B", "-m", "unittest", "-f", module],
+                    cwd=root / folder,
+                    check=False,
+                    capture_output=True,
+                    stdin=subprocess.DEVNULL,
+                    timeout=600,
+                )
+            except subprocess.TimeoutExpired:
+                # Un mutant qui fait tourner les tests sans fin est vu : il est tenu pour tué.
+                return module
+            if done.returncode != 0:
+                return module
+    return None
 
 
 def working_copy(tmp):
@@ -263,40 +283,64 @@ def working_copy(tmp):
         for source in (fiche, *fiche.parent.glob("*.md")):
             if not (folder / source.name).exists():
                 shutil.copyfile(source, folder / source.name)
+    # Les tests des voix cherchent leur moteur à la racine du dépôt ; sans lui, ils sont sautés.
+    for venv in EXPERIMENTS.parents[1].glob(".venv-*"):
+        (tmp / venv.name).symlink_to(venv)
     return root
 
 
-def main():
-    todo = mutants()
-    if "--list" in sys.argv[1:]:
-        print("\n".join(m[0] for m in todo))
-        return 0
+def lots(todo, size=12):
+    """Lots de mutants vus par les mêmes suites : une copie ne vérifie que les tests qui lui servent."""
+    groups = {}
+    for mutant in todo:
+        groups.setdefault(suites_for(mutant[1]), []).append(mutant)
+    return [g[i : i + size] for g in groups.values() for i in range(0, len(g), size)]
+
+
+def try_all(todo):
+    """Essaie un lot dans sa propre copie ; rend (survivants, suite qui échoue sans mutation)."""
+    suites = suites_for(todo[0][1])
+    survivors = []
     with tempfile.TemporaryDirectory(prefix="frameforge-mutation-") as tmp:
         root = working_copy(Path(tmp))
-        if not suites_pass(root):
-            print(
-                json.dumps(
-                    {
-                        "status": "BLOCKED",
-                        "reason": "les tests échouent déjà sans mutation",
-                    },
-                    ensure_ascii=False,
-                )
-            )
-            return 2
-        survivors = []
+        if broken := failing_suite(root, suites):
+            return [], broken
         for ident, name, old, new, rank in todo:
             target = root / "film-chain" / name
             original = target.read_text()
             try:
                 apply(target, old, new, rank)
-                killed = not suites_pass(root)
+                killed = failing_suite(root, suites) is not None
             finally:
                 # Le fichier est remis en état même si le contrôle est interrompu.
                 target.write_text(original)
             print(("tué       " if killed else "SURVIVANT ") + ident, flush=True)
             if not killed:
                 survivors.append(ident)
+        # Un test instable aurait tué des mutants par hasard : il doit encore passer à la fin.
+        return survivors, failing_suite(root, suites)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--list", action="store_true")
+    parser.add_argument("--fichier", action="append", metavar="NOM")
+    parser.add_argument("--copies", type=int, default=6)
+    args = parser.parse_args()
+    todo = [m for m in mutants() if not args.fichier or Path(m[1]).name in args.fichier]
+    if args.list:
+        print("\n".join(m[0] for m in todo))
+        return 0
+    if not todo or args.copies < 1:
+        parser.error("aucun contrôle à essayer")
+    with ProcessPoolExecutor(args.copies) as pool:
+        results = list(pool.map(try_all, lots(todo)))
+    broken = sorted({suite for _, suite in results if suite})
+    if broken:
+        reason = f"les tests échouent déjà sans mutation : {', '.join(broken)}"
+        print(json.dumps({"status": "BLOCKED", "reason": reason}, ensure_ascii=False))
+        return 2
+    survivors = [ident for lot, _ in results for ident in lot]
     unjustified = [s for s in survivors if s not in ACCEPTED]
     print(
         json.dumps(

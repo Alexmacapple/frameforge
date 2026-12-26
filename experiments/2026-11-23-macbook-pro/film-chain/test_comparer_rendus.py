@@ -1,11 +1,15 @@
 """Comparaison de deux rendus : mêmes scènes, une seule scène changée, défauts signalés."""
 
+import contextlib
+import io
 import json
 import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import comparer_rendus
 
@@ -147,6 +151,40 @@ class ComparerTests(unittest.TestCase):
     def test_other_duration_is_refused(self):
         autre = self.film("autre", options=("-t", "3.5"))
         self.assertIn("durée", self.comparer(autre)[1])
+
+    def test_moved_scene_or_other_subtitle_list_is_named(self):
+        autre = self.film("autre")
+        chemin = autre / "provenance-manifest.json"
+        fiche = json.loads(chemin.read_text())
+        fiche["scenes"][1]["narration"]["start_s"] = 2.6
+        fiche["film"]["caption_refs"] = []
+        chemin.write_text(json.dumps(fiche))
+        ecarts = self.comparer(autre)[1]
+        self.assertIn("scènes : liste ou débuts différents", ecarts)
+        self.assertIn("sous-titres ou transcription : liste différente", ecarts)
+
+    def test_unreadable_film_is_an_error(self):
+        with self.assertRaisesRegex(ValueError, "film_illisible"):
+            comparer_rendus.ffmpeg("-i", str(self.racine / "absent.mp4"))
+
+    def test_exit_code_follows_the_verdict(self):
+        rapport = self.racine / "rapport.json"
+
+        def code(apres):
+            arguments = ["comparer", str(self.avant), str(apres), "--rapport"]
+            with (
+                mock.patch.object(sys, "argv", [*arguments, str(rapport)]),
+                contextlib.redirect_stdout(io.StringIO()),
+            ):
+                return comparer_rendus.main()
+
+        self.assertEqual(code(self.avant), 0)
+        garde = rapport.read_bytes()
+        self.assertEqual(code(self.avant), 1)
+        self.assertEqual(rapport.read_bytes(), garde)
+        rapport.unlink()
+        self.assertEqual(code(self.film("autre", volume="0.1")), 1)
+        self.assertEqual(json.loads(rapport.read_text())["statut"], "FAIL")
 
     def test_missing_film_or_unknown_scene_is_refused(self):
         with self.assertRaisesRegex(ValueError, "scene_inconnue"):
