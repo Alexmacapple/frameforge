@@ -121,3 +121,7 @@ class RetoucheLocaleTest(unittest.TestCase):
         version = subprocess.check_output(["ffmpeg", "-version"], text=True).splitlines()[0]
         result = retouche_locale.assemble(self.original, self.patch, self.output, 4, 7)
         self.assertEqual(result["ffmpeg"], version)
+
+
+if __name__ == "__main__":
+    unittest.main()
