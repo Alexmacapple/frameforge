@@ -4,12 +4,12 @@ Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #114 sont
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
-- **Les 18 issues ouvertes ont un état** : 8 livrées, 7 décidées, 2 abandonnées (#11 et #48), 1 attend Alex (#35). Détail, preuves et réserves dans [BILAN-ISSUES.md](BILAN-ISSUES.md).
-- **PR #108 à #114 fusionnées** dans l'ordre le 26 décembre, à la demande d'Alex. Sur son accord, dix-sept issues sont fermées. Reste ouverte : #35 (écoute par une personne qui découvre le film).
-- **Film de réservation** : la version 2 (`ff04-room-booking-film-v2`, PR #115) remplace « La réservation est envoyée » par « Le bouton Réserver est activé ». Alex l'a approuvée ; aucune diffusion autorisée. L'écoute #35 se fait maintenant sur cette version ; la feuille d'écoute et l'extrait sonore sont prêts.
+- **Les 18 issues ouvertes ont un état** : 8 livrées, 7 décidées, 2 abandonnées (#11 et #48), 1 close par Alex sur un retour global (#35). Détail, preuves et réserves dans [BILAN-ISSUES.md](BILAN-ISSUES.md).
+- **PR #108 à #114 fusionnées** dans l'ordre le 26 décembre, à la demande d'Alex. Les dix-huit issues sont fermées ; #35 l'a été la dernière, sur un retour global accepté par Alex.
+- **Film de réservation** : la version 2 (`ff04-room-booking-film-v2`, PR #115) remplace « La réservation est envoyée » par « Le bouton Réserver est activé ». Alex l'a approuvée ; aucune diffusion autorisée. Retour d'écoute #35 et ses limites : [LISTENING-2026-12-26.md](experiments/2026-11-23-macbook-pro/ff04-room-booking-film-v2/LISTENING-2026-12-26.md).
 - **#44** : les 34 films approuvés sont copiés et relus sur le MacBook Pro, dans `~/Claude/projets-ne-pas-versionner/frameforge-films-approuves/`.
 - **Voix d'Alex** : troisième voix, par Qwen3-TTS (`film-chain/synthesize_qwen.py --voice alex`). La demander en commandant un film : « avec ma voix ». Installée sur le Mac Studio seulement ; l'enregistrement reste dans `~/.local/share/frameforge/voix/alex/`, jamais dans le dépôt. Kokoro reste la voix par défaut.
-- **Prochaine action** : recueillir l'écoute #35, seule issue ouverte des 18.
+- **Prochaine action** : aucune issue ouverte.
 - **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
 - **Non fait** : essai sur le MacBook Pro, et contrôle par mutation (`mutation_check.py`) sur les nouveaux outils.
 
@@ -57,7 +57,7 @@ Les PR #85 et #86 sont fusionnées. Les 21 MP4 archivés correspondent à leurs 
 - Preuves locales dans `/tmp/frameforge-78.qpDj8T/RECETTE.md` sur le Mac Studio, et dans `~/Claude-sauvegardes/frameforge-recette-78-macbook-2026-12-03/` sur le MacBook Pro (copie du 3 décembre de `/tmp/frameforge-78-macbook.17TDEO/`, vérifiée par `diff -r`, empreintes dans `MANIFEST.sha256`). Le README de la chaîne décrit le contrôle du témoin puis la mesure audio du MP4 final.
 
 ## Prochaine action
-Faire l'écoute [#35](https://github.com/Alexmacapple/frameforge/issues/35) du film de réservation par une personne qui n'a jamais vu le film (la partie B, [#36](https://github.com/Alexmacapple/frameforge/issues/36), est déclarée conforme depuis le 28 novembre), avec `experiments/2026-11-23-macbook-pro/ff04-room-booking-film/LISTENING-SHEET.md` et `media/room-booking-son-seul.m4a`. Même feuille prête pour les fenêtres modales (`ff59-film-fenetres-modales-recap/LISTENING-SHEET.md`) ; sa partie B y est déclarée conforme par Alex le 25 novembre, sa partie A reste à faire. [#61](https://github.com/Alexmacapple/frameforge/issues/61) (prononciation par transcription française) attend ces écoutes.
+#35 est close depuis le 26 décembre 2026. Consigne d'origine : faire l'écoute [#35](https://github.com/Alexmacapple/frameforge/issues/35) du film de réservation par une personne qui n'a jamais vu le film (la partie B, [#36](https://github.com/Alexmacapple/frameforge/issues/36), est déclarée conforme depuis le 28 novembre), avec `experiments/2026-11-23-macbook-pro/ff04-room-booking-film/LISTENING-SHEET.md` et `media/room-booking-son-seul.m4a`. Même feuille prête pour les fenêtres modales (`ff59-film-fenetres-modales-recap/LISTENING-SHEET.md`) ; sa partie B y est déclarée conforme par Alex le 25 novembre, sa partie A reste à faire. [#61](https://github.com/Alexmacapple/frameforge/issues/61) (prononciation par transcription française) attend ces écoutes.
 
 ## Fait le 30 novembre 2026
 - MacBook Pro aligné sur le Mac Studio : `~/Claude` (`0fb180319`), frameforge (`main` à `53b9977`, puis branche `feature/films-builder-suite` avec le même travail non commité, empreinte de `git status` identique), builder-mail-dsfr (`79533cd`). Modifications du wiki propres au MacBook (session du 26 novembre) mises de côté : `git stash` « wiki du MacBook, mis de côté avant alignement du 30 novembre » et copie dans `~/Claude-worktrees/sauvegarde-wiki-macbook-2026-11-30/`.
