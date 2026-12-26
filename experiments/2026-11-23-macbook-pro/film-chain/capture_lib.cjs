@@ -19,6 +19,8 @@ const { execFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
 
+// Attente d'une cible avant refus, en millisecondes.
+const AIM_MS = 5000;
 const POINTER_NOTE = 'dessiné par script injecté, positions des événements souris réels';
 // Un seul pointeur, dessiné par la page. Un cadre (iframe) reçoit ses propres événements souris et
 // la page n'en voit rien : chaque cadre transmet donc la position à son parent, qui la reporte à
@@ -66,9 +68,11 @@ const POINTER = `
 const taken = (file) => fs.lstatSync(file, { throwIfNoEntry: false }) !== undefined;
 
 // record({ filmDir, url, durationS, mediaRef, eventsRef, play })
-//   play({ page, at, glide, clickHere, mark, appear }) joue les gestes du film et rend les champs
+//   play({ page, at, glide, aim, clickHere, mark, appear }) joue les gestes du film et rend les champs
 //   à ajouter au journal (au moins observed). at(s) attend l'instant s du film ; glide(point, ms)
-//   déplace le pointeur ; clickHere(ms) clique là où il se trouve ; mark(nom) horodate ;
+//   déplace le pointeur ; aim(rôle, nom exact) rend la cible d'un geste, ou arrête la prise si elle
+//   n'est pas seule à porter ce nom ; clickHere(ms, cible) clique là où il se trouve, après avoir
+//   vérifié que la cible y est encore ; mark(nom) horodate ;
 //   appear(sélecteur) attend qu'un élément soit affiché, à une image près.
 async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
   const outDir = process.env.FF_CAPTURE_OUT || filmDir;
@@ -142,7 +146,32 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
       }
       pos = dest;
     };
-    const clickHere = (delay) => page.mouse.click(pos.x, pos.y, { delay });
+    // Une cible douteuse arrête la prise : un clic à côté se filme sans erreur (issue 105).
+    // Playwright refuse de lui-même zéro ou plusieurs éléments ; ne pas y ajouter .first().
+    // within : page, section ou cadre où chercher.
+    const labels = new Map();
+    const refuse = (target, why) => { throw new Error(`cible refusée : ${labels.get(target) || target} : ${why}`); };
+    const aim = async (role, name, within = page) => {
+      if (typeof name !== 'string' || !name.trim()) throw new Error('aim attend le nom exact de la cible');
+      const target = within.getByRole(role, { name, exact: true });
+      labels.set(target, `${role} « ${name} »`);
+      await target.waitFor({ timeout: AIM_MS }).catch((e) => refuse(target, e.message));
+      return target;
+    };
+    // Sans cible, clickHere garde son comportement d'origine, dont dépendent les anciens films.
+    const clickHere = async (delay, target) => {
+      if (target) {
+        const box = await target.boundingBox({ timeout: AIM_MS }).catch((e) => refuse(target, e.message));
+        if (!box) refuse(target, 'plus affichée');
+        const hit = await target.evaluate((el, { x, y }) => {
+          const r = el.getBoundingClientRect();
+          const under = el.getRootNode().elementFromPoint(r.left + x, r.top + y);
+          return [el, ...(el.labels || [])].some((node) => node.contains(under));
+        }, { x: pos.x - box.x, y: pos.y - box.y }, { timeout: AIM_MS }).catch((e) => refuse(target, e.message));
+        if (!hit) refuse(target, 'autre élément sous le pointeur');
+      }
+      await page.mouse.click(pos.x, pos.y, { delay });
+    };
     // Pour dater un résultat qui se fait attendre : la page est relue à chaque image affichée.
     // locator.waitFor espace ses essais jusqu'à une demi-seconde, et mark() daterait alors le
     // résultat de 0,3 à 0,5 s trop tard (mesuré le 24 novembre 2026, Playwright 1.64.1).
@@ -154,7 +183,7 @@ async function capture({ filmDir, url, durationS, mediaRef, eventsRef, play }) {
     await page.goto(url);
     mark('page_loaded');
     await page.mouse.move(pos.x, pos.y);
-    const extra = await play({ page, at, glide, clickHere, mark, appear });
+    const extra = await play({ page, at, glide, aim, clickHere, mark, appear });
     // Le journal sert de preuve des résultats : sans observations, il ne prouve rien.
     if (!extra || typeof extra.observed !== 'object' || extra.observed === null) {
       throw new Error('play() doit rendre un objet avec le champ observed');

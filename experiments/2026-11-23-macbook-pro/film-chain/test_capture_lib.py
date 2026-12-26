@@ -11,7 +11,9 @@ import os
 import shutil
 import subprocess
 import tempfile
+import threading
 import unittest
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
 
 CHAIN = Path(__file__).resolve().parent
@@ -405,6 +407,135 @@ class FramedPointerTests(unittest.TestCase):
         self.assertEqual(observed["inside"], "translate(700px, 500px)")
         self.assertEqual(observed["dots_in_frame"], 0)
         self.assertEqual(observed["back_outside"], "translate(1200px, 900px)")
+
+
+TARGET_PAGE = """<!doctype html><html lang="fr"><meta charset="utf-8"><title>cible</title>
+<style>button{display:block;margin:20px;padding:12px}</style>%s
+<script>
+document.addEventListener('click', (e) => {
+  const kind = e.target.closest('[data-kind]')?.dataset.kind;
+  if (kind) fetch('/' + kind, { method: 'POST' }).then(() => { document.body.dataset.sent = kind; });
+});
+</script></html>
+"""
+COPY = '<button data-kind="copie">Envoyer une copie</button>'
+SEND = '<button data-kind="envoi"><span>Envoyer</span></button>'
+
+TARGET_DRIVER = """
+const { record } = require(process.argv[2]);
+record({
+  filmDir: process.argv[3],
+  url: process.argv[4],
+  durationS: 1,
+  mediaRef: 'capture.mp4',
+  eventsRef: 'capture-events.json',
+  play: async ({ page, aim, glide, clickHere }) => {
+    const target = await aim(process.argv[5], process.argv[6]);
+    const box = await target.boundingBox();
+    await glide({ x: box.x + box.width / 2, y: box.y + box.height / 2 }, 60);
+    // Ce qui arrive à la page entre la visée et le clic.
+    await page.evaluate(process.argv[7]);
+    await clickHere(20, target);
+    await page.waitForSelector('body[data-sent]', { timeout: 3000 });
+    return { observed: { sent: await page.evaluate(() => document.body.dataset.sent) } };
+  },
+});
+"""
+
+
+@unittest.skipUnless(
+    shutil.which("node") and shutil.which("ffmpeg") and REAL_PLAYWRIGHT.is_dir(),
+    "node, ffmpeg et Playwright requis",
+)
+class AimedTargetTests(unittest.TestCase):
+    """Vrai navigateur : la prise s'arrête si la cible du clic est douteuse (issue 105).
+
+    Le serveur note les envois reçus : la preuve ne vient ni de la page ni du journal."""
+
+    def play(self, body, role="button", name="Envoyer", meanwhile="0"):
+        received = []
+
+        class Handler(BaseHTTPRequestHandler):
+            def do_GET(self):
+                self.send_response(200)
+                self.send_header("Content-Type", "text/html; charset=utf-8")
+                self.end_headers()
+                self.wfile.write((TARGET_PAGE % body).encode())
+
+            def do_POST(self):
+                received.append(self.path[1:])
+                self.send_response(204)
+                self.end_headers()
+
+            def log_message(self, *args):
+                pass
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        root = Path(tmp.name)
+        (root / "drive.cjs").write_text(TARGET_DRIVER)
+        (root / "film").mkdir()
+        done = subprocess.run(
+            ["node", root / "drive.cjs", CHAIN / "capture_lib.cjs", root / "film"]
+            + [f"http://127.0.0.1:{server.server_port}/", role, name, meanwhile],
+            env={"PATH": os.environ["PATH"], "FF_PLAYWRIGHT": str(REAL_PLAYWRIGHT)},
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
+        files = [f.name for f in (root / "film").rglob("*") if f.is_file()]
+        return done, received, files
+
+    def assert_refused(self, reason, *args, **kwargs):
+        done, received, files = self.play(*args, **kwargs)
+        self.assertEqual(done.returncode, 1, done.stderr)
+        self.assertIn(reason, done.stderr)
+        self.assertEqual(received, [])
+        self.assertEqual(files, [])
+
+    def test_the_exact_name_wins_over_a_neighbour_placed_first(self):
+        hidden = f"<div hidden>{SEND}</div>"
+        for body in (COPY + SEND, SEND + COPY, hidden + COPY + SEND):
+            with self.subTest(body=body):
+                done, received, files = self.play(body)
+                self.assertEqual(done.returncode, 0, done.stderr)
+                self.assertEqual(received, ["envoi"])
+                self.assertIn("capture.mp4", files)
+
+    def test_a_checkbox_may_be_clicked_through_its_label(self):
+        box = '<label data-kind="option"><input type="checkbox"> Avec copie</label>'
+        # La case ne reçoit plus les clics : c'est son libellé qui se trouve sous le pointeur.
+        inert = "document.querySelector('input').style.pointerEvents = 'none'"
+        done, received, _ = self.play(box, "checkbox", "Avec copie", inert)
+        self.assertEqual(done.returncode, 0, done.stderr)
+        self.assertEqual(set(received), {"option"})
+
+    def test_a_renamed_target_is_refused(self):
+        renamed = SEND.replace("Envoyer", "Transmettre")
+        self.assert_refused("cible refusée : button « Envoyer »", COPY + renamed)
+
+    def test_twin_targets_are_refused(self):
+        self.assert_refused("cible refusée : button « Envoyer »", SEND + SEND)
+
+    def test_a_target_covered_before_the_click_is_refused(self):
+        cover = (
+            "document.body.insertAdjacentHTML('beforeend',"
+            "'<div data-kind=\"voile\" style=\"position:fixed;inset:0\"></div>')"
+        )
+        self.assert_refused("autre élément sous le pointeur", SEND, meanwhile=cover)
+
+    def test_a_target_that_moved_before_the_click_is_refused(self):
+        move = "document.querySelector('button').style.marginTop = '400px'"
+        self.assert_refused("autre élément sous le pointeur", SEND, meanwhile=move)
+
+    def test_a_target_renamed_before_the_click_is_refused(self):
+        rename = "document.querySelector('button').textContent = 'Transmettre'"
+        self.assert_refused("cible refusée", SEND, meanwhile=rename)
 
 
 if __name__ == "__main__":
