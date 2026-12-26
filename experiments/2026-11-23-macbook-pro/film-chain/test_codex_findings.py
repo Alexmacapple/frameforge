@@ -132,11 +132,12 @@ class MutantTests(unittest.TestCase):
     def test_every_mutant_is_valid_python(self):
         with tempfile.TemporaryDirectory() as tmp:
             for ident, name, old, new, rank in mutation_check.mutants():
-                target = Path(tmp) / name
+                target = Path(tmp) / Path(name).name
                 target.write_bytes((CHAIN / name).read_bytes())
                 mutation_check.apply(target, old, new, rank)
                 with self.subTest(mutant=ident):
-                    ast.parse(target.read_text())
+                    if target.suffix == ".py":
+                        ast.parse(target.read_text())
                     self.assertNotEqual(
                         target.read_text(),
                         (CHAIN / name).read_text(),
