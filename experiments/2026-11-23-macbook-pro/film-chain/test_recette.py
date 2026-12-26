@@ -215,6 +215,74 @@ class RecetteTests(unittest.TestCase):
         self.assertEqual(echecs, [])
         self.assertIn("silence_interne:1", " ".join(alertes))
 
+    def test_sentence_cut_long_before_its_end_is_to_be_heard(self):
+        self.fiche["scenes"] = [scene(1, 0.5)]
+        self.fiche["scenes"][0]["narration"]["duration_s"] = 3.0
+        self.livrer(voix=r"between(t\,0.7\,1.7)")
+        mesures = recette.content_check.measure(self.film / "film.mp4")
+        echecs, alertes = recette.voix(mesures, self.fiche["scenes"])
+        self.assertEqual(echecs, [])
+        self.assertIn("silence_interne:1", " ".join(alertes))
+
+    def test_sound_track_ending_after_the_last_sentence_is_accepted(self):
+        self.livrer(f"{FOND},{PREMIER},{SECOND}", VOIX, "-af", "atrim=0:3.75")
+        self.assertEqual(self.lancer()[1]["voix"]["statut"], "PASS")
+
+    def test_final_silence_is_counted_once(self):
+        for silences, attendu in (
+            ([(0, 1), (3, 3.5)], [(0, 1), (3, 4)]),
+            ([(0, 1), (3, 4)], [(0, 1), (3, 4)]),
+            ([(0, 1)], [(0, 1), (3.5, 4)]),
+        ):
+            mesures = {"silences": silences, "duration_s": 4}
+            self.assertEqual(recette.silences_du_film(mesures, 3.5), attendu)
+
+    def test_film_without_picture_is_reported(self):
+        ffmpeg("-f", "lavfi", "-i", "sine=220:d=4", "-c:a", "aac",
+               str(self.film / "film.mp4"))  # fmt: skip
+        self.refuse("duree", "piste vidéo absente")
+        self.assertTrue(self.rapport.is_file())
+
+    def test_unreadable_transcript_is_reported(self):
+        (self.film / "transcript.txt").write_bytes(b"\xff\xfe\xe9")
+        self.figer()
+        self.refuse("fiche")
+        self.assertTrue(self.rapport.is_file())
+
+    def test_result_erased_before_the_end_of_its_subtitle_fails(self):
+        bref = SECOND.replace("gte(t,3)", "between(t,3,3.45)")
+        self.livrer(f"{FOND},{PREMIER},{bref}")
+        self.refuse("gestes", "scene-2 : résultat effacé")
+
+    def test_pictures_are_kept_and_never_mixed_with_another_film(self):
+        images = self.film.parent / "images"
+        self.lancer(images=images)
+        self.assertEqual(
+            sorted(p.name for p in images.iterdir()),
+            [f"scene-{n}-{m}.png" for n in (1, 2) for m in ("apres", "avant")],
+        )
+        with self.assertRaisesRegex(ValueError, "dossier_images_non_vide"):
+            self.lancer(images=images)
+
+    def test_ordinary_class_or_link_is_not_private(self):
+        for texte in (
+            "task-list-item-checkbox-container-large",
+            "https://exemple.fr/home/accueil",
+        ):
+            for motif in recette.PRIVE.values():
+                self.assertIsNone(recette.re.search(motif, texte.encode()), texte)
+        for texte in (
+            "file:///Users/quelquun/film",
+            "=/home/quelquun",
+            "sk-" + "a" * 24,
+        ):
+            self.assertTrue(
+                any(
+                    recette.re.search(m, texte.encode()) for m in recette.PRIVE.values()
+                ),
+                texte,
+            )
+
     def test_frozen_picture_during_a_result_fails(self):
         self.livrer(f"{FOND},{PREMIER}")
         self.refuse("gestes", "scene-2")
@@ -340,6 +408,9 @@ class RecetteTests(unittest.TestCase):
                 return recette.main()
 
         self.assertEqual(code(), 2)
+        tout_passe = {"statut": "PASS", "controles": []}
+        with mock.patch.object(recette, "recetter", return_value=tout_passe):
+            self.assertEqual(code(), 0)
         (self.film / "film.mp4").unlink()
         self.assertEqual(code(), 1)
         (self.film / "provenance-manifest.json").write_text("{")

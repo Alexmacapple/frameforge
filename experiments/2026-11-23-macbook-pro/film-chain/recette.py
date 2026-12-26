@@ -44,8 +44,8 @@ ECART_VALEUR = 24
 VALEURS_CHANGEES = 40
 NON_MONTRE = "résultat non montré à l'instant prévu"
 PRIVE = {
-    "chemin du poste": rb"/(?:Users|home)/[A-Za-z0-9._-]+",
-    "jeton": rb"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|sk-[A-Za-z0-9_-]{20,}"
+    "chemin du poste": rb"(?<![\w.])/(?:Users|home)/[A-Za-z0-9._-]+",
+    "jeton": rb"gh[pousr]_[A-Za-z0-9]{30,}|github_pat_\w{30,}|(?<![\w-])sk-[A-Za-z0-9_-]{20,}"
     rb"|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY",
 }
 COURRIEL = re.compile(rb"[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}")
@@ -98,6 +98,8 @@ def duree(video, attendue):
             timeout=600,
         )
     )
+    if not donnees["streams"]:
+        return ["piste vidéo absente"]
     reelle = float(donnees["format"]["duration"])
     images = int(donnees["streams"][0]["nb_read_frames"])
     prevues = round(attendue * IMAGES_PAR_SECONDE)
@@ -107,6 +109,27 @@ def duree(video, attendue):
     if images != prevues:
         problemes.append(f"{images} images décodées au lieu de {prevues}")
     return problemes
+
+
+def fin_du_son(video):
+    """Instant où la piste son s'arrête : après lui, le film est muet."""
+    lue = subprocess.check_output(
+        ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
+         "stream=start_time,duration", "-of", "json", str(video)],
+        timeout=60,
+    )  # fmt: skip
+    piste = json.loads(lue)["streams"][0]
+    return float(piste["start_time"]) + float(piste["duration"])
+
+
+def silences_du_film(mesures, fin_son):
+    """Silences mesurés, plus celui qui suit la fin de la piste son, sans compter un instant deux fois."""
+    silences, fin = sorted(mesures["silences"]), mesures["duration_s"]
+    if fin_son >= fin:
+        return silences
+    if silences and silences[-1][1] >= fin_son - 0.05:
+        return [*silences[:-1], (silences[-1][0], fin)]
+    return [*silences, (fin_son, fin)]
 
 
 def voix(mesures, scenes):
@@ -131,8 +154,12 @@ def voix(mesures, scenes):
         if not absente and silence_entre(fin - FIN_DE_CRENEAU, fin) < SILENCE_FINAL:
             problemes.append(f"voix_coupee:{rang}")
         for a, b in silences:
-            if a > debut and b < fin and b - a > SILENCE_INTERNE:
-                alertes.append(f"silence_interne:{rang} à {a:.2f} s ({b - a:.2f} s)")
+            # Bords compris : une phrase coupée tôt laisse un silence jusqu'à la fin du créneau.
+            depart, muet = max(a, debut), min(b, fin) - max(a, debut)
+            if not absente and muet > SILENCE_INTERNE:
+                alertes.append(
+                    f"silence_interne:{rang} à {depart:.2f} s ({muet:.2f} s)"
+                )
     bornes = [0.0, *(x for c in creneaux for x in c), mesures["duration_s"]]
     for debut, fin in zip(bornes[::2], bornes[1::2]):
         if fin - debut - silence_entre(debut, fin) > SON_HORS_CRENEAU:
@@ -223,12 +250,20 @@ def gestes(fiche, film, dossier=None):
             == NON_MONTRE
         ):
             verdict = "résultat montré trop tôt"
+        # La capture dit si le résultat doit encore être là quand son sous-titre s'en va.
+        tard = min(fin, scene["caption"]["end_s"] - 1 / IMAGES_PAR_SECONDE)
+        if verdict == "" and tard > apres:
+            encore = image(capture, tard, zoom)
+            if resultat_visible(filmee_avant, encore, image(video, tard)):
+                verdict = "résultat effacé ou masqué avant la fin du sous-titre"
         if dossier:
             for moment, instant in (("avant", avant), ("apres", apres)):
-                ffmpeg(
+                gardee = ffmpeg(
                     "-n", "-ss", f"{instant:.3f}", "-i", str(video), "-frames:v", "1",
                     str(dossier / f"{nom}-{moment}.png"),
                 )  # fmt: skip
+                if gardee.returncode:
+                    raise ValueError(f"image non gardée : {nom}-{moment}.png")
         if verdict is None:
             alertes.append(f"{nom} : changement trop petit pour être mesuré")
         elif verdict:
@@ -340,11 +375,19 @@ def recetter(film, rapport, moteur=None, images=None):
         # Une mesure qui n'aboutit pas n'est ni un succès ni un défaut du film.
         try:
             conclure(controle, *mesure())
-        except (OSError, ValueError, KeyError, subprocess.SubprocessError) as erreur:
+        except (
+            OSError,
+            LookupError,
+            TypeError,
+            ValueError,
+            subprocess.SubprocessError,
+        ) as erreur:
             noter(controle, "UNVERIFIED", f"mesure impossible : {erreur}")
 
     if images:
         images.mkdir(parents=True, exist_ok=True)
+        if any(images.iterdir()):
+            raise ValueError("dossier_images_non_vide")
     conclure("sorties", sorties(fiche, film))
     try:
         lus = check_manifest.check_data(fiche, film)
@@ -357,6 +400,8 @@ def recetter(film, rapport, moteur=None, images=None):
         noter(
             "fiche", "FAIL", f"fichier cité absent : {Path(erreur.filename or '').name}"
         )
+    except ValueError as erreur:
+        noter("fiche", "FAIL", f"fichier cité illisible : {erreur}")
 
     empreinte, illisible = None, True
     if video.is_file() and video.stat().st_size:
@@ -368,7 +413,8 @@ def recetter(film, rapport, moteur=None, images=None):
         mesurer("duree", lambda: (duree(video, fiche["film"]["duration_s"]),))
         try:
             mesures = content_check.measure(video)
-        except ValueError as erreur:
+            mesures["silences"] = silences_du_film(mesures, fin_du_son(video))
+        except (LookupError, ValueError) as erreur:
             noter("voix", "FAIL", str(erreur))
             noter("image", "FAIL", str(erreur))
         else:

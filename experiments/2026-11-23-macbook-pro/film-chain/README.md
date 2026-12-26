@@ -185,13 +185,13 @@ La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manif
 
 - **Sorties** : MP4, SRT, VTT et transcription présents et non vides, sinon `FAIL`.
 - **Décodage et durée** : film lu en entier, durée et nombre d'images attendus.
-- **Voix** : phrase absente, phrase coupée en fin de créneau, son en dehors des créneaux. Un silence de plus de 1,5 s dans une phrase est à écouter.
-- **Gestes** : le film est comparé à sa propre capture, juste avant et juste après chaque résultat daté du journal. Un gel, un décalage, un cadre qui masque le résultat ou une attente coupée au montage donnent `FAIL`. Un plan fixe voulu est accepté, car la capture est immobile elle aussi. Un changement trop petit pour être mesuré est à regarder.
+- **Voix** : phrase absente, phrase coupée en fin de créneau, son en dehors des créneaux. Un silence de plus de 1,5 s dans une phrase ou à sa fin est à écouter. Un mot perdu plus court ne se voit qu'avec `--ecouter`.
+- **Gestes** : le film est comparé à sa propre capture, juste avant et juste après chaque résultat daté du journal, puis à la fin de son sous-titre. À ces trois instants, un gel, un décalage, un cadre qui masque le résultat ou une attente coupée au montage donnent `FAIL`. Un défaut placé entre ces instants n'est pas vu. Un plan fixe voulu est accepté, car la capture est immobile elle aussi. Un changement trop petit pour être mesuré est à regarder.
 - **Métadonnées** : chemins du poste et jetons dans le MP4 et les textes donnent `FAIL` ; une adresse électronique est à confirmer, car elle peut être fictive.
 - **Parole** (`--ecouter`) : les phrases sont extraites du MP4, puis entendues par le moteur local. Un écart est à écouter, jamais un `FAIL` automatique.
 - **Revue humaine** : `UNVERIFIED` tant que ce fichier précis n'est pas approuvé.
 
-Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou à écouter. `--images` garde l'image d'avant et l'image d'après de chaque geste, pour la personne qui relit. Un `PASS` n'autorise aucune diffusion.
+Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou à écouter. `--images` garde l'image d'avant et l'image d'après de chaque geste, pour la personne qui relit ; le dossier doit être vide. Un `PASS` n'autorise aucune diffusion.
 
 Seuils relevés le 26 décembre 2026 sur 46 films du dépôt, tous acceptés sans `FAIL`. Limites : la recette ne lit pas le texte affiché, ne juge ni l'intonation ni la clarté du récit, et ne cherche pas de données personnelles dans les images.
 
