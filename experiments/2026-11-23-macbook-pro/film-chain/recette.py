@@ -29,6 +29,7 @@ from types import SimpleNamespace
 import check_manifest
 import content_check
 import controler_narration
+import narration_paths
 from atomic_text import write_text
 from build_from_fiche import capture_end
 
@@ -402,6 +403,8 @@ def recetter(film, rapport, moteur=None, images=None):
         )
     except ValueError as erreur:
         noter("fiche", "FAIL", f"fichier cité illisible : {erreur}")
+
+    mesurer("synthese", lambda: narration_paths.compare(film, fiche))
 
     empreinte, illisible = None, True
     if video.is_file() and video.stat().st_size:

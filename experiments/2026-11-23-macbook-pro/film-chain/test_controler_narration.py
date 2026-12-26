@@ -1,5 +1,6 @@
 """Vérifie le contrôle de narration par la commande réelle, avec un faux moteur d'écoute local."""
 
+import hashlib
 import json
 import subprocess
 import sys
@@ -177,6 +178,11 @@ class ControlerNarration(unittest.TestCase):
         )
         self.assertEqual(resultat.returncode, 2, resultat.stdout + resultat.stderr)
         self.assertEqual(self.ecarts()[0]["prevu"], "a tous")
+        # Le rapport dit quel son a été entendu : un clip remplacé ensuite se reconnaît.
+        self.assertEqual(
+            json.loads(self.rapport.read_text())["clips"][0]["sha256"],
+            hashlib.sha256((self.dossier / "clip.wav").read_bytes()).hexdigest(),
+        )
 
     def test_refus(self):
         cas = {

@@ -82,12 +82,13 @@ class FakeEngine:
     """
 
     def __init__(self, volumes=("6", "6"), source="sine=frequency=220:duration=2"):
-        self.calls = []
+        self.calls, self.texts = [], []
         self.volumes = list(volumes)
         self.source = source
 
     def write(self, target, text, voice):
         self.calls.append((target.name, voice))
+        self.texts.append(text)
         tone(target, self.source, self.volumes[len(self.calls) - 1])
         return 2.0
 
@@ -148,6 +149,15 @@ class RefusalTests(FilmCase):
                     (self.film / clip["audio_ref"]).read_bytes()
                 ).hexdigest(),
             )
+
+    def test_lexicon_reaches_the_voice_and_not_the_written_text(self):
+        words = {"vidéoprojecteur": "projecteur vidéo"}
+        (self.film / "prononciation.json").write_text(json.dumps(words))
+        report = self.run_synthesis()
+        said = "L'option projecteur vidéo est cochée."
+        self.assertEqual(self.engine.texts, [SENTENCES[0], said])
+        self.assertEqual([c["text"] for c in report["clips"]], list(SENTENCES))
+        self.assertEqual(report["clips"][1]["spoken"], said)
 
     def test_existing_clip_is_never_overwritten(self):
         (self.film / "voice2.wav").write_bytes(b"clip approuve")

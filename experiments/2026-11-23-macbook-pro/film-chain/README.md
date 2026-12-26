@@ -175,6 +175,12 @@ La seconde forme sert à un autre audio, un podcast par exemple : `PAIRES.json` 
 - **Avant une série** : produire et écouter en entier un seul audio, choisi avec des numéros, des sigles et des mots anglais. Vingt-six podcasts ont été produits sans leur annonce d'ouverture, faute de cet essai (décembre 2026).
 - **Avant de corriger une alerte** : refaire transcrire un extrait d'une quinzaine de secondes autour de l'instant signalé. Sur un fichier long, les modèles répètent ou déforment parfois un mot bien dit : quatre alertes sur huit ont disparu ainsi le 24 décembre 2026.
 
+## Corriger une prononciation sans changer le texte écrit
+
+Écrire `prononciation.json` dans le dossier du film : `{"vidéoprojecteur": "projecteur vidéo"}`. Les deux synthèses donnent la valeur de droite à la voix. La fiche, les sous-titres et la transcription gardent le mot écrit. Seuls les mots entiers sont remplacés, sans tenir compte des majuscules, et le rapport de synthèse garde les deux textes. `controler_narration.py` signale alors l'écart entre le mot écrit et le mot entendu : c'est voulu, une personne doit l'accepter.
+
+Il n'y a pas de cache de voix. Une synthèse relancée refuse d'écraser un clip, quel que soit le réglage changé. La recette compare ensuite le rapport de synthèse à la fiche, au lexique et aux clips : un texte ou une prononciation changés après la voix donnent `FAIL`. Une voix ou une vitesse changée dans le code ne se voit pas ici : le rapport dit seulement laquelle a servi.
+
 ## Passer la recette du film livré
 
 ```bash

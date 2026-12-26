@@ -8,7 +8,7 @@ import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from narration_paths import REPORT, clips
+from narration_paths import REPORT, clip_record, clips, spoken
 
 REPO = "hexgrad/Kokoro-82M"
 VOICE, LANG, SPEED, SEED, RATE = "ff_siwis", "f", 1.2, 20261123, 24000
@@ -45,24 +45,26 @@ def synthesize(film, load=load_engine):
         raise ValueError("aucune_phrase")
     if any(target.suffix.lower() != ".wav" for _, _, target in pending):
         raise ValueError("un_clip_doit_etre_un_wav")
+    said = {ref: spoken(film, text) for text, ref, _ in pending}
     write = load()
     report = {"voice": VOICE, "lang": LANG, "speed": SPEED, "seed": SEED, "clips": []}
     with TemporaryDirectory(prefix=".kokoro-", dir=film) as directory:
         staged = Path(directory)
         for text, ref, _ in pending:
             clip = staged / ref
-            duration = write(clip, text)
+            duration = write(clip, said[ref])
             if duration <= 0 or not clip.is_file():
                 raise ValueError(f"aucun_son:{ref}")
             with clip.open("rb") as source:
                 fingerprint = hashlib.file_digest(source, "sha256").hexdigest()
             report["clips"].append(
-                {
-                    "audio_ref": ref,
-                    "text": text,
-                    "duration_s": round(duration, 3),
-                    "sha256": fingerprint,
-                }
+                clip_record(
+                    film,
+                    text,
+                    ref,
+                    duration_s=round(duration, 3),
+                    sha256=fingerprint,
+                )
             )
         (staged / REPORT).write_text(
             json.dumps(report, indent=2, ensure_ascii=False) + "\n"
