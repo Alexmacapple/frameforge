@@ -35,6 +35,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `synthesize_libra.py`, `libra-requirements.txt` : seconde voix de synthèse, Libra-TTS, pour un film neuf (voir « Installer la seconde voix »). `test_synthesize_libra.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si Libra-TTS n'est pas installé sur le Mac.
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
 - `recette.py` : contrôle le MP4 livré, ses textes et ce que l'image montre après chaque geste, et rend un seul rapport (voir « Passer la recette du film livré »). `test_recette.py` : un film sain accepté et chaque défaut volontaire refusé, sur des films de quatre secondes fabriqués par FFmpeg.
+- `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
 
@@ -200,6 +201,24 @@ La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manif
 Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou à écouter. `--images` garde l'image d'avant et l'image d'après de chaque geste, pour la personne qui relit ; le dossier doit être vide. Un `PASS` n'autorise aucune diffusion.
 
 Seuils relevés le 26 décembre 2026 sur 46 films du dépôt, tous acceptés sans `FAIL`. Limites : la recette ne lit pas le texte affiché, ne juge ni l'intonation ni la clarté du récit, et ne cherche pas de données personnelles dans les images.
+
+## Comparer deux rendus
+
+```bash
+python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json
+python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json --changee SCENE
+```
+
+Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 si les rendus se valent, 1 sinon.
+
+Relevé du 26 décembre 2026 sur le film de réservation, HyperFrames 0.8.33 : six rendus sur le Mac Studio, avec 1, 2 et 4 processus, donnent le même fichier à l'octet près. Face au film approuvé, rendu sur le MacBook Pro, le son est identique et l'écart d'image ne dépasse pas 4 sur 255. Ce relevé ne vaut que pour ce film court.
+
+### Reprendre sans refaire ni recommencer à l'aveugle
+
+- **Une seule scène change** : refaire son clip, ses repères et le film ; garder les autres clips. L'ancienne approbation ne vaut plus, la recette est à repasser sur le film entier.
+- **Pages filmées** : la chaîne filme des pages locales, qui repartent de zéro à chaque ouverture. Pour une application qui enregistre sur un serveur, une nouvelle session de navigateur n'efface rien : restaurer une copie connue des données de démonstration avant chaque prise, et le noter au journal. Sans ce moyen, ne pas filmer.
+- **Réponses réseau rejouées** : Playwright sait déjà les enregistrer et les rejouer (`routeFromHAR`). La chaîne n'en a pas eu besoin jusqu'ici. Si un film l'utilise un jour, le dire dans le film et dans la fiche : c'est une simulation, pas une observation.
+- **Appel extérieur au résultat incertain, payant ou non** : regarder d'abord si l'opération a eu lieu, puis décider. Aucune relance automatique.
 
 ## Pièges constatés
 
