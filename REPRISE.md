@@ -1,6 +1,14 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 7 décembre 2026, Mac Studio. `origin/main` est à `1a73281` (fusions des PR #94 à #96).
+Dernière mise à jour : 26 décembre 2026, Mac Studio. `origin/main` est à `90dce06`.
+
+## Reprise du 26 décembre 2026, Mac Studio
+
+- **Les 18 issues ouvertes ont un état** : 6 livrées, 7 décidées, 5 attendent Alex. Détail, preuves et réserves dans [BILAN-ISSUES.md](BILAN-ISSUES.md).
+- **PR à fusionner dans l'ordre** : #108, #109, #110, #111, #112, #113, puis celle du bilan. Rien n'est fusionné, aucune issue n'est fermée.
+- **Prochaine action** : les cinq réponses d'Alex, listées en tête du bilan. La première porte sur la phrase « La réservation est envoyée » du film de réservation, alors que la page n'envoie rien.
+- **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
+- **Non fait** : essai sur le MacBook Pro, et contrôle par mutation (`mutation_check.py`) sur les nouveaux outils.
 
 ## Reprise du 7 décembre 2026, Mac Studio
 
