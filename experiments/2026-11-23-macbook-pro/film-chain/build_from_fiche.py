@@ -43,8 +43,9 @@ CARTOUCHE_STYLE = (
 TITLE_STYLE = CARTOUCHE_STYLE.replace(
     "font-size:42px", "font-size:46px;font-weight:700"
 )
-# Le titre s'affiche de TITLE_START à TITLE_END ; le premier sous-titre ne doit pas commencer avant.
-TITLE_START, TITLE_END = 0.2, 1.4
+# Le titre s'affiche de TITLE_START jusqu'à TITLE_GAP avant le premier sous-titre, et au moins jusqu'à
+# TITLE_END ; le premier sous-titre ne doit pas commencer avant. place_cues.py laisse le temps de lire.
+TITLE_START, TITLE_END, TITLE_GAP = 0.2, 1.4, 0.4
 # Version 3 : un sous-titre tient en CUE_LINES lignes de LINE_CHARS caractères au plus. Ordre de
 # grandeur courant du sous-titrage (deux lignes d'une quarantaine de caractères) ; la valeur exacte
 # reste à confronter au lecteur de destination (#37).
@@ -127,6 +128,12 @@ def insert_windows(fiche):
     ]
 
 
+def title_end(fiche):
+    """Fin du titre d'ouverture : il laisse la place au premier sous-titre."""
+    first = fiche["scenes"][0]["caption"]["start_s"]
+    return max(TITLE_END, round(first - TITLE_GAP, 3))
+
+
 def caption_cues(fiche):
     """Sous-titres de chaque scène : liste de (début, fin, lignes).
 
@@ -194,7 +201,7 @@ def composition(fiche):
     if v2:
         lines.append(
             f'<div id="title" class="clip" data-start="{number(TITLE_START)}" '
-            f'data-duration="{number(TITLE_END - TITLE_START)}" data-track-index="7" '
+            f'data-duration="{number(title_end(fiche) - TITLE_START)}" data-track-index="7" '
             f'style="{TITLE_STYLE}">{html.escape(fiche["film"]["title"], quote=False)}</div>'
         )
     shown = 0

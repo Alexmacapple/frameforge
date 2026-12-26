@@ -85,6 +85,28 @@ class Version2Render(unittest.TestCase):
         self.assertIn(f">{TITLE}</div>", html)
         self.assertLess(html.index('id="title"'), html.index('id="caption1"'))
 
+    def test_title_stays_until_shortly_before_the_first_caption(self):
+        data = v2_fiche()
+        for start, shown in ((1.4, "1.2"), (1.5, "1.2"), (1.8, "1.2"), (4.5, "3.9")):
+            with self.subTest(start=start):
+                data["scenes"][0]["caption"]["start_s"] = start
+                self.assertIn(
+                    f'<div id="title" class="clip" data-start="0.2" data-duration="{shown}"',
+                    b.render(data)["index.html"],
+                )
+
+    def test_every_committed_title_keeps_its_original_timing(self):
+        # Issue 106 : la durée du titre suit la fiche ; les films existants n'en changent pas.
+        seen = 0
+        for path in sorted(CHAIN.parent.parent.glob("**/provenance-manifest.json")):
+            data = json.loads(path.read_text())
+            if "title" not in data.get("film", {}):
+                continue
+            seen += 1
+            with self.subTest(film=str(path.parent)):
+                self.assertEqual(b.title_end(data), 1.4)
+        self.assertGreater(seen, 30)
+
     def test_captions_are_a_cartouche_not_a_full_width_band(self):
         html = self.v2["index.html"]
         self.assertIn("border-radius:14px", html)

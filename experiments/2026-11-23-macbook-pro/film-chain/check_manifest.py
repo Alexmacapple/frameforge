@@ -27,6 +27,7 @@ from build_from_fiche import (
     caption_cues,
     capture_end,
     insert_windows,
+    title_end,
 )
 
 SHOT_TYPES = {
@@ -478,7 +479,7 @@ def check_data(data, root, events=None):
         problems.append("sous-titres incrustés différents de la fiche")
     titles = [(float(t[0]), float(t[1]), unescape(t[2])) for t in TITLE.findall(page)]
     wanted = (
-        [(TITLE_START, TITLE_END - TITLE_START, film["title"])]
+        [(TITLE_START, title_end(data) - TITLE_START, film["title"])]
         if "title" in film
         else []
     )
