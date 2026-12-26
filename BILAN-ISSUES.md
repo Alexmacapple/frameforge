@@ -1,6 +1,6 @@
 # Bilan des 18 issues ouvertes
 
-26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Rien n'est fusionné et aucune issue n'est fermée : ces deux gestes reviennent à Alex.
+26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Aucune issue n'est fermée : ce geste revient à Alex.
 
 **Verdict : la recette refuse un film abîmé sans bloquer un film sain, dans tous les cas essayés, avec une réserve.** Un mot rendu muet au milieu d'une phrase n'est pas un refus automatique : l'écoute le signale, et une personne doit lire ce signalement.
 
@@ -8,7 +8,7 @@
 - Décidées, 7 : #101 à #107.
 - Attendent Alex, 5 : #8, #11, #35, #44, #48.
 
-« Livrée » veut dire : preuves réunies et PR ouverte. Le dépôt n'a pas de CI, les tests ont donc tourné sur le Mac Studio seulement.
+« Livrée » veut dire : preuves réunies et PR fusionnée. Le dépôt n'a pas de CI, les tests ont donc tourné sur le Mac Studio seulement.
 
 ## Questions à Alex
 
@@ -18,7 +18,7 @@
 4. **#48** : quelles deux vidéos peut-on utiliser, avec leur origine et le droit de les utiliser ? #11 en dépend.
 5. **#103** : autoriser ou non l'essai, qui envoie du code à un service extérieur ? Recommandation : non pour l'instant.
 
-## PR, dans l'ordre de fusion
+## PR fusionnées, dans l'ordre
 
 1. #108, `f9df56e` : rendu quand le cache npm expire.
 2. #109, `b2b4268` : études de veille.
@@ -26,9 +26,9 @@
 4. #111, `51ffaa4` : lexique de prononciation.
 5. #112, `71d6bdf` : comparaison de deux rendus.
 6. #113, `7f4e046` : copie vérifiée et règles sur les médias.
-7. La PR de ce bilan.
+7. #114, ce bilan.
 
-Les PR 3 à 7 s'empilent : chacune vise la branche de la précédente.
+Les PR 3 à 7 s'empilaient : chacune partait de la branche de la précédente.
 
 ## Preuves communes
 
