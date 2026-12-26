@@ -8,6 +8,7 @@ Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #114 sont
 - **PR #108 à #114 fusionnées** dans l'ordre le 26 décembre, à la demande d'Alex. Sur son accord, dix-sept issues sont fermées. Reste ouverte : #35 (écoute par une personne qui découvre le film).
 - **Film de réservation** : la version 2 (`ff04-room-booking-film-v2`, PR #115) remplace « La réservation est envoyée » par « Le bouton Réserver est activé ». Alex l'a approuvée ; aucune diffusion autorisée. L'écoute #35 se fait maintenant sur cette version ; la feuille d'écoute et l'extrait sonore sont prêts.
 - **#44** : les 34 films approuvés sont copiés et relus sur le MacBook Pro, dans `~/Claude/projets-ne-pas-versionner/frameforge-films-approuves/`.
+- **Voix d'Alex** : troisième voix, par Qwen3-TTS (`film-chain/synthesize_qwen.py --voice alex`). La demander en commandant un film : « avec ma voix ». Installée sur le Mac Studio seulement ; l'enregistrement reste dans `~/.local/share/frameforge/voix/alex/`, jamais dans le dépôt. Kokoro reste la voix par défaut.
 - **Prochaine action** : recueillir l'écoute #35, seule issue ouverte des 18.
 - **Capture sur le Studio** : `~/.local/share/shipguard-runtime` n'existe plus et le navigateur de Playwright 1.64.1 manque. Le film d'essai a été capturé avec Playwright 1.65.1, déjà installé dans un autre projet, par `FF_PLAYWRIGHT`.
 - **Non fait** : essai sur le MacBook Pro, et contrôle par mutation (`mutation_check.py`) sur les nouveaux outils.
