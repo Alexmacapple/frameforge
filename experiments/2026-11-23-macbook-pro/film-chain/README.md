@@ -36,6 +36,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
 - `recette.py` : contrôle le MP4 livré, ses textes et ce que l'image montre après chaque geste, et rend un seul rapport (voir « Passer la recette du film livré »). `test_recette.py` : un film sain accepté et chaque défaut volontaire refusé, sur des films de quatre secondes fabriqués par FFmpeg.
 - `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé.
+- `copier_approuves.py` : copie les films approuvés et leurs entrées sur un autre support et relit chaque empreinte (voir « Mettre les films approuvés à l'abri »). `test_copier_approuves.py` : brouillon ignoré, fichier différent de la fiche refusé, copie existante jamais écrasée.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
 
@@ -219,6 +220,17 @@ Relevé du 26 décembre 2026 sur le film de réservation, HyperFrames 0.8.33 : s
 - **Pages filmées** : la chaîne filme des pages locales, qui repartent de zéro à chaque ouverture. Pour une application qui enregistre sur un serveur, une nouvelle session de navigateur n'efface rien : restaurer une copie connue des données de démonstration avant chaque prise, et le noter au journal. Sans ce moyen, ne pas filmer.
 - **Réponses réseau rejouées** : Playwright sait déjà les enregistrer et les rejouer (`routeFromHAR`). La chaîne n'en a pas eu besoin jusqu'ici. Si un film l'utilise un jour, le dire dans le film et dans la fiche : c'est une simulation, pas une observation.
 - **Appel extérieur au résultat incertain, payant ou non** : regarder d'abord si l'opération a eu lieu, puis décider. Aucune relance automatique.
+
+## Mettre les films approuvés à l'abri
+
+À refaire après chaque approbation, sur le support choisi par Alex :
+
+```bash
+python3 copier_approuves.py .. /Volumes/SUPPORT/frameforge-approuves
+python3 copier_approuves.py .. /Volumes/SUPPORT/frameforge-approuves --verifier
+```
+
+La première commande copie ce qui manque, la seconde relit le support sans rien écrire. Créer d'abord le dossier de destination : un support débranché est refusé. Un fichier qui ne correspond plus à sa fiche n'est pas copié, et une copie différente n'est jamais remplacée. Code de sortie : 0 si tout est à l'abri, 1 sinon. Essai du 26 décembre 2026 : 33 films, 561 fichiers, 725 Mo. Cet essai était sur le même disque : il prouve l'outil, pas la sauvegarde.
 
 ## Pièges constatés
 

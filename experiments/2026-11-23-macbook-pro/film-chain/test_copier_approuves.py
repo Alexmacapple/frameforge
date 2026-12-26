@@ -1,0 +1,122 @@
+"""La copie de sauvegarde prend les films approuvés, et eux seuls, sans jamais écraser ni mentir."""
+
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+import copier_approuves
+
+
+def sha(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+class CopierApprouvesTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.root = Path(tmp.name) / "films"
+        self.dest = Path(tmp.name) / "support"
+        self.dest.mkdir()
+        self.film("approuve", "REVIEWED")
+        self.film("brouillon", "DRAFT")
+
+    def film(self, name, status):
+        folder = self.root / name
+        (folder / "media").mkdir(parents=True)
+        (folder / "voice1.wav").write_bytes(b"voix " + name.encode())
+        (folder / "media/film.mp4").write_bytes(b"film " + name.encode())
+        fiche = {
+            "pins_ref": "input-pins.json",
+            "film": {
+                "output_ref": "media/film.mp4",
+                "output_sha256": sha(b"film " + name.encode()),
+                "approval": {"status": status},
+            },
+        }
+        (folder / "provenance-manifest.json").write_text(json.dumps(fiche))
+        fiche_sha = sha((folder / "provenance-manifest.json").read_bytes())
+        pins = {
+            "voice1.wav": sha(b"voix " + name.encode()),
+            "provenance-manifest.json": fiche_sha,
+        }
+        (folder / "input-pins.json").write_text(json.dumps(pins))
+        return folder
+
+    def test_copie_le_film_approuve_et_pas_le_brouillon(self):
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("PASS", report["status"], report)
+        self.assertEqual(
+            b"film approuve", (self.dest / "approuve/media/film.mp4").read_bytes()
+        )
+        self.assertEqual(
+            b"voix approuve", (self.dest / "approuve/voice1.wav").read_bytes()
+        )
+        self.assertFalse((self.dest / "brouillon").exists())
+
+    def test_relance_sans_rien_recopier(self):
+        copier_approuves.copy_approved(self.root, self.dest)
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual(("PASS", 0), (report["status"], report["copied"]))
+
+    def test_source_differente_de_la_fiche_refusee_et_non_copiee(self):
+        (self.root / "approuve/media/film.mp4").write_bytes(b"autre film")
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("source_differente_de_la_fiche", json.dumps(report))
+        self.assertFalse((self.dest / "approuve/media/film.mp4").exists())
+
+    def test_source_absente_refusee(self):
+        (self.root / "approuve/voice1.wav").unlink()
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("source_absente", json.dumps(report))
+
+    def test_copie_existante_differente_jamais_ecrasee(self):
+        copier_approuves.copy_approved(self.root, self.dest)
+        (self.dest / "approuve/voice1.wav").write_bytes(b"autre")
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("FAIL", report["status"])
+        self.assertEqual(b"autre", (self.dest / "approuve/voice1.wav").read_bytes())
+
+    def test_chemin_sortant_du_film_refuse(self):
+        pins = self.root / "approuve/input-pins.json"
+        pins.write_text(json.dumps({"../../secret.txt": "0" * 64}))
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("chemin_hors_du_film", json.dumps(report))
+
+    def test_verifier_ne_copie_rien_et_signale_l_absence(self):
+        report = copier_approuves.copy_approved(self.root, self.dest, check=True)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("copie_absente", json.dumps(report))
+        self.assertEqual([], list(self.dest.iterdir()))
+
+    def test_aucun_film_approuve_n_est_pas_un_succes(self):
+        report = copier_approuves.copy_approved(self.root / "brouillon", self.dest)
+        self.assertEqual("FAIL", report["status"])
+
+    def test_fiche_sans_film_listee_comme_non_approuvee(self):
+        folder = self.root / "ebauche"
+        folder.mkdir()
+        (folder / "provenance-manifest.json").write_text('{"scenes": []}')
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("PASS", report["status"], report)
+        self.assertEqual(["brouillon", "ebauche"], report["not_approved"])
+
+    def test_fiche_illisible_signalee(self):
+        (self.root / "brouillon/provenance-manifest.json").write_text("{")
+        report = copier_approuves.copy_approved(self.root, self.dest)
+        self.assertEqual("FAIL", report["status"])
+        self.assertIn("fiche_illisible", json.dumps(report))
+
+    def test_support_absent_refuse(self):
+        report = copier_approuves.copy_approved(self.root, self.dest / "debranche")
+        self.assertEqual("FAIL", report["status"])
+        self.assertFalse((self.dest / "debranche").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
