@@ -1,6 +1,6 @@
 # Bilan des 18 issues ouvertes
 
-26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Sur son accord, #5, #6, #7, #9, #10, #61 et #102 sont fermées ; les onze autres restent ouvertes.
+26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Sur son accord, #5, #6, #7, #8, #9, #10, #44, #61 et #102 sont fermées ; les neuf autres restent ouvertes.
 
 **Verdict : la recette refuse un film abîmé sans bloquer un film sain, dans tous les cas essayés, avec une réserve.** Un mot rendu muet au milieu d'une phrase n'est pas un refus automatique : l'écoute le signale, et une personne doit lire ce signalement.
 
