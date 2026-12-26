@@ -24,6 +24,19 @@ mutation_check = importlib.import_module("mutation_check")
 FilmCopy = importlib.import_module("test_review_findings").FilmCopy
 
 
+class MutationCopyTests(unittest.TestCase):
+    def test_the_working_copy_carries_the_fiche_of_every_film(self):
+        # Sans elles, un test échouait déjà sans mutation et le contrôle ne démarrait plus.
+        with tempfile.TemporaryDirectory() as tmp:
+            root = mutation_check.working_copy(Path(tmp))
+            name, source = "provenance-manifest.json", mutation_check.EXPERIMENTS
+            films = {p.relative_to(source) for p in source.rglob(name)}
+            self.assertGreater(len(films), 30)
+            self.assertEqual({p.relative_to(root) for p in root.rglob(name)}, films)
+            # Un test qui remonte de deux dossiers reste dans la copie.
+            self.assertNotIn(Path(tmp), (root, root.parent))
+
+
 class GenerationWriteTests(FilmCopy):
     """Constat 1 : le générateur écrasait une entrée ou écrivait hors du film."""
 

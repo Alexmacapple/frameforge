@@ -114,7 +114,7 @@ class FicheCheckTests(unittest.TestCase):
     def test_narration_beyond_end_of_film(self):
         self.expect(
             "timeline",
-            "au-delà de la fin du film",
+            "narration au-delà de la fin du film",
             lambda d: d["film"].update(duration_s=12),
         )
 

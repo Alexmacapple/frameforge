@@ -243,19 +243,36 @@ def suites_pass(root):
     return True
 
 
+def working_copy(tmp):
+    """Copie les dossiers utiles, et la fiche des autres films avec ses documents ; rend l'équivalent d'EXPERIMENTS.
+
+    Deux niveaux sous tmp, comme dans le dépôt : un test cherche les fiches de tous les films en
+    remontant de deux dossiers, et parcourrait sinon le dossier temporaire du Mac.
+    """
+    root = tmp / "experiments" / EXPERIMENTS.name
+    for name in COPIED:
+        shutil.copytree(
+            EXPERIMENTS / name,
+            root / name,
+            ignore=shutil.ignore_patterns("__pycache__", ".ruff_cache", "*.webm"),
+        )
+    for fiche in EXPERIMENTS.rglob("provenance-manifest.json"):
+        folder = root / fiche.parent.relative_to(EXPERIMENTS)
+        folder.mkdir(parents=True, exist_ok=True)
+        # Les tests lisent aussi le document d'approbation que la fiche nomme.
+        for source in (fiche, *fiche.parent.glob("*.md")):
+            if not (folder / source.name).exists():
+                shutil.copyfile(source, folder / source.name)
+    return root
+
+
 def main():
     todo = mutants()
     if "--list" in sys.argv[1:]:
         print("\n".join(m[0] for m in todo))
         return 0
     with tempfile.TemporaryDirectory(prefix="frameforge-mutation-") as tmp:
-        root = Path(tmp)
-        for name in COPIED:
-            shutil.copytree(
-                EXPERIMENTS / name,
-                root / name,
-                ignore=shutil.ignore_patterns("__pycache__", ".ruff_cache", "*.webm"),
-            )
+        root = working_copy(Path(tmp))
         if not suites_pass(root):
             print(
                 json.dumps(
