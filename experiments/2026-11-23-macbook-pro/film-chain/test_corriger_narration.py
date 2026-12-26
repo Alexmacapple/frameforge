@@ -1,6 +1,8 @@
 """Une panne de voix se relance sans ménage, et une phrase se corrige sans refaire les autres.
 
 Joué sur les trois voix avec de faux moteurs : le dépôt des clips leur est commun.
+
+PDG-LARGE-FILE-JUSTIFICATION: un seul contrat, rejoué à l'identique sur trois voix avec le même décor.
 """
 
 import contextlib

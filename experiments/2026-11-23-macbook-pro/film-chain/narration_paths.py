@@ -1,4 +1,8 @@
-"""Clips, prononciation, dépôt et rapport de synthèse d’un film, communs aux trois voix."""
+"""Clips, prononciation, dépôt et rapport de synthèse d’un film, communs aux trois voix.
+
+PDG-LARGE-FILE-JUSTIFICATION: une seule responsabilité, les sons d'un film et leur rapport ; le choix
+des phrases à dire et leur dépôt se lisent ensemble.
+"""
 
 import hashlib
 import json
