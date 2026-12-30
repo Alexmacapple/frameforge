@@ -1,12 +1,15 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour le 30 décembre 2026 sur le Mac Studio. Base de travail sur `main` à `f3f058da39793ed144e2a54dacb519d0b5d69653` (PR #122).
+Dernière mise à jour le 30 décembre 2026 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
 
 ## Reprise du 30 décembre 2026, Mac Studio
 
+- [Sous-titres nº 123](research/sous-titres-123-2026-12-30.md) — la mesure temporelle détecte une coupure de quinze images. Seul le contrôle des images exportées repère les quatre pertes de la mire. La version candidate échoue sous le profil réseau du garde sur le Studio.
+- [Audio et transitions nº 124](research/audio-transitions-124-2026-12-30.md) — la protection contre l’écrasement est à conserver. Une coupe au milieu de données audio manquantes avance le son d’environ 0,32 s. Avec un témoin sain, le comparateur repère les trois vidéos de transition incomplètes. [Rejeu des coupes](research/rejeu-coupe-124-2026-12-30.md).
+- Les deux qualifications sont terminées. Aucune migration ni modification du moteur de production. La prochaine priorité proposée est de vérifier la première vidéo de référence avant de la retenir. Aucune validation humaine ou VoiceOver déduite des essais.
 - [Retouche des rushes nº 125](research/retouche-rushes-125-2026-12-30.md) — sur trois mires, le masque ciblé préserve les 300 images attendues. La comparaison détecte le mauvais câble sur 40 images alors que l’assemblage accepte l’extrait. Conserver le protocole de contrôle. Les essais avec VoiceOver et un rush réel restent à mener. Aucun modèle intégré.
 - [Consignes sans l’image](research/consignes-sans-image-2026-12-30.md) — grille et deux comparaisons sur la réservation V2 et les fenêtres modales. Trois messages et deux comportements d’Échap reproduits sur les pages locales. Les voix, transcriptions et sous-titres existants ont été contrôlés par fichier. Aucun film modifié ni diffusé.
-- Relecture ciblée avec UX Checklist et contre-revues documentaires de Fable et d’Antigravity intégrées. Aucun essai humain des formulations proposées. À la prochaine écriture, appliquer la grille puis relever erreurs, blocages et aides. Les tickets #7, #36 et #101 restent clos. Les tickets #123 et #124 restent ouverts.
+- Relecture ciblée avec UX Checklist et contre-revues documentaires de Fable et d’Antigravity intégrées. Aucun essai humain des formulations proposées. À la prochaine écriture, appliquer la grille puis relever erreurs, blocages et aides. Les tickets #7, #36 et #101 restent clos.
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
