@@ -54,7 +54,7 @@ Fable et Antigravity ont relu les propositions sur dossier. Leurs remarques ont 
 
 À remplir par essai — consentement ___ · tâche ___ · variante ___ · voix ou texte ___ · résultat cité ___ · erreurs ___ · blocages ___ · aides ___ · réussite sans aide ___ . Laisser vide toute mesure absente.
 
-**NOT_APPLICABLE · Production.** Étude éditoriale seule. [Nº 7][i7], [nº 36][i36] et [nº 101][i101] restent clos. Le [nº 125][i125] sur la retouche de rushes reste différé.
+**NOT_APPLICABLE · Production.** Étude éditoriale seule. [Nº 7][i7], [nº 36][i36] et [nº 101][i101] restent clos. La retouche de rushes du [nº 125][i125] fait l’objet d’un [bilan distinct](retouche-rushes-125-2026-12-30.md).
 
 ## Annexe · Contrôle des fichiers existants
 

@@ -4,8 +4,9 @@ Dernière mise à jour le 30 décembre 2026 sur le Mac Studio. Base de travail s
 
 ## Reprise du 30 décembre 2026, Mac Studio
 
+- [Retouche des rushes nº 125](research/retouche-rushes-125-2026-12-30.md) — sur trois mires, le masque ciblé préserve les 300 images attendues. La comparaison détecte le mauvais câble sur 40 images alors que l’assemblage accepte l’extrait. Conserver le protocole de contrôle. Les essais avec VoiceOver et un rush réel restent à mener. Aucun modèle intégré.
 - [Consignes sans l’image](research/consignes-sans-image-2026-12-30.md) — grille et deux comparaisons sur la réservation V2 et les fenêtres modales. Trois messages et deux comportements d’Échap reproduits sur les pages locales. Les voix, transcriptions et sous-titres existants ont été contrôlés par fichier. Aucun film modifié ni diffusé.
-- Relecture ciblée avec UX Checklist et contre-revues documentaires de Fable et d’Antigravity intégrées. Aucun essai humain des formulations proposées. À la prochaine écriture, appliquer la grille puis relever erreurs, blocages et aides. Les tickets #7, #36 et #101 restent clos. Les tickets #123 et #124 restent ouverts et le #125 reste différé.
+- Relecture ciblée avec UX Checklist et contre-revues documentaires de Fable et d’Antigravity intégrées. Aucun essai humain des formulations proposées. À la prochaine écriture, appliquer la grille puis relever erreurs, blocages et aides. Les tickets #7, #36 et #101 restent clos. Les tickets #123 et #124 restent ouverts.
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
