@@ -1,6 +1,11 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour : 26 décembre 2026, Mac Studio. Les PR #108 à #121 sont sur `main` (`6b0d6be`).
+Dernière mise à jour le 30 décembre 2026 sur le Mac Studio. Base de travail sur `main` à `f3f058da39793ed144e2a54dacb519d0b5d69653` (PR #122).
+
+## Reprise du 30 décembre 2026, Mac Studio
+
+- [Consignes sans l’image](research/consignes-sans-image-2026-12-30.md) — grille et deux comparaisons sur la réservation V2 et les fenêtres modales. Trois messages et deux comportements d’Échap reproduits sur les pages locales. Les voix, transcriptions et sous-titres existants ont été contrôlés par fichier. Aucun film modifié ni diffusé.
+- Relecture ciblée avec UX Checklist et contre-revues documentaires de Fable et d’Antigravity intégrées. Aucun essai humain des formulations proposées. À la prochaine écriture, appliquer la grille puis relever erreurs, blocages et aides. Les tickets #7, #36 et #101 restent clos. Les tickets #123 et #124 restent ouverts et le #125 reste différé.
 
 ## Reprise du 26 décembre 2026, Mac Studio
 
