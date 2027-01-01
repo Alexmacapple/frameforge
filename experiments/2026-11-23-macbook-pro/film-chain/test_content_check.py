@@ -332,15 +332,18 @@ class ApprovedFilms(unittest.TestCase):
 
 class ExitCode(unittest.TestCase):
     def test_a_refusal_is_a_failed_command(self):
-        for outcome, code in (
-            ({"return_value": []}, 0),
-            ({"return_value": ["motif"]}, 1),
-            ({"side_effect": ValueError("illisible")}, 2),
+        for outcome, shown, code in (
+            ({"return_value": []}, ([], [], ""), 0),
+            ({"return_value": ["motif"]}, ([], [], ""), 1),
+            ({"return_value": []}, (["perdu"], ["sans repère"], ""), 1),
+            ({"return_value": []}, ([], ["sans repère"], ""), 2),
+            ({"side_effect": ValueError("illisible")}, ([], [], ""), 2),
         ):
             with (
-                self.subTest(code=code),
+                self.subTest(code=code, shown=shown),
                 mock.patch.object(sys, "argv", ["content", "film", "temoin.mp4"]),
                 mock.patch.object(content, "run", **outcome),
+                mock.patch.object(content, "presence", return_value=shown),
                 contextlib.redirect_stdout(io.StringIO()),
             ):
                 self.assertEqual(content.main(), code)

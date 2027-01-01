@@ -15,11 +15,12 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `retouche_locale.py` prépare un brouillon après le remplacement d’une seule scène, avec un reçu de comparaison des images et de l’audio.
 - `repin.py` : refige les empreintes d'un film après un changement voulu. `--check` n'écrit rien.
 - `place_cues.py` : pose les repères de la fiche (phrases, sous-titres, durée du film) depuis les durées des clips mesurées par ffprobe. Refuse la fiche d'un film déjà rendu. Si l'écriture échoue, la fiche reste intacte.
-- `witness_reference.py` : rend le brouillon témoin (HyperFrames 0.8.33, mêmes options que le garde, télémétrie coupée) et écrit `output-reference.json` ; `--from` part d'un témoin déjà rendu. Refuse la fiche d'un film déjà rendu et un témoin dont les images n'arrivent pas à intervalles réguliers, même si leur moyenne est de 30 par seconde. N'écrase pas un témoin. Si l'écriture échoue, la référence précédente reste intacte.
+- `witness_reference.py` : rend le brouillon témoin (HyperFrames 0.8.33, mêmes options que le garde, télémétrie coupée) et écrit `output-reference.json` ; `--from` part d'un témoin déjà rendu. Refuse la fiche d'un film déjà rendu et un témoin dont les images n'arrivent pas à intervalles réguliers, même si leur moyenne est de 30 par seconde. N'écrase pas un témoin. Si l'écriture échoue, la référence précédente reste intacte. Refuse aussi un rendu dont le moteur signale une couche abandonnée, et un témoin où un élément prévu manque à une image (voir « Vérifier la présence des éléments prévus »). Statut `UNVERIFIED` avec le code 0 : la référence est écrite, mais les éléments listés n'ont pas de preuve. `--journal FICHIER`, avec `--from`, donne la sortie d'erreur du rendu.
 - `composition_check.py` : contrôle la composition sans la rendre, par `hyperframes check` 0.8.33 dans le bac à sable sans réseau, sur une copie des seules entrées du garde. Refuse une erreur de lint ou d'exécution, un texte qui déborde, un texte illisible, et toute mesure absente. `witness_reference.py` le lance avant de rendre le témoin ; il se lance aussi seul sur le dossier d'un film (code 0, 1 ou 2). Le verdict vient des compteurs du rapport : HyperFrames répond « ok » et sort en code 0 avec des sous-titres illisibles (mesure du 27 novembre 2026, issue 70). Environ 80 secondes par film.
 - `test_composition_check.py` : chaque motif de refus sur des rapports construits ; le témoin n'est pas rendu si la composition est refusée ; le vrai HyperFrames sur des copies du film 47 (saine, sous-titres illisibles, seconde composition à la racine).
   Le contrôle par mutation rejoue toute cette suite pour `composition_check.py`. Pour le garde et la fiche, il n'en rejoue que les tests du témoin : les trois tests avec le vrai HyperFrames durent près de quatre minutes.
 - `content_check.py` : contrôle le contenu du brouillon témoin avant qu'il devienne la référence, par trois filtres de FFmpeg et sa mesure de niveau, sans rien modifier. Refuse un son muet, une phrase de la fiche dont le créneau est silencieux, un écran noir sur la moitié du film, une seule image tenue sur 90 % du film (ticket 78). `test_content_check.py` : chaque refus sur des mesures construites, puis sur des témoins fabriqués par FFmpeg ; un témoin refusé n'écrit pas de référence ; les témoins de la chaîne sont acceptés. Comme pour le contrôle de composition, ses refus ne sont pas mutés par `mutation_check.py`.
+- `test_presence.py` : présence de chaque élément prévu dans toutes les images de sa fenêtre, et refus d'une couche abandonnée par le moteur, sur des mires de quatre secondes (#126).
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
 - `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
@@ -237,6 +238,7 @@ La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manif
 - **Décodage et durée** : film lu en entier, durée et nombre d'images attendus.
 - **Voix** : phrase absente, phrase coupée en fin de créneau, son en dehors des créneaux. Un silence de plus de 1,5 s dans une phrase ou à sa fin est à écouter. Un mot perdu plus court ne se voit qu'avec `--ecouter`.
 - **Gestes** : le film est comparé à sa propre capture, juste avant et juste après chaque résultat daté du journal, puis à la fin de son sous-titre. À ces trois instants, un gel, un décalage, un cadre qui masque le résultat ou une attente coupée au montage donnent `FAIL`. Un défaut placé entre ces instants n'est pas vu. Un plan fixe voulu est accepté, car la capture est immobile elle aussi. Un changement trop petit pour être mesuré est à regarder.
+- **Présence** : chaque élément prévu est cherché dans toutes les images de sa fenêtre (voir « Vérifier la présence des éléments prévus »). Un film sans repère est `UNVERIFIED` sur ce point.
 - **Métadonnées** : chemins du poste et jetons dans le MP4 et les textes donnent `FAIL` ; une adresse électronique est à confirmer, car elle peut être fictive.
 - **Parole** (`--ecouter`) : les phrases sont extraites du MP4, puis entendues par le moteur local. Un écart est à écouter, jamais un `FAIL` automatique.
 - **Revue humaine** : `UNVERIFIED` tant que ce fichier précis n'est pas approuvé.
@@ -244,6 +246,28 @@ La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manif
 Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou à écouter. `--images` garde l'image d'avant et l'image d'après de chaque geste, pour la personne qui relit ; le dossier doit être vide. Un `PASS` n'autorise aucune diffusion.
 
 Seuils relevés le 26 décembre 2026 sur 46 films du dépôt, tous acceptés sans `FAIL`. Limites : la recette ne lit pas le texte affiché, ne juge ni l'intonation ni la clarté du récit, et ne cherche pas de données personnelles dans les images.
+
+## Vérifier la présence des éléments prévus
+
+Un MP4 peut se décoder en entier et avoir perdu un sous-titre ou une couche, même sur une seule image. `witness_reference.py`, `content_check.py` et `recette.py` le cherchent si le dossier du film contient `presence-reference.json`.
+
+```json
+{"version": 1, "elements": [
+  {"element": "caption1",
+   "image_ref": "reperes/caption1.png", "image_sha256": "EMPREINTE",
+   "without_ref": "reperes/fond.png", "without_sha256": "EMPREINTE",
+   "fixed_background": true, "origin": "D'où vient l'image"}
+]}
+```
+
+- **Deux images PNG par repère**, à la taille du film : l'image attendue, puis la même sans l'élément. Seules les cases où elles diffèrent sont comparées. Les produire sans lire le film jugé : un repère tiré d'un film abîmé validerait son défaut. L'outil exige une origine écrite, il ne peut pas la vérifier.
+- **Éléments attendus** : ceux de la composition, sous leur identifiant (`form-capture`, `title`, `caption1`, `insert1`), avec la fenêtre que donne la fiche. Toute autre couche se déclare avec un nom libre, `scene_id`, `start_s` et `end_s`. Une couche que personne ne déclare n'est pas cherchée.
+- **Fenêtre** : images dont l'instant est compris entre le début, inclus, et la fin, exclue. Aucune image de grâce. `start_s` et `end_s` restreignent un repère ; les images qu'aucun repère ne couvre restent `UNVERIFIED`.
+- **Seuil** : celui de la comparaison de deux rendus, 16 sur 255 dans une case de 96 × 54.
+- **Fondu prévu** : un repère par image du fondu, ou `UNVERIFIED` pour ces images. Ce n'est jamais une disparition.
+- **Fond mobile ou sous-titre animé** : mettre `fixed_background` à `false`. L'élément reste `UNVERIFIED` et se regarde à l'œil. Le déclarer fixe à tort donne un faux `FAIL`.
+
+Une image perdue donne `FAIL`, avec la scène, l'élément, les images et les instants. La cause n'est pas départagée : élément absent, recouvert ou altéré donnent les mêmes pixels. Une présence mesurée ne prouve ni la lisibilité, ni la synchronisation avec la voix, ni l'accord d'une personne. Les fichiers SRT et VTT, séparés de l'image, restent contrôlés par la fiche.
 
 ## Comparer deux rendus
 

@@ -2,7 +2,8 @@
 
 Usage :
   python3 witness_reference.py DOSSIER_DU_FILM                 rend le témoin, puis écrit la référence
-  python3 witness_reference.py DOSSIER_DU_FILM --from TEMOIN   écrit la référence d'un témoin déjà rendu
+  python3 witness_reference.py DOSSIER_DU_FILM --from TEMOIN [--journal JOURNAL]
+                                                               écrit la référence d'un témoin déjà rendu
 
 Le témoin est rendu par la commande même du garde (HyperFrames 0.8.33, sans réseau), sur une copie des
 entrées que déclare render_guarded.py, sous media/<film>-draft.mp4 ; un témoin existant n'est pas
@@ -13,6 +14,13 @@ Refusé, sans rien écrire : une fiche qui porte déjà l'empreinte d'un film re
 ce film), un témoin dont la durée ou la cadence diffère de la fiche, ou dont les images n'arrivent
 pas à intervalles réguliers. Refusé aussi, par content_check.py : un témoin muet, noir, figé, ou dont
 une phrase de la fiche n'a pas de voix. Si l'écriture échoue, la référence précédente reste intacte.
+Refusé enfin (#126) : un rendu dont le moteur signale une couche abandonnée, et un témoin où un
+élément prévu manque à une image (content_check.py, presence-reference.json).
+
+Statut rendu : BLOCKED (code 2), rien n'est écrit ; UNVERIFIED (code 0), la référence est écrite mais
+les éléments listés dans « unverified » n'ont pas de preuve ; PASS (code 0), tous sont mesurés. Le code
+0 dit que la référence est écrite, pas que le témoin est bon. Le journal est la sortie d'erreur du
+rendu ; rien ne prouve qu'il est celui de ce témoin, hors du rendu lancé ici.
 La référence décrit le témoin, elle ne l'approuve pas : le regarder avant de refiger. Créé le
 25 novembre 2026 depuis le script écrit à la main pour le film 47.
 """
@@ -80,15 +88,33 @@ def render_witness(film):
         if reasons:
             raise ValueError("composition refusée : " + ", ".join(reasons))
         rendered = Path(temp) / "rendered.mp4"
-        subprocess.run(
+        done = subprocess.run(
             render_command(work, rendered),
-            check=True,
+            check=False,
             stdout=subprocess.DEVNULL,
+            stderr=subprocess.PIPE,
+            text=True,
+            errors="replace",
             env=dict(os.environ, **NO_TELEMETRY),
             timeout=1800,
         )
+        log = done.stderr or ""
+        sys.stderr.write(log)
+        done.check_returncode()
+        film_guard.wrapper.refuse_layer_loss(log)
         os.link(rendered, target)
     return target
+
+
+def journal_gaps(journal):
+    """Refuse un journal qui signale une couche perdue ; rend ce qu'il ne permet pas d'affirmer."""
+    if journal is None:
+        return ["abandon de couche : aucun journal du moteur"]
+    log = journal.read_text(errors="replace")
+    film_guard.wrapper.refuse_layer_loss(log)
+    if "artifact validated" not in log:
+        return ["abandon de couche : journal sans fin de rendu"]
+    return []
 
 
 def reference(film, draft):
@@ -155,6 +181,7 @@ def main():
     )
     parser.add_argument("film", type=Path)
     parser.add_argument("--from", dest="draft", type=Path)
+    parser.add_argument("--journal", type=Path)
     args = parser.parse_args()
     film = args.film.resolve()
     try:
@@ -164,9 +191,15 @@ def main():
             raise ValueError(
                 "fiche d'un film déjà rendu : sa référence fige ce film, rien n'est écrit"
             )
+        if args.journal and not args.draft:
+            raise ValueError("--journal ne s'emploie qu'avec --from")
+        # Le rendu lancé ici a déjà refusé une couche abandonnée.
+        gaps = journal_gaps(args.journal) if args.draft else []
         draft = args.draft.resolve() if args.draft else render_witness(film)
         # Un témoin muet, noir ou amputé d'une voix ne doit pas devenir la norme du film (ticket 78).
         reasons = content_check.run(film, draft)
+        lost, unproven, _ = content_check.presence(film, draft)
+        reasons, gaps = [*reasons, *lost], [*gaps, *unproven]
         if reasons:
             raise ValueError("témoin refusé : " + ", ".join(reasons))
         ref = reference(film, draft)
@@ -186,7 +219,8 @@ def main():
     print(
         json.dumps(
             {
-                "status": "PASS",
+                "status": "UNVERIFIED" if gaps else "PASS",
+                "unverified": gaps,
                 "witness": str(draft),
                 "reference": "output-reference.json",
             },

@@ -44,6 +44,29 @@ def render_command(snapshot, rendered):
             "hyperframes@0.8.33", "render",
             str(snapshot), "--output="+str(rendered), "--workers=2", "--no-best-effort"]
 
+# HyperFrames 0.8.33 signale ainsi une couche qu'il n'a pas pu dessiner, puis livre quand même le film
+# et sort avec le code 0 (étude #124). Le message est écrit sur la sortie d'erreur.
+LAYER_LOSS = "skipping overlay"
+FPS = 30
+
+def refuse_layer_loss(log):
+    """Refuse un rendu dont le journal signale une couche abandonnée ; garde message, scène et image."""
+    lost = []
+    for line in log.splitlines():
+        if LAYER_LOSS not in line:
+            continue
+        message, brace, rest = line.partition("{")
+        try:
+            data = json.loads(brace + rest)
+        except ValueError:
+            data = {}
+        where = ", ".join(map(str, data.get("sceneIds") or data.get("layerIds") or ["scène inconnue"]))
+        frame = data.get("frameIndex")
+        when = f"image {frame} ({frame / FPS:.3f} s)" if type(frame) is int else "image inconnue"
+        lost.append(f"{where}, {when} : {message.strip()} ({data.get('error', 'cause inconnue')})")
+    if lost:
+        raise ValueError("layer_lost: " + " ; ".join(lost))
+
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
@@ -175,6 +198,7 @@ def guarded_render(args, preflight_fn, media, config, output_validator):
                 raise RuntimeError("hyperframes_timeout") from None
             if child.returncode:
                 raise RuntimeError("hyperframes_failed: "+err.decode(errors="replace")[-700:])
+            refuse_layer_loss(err.decode(errors="replace"))
         finally:
             try:
                 stop_child()

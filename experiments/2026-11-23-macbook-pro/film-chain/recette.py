@@ -436,13 +436,14 @@ def recetter(film, rapport, moteur=None, images=None):
             return problemes, alertes, f"{vus} résultat(s) visibles à l'instant prévu"
 
         mesurer("gestes", lire_gestes)
+        mesurer("presence", lambda: content_check.presence(film, video))
         mesurer("metadonnees", lambda: metadonnees(fiche, film))
         if moteur:
             mesurer("parole", lambda: ([], parole(fiche, film, moteur)))
         else:
             noter("parole", "UNVERIFIED", "écoute non demandée (--ecouter)")
     else:
-        for nom in ("duree", "voix", "image", "gestes", "metadonnees", "parole"):
+        for nom in ("duree", "voix", "image", "gestes", "presence", "metadonnees", "parole"):
             noter(nom, "UNVERIFIED", "film absent ou illisible")
     if not any(s["shot_type"] == "insert" for s in fiche["scenes"]):
         noter("inserts", "NOT_APPLICABLE", "aucun insert dans ce film")

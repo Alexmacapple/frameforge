@@ -68,6 +68,8 @@ SUITES = (
             # composition_check.py, et ses trois tests avec le vrai HyperFrames ajouteraient près
             # de quatre minutes à chacun des mutants.
             "test_composition_check.Witness",
+            # Seuls tests des refus de la première référence ajoutés par #126.
+            "test_presence",
         ),
     ),
     (
