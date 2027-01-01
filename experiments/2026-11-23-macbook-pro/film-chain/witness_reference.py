@@ -20,12 +20,14 @@ Refusé enfin (#126) : un rendu dont le moteur signale une couche abandonnée, e
 Statut rendu : BLOCKED (code 2), rien n'est écrit ; UNVERIFIED (code 0), la référence est écrite mais
 les éléments listés dans « unverified » n'ont pas de preuve ; PASS (code 0), tous sont mesurés. Le code
 0 dit que la référence est écrite, pas que le témoin est bon. Le journal est la sortie d'erreur du
-rendu ; rien ne prouve qu'il est celui de ce témoin, hors du rendu lancé ici.
+rendu, affichée en direct ; il doit finir par un rendu validé, sans erreur ni autre rendu ensuite. Rien
+ne prouve qu'il est celui de ce témoin, hors du rendu lancé ici. Le délai du rendu est celui du garde.
 La référence décrit le témoin, elle ne l'approuve pas : le regarder avant de refiger. Créé le
 25 novembre 2026 depuis le script écrit à la main pour le film 47.
 """
 
 import argparse
+import contextlib
 import hashlib
 import importlib.util
 import json
@@ -34,6 +36,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 from pathlib import Path
 
 CHAIN = Path(__file__).resolve().parent
@@ -46,6 +49,9 @@ retouche_locale = importlib.import_module("retouche_locale")
 FPS = 30
 # Même commande que le garde : HyperFrames 0.8.33, mêmes options, sans réseau sortant.
 render_command = film_guard.wrapper.render_command
+# Secondes laissées au reste du journal une fois le moteur sorti : un navigateur resté ouvert peut
+# garder la sortie ouverte, il ne faut pas l'attendre sans fin.
+END_OF_LOG = 10
 NO_TELEMETRY = {"HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
 
 
@@ -74,6 +80,37 @@ def snapshot(film, guard, work):
             shutil.copyfile(film / name, work / name)
 
 
+def run_engine(command):
+    """Lance le moteur et rend sa sortie d'erreur, affichée en direct : c'est le seul signe du rendu."""
+    log = []
+    read_end, write_end = os.pipe()
+
+    def relay():
+        with open(read_end, errors="replace", newline="") as stream:
+            for line in stream:
+                log.append(line)
+                # Un terminal fermé ne doit pas faire perdre la suite du journal.
+                with contextlib.suppress(OSError, ValueError):
+                    sys.stderr.write(line)
+
+    reader = threading.Thread(target=relay, daemon=True)
+    reader.start()
+    try:
+        done = subprocess.run(
+            command,
+            check=False,
+            stdout=subprocess.DEVNULL,
+            stderr=write_end,
+            env=dict(os.environ, **NO_TELEMETRY),
+            timeout=film_guard.wrapper.RENDER_TIMEOUT,
+        )
+    finally:
+        os.close(write_end)
+        reader.join(timeout=END_OF_LOG)
+    done.check_returncode()
+    return "".join(log)
+
+
 def render_witness(film):
     guard = load_guard(film)
     target = film / "media" / (guard.output.stem + "-draft.mp4")
@@ -88,19 +125,7 @@ def render_witness(film):
         if reasons:
             raise ValueError("composition refusée : " + ", ".join(reasons))
         rendered = Path(temp) / "rendered.mp4"
-        done = subprocess.run(
-            render_command(work, rendered),
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=subprocess.PIPE,
-            text=True,
-            errors="replace",
-            env=dict(os.environ, **NO_TELEMETRY),
-            timeout=1800,
-        )
-        log = done.stderr or ""
-        sys.stderr.write(log)
-        done.check_returncode()
+        log = run_engine(render_command(work, rendered))
         film_guard.wrapper.refuse_layer_loss(log)
         os.link(rendered, target)
     return target
@@ -112,12 +137,13 @@ def journal_gaps(journal):
         return ["abandon de couche : aucun journal du moteur"]
     log = journal.read_text(errors="replace")
     film_guard.wrapper.refuse_layer_loss(log)
-    if "artifact validated" not in log:
+    if not film_guard.wrapper.render_ended(log):
         return ["abandon de couche : journal sans fin de rendu"]
     return []
 
 
 def reference(film, draft):
+    """Référence mesurée sur le témoin, et durée d'une image, que la présence n'a plus à remesurer."""
     fiche = json.loads((film / "provenance-manifest.json").read_text())
     duration = fiche["film"]["duration_s"]
     probe = json.loads(
@@ -146,7 +172,7 @@ def reference(film, draft):
             f"témoin à {probe['streams'][0]['avg_frame_rate']} images par seconde"
         )
     # Une moyenne de 30 peut cacher une image en retard compensée par la suivante (ticket 68).
-    retouche_locale.cadence(retouche_locale.frames(draft))
+    period = retouche_locale.cadence(retouche_locale.frames(draft))
     pcm = subprocess.check_output(
         [
             "ffmpeg",
@@ -172,7 +198,7 @@ def reference(film, draft):
         "expected_fps": FPS,
         "expected_packets_sha256": film_guard.packets_hash(draft),
         "expected_format_tags": probe["format"].get("tags", {}),
-    }
+    }, period
 
 
 def main():
@@ -198,11 +224,12 @@ def main():
         draft = args.draft.resolve() if args.draft else render_witness(film)
         # Un témoin muet, noir ou amputé d'une voix ne doit pas devenir la norme du film (ticket 78).
         reasons = content_check.run(film, draft)
-        lost, unproven, _ = content_check.presence(film, draft)
-        reasons, gaps = [*reasons, *lost], [*gaps, *unproven]
+        if not reasons:
+            ref, period = reference(film, draft)
+            reasons, unproven, _ = content_check.presence(film, draft, period)
+            gaps = [*gaps, *unproven]
         if reasons:
             raise ValueError("témoin refusé : " + ", ".join(reasons))
-        ref = reference(film, draft)
         atomic_text.write_text(
             film / "output-reference.json", json.dumps(ref, indent=2) + "\n"
         )

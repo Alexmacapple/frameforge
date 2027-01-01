@@ -5,6 +5,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import signal
 import subprocess
@@ -46,20 +47,38 @@ def render_command(snapshot, rendered):
 
 # HyperFrames 0.8.33 signale ainsi une couche qu'il n'a pas pu dessiner, puis livre quand même le film
 # et sort avec le code 0 (étude #124). Le message est écrit sur la sortie d'erreur.
-LAYER_LOSS = "skipping overlay"
+# Le texte du message finit par ces mots, avant ses données : un fichier qui porte ce nom n'en est pas un.
+LAYER_LOSS = re.compile(r"\bskipping overlay(?: for [\w -]+)?\s*$")
 FPS = 30
 
-def refuse_layer_loss(log):
-    """Refuse un rendu dont le journal signale une couche abandonnée ; garde message, scène et image."""
-    lost = []
+def log_entries(log):
+    """Messages du moteur, « [NIVEAU] texte {données} » : niveau ou None, texte, données ou {}."""
     for line in log.splitlines():
-        if LAYER_LOSS not in line:
-            continue
-        message, brace, rest = line.partition("{")
+        text, brace, rest = line.partition("{")
+        level = re.search(r"\[(DEBUG|INFO|WARN|ERROR)\]", text)
         try:
             data = json.loads(brace + rest)
         except ValueError:
             data = {}
+        yield level and level[1], text, data
+
+def render_ended(log):
+    """Vrai si le journal finit par un rendu validé : ni erreur, ni autre rendu commencé ensuite."""
+    ended = None
+    for level, _, data in log_entries(log):
+        job = data.get("renderJobId")
+        if level == "INFO" and data.get("message") == "artifact validated":
+            ended = (job,)
+        elif level == "ERROR" or (job and ended != (job,)):
+            ended = None
+    return ended is not None
+
+def refuse_layer_loss(log):
+    """Refuse un rendu dont le journal signale une couche abandonnée ; garde message, scène et image."""
+    lost = []
+    for level, message, data in log_entries(log):
+        if level in ("DEBUG", "INFO") or not LAYER_LOSS.search(message):
+            continue
         where = ", ".join(map(str, data.get("sceneIds") or data.get("layerIds") or ["scène inconnue"]))
         frame = data.get("frameIndex")
         when = f"image {frame} ({frame / FPS:.3f} s)" if type(frame) is int else "image inconnue"

@@ -21,6 +21,7 @@ import json
 import re
 import subprocess
 import sys
+import time
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
@@ -187,6 +188,15 @@ class PremiereReference(Mire):
         for attendu in ("form-capture", "caption1", "caption2", "journal"):
             self.assertIn(attendu, manques)
 
+    def test_temoin_trop_court_refuse_meme_sans_repere(self):
+        (self.film / "presence-reference.json").unlink()
+        self.base.livrer(image(), mires.VOIX, "-t", "3.5")
+        self.reference_refusee("témoin de 3.5", "fiche de 4 s")
+
+    def test_film_deja_rendu_garde_sa_reference(self):
+        self.base.fiche["film"]["output_sha256"] = "0" * 64
+        self.base.figer()
+        self.reference_refusee("fiche d'un film déjà rendu")
 
     def test_journal_fourni_avec_l_import(self):
         journal = self.film / "moteur.txt"
@@ -508,12 +518,13 @@ class SecondeRelecture(Mire):
                     # Une fin à « vrai », lue 1, resterait sinon après le début.
                     if champ == "end_s":
                         change["start_s"] = 0.5
-                    self.reperes[3] = {**bon, **change}
+                    # Seul repère déclaré : les trois éléments de la fiche restent sans preuve.
+                    self.reperes = [{**bon, **change}]
                     self.declarer()
                     perdus, manques, _ = content.presence(
                         self.film, self.film / "film.mp4"
                     )
-                    self.assertEqual((perdus, len(manques)), ([], 1))
+                    self.assertEqual((perdus, len(manques)), ([], 4))
                     self.assertIn("repère inutilisable", manques[0])
 
     def test_journal_qui_ne_finit_pas_par_un_succes(self):
@@ -523,7 +534,7 @@ class SecondeRelecture(Mire):
             "[ERROR] no artifact validated: render aborted",
             '[INFO] [Render:trace] {"message":"no artifact validated"}',
             '[ERROR] [Render:trace] {"message":"artifact validated"}',
-            FIN[:-40],
+            FIN[:-10],
             f"{FIN}\n[ERROR] render aborted",
             f"{FIN}\n{suivant}",
         ):
@@ -540,10 +551,12 @@ class SecondeRelecture(Mire):
         for lignes in (
             FIN.replace('"phase"', '"path":"skipping overlay.mp4","phase"'),
             f"[INFO] [Render] Output: media/skipping overlay.mp4\n{FIN}",
+            f"[INFO] [Render] Output: media/skipping overlay\n{FIN}",
             f"\x1b[?25h{FIN}\n  media/skipping overlay.mp4\n  574.0 KB",
+            f"\udcff octet illisible\n{FIN}",
         ):
             with self.subTest(lignes=lignes):
-                journal.write_text(lignes)
+                journal.write_text(lignes, errors="surrogateescape")
                 _, _, commande, dit = self.juger("--journal", str(journal))
                 self.assertEqual(commande, (0, "PASS", True), dit)
 
@@ -590,6 +603,22 @@ class SecondeRelecture(Mire):
                 pont = [PONT.replace("yellow", couleur)]
                 self.livrer(pont="1", apres=pendant(pont, entre(30, 59)))
                 self.refuser("scene-1, pont") if perdu else self.accepter()
+
+    def test_element_peu_contraste(self):
+        # Rouge du fond plus 24 : l'élément se mesure. Plus 10 : sa perte resterait sous le seuil.
+        for ajout, mesurable in ((24, True), (10, False)):
+            with self.subTest(ajout=ajout):
+                pont = [PONT.replace("yellow", f"0x{0x33 + ajout:02x}6699")]
+                self.reperes[3] = self.repere(
+                    "pont", pont, [], scene_id="scene-1", start_s=1, end_s=2
+                )
+                self.livrer(pont="1")
+                if mesurable:
+                    self.refuser("scene-1, pont", "perdu images 30 à 59")
+                else:
+                    perdus, manques, _, _ = self.juger()
+                    self.assertEqual(perdus, [])
+                    self.assertIn("ne distingue pas", " ".join(manques))
 
     def test_image_sans_element_verifiee_comme_l_autre(self):
         bon = self.reperes[1]
@@ -687,6 +716,7 @@ class AbandonDeCouche(unittest.TestCase):
         # Seconde forme du moteur, sans numéro d'image ; puis un message tronqué.
         for suite, extrait in (
             (' {"layerIds":["titre"],"error":"vide"}', "titre, image inconnue"),
+            (' {"layerIds":["titre"],"error":"[INFO] vide"}', "titre, image inconnue"),
             (' {"layerIds":', "scène inconnue, image inconnue"),
             ("", "scène inconnue, image inconnue"),
         ):
@@ -734,6 +764,74 @@ class AbandonDeCouche(unittest.TestCase):
             self.rendre_le_temoin("")
         self.assertEqual(ecran.getvalue(), "Capturing frame 30/485\n")
         self.assertTrue(a_temps.exists(), "ligne affichée seulement après la fin du moteur")
+
+    def test_journal_lu_jusqu_au_bout_malgre_un_affichage_lent(self):
+        class Lent(io.StringIO):
+            def write(self, texte):
+                time.sleep(0.5)
+                return super().write(texte)
+
+        with (
+            contextlib.redirect_stderr(Lent()),
+            self.assertRaisesRegex(ValueError, "scene-b"),
+        ):
+            self.rendre_le_temoin(f"debut\nsuite\n{ABANDON}")
+
+    def test_octet_illisible_le_journal_reste_lu_en_entier(self):
+        script = 'printf "\\377\\n%s\\n" "$1" >&2'
+        with (
+            mock.patch.object(self, "moteur", return_value=["sh", "-c", script, "sh", ABANDON]),
+            self.assertRaisesRegex(ValueError, "scene-b"),
+        ):
+            self.rendre_le_temoin("")
+
+    def test_rendu_fini_rien_a_attendre_telemetrie_coupee(self):
+        script = 'cp "$1" "$2"; echo "$HYPERFRAMES_NO_TELEMETRY$DO_NOT_TRACK" >&2'
+
+        def moteur(sortie, _):
+            return ["sh", "-c", script, "sh", self.fait, str(sortie)]
+
+        depart = time.monotonic()
+        with (
+            mock.patch.object(self, "moteur", side_effect=moteur),
+            mock.patch.object(witness, "END_OF_LOG", 30),
+            contextlib.redirect_stderr(io.StringIO()) as ecran,
+        ):
+            self.rendre_le_temoin("")
+        self.assertEqual(ecran.getvalue(), "11\n")
+        self.assertLess(time.monotonic() - depart, 15)
+
+    def test_terminal_ferme_le_journal_reste_lu_en_entier(self):
+        class Ferme(io.StringIO):
+            def write(self, _):
+                raise BrokenPipeError
+
+        with (
+            contextlib.redirect_stderr(Ferme()),
+            self.assertRaisesRegex(ValueError, "scene-b"),
+        ):
+            self.rendre_le_temoin(f"debut\n{ABANDON}")
+
+    def test_rendu_sans_fin_arrete(self):
+        with (
+            mock.patch.object(self, "moteur", return_value=["sleep", "20"]),
+            mock.patch.object(rendu.wrapper, "RENDER_TIMEOUT", 0.3),
+            self.assertRaises(subprocess.TimeoutExpired),
+        ):
+            self.rendre_le_temoin("")
+        self.assertEqual(list((self.garde.project / "media").iterdir()), [])
+
+    def test_sortie_gardee_ouverte_apres_le_moteur(self):
+        # Un navigateur resté vivant ne bloque pas le rendu, et le journal déjà écrit est lu.
+        script = '(sleep 20) & printf "%s\\n" "$1" >&2'
+        depart = time.monotonic()
+        with (
+            mock.patch.object(self, "moteur", return_value=["sh", "-c", script, "sh", ABANDON]),
+            mock.patch.object(witness, "END_OF_LOG", 0.5),
+            self.assertRaisesRegex(ValueError, "scene-b"),
+        ):
+            self.rendre_le_temoin("")
+        self.assertLess(time.monotonic() - depart, 15)
 
 
 if __name__ == "__main__":

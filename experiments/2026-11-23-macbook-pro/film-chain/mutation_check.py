@@ -45,6 +45,8 @@ COPIED = (
     # Témoin de test_outils_fiche : sans lui, la suite échouerait au chargement et chaque mutant
     # serait compté comme vu.
     "ff47-film-fenetres-modales",
+    # Deux vrais journaux du moteur, lus par test_presence.
+    "ff10-targeted-resume",
 )
 SUITES = (
     (

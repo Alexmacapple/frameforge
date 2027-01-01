@@ -25,10 +25,13 @@ regarder et à écouter.
 Présence des éléments prévus (#126). Sous-titres, titre, capture et insert viennent de la fiche, avec
 leur fenêtre ; une couche de plus se déclare avec la sienne. Le fichier presence-reference.json du
 film donne pour chacun une image attendue et la même sans lui, dessinées sans lire le film jugé.
-Chaque image décodée de la fenêtre est comparée, sur les seules cases où ces deux images diffèrent.
-Une case perdue sur une seule image est un refus. Sans repère, sur un fond mobile, ou pour les images
-d'un fondu sans repère, l'élément reste non vérifié : ni refus, ni succès. Une présence mesurée ne dit
-rien de la lisibilité, et le contrôle ne peut pas prouver qu'un repère est indépendant du film.
+Ces deux images situent l'élément : le rectangle qui entoure leurs différences. Chaque image décodée
+de la fenêtre est ensuite comparée à l'image attendue dans tout ce rectangle et pour les trois
+couleurs, car une partie de l'élément peut avoir la couleur du fond. Le fond doit donc être fixe dans
+tout le rectangle. Une case perdue sur une seule image est un refus. Sans repère, sur un fond mobile,
+pour un film qui n'est pas à 30 images par seconde, ou pour les images d'un fondu sans repère,
+l'élément reste non vérifié : ni refus, ni succès. Une présence mesurée ne dit rien de la lisibilité,
+et le contrôle ne peut pas prouver qu'un repère est indépendant du film.
 """
 
 import argparse
@@ -41,10 +44,11 @@ import sys
 from pathlib import Path
 
 import build_from_fiche
+import check_manifest
 import comparer_rendus
 import retouche_locale
 
-FPS = 30
+FPS = comparer_rendus.CADENCE
 PRESENCE = "presence-reference.json"
 SILENT_LUFS = -50.0
 SILENCE = "silencedetect=noise=-50dB:d=0.2"
@@ -150,6 +154,12 @@ def failures(measured, narrations):
     return reasons
 
 
+def shown(start, end):
+    """Début et fin à l'écran : la composition écrit un début et une durée, arrondis au millième."""
+    start, length = (float(build_from_fiche.number(x)) for x in (start, end - start))
+    return start, start + length
+
+
 def expected_elements(fiche):
     """Ce que la composition affiche selon la fiche : nom, scène, premières et dernières secondes."""
     film, scenes = fiche["film"], fiche["scenes"]
@@ -165,7 +175,7 @@ def expected_elements(fiche):
         for start, end, _ in cues:
             rank += 1
             out[f"caption{rank}"] = (scene["scene_id"], start, end)
-    return out
+    return {name: (scene, *shown(*times)) for name, (scene, *times) in out.items()}
 
 
 def window(start, end):
@@ -203,6 +213,11 @@ def tiles(source, picture, frames=None):
     return [raw[i : i + size] for i in range(0, len(raw), size)]
 
 
+def written(value):
+    """Vrai pour un texte non vide : null converti en texte donnerait « None », qui n'est pas déclaré."""
+    return isinstance(value, str) and bool(value.strip())
+
+
 def landmark_picture(film, mark, name):
     """Image du repère, si c'est bien le PNG déclaré."""
     path = Path(film) / mark[f"{name}_ref"]
@@ -214,27 +229,47 @@ def landmark_picture(film, mark, name):
     return path
 
 
+def zone(picture, without):
+    """Valeurs à comparer : tout le rectangle qui entoure les cases où l'élément se voit.
+
+    Les seules valeurs différentes ne suffisent pas. Un trait de la couleur du fond, ou la composante
+    bleue d'un rose posé sur du bleu, n'y figure pas, alors que sa perte montre autre chose.
+    """
+    width = comparer_rendus.COLONNES
+    gaps = tiles(without, picture)[0]
+    cells = [i // 3 for i, gap in enumerate(gaps) if gap > comparer_rendus.ECART_IMAGE]
+    if not cells:
+        raise ValueError("le repère ne distingue pas l'élément de son absence")
+    rows, columns = [c // width for c in cells], [c % width for c in cells]
+    return [
+        3 * (row * width + column) + color
+        for row in range(min(rows), max(rows) + 1)
+        for column in range(min(columns), max(columns) + 1)
+        for color in range(3)
+    ]
+
+
 def lost_frames(film, draft, mark, frames):
-    """Images où l'élément n'est pas celui du repère, et pire écart relevé."""
+    """Images où l'élément n'est pas celui du repère, pire écart relevé et part de l'image mesurée."""
     if mark["fixed_background"] is not True:
         raise ValueError("fond mobile ou élément animé, hors du périmètre de la mesure")
-    if not str(mark["origin"]).strip():
+    if not written(mark["origin"]):
         raise ValueError("origine du repère non déclarée")
     picture = landmark_picture(film, mark, "image")
     without = landmark_picture(film, mark, "without")
-    limit = comparer_rendus.ECART_IMAGE
-    # Les cases qui changent quand l'élément manque : sans elles, son absence ne se verrait pas.
-    useful = [i for i, gap in enumerate(tiles(without, picture)[0]) if gap > limit]
-    if not useful:
-        raise ValueError("le repère ne distingue pas l'élément de son absence")
+    useful = zone(picture, without)
     seen = tiles(draft, picture, frames)
     worst = [max(tile[i] for i in useful) for tile in seen]
-    lost = [n for n, gap in zip(frames, worst) if gap > limit]
-    return lost + list(frames[len(seen) :]), max(worst, default=255)
+    lost = [n for n, gap in zip(frames, worst) if gap > comparer_rendus.ECART_IMAGE]
+    share = round(100 * len(useful) / comparer_rendus.VALEURS)
+    return lost + list(frames[len(seen) :]), max(worst, default=255), share
 
 
-def presence(film, draft):
-    """Éléments prévus et absents, éléments non vérifiés, et ce qui a été mesuré."""
+def presence(film, draft, period=None):
+    """Éléments prévus et absents, éléments non vérifiés, et ce qui a été mesuré.
+
+    `period` : durée d'une image, si l'appelant a déjà décodé le film pour contrôler sa cadence.
+    """
     film = Path(film)
     fiche = json.loads((film / "provenance-manifest.json").read_text())
     try:
@@ -244,34 +279,44 @@ def presence(film, draft):
     path = film / PRESENCE
     try:
         content = path.read_bytes() if path.is_file() else b'{"elements": []}'
-        marks = [dict(m, element=str(m["element"])) for m in json.loads(content)["elements"]]
+        marks = [dict(mark) for mark in json.loads(content)["elements"]]
         # Le rang d'une image ne donne son instant que si la cadence est constante.
         if marks:
-            retouche_locale.cadence(retouche_locale.frames(draft))
+            period = period or retouche_locale.cadence(retouche_locale.frames(draft))
+            if period * FPS != 1:
+                raise ValueError(
+                    f"film à {float(1 / period):g} images par seconde, éléments prévus à {FPS}"
+                )
     except (KeyError, TypeError, ValueError, subprocess.SubprocessError) as exc:
         return [], [f"présence non mesurable : {exc}"], ""
     problems, gaps, measured = [], [], []
     left = {name: set(window(*bounds[1:])) for name, bounds in expected.items()}
     for mark in marks:
-        name = mark["element"]
+        name = mark.get("element")
         try:
+            if not written(name):
+                raise ValueError("élément sans nom")
             scene, start, end = expected.get(name) or (mark["scene_id"], None, None)
             start, end = mark.get("start_s", start), mark.get("end_s", end)
+            if not written(scene):
+                raise ValueError("scène non déclarée")
             label = f"{scene}, {name}"
-            frames = window(start, end)
-            if not frames or frames[0] < 0:
-                raise ValueError("fenêtre vide ou négative")
-            lost, worst = lost_frames(film, draft, mark, frames)
+            timed = check_manifest.is_time(start) and check_manifest.is_time(end)
+            frames = window(start, end) if timed else ()
+            if not frames:
+                raise ValueError("fenêtre vide ou négative, ou instant qui n'est pas un nombre")
+            lost, worst, share = lost_frames(film, draft, mark, frames)
         except (KeyError, TypeError, ValueError, OverflowError, OSError) as exc:
             reason = f"champ absent {exc}" if isinstance(exc, KeyError) else exc
             gaps.append(f"{name} : repère inutilisable, {reason}")
             continue
         left.get(name, set()).difference_update(frames)
-        measured.append(f"{label} {spans(frames)}, écart {worst} sur 255")
+        gap = f"écart {worst} sur 255, zone de {share} % de l'image"
+        measured.append(f"{label} {spans(frames)}, {gap}")
         if lost:
             problems.append(
                 f"{label} : attendu {spans(frames)}, perdu {spans(lost)}, "
-                f"écart {worst} sur 255 ; absent, recouvert ou altéré"
+                f"{gap} ; absent, recouvert ou altéré"
             )
     for name, frames in left.items():
         if frames:

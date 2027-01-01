@@ -15,7 +15,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `retouche_locale.py` prépare un brouillon après le remplacement d’une seule scène, avec un reçu de comparaison des images et de l’audio.
 - `repin.py` : refige les empreintes d'un film après un changement voulu. `--check` n'écrit rien.
 - `place_cues.py` : pose les repères de la fiche (phrases, sous-titres, durée du film) depuis les durées des clips mesurées par ffprobe. Refuse la fiche d'un film déjà rendu. Si l'écriture échoue, la fiche reste intacte.
-- `witness_reference.py` : rend le brouillon témoin (HyperFrames 0.8.33, mêmes options que le garde, télémétrie coupée) et écrit `output-reference.json` ; `--from` part d'un témoin déjà rendu. Refuse la fiche d'un film déjà rendu et un témoin dont les images n'arrivent pas à intervalles réguliers, même si leur moyenne est de 30 par seconde. N'écrase pas un témoin. Si l'écriture échoue, la référence précédente reste intacte. Refuse aussi un rendu dont le moteur signale une couche abandonnée, et un témoin où un élément prévu manque à une image (voir « Vérifier la présence des éléments prévus »). Statut `UNVERIFIED` avec le code 0 : la référence est écrite, mais les éléments listés n'ont pas de preuve. `--journal FICHIER`, avec `--from`, donne la sortie d'erreur du rendu.
+- `witness_reference.py` : rend le brouillon témoin (HyperFrames 0.8.33, mêmes options que le garde, télémétrie coupée) et écrit `output-reference.json` ; `--from` part d'un témoin déjà rendu. Refuse la fiche d'un film déjà rendu et un témoin dont les images n'arrivent pas à intervalles réguliers, même si leur moyenne est de 30 par seconde. N'écrase pas un témoin. Si l'écriture échoue, la référence précédente reste intacte. Refuse aussi un rendu dont le moteur signale une couche abandonnée, et un témoin où un élément prévu manque à une image (voir « Vérifier la présence des éléments prévus »). Statut `UNVERIFIED` avec le code 0 : la référence est écrite, mais les éléments listés n'ont pas de preuve. `--journal FICHIER`, avec `--from`, donne la sortie d'erreur du rendu ; il doit finir par un rendu validé, sinon `UNVERIFIED`. Pendant un rendu, les messages du moteur s'affichent en direct. Le délai maximal est celui du garde (`FF_RENDER_TIMEOUT_S`, 1800 s par défaut).
 - `composition_check.py` : contrôle la composition sans la rendre, par `hyperframes check` 0.8.33 dans le bac à sable sans réseau, sur une copie des seules entrées du garde. Refuse une erreur de lint ou d'exécution, un texte qui déborde, un texte illisible, et toute mesure absente. `witness_reference.py` le lance avant de rendre le témoin ; il se lance aussi seul sur le dossier d'un film (code 0, 1 ou 2). Le verdict vient des compteurs du rapport : HyperFrames répond « ok » et sort en code 0 avec des sous-titres illisibles (mesure du 27 novembre 2026, issue 70). Environ 80 secondes par film.
 - `test_composition_check.py` : chaque motif de refus sur des rapports construits ; le témoin n'est pas rendu si la composition est refusée ; le vrai HyperFrames sur des copies du film 47 (saine, sous-titres illisibles, seconde composition à la racine).
   Le contrôle par mutation rejoue toute cette suite pour `composition_check.py`. Pour le garde et la fiche, il n'en rejoue que les tests du témoin : les trois tests avec le vrai HyperFrames durent près de quatre minutes.
@@ -262,14 +262,28 @@ Un MP4 peut se décoder en entier et avoir perdu un sous-titre ou une couche, m�
 ]}
 ```
 
-- **Deux images PNG par repère**, à la taille du film : l'image attendue, puis la même sans l'élément. Seules les cases où elles diffèrent sont comparées. Les produire sans lire le film jugé : un repère tiré d'un film abîmé validerait son défaut. L'outil exige une origine écrite, il ne peut pas la vérifier.
+- **Deux images PNG par repère**, opaques, à la taille du film : l'image attendue, puis la même sans l'élément. Elles ne doivent différer que par lui : une image « sans » prise à un autre instant de la capture étend la mesure à tout ce qui a bougé. Les produire sans lire le film jugé : un repère tiré d'un film abîmé validerait son défaut.
+- **Zone mesurée** : le rectangle qui entoure les différences de ces deux images, en rouge, vert et bleu. Tout le rectangle compte, car une partie de l'élément peut avoir la couleur du fond. Le rapport donne sa part de l'image : 100 % pour un sous-titre signale une paire mal faite.
+- **Champs exigés** : `element`, `origin`, et `scene_id` pour une couche ajoutée, sont des textes non vides. `null` n'en est pas un. Un champ absent, vide ou d'un autre type donne `UNVERIFIED`.
 - **Éléments attendus** : ceux de la composition, sous leur identifiant (`form-capture`, `title`, `caption1`, `insert1`), avec la fenêtre que donne la fiche. Toute autre couche se déclare avec un nom libre, `scene_id`, `start_s` et `end_s`. Une couche que personne ne déclare n'est pas cherchée.
-- **Fenêtre** : images dont l'instant est compris entre le début, inclus, et la fin, exclue. Aucune image de grâce. `start_s` et `end_s` restreignent un repère ; les images qu'aucun repère ne couvre restent `UNVERIFIED`.
+- **Fenêtre** : images dont l'instant est compris entre le début, inclus, et la fin, exclue, arrondis comme la composition les écrit. Le film doit être à 30 images par seconde exactement, sinon `UNVERIFIED`. Aucune image de grâce. `start_s` et `end_s` restreignent un repère ; les images qu'aucun repère ne couvre restent `UNVERIFIED`.
 - **Seuil** : celui de la comparaison de deux rendus, 16 sur 255 dans une case de 96 × 54.
 - **Fondu prévu** : un repère par image du fondu, ou `UNVERIFIED` pour ces images. Ce n'est jamais une disparition.
-- **Fond mobile ou sous-titre animé** : mettre `fixed_background` à `false`. L'élément reste `UNVERIFIED` et se regarde à l'œil. Le déclarer fixe à tort donne un faux `FAIL`.
+- **Fond mobile ou sous-titre animé** : mettre `fixed_background` à `false` dès que quelque chose bouge dans le rectangle, même entre deux parties de l'élément (un cadre autour de la capture, par exemple). L'élément reste `UNVERIFIED` et se regarde à l'œil. Le déclarer fixe à tort donne un faux `FAIL`.
 
-Une image perdue donne `FAIL`, avec la scène, l'élément, les images et les instants. La cause n'est pas départagée : élément absent, recouvert ou altéré donnent les mêmes pixels. Une présence mesurée ne prouve ni la lisibilité, ni la synchronisation avec la voix, ni l'accord d'une personne. Les fichiers SRT et VTT, séparés de l'image, restent contrôlés par la fiche.
+Une image perdue donne `FAIL`, avec la scène, l'élément, les images et les instants. La cause n'est pas départagée : élément absent, recouvert ou altéré donnent les mêmes pixels.
+
+**Ce qu'un `PASS` affirme** : sur chaque image de la fenêtre, le rectangle de chaque élément déclaré ressemble à l'image attendue, à 16 sur 255 près par case et par couleur. **Ce qu'il n'affirme pas** : que le repère est juste, ni que le reste de l'image est intact, ni que le texte est lisible, synchronisé avec la voix ou approuvé par une personne. Les fichiers SRT et VTT, séparés de l'image, restent contrôlés par la fiche.
+
+Limites connues, où un film abîmé garde son `PASS` :
+
+- **Détail trop petit ou trop pâle** : la perte change une case de 16 sur 255 ou moins. C'est le cas d'un point sur un i, d'un texte presque de la couleur de sa bande, ou d'une opacité de 95 %. Pour un texte sur une bande, ajouter un second repère dont l'image « sans » garde la bande vide : si le texte ne s'en distingue pas, le résultat devient `UNVERIFIED`.
+- **Bord de l'élément de la couleur du fond** : une partie qui dépasse du rectangle sans se distinguer du fond n'est pas mesurée. Rien, dans les deux images, ne dit qu'elle existe.
+- **Repère faux** : paire inversée, tirée d'un film abîmé ou d'un autre film qui lui ressemble. L'origine est exigée, pas vérifiée.
+- **Hors du rectangle ou de la fenêtre** : un élément resté à l'écran trop longtemps, affiché trop tôt ou en double, et une couche que personne ne déclare, ne sont pas cherchés.
+- **Journal d'un autre rendu** : `--journal` ne prouve pas qu'il est celui du témoin.
+
+À l'inverse, un film très compressé (CRF 45 et au-delà sur la mire d'essai) est refusé comme altéré, même si rien n'y manque.
 
 ## Vérifier la synchronisation après une coupe
 
