@@ -45,46 +45,75 @@ def render_command(snapshot, rendered):
             "hyperframes@0.8.33", "render",
             str(snapshot), "--output="+str(rendered), "--workers=2", "--no-best-effort"]
 
-# HyperFrames 0.8.33 signale ainsi une couche qu'il n'a pas pu dessiner, puis livre quand même le film
-# et sort avec le code 0 (étude #124). Le message est écrit sur la sortie d'erreur.
-# Le texte du message finit par ces mots, avant ses données : un fichier qui porte ce nom n'en est pas un.
-LAYER_LOSS = re.compile(r"\bskipping overlay(?: for [\w -]+)?\s*$")
+# HyperFrames 0.8.33 signale par ces mots une couche qu'il n'a pas pu dessiner, puis livre quand même
+# le film et sort avec le code 0 (étude #124). Ils sont cherchés partout, quelle que soit la forme du
+# message : reconnaître une forme ne sert qu'à innocenter (#126). Un fichier qui porte ces mots est donc
+# refusé lui aussi ; le renommer suffit.
+# Début et fin du message, sans espaces : l'un suffit si l'autre est coupé.
+LAYER_LOSS = ("layerdecode/blitfailed", "skippingoverlay")
+# Couleurs, curseur, titre de fenêtre : ce qu'un terminal interprète au lieu de l'afficher. Un octet
+# illisible (U+FFFD) peut être 0x9b, qui ouvre une telle séquence.
+TERMINAL = re.compile(r"(?:\x1b\[|[\x9b\ufffd])[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b\n]*(?:\x07|\x1b\\)|\x1b[ -/]*[0-~]")
+# Caractères échappés dans les données ; les barres obliques inverses restantes sont ignorées ensuite, car
+# des données citées par d'autres données en ont plusieurs.
+ESCAPED = re.compile(r"\\(?:u([0-9a-fA-F]{4})|[nrtbf])")
+# Seule suite admise après la validation du rendu, chaque ligne une fois et dans cet ordre. Formes des
+# deux vrais journaux versionnés dans ff10-targeted-resume ; au-delà d'une minute : « 2m 14.2s ».
+DURATION = r"(?:\d+m )?[\d.]+s"
+AFTER_END = re.compile(
+    rf"\s*(?:█+  100%  Render complete\s*)?(?:◇  .+\.mp4\s*)?"
+    rf"(?:[\d.]+ [KM]?B · {DURATION} video · rendered in {DURATION}\s*)?"
+)
 FPS = 30
 
+def says_layer_loss(text):
+    """Vrai si les mots du moteur y sont, sans tenir compte des espaces, majuscules ni caractères invisibles."""
+    text = ESCAPED.sub(lambda found: chr(int(found[1], 16)) if found[1] else "", text)
+    # Avec puis sans les séquences de terminal : l'une peut couper les mots, une autre les contenir.
+    forms = [re.sub(r"[^!-~]|\\", "", form).lower() for form in (text, TERMINAL.sub("", text))]
+    return any(words in form for words in LAYER_LOSS for form in forms)
+
 def log_entries(log):
-    """Messages du moteur, « [NIVEAU] texte {données} » : niveau ou None, texte, données ou {}."""
-    for line in log.splitlines():
-        text, brace, rest = line.partition("{")
-        level = re.search(r"\[(DEBUG|INFO|WARN|ERROR)\]", text)
+    """Lignes du journal : texte, niveau en tête de ligne ou None, données, {} sans données, None si illisibles."""
+    for line in TERMINAL.sub("", log).splitlines():
+        level = re.match(r"\[(DEBUG|INFO|WARN|ERROR)\]", line)
+        brace = line.find("{")
         try:
-            data = json.loads(brace + rest)
-        except ValueError:
-            data = {}
-        yield level and level[1], text, data
+            data = json.loads(line[brace:]) if brace >= 0 else {}
+        except (ValueError, RecursionError):
+            data = None
+        yield line, level and level[1], data
 
 def render_ended(log):
-    """Vrai si le journal finit par un rendu validé : ni erreur, ni autre rendu commencé ensuite."""
-    ended = None
-    for level, _, data in log_entries(log):
-        job = data.get("renderJobId")
-        if level == "INFO" and data.get("message") == "artifact validated":
-            ended = (job,)
-        elif level == "ERROR" or (job and ended != (job,)):
-            ended = None
-    return ended is not None
+    """Vrai si le journal se lit en entier, ne décrit qu'un rendu, et finit par sa validation."""
+    job, entries = None, log_entries(log)
+    for _, level, data in entries:
+        if data is None or level == "ERROR":
+            return False
+        job = job or data.get("renderJobId")
+        if data.get("renderJobId", job) != job:
+            return False
+        if (level == "INFO" and data.get("message") == "artifact validated"
+                and data.get("phase", "pipeline") == "pipeline" and data.get("renderJobId") == job):
+            return AFTER_END.fullmatch("\n".join(line for line, *_ in entries)) is not None
+    return False
 
 def refuse_layer_loss(log):
-    """Refuse un rendu dont le journal signale une couche abandonnée ; garde message, scène et image."""
+    """Refuse un journal où figurent les mots du moteur ; garde la ligne, et la scène et l'image si elle les donne."""
+    if not says_layer_loss(log):
+        return
     lost = []
-    for level, message, data in log_entries(log):
-        if level in ("DEBUG", "INFO") or not LAYER_LOSS.search(message):
+    for line, *_ in log_entries(log):
+        if not says_layer_loss(line):
             continue
-        where = ", ".join(map(str, data.get("sceneIds") or data.get("layerIds") or ["scène inconnue"]))
-        frame = data.get("frameIndex")
-        when = f"image {frame} ({frame / FPS:.3f} s)" if type(frame) is int else "image inconnue"
-        lost.append(f"{where}, {when} : {message.strip()} ({data.get('error', 'cause inconnue')})")
-    if lost:
-        raise ValueError("layer_lost: " + " ; ".join(lost))
+        # Les données du message suivent ses mots : celles d'un autre message accolé ne comptent pas.
+        data = re.split(r"(?i)skipping\s*overlay", line, maxsplit=1)[-1].partition("}")[0]
+        scene = re.search(r'"(?:scene|layer)Ids":\s*\[([^\]]+)\]', data)
+        frame = re.search(r'"frameIndex":\s*(\d{1,9})\b', data)
+        where = scene[1].replace('"', "") if scene else "scène inconnue"
+        when = f"image {frame[1]} ({int(frame[1]) / FPS:.3f} s)" if frame else "image inconnue"
+        lost.append(f"{where}, {when} : {line.strip()}")
+    raise ValueError("layer_lost: " + " ; ".join(lost or ["scène inconnue, image inconnue, mots coupés entre deux lignes"]))
 
 def digest(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
@@ -208,16 +237,16 @@ def guarded_render(args, preflight_fn, media, config, output_validator):
         rendered=work/"rendered.mp4"
         cmd=render_command(snapshot, rendered)
         token=uuid.uuid4().hex
-        child=subprocess.Popen(cmd,start_new_session=True,stdout=subprocess.DEVNULL,
-                               stderr=subprocess.PIPE,env=dict(os.environ,**{TOKEN_NAME:token}))
+        child=subprocess.Popen(cmd,start_new_session=True,stdout=subprocess.PIPE,
+                               stderr=subprocess.STDOUT,env=dict(os.environ,**{TOKEN_NAME:token}))
         try:
             try:
-                _,err=child.communicate(timeout=RENDER_TIMEOUT)
+                log=child.communicate(timeout=RENDER_TIMEOUT)[0].decode(errors="replace")
             except subprocess.TimeoutExpired:
                 raise RuntimeError("hyperframes_timeout") from None
             if child.returncode:
-                raise RuntimeError("hyperframes_failed: "+err.decode(errors="replace")[-700:])
-            refuse_layer_loss(err.decode(errors="replace"))
+                raise RuntimeError("hyperframes_failed: "+log[-700:])
+            refuse_layer_loss(log)
         finally:
             try:
                 stop_child()

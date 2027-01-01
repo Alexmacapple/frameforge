@@ -46,10 +46,12 @@ from pathlib import Path
 import build_from_fiche
 import check_manifest
 import comparer_rendus
+import film_guard
 import retouche_locale
 
 FPS = comparer_rendus.CADENCE
 PRESENCE = "presence-reference.json"
+ONE_TRACK_EACH = "une piste vidéo et une piste son attendues, rien d'autre"
 SILENT_LUFS = -50.0
 SILENCE = "silencedetect=noise=-50dB:d=0.2"
 PICTURE = "blackdetect=d=0.1:pix_th=0.10,freezedetect=n=-60dB:d=0.5"
@@ -213,19 +215,22 @@ def tiles(source, picture, frames=None):
     return [raw[i : i + size] for i in range(0, len(raw), size)]
 
 
-def written(value):
-    """Vrai pour un texte non vide : null converti en texte donnerait « None », qui n'est pas déclaré."""
-    return isinstance(value, str) and bool(value.strip())
-
-
 def landmark_picture(film, mark, name):
-    """Image du repère, si c'est bien le PNG déclaré."""
+    """Image du repère, si c'est bien le PNG déclaré et s'il est opaque.
+
+    La mesure lit les couleurs, pas la transparence : un repère invisible y passerait pour plein.
+    """
     path = Path(film) / mark[f"{name}_ref"]
     data = path.read_bytes()
     if not data.startswith(b"\x89PNG\r\n"):
         raise ValueError(f"{path.name} n'est pas une image PNG")
     if hashlib.sha256(data).hexdigest() != mark[f"{name}_sha256"]:
         raise ValueError(f"{path.name} a changé depuis sa déclaration")
+    alpha = comparer_rendus.ffmpeg(
+        "-i", str(path), "-vf", "format=rgba,alphaextract", "-pix_fmt", "gray", "-f", "rawvideo", "-",
+    )  # fmt: skip
+    if min(alpha) < 255:
+        raise ValueError(f"{path.name} n'est pas opaque")
     return path
 
 
@@ -253,7 +258,7 @@ def lost_frames(film, draft, mark, frames):
     """Images où l'élément n'est pas celui du repère, pire écart relevé et part de l'image mesurée."""
     if mark["fixed_background"] is not True:
         raise ValueError("fond mobile ou élément animé, hors du périmètre de la mesure")
-    if not written(mark["origin"]):
+    if not comparer_rendus.visible(mark["origin"]):
         raise ValueError("origine du repère non déclarée")
     picture = landmark_picture(film, mark, "image")
     without = landmark_picture(film, mark, "without")
@@ -280,8 +285,10 @@ def presence(film, draft, period=None):
     try:
         content = path.read_bytes() if path.is_file() else b'{"elements": []}'
         marks = [dict(mark) for mark in json.loads(content)["elements"]]
-        # Le rang d'une image ne donne son instant que si la cadence est constante.
         if marks:
+            if not film_guard.one_video_one_sound(film_guard.probe(draft)["streams"]):
+                raise ValueError(ONE_TRACK_EACH)
+            # Le rang d'une image ne donne son instant que si la cadence est constante.
             period = period or retouche_locale.cadence(retouche_locale.frames(draft))
             if period * FPS != 1:
                 raise ValueError(
@@ -294,11 +301,11 @@ def presence(film, draft, period=None):
     for mark in marks:
         name = mark.get("element")
         try:
-            if not written(name):
+            if not comparer_rendus.visible(name):
                 raise ValueError("élément sans nom")
             scene, start, end = expected.get(name) or (mark["scene_id"], None, None)
             start, end = mark.get("start_s", start), mark.get("end_s", end)
-            if not written(scene):
+            if not comparer_rendus.visible(scene):
                 raise ValueError("scène non déclarée")
             label = f"{scene}, {name}"
             timed = check_manifest.is_time(start) and check_manifest.is_time(end)

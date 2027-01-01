@@ -70,7 +70,7 @@ def lecture(journal):
         fichier.flush()
         try:
             manques = witness.journal_gaps(Path(fichier.name))
-        except (ValueError, RuntimeError) as exc:
+        except (ValueError, RuntimeError, ArithmeticError) as exc:
             # Seule une ValueError est un refus dit avec sa raison.
             return ("BLOCKED" if isinstance(exc, ValueError) else "PANNE"), str(exc)
     return ("UNVERIFIED", manques[0]) if manques else ("PASS", "")
@@ -694,7 +694,7 @@ class JournalDuMoteur(unittest.TestCase):
             {
                 "couleur avant les données": ABANDON.replace("scene {", "scene\x1b[0m {"),
                 "couleur entre les mots": ABANDON.replace("g o", "g\x1b[1;33m o"),
-                "couleur dans un mot": ABANDON.replace("overlay", "over\x1b[0mlay"),
+                "couleur dans chaque mot": ABANDON.replace("a", "a\x1b[0m"),
                 "accolé à un autre message": f"[INFO] capture 45 {ABANDON}",
                 "accolé à une barre": f"  45%  Capturing frame 45\r{ABANDON}",
                 "niveau INFO": ABANDON.replace("WARN", "INFO"),
@@ -714,6 +714,9 @@ class JournalDuMoteur(unittest.TestCase):
                 "titre de fenêtre": "\x1b]0;skipping overlay\x07",
                 "séquence sans fin": f"\x1b]0;{ABANDON}",
                 "sans rien autour": "skipping overlay",
+                "coupé avant ses derniers mots": f"{ABANDON[: ABANDON.index('ping')]}\n{FIN}",
+                "coupé après ses premiers mots": f"{ABANDON[ABANDON.index('skip') :]}\n{FIN}",
+                "commande de terminal d'un seul octet": ABANDON.encode().replace(b"a", b"a\x9b0m"),
                 "après la fin du rendu": f"{FIN}\n{ABANDON}",
                 "suivi d'autres données": f'[INFO] a {{"b":1}} {ABANDON} [INFO] c {{"d":2}}',
                 "données sans accolade": ABANDON.removesuffix(donnees),
@@ -733,6 +736,13 @@ class JournalDuMoteur(unittest.TestCase):
             },
             "scene-b, image 45 (1.500 s)",
         )
+        suite = ' [INFO] capture {"frameIndex":3}'
+        sans_image = ABANDON.replace('"frameIndex":45,', "") + suite
+        demesure = ABANDON.replace("45", "9" * 400)
+        self.attendre(
+            "BLOCKED", {"sans image": sans_image, "démesurée": demesure}, "scene-b, image inconnue"
+        )
+        self.attendre("BLOCKED", {"coupés": "skipping\noverlay"}, "mots coupés entre deux lignes")
 
     def test_journal_dont_la_fin_n_est_pas_reconnue(self):
         suivant = '[INFO] [Render] Pipeline started {"renderJobId":"suivant"}'
@@ -757,6 +767,8 @@ class JournalDuMoteur(unittest.TestCase):
                 "validation sans identifiant": f'{DEBUT}\n[INFO] {{"message":"artifact validated"}}',
                 "validation d'une autre phase": FIN.replace("pipeline", "capture"),
                 "validation suivie d'un reste": f"{FIN} [INFO] suite",
+                "deux fins de rendu": reel + reel[reel.index("◇") :],
+                "fin dans le désordre": f"{FIN}\n◇  a.mp4\n  ███  100%  Render complete",
                 "validation collée à un reste": f"Capturing frame 3{FIN}",
                 "données coupées avant la fin": f'[INFO] capture {{"renderJobId":"es\n{FIN}',
                 "données trop imbriquées": "[INFO] " + '{"a":' * 100_000 + f"\n{FIN}",
@@ -777,7 +789,9 @@ class JournalDuMoteur(unittest.TestCase):
                 "rendu de plus d'une minute": reel.replace("in 14.2s", "in 2m 14.2s"),
                 "film d'un gros poids": reel.replace("574.0 KB", "1574.0 MB"),
                 "octet illisible": b"\xff octet illisible\n" + FIN.encode(),
+                "curseur rétabli avant la fin": f"\x1b[?25h{FIN}\x1b[0m",
                 "sans saut de ligne final": FIN,
+                "coupé dans le pied de journal": reel[: reel.rindex(".mp4") + 4],
                 "avertissement surmonté": f"[WARN] retrying once\n{FIN}",
                 "très gros journal": f"{DEBUT}\n" + f"{barres}\n" * 2000 + FIN,
             },
@@ -1055,7 +1069,7 @@ class AbandonDeCouche(unittest.TestCase):
                 side_effect=lambda _, rendered: self.moteur(rendered, message),
             ),
         ):
-            return witness.render_witness(self.garde.project)
+            return witness.render_witness(self.garde.project)[0]
 
     def test_abandon_refuse_avant_le_depot_du_garde(self):
         with self.assertRaisesRegex(
@@ -1168,13 +1182,19 @@ class AbandonDeCouche(unittest.TestCase):
         def moteur(sortie, _):
             return ["sh", "-c", script, "sh", self.fait, str(sortie)]
 
+        class Lent(io.StringIO):
+            def write(self, texte):
+                time.sleep(0.5)
+                return super().write(texte)
+
         depart = time.monotonic()
         with (
             mock.patch.object(self, "moteur", side_effect=moteur),
-            mock.patch.object(witness, "END_OF_LOG", 30),
-            contextlib.redirect_stderr(io.StringIO()) as ecran,
+            mock.patch.object(witness, "SCREEN_GRACE", 30),
+            contextlib.redirect_stderr(Lent()) as ecran,
         ):
             self.rendre_le_temoin("")
+        # Un écran lent finit d'afficher ; un rendu fini n'attend pas le délai de l'écran.
         self.assertEqual(ecran.getvalue(), "11\n")
         self.assertLess(time.monotonic() - depart, 15)
 
@@ -1216,7 +1236,6 @@ class AbandonDeCouche(unittest.TestCase):
         depart = time.monotonic()
         with (
             mock.patch.object(self, "moteur", return_value=["sh", "-c", script, "sh", ABANDON]),
-            mock.patch.object(witness, "END_OF_LOG", 0.5),
             self.assertRaisesRegex(ValueError, "scene-b"),
         ):
             self.rendre_le_temoin("")

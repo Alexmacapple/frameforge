@@ -12,21 +12,25 @@ fonctions mêmes du garde : empreintes du flux vidéo, du son et des paquets, é
 
 Refusé, sans rien écrire : une fiche qui porte déjà l'empreinte d'un film rendu (sa référence fige
 ce film), un témoin dont la durée ou la cadence diffère de la fiche, ou dont les images n'arrivent
-pas à intervalles réguliers. Refusé aussi, par content_check.py : un témoin muet, noir, figé, ou dont
-une phrase de la fiche n'a pas de voix. Si l'écriture échoue, la référence précédente reste intacte.
-Refusé enfin (#126) : un rendu dont le moteur signale une couche abandonnée, et un témoin où un
-élément prévu manque à une image (content_check.py, presence-reference.json).
+pas à intervalles réguliers, ou qui n'a pas exactement une piste vidéo et une piste son. Refusé aussi,
+par content_check.py : un témoin muet, noir, figé, ou dont une phrase de la fiche n'a pas de voix.
+Si l'écriture échoue, la référence précédente reste intacte. Refusé enfin (#126) : un journal où figurent
+les mots du moteur pour une couche abandonnée, même dans un nom de fichier, et un témoin où un élément
+prévu manque à une image (content_check.py, presence-reference.json).
 
 Statut rendu : BLOCKED (code 2), rien n'est écrit ; UNVERIFIED (code 0), la référence est écrite mais
 les éléments listés dans « unverified » n'ont pas de preuve ; PASS (code 0), tous sont mesurés. Le code
-0 dit que la référence est écrite, pas que le témoin est bon. Le journal est la sortie d'erreur du
-rendu, affichée en direct ; il doit finir par un rendu validé, sans erreur ni autre rendu ensuite. Rien
-ne prouve qu'il est celui de ce témoin, hors du rendu lancé ici. Le délai du rendu est celui du garde.
-La référence décrit le témoin, elle ne l'approuve pas : le regarder avant de refiger. Créé le
-25 novembre 2026 depuis le script écrit à la main pour le film 47.
+0 dit que la référence est écrite, pas que le témoin est bon. Le journal est tout ce que le moteur a
+écrit, sur ses deux sorties, jusqu'à ce qu'il se termine. Rendu lancé ici ou journal importé, la règle est
+la même : il doit se lire en entier, ne décrire qu'un rendu et finir par sa validation, sinon UNVERIFIED.
+Rien ne prouve qu'un journal importé est celui du témoin. L'affichage en direct n'est qu'un confort : un
+écran lent ou fermé ne change pas ce qui est jugé. Le délai du rendu est celui du garde. La référence
+décrit le témoin, elle ne l'approuve pas : le regarder avant de refiger. Créé le 25 novembre 2026 depuis
+le script écrit à la main pour le film 47.
 """
 
 import argparse
+import codecs
 import contextlib
 import hashlib
 import importlib.util
@@ -49,9 +53,8 @@ retouche_locale = importlib.import_module("retouche_locale")
 FPS = 30
 # Même commande que le garde : HyperFrames 0.8.33, mêmes options, sans réseau sortant.
 render_command = film_guard.wrapper.render_command
-# Secondes laissées au reste du journal une fois le moteur sorti : un navigateur resté ouvert peut
-# garder la sortie ouverte, il ne faut pas l'attendre sans fin.
-END_OF_LOG = 10
+# Secondes laissées à l'écran pour finir d'afficher un journal déjà jugé.
+SCREEN_GRACE = 2
 NO_TELEMETRY = {"HYPERFRAMES_NO_TELEMETRY": "1", "DO_NOT_TRACK": "1"}
 
 
@@ -80,38 +83,47 @@ def snapshot(film, guard, work):
             shutil.copyfile(film / name, work / name)
 
 
-def run_engine(command):
-    """Lance le moteur et rend sa sortie d'erreur, affichée en direct : c'est le seul signe du rendu."""
-    log = []
-    read_end, write_end = os.pipe()
+@contextlib.contextmanager
+def shown_live(journal):
+    """Affiche le journal à mesure qu'il s'écrit, sans que rien n'attende l'écran avant la fin."""
+    over = threading.Event()
 
-    def relay():
-        with open(read_end, errors="replace", newline="") as stream:
-            for line in stream:
-                log.append(line)
-                # Un terminal fermé ne doit pas faire perdre la suite du journal.
-                with contextlib.suppress(OSError, ValueError):
-                    sys.stderr.write(line)
+    def follow():
+        decoder = codecs.getincrementaldecoder("utf-8")("replace")
+        # Un terminal fermé arrête l'affichage, et lui seul.
+        with contextlib.suppress(OSError, ValueError), open(journal, "rb") as log:
+            while True:
+                last = over.is_set()
+                sys.stderr.write(decoder.decode(log.read()))
+                if last:
+                    return
+                over.wait(0.2)
 
-    reader = threading.Thread(target=relay, daemon=True)
-    reader.start()
+    journal.touch()
+    screen = threading.Thread(target=follow, daemon=True)
+    screen.start()
     try:
-        done = subprocess.run(
+        yield
+    finally:
+        over.set()
+        screen.join(timeout=SCREEN_GRACE)
+
+
+def run_engine(command, journal):
+    """Lance le moteur, qui écrit lui-même ses deux sorties dans un fichier : rien ne peut s'y perdre."""
+    with open(journal, "wb") as log:
+        subprocess.run(
             command,
-            check=False,
-            stdout=subprocess.DEVNULL,
-            stderr=write_end,
+            check=True,
+            stdout=log,
+            stderr=subprocess.STDOUT,
             env=dict(os.environ, **NO_TELEMETRY),
             timeout=film_guard.wrapper.RENDER_TIMEOUT,
         )
-    finally:
-        os.close(write_end)
-        reader.join(timeout=END_OF_LOG)
-    done.check_returncode()
-    return "".join(log)
 
 
 def render_witness(film):
+    """Rend le témoin et le dépose ; rend aussi ce que le journal du moteur ne permet pas d'affirmer."""
     guard = load_guard(film)
     target = film / "media" / (guard.output.stem + "-draft.mp4")
     if target.exists() or target.is_symlink():
@@ -125,10 +137,12 @@ def render_witness(film):
         if reasons:
             raise ValueError("composition refusée : " + ", ".join(reasons))
         rendered = Path(temp) / "rendered.mp4"
-        log = run_engine(render_command(work, rendered))
-        film_guard.wrapper.refuse_layer_loss(log)
-        os.link(rendered, target)
-    return target
+        journal = Path(temp) / "moteur.log"
+        with shown_live(journal):
+            run_engine(render_command(work, rendered), journal)
+            gaps = journal_gaps(journal)
+            os.link(rendered, target)
+    return target, gaps
 
 
 def journal_gaps(journal):
@@ -146,31 +160,19 @@ def reference(film, draft):
     """Référence mesurée sur le témoin, et durée d'une image, que la présence n'a plus à remesurer."""
     fiche = json.loads((film / "provenance-manifest.json").read_text())
     duration = fiche["film"]["duration_s"]
-    probe = json.loads(
-        subprocess.check_output(
-            [
-                "ffprobe",
-                "-v",
-                "error",
-                "-select_streams",
-                "v:0",
-                "-show_entries",
-                "format=duration:format_tags:stream=avg_frame_rate",
-                "-of",
-                "json",
-                str(draft),
-            ]
-        )
-    )
+    probe = film_guard.probe(draft)
+    if not film_guard.one_video_one_sound(probe["streams"]):
+        raise ValueError(content_check.ONE_TRACK_EACH)
     if abs(float(probe["format"]["duration"]) - duration) > 0.08:
         raise ValueError(
             f"témoin de {probe['format']['duration']} s, fiche de {duration} s"
         )
-    num, den = map(int, probe["streams"][0]["avg_frame_rate"].split("/"))
+    rate = next(
+        s["avg_frame_rate"] for s in probe["streams"] if s["codec_type"] == "video"
+    )
+    num, den = map(int, rate.split("/"))
     if den == 0 or abs(num / den - FPS) > 0.01:
-        raise ValueError(
-            f"témoin à {probe['streams'][0]['avg_frame_rate']} images par seconde"
-        )
+        raise ValueError(f"témoin à {rate} images par seconde")
     # Une moyenne de 30 peut cacher une image en retard compensée par la suivante (ticket 68).
     period = retouche_locale.cadence(retouche_locale.frames(draft))
     pcm = subprocess.check_output(
@@ -219,9 +221,10 @@ def main():
             )
         if args.journal and not args.draft:
             raise ValueError("--journal ne s'emploie qu'avec --from")
-        # Le rendu lancé ici a déjà refusé une couche abandonnée.
-        gaps = journal_gaps(args.journal) if args.draft else []
-        draft = args.draft.resolve() if args.draft else render_witness(film)
+        if args.draft:
+            draft, gaps = args.draft.resolve(), journal_gaps(args.journal)
+        else:
+            draft, gaps = render_witness(film)
         # Un témoin muet, noir ou amputé d'une voix ne doit pas devenir la norme du film (ticket 78).
         reasons = content_check.run(film, draft)
         if not reasons:

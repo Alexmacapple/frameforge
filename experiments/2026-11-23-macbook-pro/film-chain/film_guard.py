@@ -119,6 +119,33 @@ def write_receipt(output, inputs_sha256, render_fiche_sha256):
     atomic_text.write_text(target, text)
 
 
+def probe(path):
+    """Ce que ffprobe dit du film : durée, étiquettes, et chacune de ses pistes."""
+    return json.loads(
+        subprocess.check_output(
+            [
+                "ffprobe",
+                "-v",
+                "error",
+                "-show_entries",
+                "format=duration:format_tags:stream=codec_type,codec_name,width,height,nb_frames,avg_frame_rate,"
+                "duration,sample_aspect_ratio,display_aspect_ratio:stream_side_data=side_data_type",
+                "-of",
+                "json",
+                str(path),
+            ]
+        )
+    )
+
+
+def one_video_one_sound(streams):
+    """Une vidéo et un son, rien d'autre : ni seconde piste, ni sous-titres ajoutés, ni piste de données.
+
+    Les contrôles mesurent la première piste ; un lecteur peut en jouer une autre (#126).
+    """
+    return sorted(str(s.get("codec_type")) for s in streams) == ["audio", "video"]
+
+
 REFERENCE_KEYS = (
     "expected_duration_s",
     "expected_fps",
@@ -242,27 +269,12 @@ class FilmGuard:
         if any(key not in reference for key in REFERENCE_KEYS):
             raise self.refuse("output_reference_incomplete")
         duration, fps = reference["expected_duration_s"], reference["expected_fps"]
-        data = json.loads(
-            subprocess.check_output(
-                [
-                    "ffprobe",
-                    "-v",
-                    "error",
-                    "-show_entries",
-                    "format=duration:format_tags:stream=codec_type,codec_name,width,height,nb_frames,avg_frame_rate,"
-                    "duration,sample_aspect_ratio,display_aspect_ratio:stream_side_data=side_data_type",
-                    "-of",
-                    "json",
-                    str(path),
-                ]
-            )
-        )
+        data = probe(path)
         if abs(float(data["format"]["duration"]) - duration) > 0.08:
             raise self.refuse("output_duration_invalid")
         video = [s for s in data["streams"] if s["codec_type"] == "video"]
         audio = [s for s in data["streams"] if s["codec_type"] == "audio"]
-        # Une vidéo et un son, rien d'autre : ni sous-titres ajoutés, ni piste de données.
-        if len(data["streams"]) != 2 or len(video) != 1 or len(audio) != 1:
+        if not one_video_one_sound(data["streams"]):
             raise self.refuse("output_streams_invalid")
         if video[0].get("codec_name") != "h264" or (
             video[0].get("width"),

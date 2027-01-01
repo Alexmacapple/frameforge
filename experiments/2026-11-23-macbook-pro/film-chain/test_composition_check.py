@@ -235,7 +235,7 @@ class Witness(unittest.TestCase):
             mock.patch.object(witness.composition_check, "run", side_effect=fake_check),
             mock.patch.object(witness.subprocess, "run", side_effect=fake_render),
         ):
-            target = witness.render_witness(root)
+            target, _ = witness.render_witness(root)
         # Le contrôle a porté sur la copie isolée : les seules entrées du garde.
         self.assertEqual(seen, [["index.html"]])
         self.assertEqual(target.read_bytes(), b"film")
