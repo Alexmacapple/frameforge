@@ -15,13 +15,17 @@ la différence des deux pistes, en moyenne quadratique par dixième de seconde. 
 AAC à 96 kbit/s : -33, refusé. Volume baissé de 3 dB : -28. Mot coupé : -19. Le seuil est à -34 ; un écart
 de volume de 1 dB passe donc.
 
-Synchronisation (#126). Une scène annoncée changée peut l'être, pas se désynchroniser. Chaque
-demi-seconde de voix est cherchée dans le son du film livré, à partir du clip de la fiche, et chaque
-changement d'image déclaré dans ses images ; les instants sont ceux du MP4, trous et départ tardif
-d'une piste compris. Le fichier synchronisation-reference.json du film donne la tolérance, son origine,
-les coupes et les images attendues. Sans lui, ou sans repère exploitable : `UNVERIFIED`.
-Relevé du 1er janvier 2027 sur 44 films du dépôt : voix à 0,0 ms de sa place, ressemblance de 0,996 à
-1 ; un film révoqué à 50 ms. Une ressemblance sous 0,9, ou égalée ailleurs à 0,02 près, ne date rien.
+Synchronisation (#126). Une scène annoncée changée peut l'être, pas se désynchroniser. Le fichier
+synchronisation-reference.json du film donne la tolérance, son origine, les coupes et les images
+attendues. Les voix de la fiche sont cherchées dans le son du MP4, puis retranchées : ce qui reste
+n'est pas expliqué. Chaque passage de 50 ms est daté là où il s'entend. Sans déclaration, sans repère
+exploitable ou avec un reste audible : `UNVERIFIED`.
+
+Seuils relevés le 1er janvier 2027, avant le correctif, sur les 47 films du dépôt dont le MP4 et les
+voix sont en local. Les 46 films sains : chaque voix à sa place à 0,02 ms près, ressemblance de 0,9989
+au moins, reste audible à -23,4 dB au plus de la voix qui l'entoure, silences à -66 dBFS au plus. Les
+seuils gardent une marge, car un autre codage laisse davantage : 0,9 de ressemblance, -13 dB (5 % de
+l'énergie), -50 dBFS. Le film révoqué s'écarte de 50 ms.
 
 Sortie : 0 (`PASS`), 1 (`FAIL`), 2 (`UNVERIFIED`, synchronisation sans preuve). Un `PASS` dit que les
 rendus se valent, pas qu'ils sont bons.
@@ -33,11 +37,13 @@ import json
 import math
 import subprocess
 import sys
-from itertools import accumulate
+from itertools import accumulate, groupby, pairwise
+from operator import itemgetter, mul
 from pathlib import Path
+from statistics import median
 
 from atomic_text import write_text
-from check_manifest import cues, is_time
+from check_manifest import cues, inputs_fingerprint, is_ref, is_time, list_of, sha
 
 COLONNES, LIGNES = 96, 54
 VALEURS = 3 * COLONNES * LIGNES
@@ -48,14 +54,20 @@ TRANCHE = ECHANTILLONS // 10
 ECART_SON_DBFS = -34.0
 ECART_DUREE = 0.08
 SYNCHRO = "synchronisation-reference.json"
-HERTZ = 2000
-MORCEAU, RECHERCHE = HERTZ // 2, HERTZ
-RESSEMBLANCE, DOUTE = 0.9, 0.02
-VOIX_MUETTE_DBFS = -50
+# Les voix se cherchent à 2 kHz et se posent au 48 000e de seconde. Les places sont des entiers.
+HERTZ, FINESSE = 2000, 24
+UNITE = HERTZ * FINESSE
+MORCEAU, RECHERCHE, PAS = HERTZ // 2, HERTZ, HERTZ // 20
+AUDIBLE = 10 ** (-50 / 10)
+RESSEMBLANCE, RESTE = 0.9, 0.05
+# Part d'une voix encore à sa place qui interdit de la dire ailleurs : sous une musique, elle y est entière.
+PRESENTE = 0.5
 # Au-delà, la recette refuse déjà un son hors de son créneau : une tolérance plus large cacherait tout.
 TOLERANCE_MAX = 0.1
-CALME, AUTOUR = 0.2, 0.5
-ARRONDI = 1e-6
+# Une image à 30 images par seconde : en dessous, une tolérance ne cache rien que l'image puisse montrer.
+UNE_IMAGE = 0.034
+# Plus que les 0,3 s après lesquels la recette cherche un résultat : un retard plus court se voit ici.
+AUTOUR = 0.5
 
 
 def ffmpeg(*arguments):
@@ -156,39 +168,326 @@ def hors_scenes(film, fiche, nom, changees):
     ]
 
 
-def son_date(media):
-    """Son mono où l'échantillon n est à n / HERTZ seconde, selon les horodatages du fichier."""
+def unites(secondes):
+    return round(secondes * UNITE)
+
+
+def visible(texte):
+    """Vrai pour un texte d'au moins une lettre ou un chiffre : ni null, ni espaces, ni invisibles."""
+    return isinstance(texte, str) and any(c.isalnum() for c in texte)
+
+
+def declaration(film):
+    """Ce que le film déclare, chaque champ ayant la forme attendue."""
+    plan = json.loads((film / SYNCHRO).read_text("utf-8"))
+    plan = {"removed_refs": [], **plan}
+    instants = list_of(is_time)
+    if type(plan["version"]) is not int or plan["version"] != 1:
+        raise ValueError("version de la déclaration inconnue")
+    if (
+        not is_time(plan["tolerance_s"])
+        or not instants(plan["cuts_s"])
+        or not instants(plan["images_s"])
+    ):
+        raise ValueError("instant ou tolérance illisible")
+    if not 0 < plan["tolerance_s"] <= TOLERANCE_MAX:
+        raise ValueError(f"tolérance hors de 0 à {TOLERANCE_MAX} s")
+    if not visible(plan["tolerance_origin"]) or not visible(plan["images_origin"]):
+        raise ValueError("origine de la tolérance ou des images non déclarée")
+    if not list_of(is_ref)(plan["removed_refs"]):
+        raise ValueError("voix retirées illisibles")
+    return plan
+
+
+def figee(film, video):
+    """Vrai si la fiche rattache ce MP4 à des entrées qui contenaient déjà cette déclaration."""
+    try:
+        fiche = json.loads((film / "provenance-manifest.json").read_text("utf-8"))
+        pins = json.loads((film / fiche["pins_ref"]).read_text("utf-8"))
+        return (
+            pins[SYNCHRO] == sha(film / SYNCHRO)
+            and fiche["film"]["inputs_sha256"] == inputs_fingerprint(pins)
+            and fiche["film"]["output_sha256"] == sha(video)
+        )
+    except (KeyError, TypeError, ValueError, OSError):
+        return False
+
+
+def une_piste_de_chaque(video):
+    """Un lecteur peut jouer une autre piste que la première : avec plusieurs, rien n'est jugé (#131).
+
+    La mesure écoute le milieu des deux côtés : un son en opposition de phase s'y annule.
+    """
+    lu = json.loads(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "json", str(video)],
+            timeout=60,
+        )
+    )  # fmt: skip
+    genres = [s["codec_type"] for s in lu["streams"]]
+    for genre, nom in (("video", "vidéo"), ("audio", "son")):
+        if genres.count(genre) != 1:
+            raise ValueError(
+                f"{genres.count(genre)} piste(s) {nom}, une seule attendue"
+            )
+    filtre = (
+        f"aformat=channel_layouts=stereo,pan=mono|c0=0.5*c0-0.5*c1,aresample={HERTZ}"
+    )
+    ecart = array.array(
+        "f",
+        ffmpeg("-i", str(video), "-map", "0:a:0", "-af", filtre, "-f", "f32le", "-"),
+    )
+    if any(puissance(ecart[i : i + PAS]) > AUDIBLE for i in range(0, len(ecart), PAS)):
+        raise ValueError("son différent à gauche et à droite")
+
+
+def son_date(media, finesse=1):
+    """Son mono où l'échantillon n est à n / (HERTZ * finesse) seconde, selon les horodatages."""
     filtre = (
         "aresample=async=1:min_hard_comp=0.001:first_pts=0,"
-        f"aformat=channel_layouts=mono,aresample={HERTZ}"
+        f"aformat=channel_layouts=mono,aresample={HERTZ},aresample={HERTZ * finesse}"
     )
+    if finesse > 1:
+        # Un clip qui s'arrête net n'a pas la même fin que dans le film, où le silence le suit.
+        filtre = f"apad=pad_dur=0.05,{filtre}"
     brut = ffmpeg("-copyts", "-i", str(media), "-map", "0:a:0", "-af", filtre,
                   "-f", "f32le", "-")  # fmt: skip
-    return array.array("d", array.array("f", brut))
+    return list(array.array("f", brut))
+
+
+def puissance(valeurs):
+    return math.sumprod(valeurs, valeurs) / max(1, len(valeurs))
+
+
+def grille(morceau, place):
+    """Morceau (clip, début, fin) posé à cette place : premier échantillon du film couvert, et valeurs."""
+    clip, debut, fin = morceau
+    rang = -(-place // FINESSE)
+    return rang, clip[(debut + rang) * FINESSE - place : fin * FINESSE : FINESSE]
 
 
 def morceaux(clip):
-    """Demi-secondes audibles d'un clip : leur rang et leurs échantillons."""
-    rangs = [*range(0, len(clip) - MORCEAU, MORCEAU), max(0, len(clip) - MORCEAU)]
-    seuil = MORCEAU * 10 ** (VOIX_MUETTE_DBFS / 10)
-    lus = [(rang, clip[rang : rang + MORCEAU]) for rang in rangs]
-    return [(rang, m) for rang, m in lus if math.sumprod(m, m) > seuil]
+    """Le clip en morceaux d'une demi-seconde à une seconde, sans trou ni recouvrement."""
+    longueur = len(clip) // FINESSE
+    combien = max(1, longueur // MORCEAU)
+    bornes = [longueur * n // combien for n in range(combien + 1)]
+    return [(clip, a, b) for a, b in pairwise(bornes)]
 
 
-def retrouver(morceau, son, cumul, debut, fin, tolerance):
-    """Rang du son le plus ressemblant, ou None s'il n'y en a pas un seul possible."""
-    n, force = len(morceau), math.sqrt(math.sumprod(morceau, morceau))
-    notes = []
-    for rang in range(max(0, debut), min(len(son) - n, fin) + 1):
-        energie = cumul[rang + n] - cumul[rang]
-        if energie > ARRONDI:
-            produit = math.sumprod(son[rang : rang + n], morceau)
-            notes.append((produit / (force * math.sqrt(energie)), rang))
-    note, place = max(notes, default=(0, None))
-    loin = (x for x, rang in notes if abs(rang - place) > tolerance * HERTZ)
-    if note < RESSEMBLANCE or max(loin, default=0) > note - DOUTE:
-        return None
-    return place
+def audibles(clip):
+    return [m for m in morceaux(clip) if puissance(grille(m, 0)[1]) > AUDIBLE]
+
+
+def attaque(morceau):
+    """Rang où le morceau commence à s'entendre, compté depuis son début."""
+    clip, debut, fin = morceau
+    rangs = range(0, fin - debut, PAS)
+    return next(
+        a
+        for a in rangs
+        if puissance(grille((clip, debut + a, min(debut + a + PAS, fin)), 0)[1])
+        > AUDIBLE
+    )
+
+
+class Bande:
+    """Son du film. Chaque voix retrouvée est retranchée de `reste`, qui garde ce que rien n'explique."""
+
+    def __init__(self, son, longueur):
+        # Après sa dernière image sonore, le film est muet : une voix absente doit y manquer.
+        self.son = [*son, *[0.0] * (longueur - len(son))]
+        self.reste = list(self.son)
+
+    def poser(self, morceau, place, gain):
+        depart, voix = grille(morceau, place)
+        for rang, valeur in enumerate(voix, depart):
+            if 0 <= rang < len(self.reste):
+                self.reste[rang] -= gain * valeur
+
+    def rendre(self, morceau, place, gain):
+        """Reprend un passage retranché sans preuve, s'il manque au film : sa trace masquerait un autre son."""
+        rang, voix = grille(morceau, place)
+        ici = slice(max(0, rang), max(0, rang + len(voix)))
+        retranche = puissance(self.reste[ici])
+        self.poser(morceau, place, -gain)
+        if puissance(self.reste[ici]) >= retranche:
+            self.poser(morceau, place, gain)
+
+    def note(self, morceau, place):
+        """Ressemblance du reste avec ce morceau posé là, place, et gain du morceau."""
+        rang, voix = grille(morceau, place)
+        ici = self.reste[max(0, rang) : max(0, rang + len(voix))]
+        voix = voix[max(0, -rang) :][: len(ici)]
+        force, energie = math.sumprod(voix, voix), math.sumprod(ici, ici)
+        if not force * energie:
+            return 0.0, place, 0.0
+        produit = math.sumprod(ici, voix)
+        return produit / math.sqrt(force * energie), place, produit / force
+
+    def affiner(self, morceau, rang):
+        """Meilleure note à moins d'un demi-échantillon de ce rang."""
+        autour = range(-(FINESSE // 2), FINESSE // 2 + 1)
+        return max(self.note(morceau, rang * FINESSE + ecart) for ecart in autour)
+
+    def chercher(self, morceau, bas, haut, ecart):
+        """Place et gain du morceau dans le reste, ou None si aucune place ou plusieurs conviennent."""
+        voix = grille(morceau, 0)[1]
+        n, force, bas = len(voix), math.sumprod(voix, voix), max(0, bas)
+        ici = self.reste[bas : max(0, haut + n)]
+        cumul = [0, *accumulate(map(mul, ici, ici))]
+        notes = []
+        for rang in range(len(ici) - n + 1):
+            energie = cumul[rang + n] - cumul[rang]
+            if energie > n * AUDIBLE:
+                produit = math.sumprod(ici[rang : rang + n], voix)
+                notes.append((produit / math.sqrt(force * energie), bas + rang))
+        if not notes:
+            return None
+        note, place, gain = self.affiner(morceau, max(notes)[1])
+        loin = [x for x in notes if abs(x[1] * FINESSE - place) > ecart]
+        rivale = self.affiner(morceau, max(loin)[1])[0] if loin else 0
+        return None if note < RESSEMBLANCE or rivale >= RESSEMBLANCE else (place, gain)
+
+    def autour(self, morceau, place, ecart):
+        rang = place // FINESSE
+        return self.chercher(morceau, rang - RECHERCHE, rang + RECHERCHE, ecart)
+
+    def part(self, morceau, place, ecart):
+        """Plus grand gain du morceau dans le reste, à moins de la tolérance de cette place."""
+        rangs = range((place - ecart) // FINESSE, (place + ecart) // FINESSE + 1)
+        return max(abs(self.note(morceau, rang * FINESSE)[2]) for rang in rangs)
+
+    def reste_et_voix(self, rang, n):
+        """Puissance du reste sur cet intervalle, et de la plus forte voix jusqu'à 50 ms autour."""
+        ici = slice(max(0, rang - PAS), max(0, rang + n + PAS))
+        voix = [s - r for s, r in zip(self.son[ici], self.reste[ici])]
+        tranches = [voix[i : i + PAS] for i in range(0, len(voix), PAS)]
+        reste = self.reste[max(0, rang) : max(0, rang + n)]
+        return puissance(reste), max(map(puissance, tranches), default=0)
+
+    def inexplique(self, rang, n):
+        """Vrai si le reste s'entend, et dépasse ce que le codage ajoute autour d'une voix."""
+        reste, voix = self.reste_et_voix(rang, n)
+        return reste > AUDIBLE and reste > RESTE * voix
+
+    def inexpliques(self):
+        """Intervalles où le film fait entendre autre chose que les voix de la fiche à leur place."""
+        suites = []
+        for rang in range(0, len(self.reste), PAS):
+            if self.inexplique(rang, PAS):
+                if suites and suites[-1][1] == rang:
+                    suites[-1][1] = rang + PAS
+                else:
+                    suites.append([rang, rang + PAS])
+        return suites
+
+
+def dater(bande, voix, ecart):
+    """Cherche chaque voix (clip, place prévue) et la retranche du son.
+
+    Rend, pour chaque voix, ses passages vérifiés (début et fin prévus, décalage), puis les voix qu'aucun
+    morceau ne date, celles trouvées ailleurs sans être absentes de leur place, et les intervalles que
+    rien n'explique.
+    """
+    lieux = [{} for _ in voix]
+    passages = []
+
+    def poser(numero, decoupe, decalage, gain, datee):
+        clip, debut, fin = decoupe
+        place = voix[numero][1] + decalage
+        bande.poser(decoupe, place + debut * FINESSE, gain)
+        for a in range(debut, fin, PAS):
+            passages.append(
+                (numero, datee, decalage, gain, (clip, a, min(a + PAS, fin)))
+            )
+
+    # À moins d'une seconde d'abord ; puis, pour une voix introuvable, partout dans ce qui reste.
+    for partout in (False, True):
+        for numero, (clip, debut) in enumerate(voix):
+            vers, forts = debut, audibles(clip)
+            if lieux[numero] or not forts:
+                continue
+            if partout:
+                fort = max(forts, key=lambda m: puissance(grille(m, 0)[1]))
+                trouve = bande.chercher(fort, 0, len(bande.reste), ecart)
+                vers = trouve[0] - fort[1] * FINESSE if trouve else debut
+            for m in forts:
+                trouve = bande.autour(m, vers + m[1] * FINESSE, ecart)
+                if trouve:
+                    lieux[numero][m[1]] = trouve[0] - debut - m[1] * FINESSE, trouve[1]
+            # Un morceau trop faible ou ambigu suit le plus proche morceau daté ; le reste dira s'il y est.
+            for m in morceaux(clip) if lieux[numero] else ():
+                proche = min(lieux[numero], key=lambda a: abs(a - m[1]))
+                poser(numero, m, *lieux[numero][proche], True)
+    commun = median([gain for lieu in lieux for _, gain in lieu.values()] or [1.0])
+    for numero, (clip, _) in enumerate(voix):
+        if not lieux[numero]:
+            poser(numero, (clip, 0, len(clip) // FINESSE), 0, commun, False)
+
+    def altere(passage):
+        numero, _, decalage, gain, (clip, a, b) = passage
+        rang, valeurs = grille((clip, a, b), voix[numero][1] + decalage + a * FINESSE)
+        return gain**2 * puissance(valeurs) > AUDIBLE and bande.inexplique(
+            rang, len(valeurs)
+        )
+
+    def prouve(passage):
+        """Un passage audible et daté. À sa place, il doit en plus être entier : le reste y est faible."""
+        numero, datee, decalage, gain, (clip, a, b) = passage
+        rang, valeurs = grille((clip, a, b), voix[numero][1] + decalage + a * FINESSE)
+        attendu = gain**2 * puissance(valeurs)
+        reste = puissance(bande.reste[max(0, rang) : max(0, rang + len(valeurs))])
+        return (
+            datee
+            and attendu > AUDIBLE
+            and (abs(decalage) > ecart or reste <= RESTE * attendu)
+        )
+
+    # Un passage qui manque là où le reste de sa voix se trouve : il est cherché seul, autour de sa place.
+    suites = [
+        (cle, [p[4] for p in suite])
+        for cle, suite in groupby(list(passages), key=lambda p: (altere(p), *p[:4]))
+    ]
+    passages.clear()
+    for (a_chercher, numero, datee, decalage, gain), bouts in suites:
+        clip, debut, fin = bouts[0][0], bouts[0][1], bouts[-1][2]
+        fragment, prevu = (clip, debut, fin), voix[numero][1] + debut * FINESSE
+        bande.poser(fragment, prevu + decalage, -gain)
+        trouve = bande.autour(fragment, prevu, ecart) if a_chercher else None
+        if trouve:
+            decalage, gain, datee = trouve[0] - prevu, trouve[1], True
+        poser(numero, fragment, decalage, gain, datee)
+
+    verifies, doubles = [[] for _ in voix], []
+    surs = [p for p in passages if prouve(p)]
+    for (numero, _, decalage, gain), suite in groupby(surs, key=itemgetter(0, 1, 2, 3)):
+        bouts = [p[4] for p in suite]
+        debut = voix[numero][1]
+        entier = bouts[0][0], bouts[0][1], bouts[-1][2]
+        if (
+            abs(decalage) > ecart
+            and bande.part(entier, debut + entier[1] * FINESSE, ecart)
+            >= PRESENTE * gain
+        ):
+            doubles.append(numero)
+            continue
+        verifies[numero] += [
+            (debut + a * FINESSE, debut + b * FINESSE, decalage) for _, a, b in bouts
+        ]
+    datees = {p[0] for p in passages if p[1]}
+    inexpliques = bande.inexpliques()
+    for passage in passages:
+        if altere(passage):
+            numero, _, decalage, gain, decoupe = passage
+            bande.rendre(
+                decoupe, voix[numero][1] + decalage + decoupe[1] * FINESSE, gain
+            )
+    return (
+        verifies,
+        [n for n in range(len(voix)) if n not in datees],
+        doubles,
+        inexpliques,
+    )
 
 
 def instants_des_images(video):
@@ -203,7 +502,7 @@ def instants_des_images(video):
 
 
 def changements(video, instants):
-    """Instants où l'image change, et ceux de ces instants qui suivent un moment de calme."""
+    """Instants où l'image change, n'importe où dans l'image."""
     filtre = (
         "format=gbrp,tblend=all_mode=difference,"
         f"scale={COLONNES}:{LIGNES}:flags=area,format=rgb24"
@@ -212,125 +511,180 @@ def changements(video, instants):
                   "passthrough", "-f", "rawvideo", "-")  # fmt: skip
     if len(brut) != VALEURS * (len(instants) - 1):
         raise ValueError("images et horodatages en nombre différent")
-    tous, debuts = [], []
-    for rang, instant in enumerate(instants[1:]):
-        if max(brut[rang * VALEURS : (rang + 1) * VALEURS]) > ECART_IMAGE:
-            if not tous or instant - tous[-1] > CALME:
-                debuts.append(instant)
-            tous.append(instant)
-    return tous, debuts
+    return [
+        instant
+        for rang, instant in enumerate(instants[1:])
+        if max(brut[rang * VALEURS : (rang + 1) * VALEURS]) > ECART_IMAGE
+    ]
 
 
-def synchronisation(film, video):
-    """Défauts, manques et mesures : où le MP4 livré fait entendre et voir ce qui était prévu."""
-    problemes, manques, mesures, sons, images = [], [], [], [], []
+def reglage(film, video, reference=None):
+    """Déclaration du film, tolérance retenue, ce qui manque pour s'y fier, et la mesure à afficher.
+
+    Le film jugé ne peut ni élargir la tolérance de sa référence, ni en perdre un repère. Plus d'une
+    image demande une déclaration figée avec un film rendu.
+    """
+    plan, films, manques = declaration(film), [(film, video)], []
+    fixee = plan["tolerance_s"]
+    if reference and (reference[0] / SYNCHRO).is_file():
+        avant = declaration(reference[0])
+        fixee = min(fixee, avant["tolerance_s"])
+        films.append(reference)
+        for champ in ("cuts_s", "images_s", "removed_refs"):
+            perdus = [str(x) for x in avant[champ] if x not in plan[champ]]
+            if perdus:
+                manques.append(
+                    f"{champ} : {', '.join(perdus)} déclaré par la référence, plus par ce film"
+                )
+    fixe = any(figee(*un) for un in films)
+    dite = f"tolérance de {fixee * 1000:.0f} ms"
+    if fixee > UNE_IMAGE and not fixe:
+        manques.append(f"{dite}, plus d'une image, non figée avec un film rendu")
+    etat = "figée avec un film rendu" if fixe else "non figée"
+    return plan, fixee, manques, f"{dite}, {etat} ({plan['tolerance_origin']})"
+
+
+def synchronisation(film, video, reference=None):
+    """Défauts, manques et mesures : où le MP4 livré fait entendre et voir ce qui était prévu.
+
+    `reference` : dossier et MP4 du film d'avant, dont la déclaration borne celle du film jugé.
+    """
+    problemes, sons, images = [], [], []
     film = Path(film)
     if not (film / SYNCHRO).is_file():
         return [], [f"{SYNCHRO} absent : ni tolérance ni repère déclaré"], ""
     try:
-        plan = json.loads((film / SYNCHRO).read_text("utf-8"))
-        tolerance, coupes, vues = (plan[c] for c in ("tolerance_s", "cuts_s", "images_s"))
-        retirees = [str(r) for r in plan.get("removed_refs", [])]
-        if not all(is_time(t) for t in (tolerance, *coupes, *vues)):
-            raise ValueError("instant ou tolérance illisible")
-        if not 0 < tolerance <= TOLERANCE_MAX:
-            raise ValueError(f"tolérance hors de 0 à {TOLERANCE_MAX} s")
-        if not all(str(plan[c]).strip() for c in ("tolerance_origin", "images_origin")):
-            raise ValueError("origine de la tolérance ou des images non déclarée")
-        fiche = json.loads((film / "provenance-manifest.json").read_text("utf-8"))
-        scenes = [
-            (s["scene_id"], s["narration"]["audio_ref"], s["narration"]["start_s"])
-            for s in fiche["scenes"]
-        ]
+        plan, fixee, manques, mesure = reglage(film, video, reference)
+        mesures = [mesure]
+        tolerance = unites(fixee)
+        coupes, vues = ([unites(t) for t in plan[c]] for c in ("cuts_s", "images_s"))
+        une_piste_de_chaque(video)
         instants = instants_des_images(video)
-        depart, son = instants[0], son_date(video)
-        cumul = [0, *accumulate(x * x for x in son)]
-    except (KeyError, IndexError, TypeError, ValueError, OSError, subprocess.SubprocessError) as erreur:
+        depart = unites(instants[0])
+        fiche = json.loads((film / "provenance-manifest.json").read_text("utf-8"))
+        scenes = [(s["scene_id"], s["narration"]) for s in fiche["scenes"]]
+        if not all(is_ref(n["audio_ref"]) and is_time(n["start_s"]) for _, n in scenes):
+            raise ValueError("voix ou instant illisible dans la fiche")
+        places = [unites(n["start_s"]) + depart for _, n in scenes]
+        son = son_date(video)
+    except (
+        KeyError,
+        IndexError,
+        TypeError,
+        ValueError,
+        OverflowError,
+        OSError,
+        subprocess.SubprocessError,
+    ) as erreur:
         raison = f"champ absent {erreur}" if isinstance(erreur, KeyError) else erreur
         return [], [f"synchronisation non mesurable : {raison}"], ""
 
-    def noter(nom, prevu, mesure):
-        ecart = mesure - prevu
-        sens = "écart" if abs(ecart) < 0.0005 else "en retard de" if ecart > 0 else "en avance de"
+    def noter(nom, prevu, ecart):
+        sens = (
+            "écart"
+            if abs(ecart) < FINESSE
+            else "en retard de"
+            if ecart > 0
+            else "en avance de"
+        )
         dit = (
-            f"{nom} prévu {prevu:.3f} s, mesuré {mesure:.3f} s, "
-            f"{sens} {abs(ecart) * 1000:.0f} ms, tolérance {tolerance * 1000:.0f} ms"
+            f"{nom} prévu {prevu / UNITE:.3f} s, mesuré {(prevu + ecart) / UNITE:.3f} s, "
+            f"{sens} {abs(ecart) / UNITE * 1000:.0f} ms, tolérance {fixee * 1000:.0f} ms"
         )
         mesures.append(dit)
-        if abs(ecart) > tolerance + ARRONDI:
+        if abs(ecart) > tolerance:
             problemes.append(dit)
 
-    for nom, clip, debut in scenes:
+    def clip(ref):
         try:
-            audibles = morceaux(son_date(film / clip))
+            return son_date(film / ref, FINESSE)
         except ValueError:
-            audibles = []
-        trouves, perdus = [], []
-        for rang, morceau in audibles:
-            prevu = debut + rang / HERTZ
-            vers = round((prevu + depart) * HERTZ)
-            place = retrouver(morceau, son, cumul, vers - RECHERCHE, vers + RECHERCHE, tolerance)
-            if place is None and not trouves and not perdus:
-                # Une phrase partie loin de sa place, comme deux scènes interverties.
-                place = retrouver(morceau, son, cumul, 0, len(son), tolerance)
-            if place is None:
-                perdus.append(f"{prevu:.3f} s")
-            else:
-                trouves.append((prevu, place / HERTZ - depart))
-        if perdus or not audibles:
-            manques.append(f"{nom} : voix sans repère fiable à {', '.join(perdus) or 'aucun instant'}")
-        if trouves:
-            noter(f"{nom} : voix", *max(trouves, key=lambda t: abs(t[1] - t[0])))
-        sons += [(prevu, mesure - prevu) for prevu, mesure in trouves]
+            return []
 
-    for ref in retirees:
-        try:
-            audibles = morceaux(son_date(film / ref))
-        except ValueError:
-            audibles = []
+    voix = [(clip(n["audio_ref"]), place) for (_, n), place in zip(scenes, places)]
+    fins = [place // FINESSE + len(c) // FINESSE for c, place in voix]
+    bande = Bande(son, max([len(son), *fins]))
+    verifies, perdues, doubles, inexpliques = dater(bande, voix, tolerance)
+    for numero, passages in enumerate(verifies):
+        nom = scenes[numero][0]
+        if numero in perdues:
+            manques.append(f"{nom} : voix sans repère fiable à aucun instant")
+        if numero in doubles:
+            manques.append(
+                f"{nom} : voix trouvée ailleurs, mais quelque chose lui ressemble à sa place"
+            )
+        if passages:
+            debut, _, ecart = max(passages, key=lambda p: abs(p[2]))
+            noter(f"{nom} : voix", debut - depart, ecart)
+        sons += [(a - depart, b - depart, ecart) for a, b, ecart in passages]
+
+    for ref in plan["removed_refs"]:
+        forts = audibles(clip(ref))
         # Sans limite de doute : présente deux fois, elle est encore là.
-        places = [retrouver(m, son, cumul, 0, len(son), math.inf) for _, m in audibles]
-        restes = [f"{p / HERTZ - depart:.3f} s" for p in places if p is not None]
+        lieux = [(m, bande.chercher(m, 0, len(bande.reste), math.inf)) for m in forts]
+        restes = [
+            f"{(lieu[0] + attaque(m) * FINESSE - depart) / UNITE:.3f} s"
+            for m, lieu in lieux
+            if lieu
+        ]
         if restes:
-            problemes.append(f"{ref} : voix retirée encore présente à {', '.join(restes)}")
-        elif not audibles:
+            problemes.append(
+                f"{ref} : voix retirée encore présente à {', '.join(restes)}"
+            )
+        elif not forts:
             manques.append(f"{ref} : voix retirée illisible ou muette")
         else:
             mesures.append(f"{ref} : voix retirée absente")
+    autres = [
+        f"{a / HERTZ - depart / UNITE:.3f} à {b / HERTZ - depart / UNITE:.3f} s"
+        for a, b in inexpliques
+    ]
+    if autres:
+        suite = f" et {len(autres) - 5} autre(s)" if len(autres) > 5 else ""
+        manques.append(
+            f"son différent des voix de la fiche : {', '.join(autres[:5])}{suite}"
+        )
 
     try:
-        tous, debuts = ([d - depart for d in dates] for dates in changements(video, instants))
+        tous = [unites(d) - depart for d in changements(video, instants)]
     except ValueError as erreur:
-        tous, debuts = [], []
+        tous = []
         manques.append(f"image : {erreur}")
-    for prevu in vues:
-        proches = [d for d in debuts if abs(d - prevu) <= AUTOUR]
-        a_l_heure = any(abs(d - prevu) <= tolerance + ARRONDI for d in tous)
-        if len(proches) == 1 and a_l_heure and abs(proches[0] - prevu) > tolerance + ARRONDI:
-            # L'image change bien à l'instant prévu, mais elle bougeait déjà : rien n'est daté.
-            manques.append(f"image : mouvement déjà commencé autour de {prevu:.3f} s")
-        elif len(proches) == 1:
-            noter("image :", prevu, proches[0])
-            images.append((prevu, proches[0] - prevu))
+    proches = [[d for d in tous if abs(d - prevu) <= unites(AUTOUR)] for prevu in vues]
+    for prevu, trouves in zip(vues, proches):
+        if len(trouves) != 1:
+            manques.append(
+                f"image : {len(trouves)} changement(s) autour de {prevu / UNITE:.3f} s, un seul attendu"
+            )
+        elif proches.count(trouves) > 1:
+            manques.append(
+                f"image : un seul changement pour plusieurs instants déclarés, dont {prevu / UNITE:.3f} s"
+            )
         else:
-            manques.append(f"image : {len(proches)} changement(s) autour de {prevu:.3f} s, un seul attendu")
+            noter("image :", prevu, trouves[0] - prevu)
+            images.append((prevu, prevu + 1, trouves[0] - prevu))
 
     # Chaque côté d'une coupe, puis chaque scène de la fiche : une coupe oubliée se voit ainsi.
     coupees = [0, *sorted(coupes), math.inf]
-    jouees = [0, *(debut for _, _, debut in scenes[1:]), math.inf]
-    zones = [*zip(coupees, coupees[1:]), *zip(jouees, jouees[1:])]
+    jouees = [0, *(place - depart for place in places[1:]), math.inf]
+    zones = [*pairwise(coupees), *pairwise(jouees)]
     for debut, fin in dict.fromkeys(zones):
-        ici = [[e for t, e in reperes if debut <= t < fin] for reperes in (sons, images)]
+        ici = [
+            [e for a, b, e in reperes if debut <= a and b <= fin]
+            for reperes in (sons, images)
+        ]
         for quoi, ecarts in zip(("de voix", "d'image"), ici):
             if not ecarts:
-                jusque = "la fin" if fin == math.inf else f"{fin:.3f} s"
-                manques.append(f"aucun repère {quoi} mesuré entre {debut:.3f} s et {jusque}")
-        pires = [abs(a - b) for a in ici[0] for b in ici[1]]
-        seuls = all(abs(e) <= tolerance + ARRONDI for e in (*ici[0], *ici[1]))
-        if seuls and max(pires, default=0) > tolerance + ARRONDI:
+                jusque = "la fin" if fin == math.inf else f"{fin / UNITE:.3f} s"
+                manques.append(
+                    f"aucun repère {quoi} mesuré entre {debut / UNITE:.3f} s et {jusque}"
+                )
+        seuls = all(abs(e) <= tolerance for e in (*ici[0], *ici[1]))
+        pire = max((abs(a - b) for a in set(ici[0]) for b in ici[1]), default=0)
+        if seuls and pire > tolerance:
             problemes.append(
-                f"son et image séparés de {max(pires) * 1000:.0f} ms après {debut:.3f} s, "
-                f"tolérance {tolerance * 1000:.0f} ms"
+                f"son et image séparés de {pire / UNITE * 1000:.0f} ms après {debut / UNITE:.3f} s, "
+                f"tolérance {fixee * 1000:.0f} ms"
             )
     return problemes, manques, " ; ".join(mesures)
 
@@ -403,10 +757,12 @@ def comparer(avant, apres, changees=()):
             != hors_scenes(apres, fiche_b, nom, changees)
         ]
     decales, non_verifies, mesures = [], [], ""
-    # Un défaut présent des deux côtés ne fait aucune différence : un film qui déclare ses repères
-    # est toujours mesuré.
-    if changees or (apres / SYNCHRO).is_file():
-        decales, non_verifies, mesures = synchronisation(apres, video_b)
+    # Un défaut présent des deux côtés ne fait aucune différence : un film qui déclare ses repères, ou
+    # dont la référence les déclare, est toujours mesuré.
+    if changees or (apres / SYNCHRO).is_file() or (avant / SYNCHRO).is_file():
+        decales, non_verifies, mesures = synchronisation(
+            apres, video_b, (avant, video_a)
+        )
         ecarts += decales
     return {
         "statut": "FAIL" if ecarts else "UNVERIFIED" if non_verifies else "PASS",

@@ -27,9 +27,11 @@ import importlib
 import io
 import json
 import math
+import random
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -54,19 +56,14 @@ def bruit(graine, debut=0.4):
     return f"anoisesrc=r=48000:a=0.3:seed={graine}:d=0.4,adelay={round(debut * 1000)}:all=1"
 
 
+# Le film sain de départ, fabriqué une fois puis copié par chaque test.
+MODELE = tempfile.TemporaryDirectory()
+
+
 class Mire(unittest.TestCase):
     def setUp(self):
         # Le film d'essai de la recette : même fiche, mêmes gestes ; seules les voix changent.
         self.base = mires.RecetteTests()
-        self.base.setUp()
-        self.addCleanup(self.base.doCleanups)
-        self.film = self.base.film
-        self.atelier = self.film.parent / "atelier"
-        self.atelier.mkdir()
-        for rang in (1, 2):
-            self.clip(f"voice{rang}.wav", bruit(rang))
-        self.clip("retiree.wav", bruit(9))
-        self.base.figer()
         self.reference = {
             "version": 1,
             "tolerance_s": TOLERANCE,
@@ -76,6 +73,31 @@ class Mire(unittest.TestCase):
             "images_origin": "montage écrit de la mire",
             "removed_refs": [],
         }
+        modele = Path(MODELE.name) / "film"
+        if not modele.exists():
+            self.base.setUp()
+            self.addCleanup(self.base.doCleanups)
+            self.film = self.base.film
+            self.fabriquer()
+            shutil.copytree(self.film.parent, modele)
+        dossier = tempfile.TemporaryDirectory()
+        self.addCleanup(dossier.cleanup)
+        racine = Path(dossier.name) / "essai"
+        shutil.copytree(modele, racine)
+        self.film = self.base.film = racine / "film"
+        self.base.rapport = racine / "recette.json"
+        self.base.fiche = json.loads(
+            (self.film / "provenance-manifest.json").read_text()
+        )
+        self.atelier = racine / "atelier"
+
+    def fabriquer(self):
+        self.atelier = self.film.parent / "atelier"
+        self.atelier.mkdir()
+        for rang in (1, 2):
+            self.clip(f"voice{rang}.wav", bruit(rang))
+        self.clip("retiree.wav", bruit(9))
+        self.base.figer()
         self.declarer()
         self.monter()
 
@@ -491,6 +513,9 @@ class SceneModifiee(Mire):
         self.monter(second=5.3)
         shutil.copyfile(self.film / "film.mp4", self.avant / "film.mp4")
         self.assertEqual(self.comparer(())["statut"], "FAIL")
+        # Une référence ancienne, sans déclaration, n'empêche pas la mesure.
+        (self.avant / REFERENCE).unlink()
+        self.assertEqual(self.comparer(())["statut"], "FAIL")
 
     def test_scene_modifiee_et_synchrone_acceptee(self):
         self.monter(webm=True, image=f"{IMAGE},{CARRE}:enable='gte(t,3)'")
@@ -534,6 +559,8 @@ class PreuveAbsente(Mire):
         self.base.figer()
         self.monter()
         self.non_verifiee("scene-2")
+        # Le même son que dans la fiche, au même volume que les autres voix : rien d'inexpliqué.
+        self.assertNotIn("son différent", self.controle()[0]["detail"])
 
 
 class Perimetre(Mire):
@@ -726,13 +753,13 @@ class Contournements(Mire):
             "cuts_s": (None, [None], [True], ["2.0"], "2", {}),
             "images_s": (None, [None], [True], ["3.0"], "3", {}),
             "removed_refs": (
-                None,
-                "",
-                {},
-                [None],
                 [""],
                 [" "],
                 ["../voice1.wav"],
+                [None],
+                None,
+                "",
+                {},
                 "retiree.wav",
             ),
         }.items():
@@ -907,6 +934,549 @@ class AttaquesVoisines(Mire):
                 self.clip("autre.wav", voix)
                 self.monter(voix=(("voice1.wav", 0.5), ("autre.wav", 5.5)))
                 self.non_verifiee("scene-2 : voix sans repère fiable")
+
+    def test_son_etranger_dans_le_silence_d_une_phrase(self):
+        # La phrase de la scène 2 commence par 0,4 s de silence, où l'on entend le début d'une autre.
+        self.clip("autre.wav", bruit(42, 0))
+        self.monter(
+            voix=(("voice1.wav", 0.5), ("voice2.wav", 5.5), ("autre.wav", 5.45))
+        )
+        self.non_verifiee("son différent des voix de la fiche : 2.4")
+
+    def test_phrase_sans_silence_a_la_fin(self):
+        # Le clip s'arrête net sur un clic d'une milliseconde : ce n'est pas un défaut du film.
+        voix = "if(lt(t,0.5),0.3*(2*random(0)-1),if(lt(t,1.049),0,0.3))"
+        mires.ffmpeg(
+            "-f",
+            "lavfi",
+            "-i",
+            f"aevalsrc='{voix}':s=48000:d=1.05",
+            str(self.film / "voice2.wav"),
+        )
+        self.base.figer()
+        self.monter()
+        self.assertEqual(self.mesurer()[:2], ([], []))
+
+
+class AttaquesDejaVues(Mire):
+    """Attaques de l'auteur que l'ancien code ne laissait pas passer non plus."""
+
+    def test_film_trop_long_ou_a_une_autre_cadence(self):
+        for neuf, duree in (("duration=5", 5), ("duration=4:r=25", 4)):
+            with self.subTest(neuf=neuf):
+                self.monter(image=IMAGE.replace("duration=4", neuf), duree=duree)
+                self.assertEqual(self.controle()[1]["duree"]["statut"], "FAIL")
+
+    def test_son_ralenti_coupe_ou_coupes_rapprochees(self):
+        # 3 % de ralenti : environ 90 ms de retard à la seconde voix.
+        self.monter(apres="atempo=0.97")
+        self.assertIn("scene-2 : voix prévu", " ; ".join(self.mesurer()[0]))
+        self.monter(apres="volume=0:enable='gte(t,3.1)'")
+        self.manque("son différent des voix de la fiche : 3.1")
+        self.monter()
+        self.manque(
+            "aucun repère de voix mesuré entre 2.000 s et 2.200 s", cuts_s=[2.0, 2.2]
+        )
+
+    def test_image_figee_apres_la_coupe(self):
+        self.monter(image=f"{mires.FOND},{mires.PREMIER}")
+        self.manque("0 changement(s) autour de 3.000 s")
+
+
+class LimitesEcrites(Mire):
+    """Films abîmés que le contrôle ne voit pas. Le README les annonce : si l'un change, le corriger aussi."""
+
+    def test_sons_que_la_mesure_n_entend_pas(self):
+        voix = (("voice1.wav", 0.5), ("voice2.wav", 5.5))
+        for nom, clip, poses in (
+            (
+                "voix affaiblie de 20 dB",
+                f"{bruit(2)},volume=0.1",
+                (voix[0], ("autre.wav", 5.5)),
+            ),
+            (
+                "reste 20 dB sous la voix",
+                f"{bruit(9)},volume=0.1",
+                (*voix, ("autre.wav", 5.5)),
+            ),
+            (
+                "sifflement à 3 kHz",
+                "sine=3000:r=48000:d=0.3",
+                (*voix, ("autre.wav", 5.1)),
+            ),
+        ):
+            with self.subTest(nom=nom):
+                self.clip("autre.wav", clip)
+                self.monter(voix=poses)
+                self.assertEqual(self.mesurer()[:2], ([], []))
+
+    def test_autre_changement_et_resultat_bien_plus_tard(self):
+        tardif = mires.SECOND.replace("gte(t,3)", "gte(t,3.6)")
+        self.monter(
+            image=f"{mires.FOND},{mires.PREMIER},{tardif},{CARRE}:enable='gte(t,3)'"
+        )
+        dit, controles = self.controle()
+        self.assertEqual(
+            (dit["statut"], controles["gestes"]["statut"]), ("PASS", "FAIL")
+        )
+
+    def test_reperes_recrits_dans_les_deux_films(self):
+        self.garder_reference()
+        self.monter(image=IMAGE.replace("gte(t,3)", "gte(t,3.2)"))
+        self.declarer(cuts_s=[], images_s=[1.0, 3.2])
+        shutil.copyfile(self.film / REFERENCE, self.avant / REFERENCE)
+        self.assertEqual(self.comparer()["statut"], "PASS")
+
+
+class Bornes(Mire):
+    """Écrits avec le correctif : chaque seuil, juste en deçà et juste au-delà."""
+
+    UN = 1 / comparer_rendus.UNITE
+
+    def mesurer_avec(self, voix=(0, 0), images=(1.0, 3.0), passages=(), **champs):
+        """Le jugement seul : décalages des voix (en 48 000es de seconde) et changements d'image imposés."""
+        u = comparer_rendus.unites
+        verifies = [
+            [(u(0.9), u(0.95), voix[0])],
+            [(u(2.9), u(2.95), voix[1]), *passages],
+        ]
+        with (
+            mock.patch.object(
+                comparer_rendus, "dater", return_value=(verifies, [], [], [])
+            ),
+            mock.patch.object(
+                comparer_rendus, "changements", return_value=list(images)
+            ),
+        ):
+            return self.mesurer(**champs)[:2]
+
+    def test_tolerance_de_la_voix(self):
+        for ecart in (1632, -1632):
+            self.assertEqual(self.mesurer_avec(voix=(0, ecart)), ([], []))
+        for ecart in (1633, -1633):
+            problemes, _ = self.mesurer_avec(voix=(0, ecart))
+            self.assertIn("scene-2 : voix", " ; ".join(problemes))
+
+    def test_tolerance_de_l_image(self):
+        self.assertEqual(self.mesurer_avec(images=(1.0, 3.034)), ([], []))
+        problemes, _ = self.mesurer_avec(images=(1.0, 3.034 + self.UN))
+        self.assertIn("image : prévu 3.000 s", " ; ".join(problemes))
+
+    def test_tolerance_entre_le_son_et_l_image(self):
+        for voix, image, ensemble in (
+            (-800, 832, True),
+            (-801, 832, False),
+            (1632, -1, False),
+            (-1, 1632, False),
+        ):
+            with self.subTest(voix=voix, image=image):
+                problemes, _ = self.mesurer_avec(
+                    voix=(0, voix), images=(1.0, 3.0 + image * self.UN)
+                )
+                self.assertEqual(
+                    "son et image séparés" in " ".join(problemes), not ensemble
+                )
+
+    def test_plus_grande_tolerance_sans_declaration_figee(self):
+        self.assertEqual(self.mesurer_avec(tolerance_s=0.034), ([], []))
+        _, manques = self.mesurer_avec(tolerance_s=math.nextafter(0.034, 1))
+        self.assertIn("plus d'une image", " ; ".join(manques))
+
+    def test_plus_grande_tolerance(self):
+        with mock.patch.object(comparer_rendus, "figee", return_value=True):
+            self.assertEqual(self.mesurer_avec(tolerance_s=0.1), ([], []))
+            _, manques = self.mesurer_avec(tolerance_s=math.nextafter(0.1, 1))
+        self.assertIn("tolérance hors de 0 à 0.1 s", " ; ".join(manques))
+
+    def test_fenetre_d_un_repere_d_image(self):
+        for second, compte in (
+            (3.5, 2),
+            (3.5 + self.UN, 1),
+            (2.5, 2),
+            (2.5 - self.UN, 1),
+        ):
+            with self.subTest(second=second):
+                _, manques = self.mesurer_avec(images=(1.0, 3.0, second))
+                self.assertEqual(
+                    "2 changement(s) autour de 3.000 s" in " ".join(manques),
+                    compte == 2,
+                )
+        self.assertEqual(len(self.mesurer_avec(images=(1.0, 3.5))[0]), 1)
+        self.assertIn(
+            "0 changement(s)", self.mesurer_avec(images=(1.0, 3.5 + self.UN))[1][0]
+        )
+
+    def test_passage_compte_dans_une_zone_s_il_y_tient_en_entier(self):
+        u = comparer_rendus.unites
+        for debut, fin, compte in (
+            (u(2), u(2.05), True),
+            (u(2) - 1, u(2.05), False),
+            (u(2.75), u(2.8), True),
+            (u(2.75), u(2.8) + 1, False),
+        ):
+            with self.subTest(debut=debut, fin=fin):
+                _, manques = self.mesurer_avec(
+                    passages=[(debut, fin, 0)], cuts_s=[2.0, 2.8]
+                )
+                self.assertEqual(
+                    "repère de voix mesuré entre 2.000 s et 2.800 s"
+                    in " ".join(manques),
+                    not compte,
+                )
+
+    def test_changement_d_image_sur_la_coupe(self):
+        # L'image de la coupe appartient au segment qui commence.
+        _, manques = self.mesurer_avec(
+            images=(2.0, 3.0), images_s=[2.0, 3.0], cuts_s=[2.0]
+        )
+        self.assertIn("aucun repère d'image mesuré entre 0.000 s et 2.000 s", manques)
+        self.assertNotIn("aucun repère d'image mesuré entre 2.000 s et la fin", manques)
+
+    def test_tolerance_figee_avec_un_film_rendu(self):
+        """La fiche rattache le MP4 à ses entrées : la déclaration doit en faire partie, intacte."""
+        self.monter(second=5.58)
+        self.declarer(tolerance_s=0.1)
+        manque = "non figée avec un film rendu"
+
+        def figer(**defauts):
+            pins = {
+                "voice1.wav": "a",
+                REFERENCE: comparer_rendus.sha(self.film / REFERENCE),
+            } | defauts.get("pins", {})
+            (self.film / "input-pins.json").write_text(json.dumps(pins))
+            self.base.fiche["film"] |= {
+                "inputs_sha256": comparer_rendus.inputs_fingerprint(pins),
+                "output_sha256": comparer_rendus.sha(self.film / "film.mp4"),
+            } | defauts.get("film", {})  # fmt: skip
+            (self.film / "provenance-manifest.json").write_text(
+                json.dumps(self.base.fiche)
+            )
+
+        figer()
+        problemes, manques, mesures = self.mesurer()
+        self.assertEqual((problemes, manques), ([], []))
+        self.assertIn("tolérance de 100 ms, figée avec un film rendu", mesures)
+        for defauts in (
+            {"pins": {REFERENCE: "0" * 64}},
+            {"film": {"inputs_sha256": "0" * 64}},
+            {"film": {"output_sha256": "0" * 64}},
+        ):
+            with self.subTest(defauts=defauts):
+                figer(**defauts)
+                self.manque(manque)
+        figer()
+        self.manque(manque, tolerance_origin="Origine récrite après coup")
+
+    def test_tolerance_figee_par_la_reference(self):
+        self.garder_reference()
+        self.monter(second=5.58)
+        self.declarer(tolerance_s=0.1)
+        shutil.copyfile(self.film / REFERENCE, self.avant / REFERENCE)
+        for dossier, statut in ((self.avant, "PASS"), (self.film.parent, "UNVERIFIED")):
+            with (
+                self.subTest(statut=statut),
+                mock.patch.object(
+                    comparer_rendus,
+                    "figee",
+                    side_effect=lambda film, _, fige=dossier: film == fige,
+                ),
+            ):
+                self.assertEqual(self.comparer()["statut"], statut)
+
+    def test_ecart_entre_la_gauche_et_la_droite(self):
+        constant = array.array("f", [0.5] * 200).tobytes()
+        for audible, dite in (
+            (0.25, None),
+            (math.nextafter(0.25, 0), "son différent à gauche et à droite"),
+        ):
+            vu = None
+            with (
+                self.subTest(audible=audible),
+                mock.patch.object(comparer_rendus, "ffmpeg", return_value=constant),
+                mock.patch.object(comparer_rendus, "AUDIBLE", audible),
+            ):
+                try:
+                    comparer_rendus.une_piste_de_chaque(self.film / "film.mp4")
+                except ValueError as erreur:
+                    vu = str(erreur)
+                self.assertEqual(vu, dite)
+
+    def test_voix_de_la_fiche_illisible(self):
+        narration = self.base.fiche["scenes"][1]["narration"]
+        sain = dict(narration)
+        for champ, valeur in (
+            ("audio_ref", "../voice2.wav"),
+            ("audio_ref", None),
+            ("start_s", True),
+            ("start_s", -1),
+        ):
+            with self.subTest(champ=champ, valeur=valeur):
+                narration |= {**sain, champ: valeur}
+                (self.film / "provenance-manifest.json").write_text(
+                    json.dumps(self.base.fiche)
+                )
+                self.manque("voix ou instant illisible dans la fiche")
+
+    def test_voix_perdue_ou_double_annoncee(self):
+        for rang, dite in (
+            (1, "voix sans repère fiable"),
+            (2, "voix trouvée ailleurs"),
+        ):
+            resultat = [[], [], [], []]
+            resultat[0] = [[(0, 1, 0)], [(144000, 144001, 0)]]
+            resultat[rang] = [1]
+            with (
+                self.subTest(dite=dite),
+                mock.patch.object(comparer_rendus, "dater", return_value=resultat),
+            ):
+                self.assertIn(f"scene-2 : {dite}", " ; ".join(self.mesurer()[1]))
+
+    def test_le_codage_des_mires_garde_sa_marge(self):
+        # Opus puis AAC laissent plus que les films réels : au plus la moitié du seuil, soit -16 dB.
+        self.monter(webm=True)
+        finesse, pas = comparer_rendus.FINESSE, comparer_rendus.PAS
+        bande = comparer_rendus.Bande(
+            comparer_rendus.son_date(self.film / "film.mp4"), 8000
+        )
+        voix = [
+            (
+                comparer_rendus.son_date(self.film / nom, finesse),
+                comparer_rendus.unites(t),
+            )
+            for nom, t in (("voice1.wav", 0.5), ("voice2.wav", 2.5))
+        ]
+        comparer_rendus.dater(bande, voix, 1632)
+        mesures = [bande.reste_et_voix(rang, pas) for rang in range(0, 8000, pas)]
+        pire = max(
+            reste / voix for reste, voix in mesures if reste > comparer_rendus.AUDIBLE
+        )
+        self.assertLess(pire, comparer_rendus.RESTE / 2)
+
+
+def hasard(graine, *forces):
+    """Voix d'essai à 48 kHz : des valeurs de signe tiré au sort, 50 ms par force. Les sommes sont exactes."""
+    tirage = random.Random(graine)
+    valeurs = [
+        tirage.choice((-force, force))
+        for force in forces
+        for _ in range(comparer_rendus.PAS)
+    ]
+    return [v for v in valeurs for _ in range(comparer_rendus.FINESSE)]
+
+
+def film_de(longueur, *poses):
+    """Son à 2 kHz : chaque voix (clip, rang, gain) posée à son rang."""
+    son = [0.0] * longueur
+    for clip, rang, gain in poses:
+        for n, valeur in enumerate(clip[:: comparer_rendus.FINESSE], rang):
+            son[n] += gain * valeur
+    return son
+
+
+class Mesure(unittest.TestCase):
+    """Écrits avec le correctif : la recherche d'une voix, sur des sons calculés, sans FFmpeg."""
+
+    def setUp(self):
+        self.clip = hasard(1, *[0.5] * 10)
+
+    def regler(self, **seuils):
+        for nom, valeur in seuils.items():
+            change = mock.patch.object(comparer_rendus, nom, valeur)
+            change.start()
+            self.addCleanup(change.stop)
+
+    def bande(self, *poses, longueur=8000):
+        return comparer_rendus.Bande(film_de(longueur, *poses), longueur)
+
+    def dater(self, *poses, prevu=3000, ecart=1632, clip=None):
+        """Décalages vérifiés, voix perdue ou non, voix double ou non, intervalles inexpliqués."""
+        bande = self.bande(*poses)
+        prevue = prevu * comparer_rendus.FINESSE
+        verifies, perdues, doubles, reste = comparer_rendus.dater(
+            bande, [(clip or self.clip, prevue)], ecart
+        )
+        return [e for _, _, e in verifies[0]], perdues, doubles, reste
+
+    def test_morceaux_sans_trou(self):
+        for longueur in (999, 1000, 1999, 2000, 2999, 3000):
+            clip = [0.0] * longueur * comparer_rendus.FINESSE
+            bouts = [(a, b) for _, a, b in comparer_rendus.morceaux(clip)]
+            self.assertEqual(
+                [x for a, b in bouts for x in range(a, b)], list(range(longueur))
+            )
+            self.assertTrue(all(b - a < 2000 for a, b in bouts))
+            self.assertTrue(longueur < 1000 or all(b - a >= 1000 for a, b in bouts))
+
+    def test_morceau_audible(self):
+        self.regler(AUDIBLE=0.25)
+        self.assertEqual(comparer_rendus.audibles(self.clip), [])
+        self.regler(AUDIBLE=math.nextafter(0.25, 0))
+        self.assertEqual(len(comparer_rendus.audibles(self.clip)), 1)
+
+    def chercher(self, bande, ecart=1632):
+        trouve = bande.autour(
+            (self.clip, 0, 1000), 3000 * comparer_rendus.FINESSE, ecart
+        )
+        return trouve and trouve[0] / comparer_rendus.FINESSE
+
+    def test_son_du_film_audible(self):
+        bande = self.bande((self.clip, 3100, 1))
+        self.regler(AUDIBLE=0.25)
+        self.assertIsNone(self.chercher(bande))
+        self.regler(AUDIBLE=math.nextafter(0.25, 0))
+        self.assertEqual(self.chercher(bande), 3100)
+
+    def test_ressemblance_exigee(self):
+        bande = self.bande((self.clip, 3100, 1), (hasard(2, *[0.5] * 10), 3100, 0.5))
+        note = bande.note((self.clip, 0, 1000), 3100 * comparer_rendus.FINESSE)[0]
+        self.regler(RESSEMBLANCE=note)
+        self.assertEqual(self.chercher(bande), 3100)
+        self.regler(RESSEMBLANCE=math.nextafter(note, 2))
+        self.assertIsNone(self.chercher(bande))
+
+    def test_seconde_place_ressemblante(self):
+        bande = self.bande(
+            (self.clip, 2000, 1),
+            (hasard(2, *[0.5] * 10), 2000, 0.5),
+            (self.clip, 4000, 1),
+        )
+        rivale = bande.note((self.clip, 0, 1000), 2000 * comparer_rendus.FINESSE)[0]
+        self.regler(RESSEMBLANCE=rivale)
+        self.assertIsNone(self.chercher(bande))
+        self.regler(RESSEMBLANCE=math.nextafter(rivale, 2))
+        self.assertEqual(self.chercher(bande), 4000)
+
+    def test_seconde_place_a_moins_de_la_tolerance(self):
+        bande = self.bande((self.clip, 2500, 1), (self.clip, 4000, 1))
+        distance = 1500 * comparer_rendus.FINESSE
+        self.assertIsNotNone(self.chercher(bande, distance))
+        self.assertIsNone(self.chercher(bande, distance - 1))
+
+    def test_recherche_a_une_seconde(self):
+        for rang, trouve in ((1000, True), (999, False), (5000, True), (5001, False)):
+            with self.subTest(rang=rang):
+                self.assertEqual(
+                    self.chercher(self.bande((self.clip, rang, 1))) == rang, trouve
+                )
+
+    def test_reste_audible_et_couvert(self):
+        bande = self.bande()
+        bande.son = [1.0] * 500 + [4.0] * 100
+        bande.reste = [0.0] * 300 + [0.25] * 100 + [0.0] * 200
+        # Le reste, 1/16, est à couvrir par la voix jusqu'à 50 ms autour (1), pas par celle d'après (16).
+        self.assertEqual(bande.reste_et_voix(300, 100), (0.0625, 1.0))
+        bande.son = [1.0] * 300 + [0.5] * 100 + [1.0] * 100 + [4.0] * 100
+        self.assertEqual(bande.reste_et_voix(300, 100), (0.0625, 1.0))
+        for reste, audible, inexplique in (
+            (0.0625, 0.01, False),
+            (math.nextafter(0.0625, 0), 0.01, True),
+            (0.01, 0.0625, False),
+            (0.01, math.nextafter(0.0625, 0), True),
+        ):
+            with self.subTest(reste=reste, audible=audible):
+                self.regler(RESTE=reste, AUDIBLE=audible)
+                self.assertEqual(bande.inexplique(300, 100), inexplique)
+
+    def test_passage_faible_ne_date_rien(self):
+        clip = hasard(1, *[0.5] * 9, 0.125)
+        for audible, dates in ((1 / 64, 9), (math.nextafter(1 / 64, 0), 10)):
+            with self.subTest(audible=audible):
+                self.regler(AUDIBLE=audible)
+                self.assertEqual(self.dater((clip, 3000, 1), clip=clip)[0], [0] * dates)
+
+    def test_passage_entier_a_sa_place(self):
+        # Un bruit étranger sous -50 dBFS : seule compte sa part dans chaque passage.
+        poses = (self.clip, 3000, 1), (hasard(2, *[0.001] * 9, 0.002), 3000, 1)
+        bande = self.bande(*poses)
+        comparer_rendus.dater(
+            bande, [(self.clip, 3000 * comparer_rendus.FINESSE)], 1632
+        )
+        gain = bande.note((self.clip, 0, 1000), 3000 * comparer_rendus.FINESSE)[2]
+        self.assertLess(abs(gain), 1e-9)
+        parts = [
+            bande.reste_et_voix(rang, 100)[0] / 0.25 for rang in range(3000, 4000, 100)
+        ]
+        self.regler(RESTE=max(parts) * 1.01)
+        self.assertEqual(len(self.dater(*poses)[0]), 10)
+        self.regler(RESTE=max(parts) * 0.99)
+        self.assertEqual(len(self.dater(*poses)[0]), 9)
+
+    def test_decalage_egal_a_la_tolerance(self):
+        # Sous un bruit, un passage à sa place n'est pas entier ; un passage déplacé, lui, est un défaut.
+        poses = (self.clip, 3068, 1), (hasard(2, *[0.5] * 10), 3068, 0.3)
+        self.assertEqual(self.dater(*poses, ecart=1632)[0], [])
+        self.assertEqual(self.dater(*poses, ecart=1631)[0], [1632] * 10)
+
+    def test_voix_ailleurs_et_encore_a_sa_place(self):
+        pose = (self.clip, 3068, 1)
+        for part, ecart, double in (
+            (0.5, 1631, True),
+            (math.nextafter(0.5, 0), 1631, False),
+            (1, 1632, False),
+        ):
+            with (
+                self.subTest(part=part, ecart=ecart),
+                mock.patch.object(comparer_rendus.Bande, "part", return_value=part),
+            ):
+                decalages, _, doubles, _ = self.dater(pose, ecart=ecart)
+                self.assertEqual(
+                    (decalages, doubles), ([], [0]) if double else ([1632] * 10, [])
+                )
+
+    def test_part_d_une_voix_mesuree_autour_de_sa_place(self):
+        # Une voix laissée à 30 % de son volume, 34 ms avant ou après sa place : juste à la tolérance.
+        morceau, place = (self.clip, 0, 1000), 3000 * comparer_rendus.FINESSE
+        for rang in (2932, 3068):
+            with self.subTest(rang=rang):
+                bande = self.bande((self.clip, rang, 0.3))
+                self.assertAlmostEqual(
+                    bande.part(morceau, place, 1632), 0.3, delta=0.01
+                )
+                self.assertLess(bande.part(morceau, place, 1608), 0.15)
+
+    def test_son_pur_a_sa_place(self):
+        # Il ne date rien, mais il est retranché au volume des autres voix : rien ne reste inexpliqué.
+        pur = self.pur()
+        bande = self.bande((self.clip, 1000, 1.4), (pur, 5000, 1.4))
+        voix = [
+            (clip, rang * comparer_rendus.FINESSE)
+            for clip, rang in ((self.clip, 1000), (pur, 5000))
+        ]
+        verifies, perdues, _, reste = comparer_rendus.dater(bande, voix, 1632)
+        self.assertEqual(
+            (len(verifies[0]), verifies[1], perdues, reste), (10, [], [1], [])
+        )
+
+    def test_autre_son_pendant_le_silence_d_une_voix(self):
+        clip = hasard(1, 0, 0, 0, *[0.5] * 7)
+        try:
+            resultat = self.dater(
+                (clip, 3000, 1), (hasard(2, 0.25, 0.25), 3000, 1), clip=clip
+            )
+        except ZeroDivisionError:
+            resultat = "silence cherché dans le film"
+        self.assertEqual(resultat, ([0] * 7, [], [], [[3000, 3200]]))
+
+    def pur(self):
+        return [
+            math.sin(math.pi * n / 8) / 2
+            for n in range(1000)
+            for _ in range(comparer_rendus.FINESSE)
+        ]
+
+    def test_morceau_ambigu_suit_le_plus_proche(self):
+        # Un son pur ne se date pas ; il suit le morceau d'avant, lui-même en retard de 100 ms.
+        # Le silence entre les deux empêche de les retrouver ensemble à la seconde recherche.
+        debut, milieu = hasard(1, *[0.5] * 10), hasard(2, *[0.5] * 8, 0, 0)
+        pur = self.pur()
+        decalages, _, _, reste = self.dater(
+            (debut, 2000, 1),
+            (milieu, 3200, 1),
+            (pur, 4200, 1),
+            prevu=2000,
+            clip=[*debut, *milieu, *pur],
+        )
+        self.assertEqual((decalages, reste), ([0] * 10 + [4800] * 18, []))
 
 
 if __name__ == "__main__":
