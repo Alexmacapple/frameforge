@@ -470,7 +470,7 @@ Sortie : `Composer une newsletter à partir d’un plan 148.847 s`, soit 02:28,8
 
 ## Relecture indépendante
 
-- **Deux relectures par Codex, le 1er janvier 2027** : FAIL les deux fois sur des points de détail ; verdict global jugé défendable les deux fois.
-- **Seconde relecture** : les affirmations contestées sont corrigées ou retirées dans cette version, qui n’a pas été relue à son tour.
+- **Deux relectures par Codex, le 1er janvier 2027** : FAIL les deux fois ; verdict global jugé défendable les deux fois.
+- **Seconde relecture** : les affirmations contestées sont corrigées ou retirées dans cette version. Vérification de clôture par Codex, bornée à ces points : PASS, aucun point ouvert.
 
 Réserves non levées : l’inventaire reste incomplet. Les scènes 9, 39, 47, 76 et 80 et les transitions entre tutoriels sont inscrites comme reste à faire, sans gravité attribuée ni ajout au décompte.

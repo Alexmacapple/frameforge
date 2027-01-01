@@ -475,6 +475,6 @@ La qualification complète demandée par l'issue reste donc ouverte. Ce rapport 
 
 ## Relecture indépendante
 
-Deux relectures par Codex, le 1er janvier 2027. Verdict reçu : **FAIL** les deux fois, sur des points de détail. Le verdict global, WATCH, a été jugé défendable les deux fois.
+Deux relectures par Codex, le 1er janvier 2027. Verdict reçu : **FAIL** les deux fois. Le verdict global, WATCH, a été jugé défendable les deux fois.
 
-Les points de la seconde relecture sont corrigés dans cette version, ou inscrits comme attendus dans la section précédente. Cette version n'a pas été relue par un tiers.
+Les points de la seconde relecture sont corrigés dans cette version, ou inscrits comme attendus dans la section précédente. Vérification de clôture par Codex, bornée à ces points : PASS, aucun point ouvert.

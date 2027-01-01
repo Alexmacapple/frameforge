@@ -533,5 +533,5 @@ Espace disque : `df -h ~`, 8,4 Gio libres au premier relevé du 1er janvier 2027
 
 ## Relecture indépendante
 
-- **Deux relectures le 1er janvier 2027**, par Codex, code contrôlé à la révision `b97335c`. Verdict FAIL les deux fois, sur des points de détail ; verdict global du rapport jugé défendable les deux fois.
-- **Seconde relecture** : les affirmations relevées sont corrigées ou retirées dans cette version ; les exigences manquantes sont inscrites dans la partie 6, sans être traitées. Cette version n'a pas été relue à son tour.
+- **Deux relectures le 1er janvier 2027**, par Codex, code contrôlé à la révision `b97335c`. Verdict FAIL les deux fois. Les classements principaux qu'elles n'ont pas contestés ont été jugés défendables dans leur périmètre ; aucune ne s'est prononcée sur le rapport dans son ensemble.
+- **Seconde relecture** : les affirmations relevées sont corrigées ou retirées dans cette version ; les exigences manquantes sont inscrites dans la partie 6, sans être traitées. Vérification de clôture par Codex, bornée à ces points : aucun point ouvert ; une formulation inexacte de cette section, corrigée depuis sans nouvelle relecture.

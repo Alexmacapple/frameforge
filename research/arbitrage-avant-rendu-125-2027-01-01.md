@@ -1,6 +1,6 @@
 # Faire valider le plan avant de lancer un rendu
 
-[Étude nº 125](https://github.com/Alexmacapple/frameforge/issues/125), complément P1 du 1er janvier 2027 · Mac Studio · FrameForge à `0cf112d`, corrigé le même jour à `b97335c` après deux relectures indépendantes (code identique entre les deux)
+[Étude nº 125](https://github.com/Alexmacapple/frameforge/issues/125), complément P1 du 1er janvier 2027 · Mac Studio · FrameForge à `0cf112d`, sources relues à `b97335c` (code identique entre les deux) · rapport corrigé le même jour après deux relectures indépendantes
 
 ## Verdict
 **EXTRACT_ONLY**, inchangé après deux relectures. FrameForge sait contrôler un plan et lier l'approbation d'un film rendu à une version. La chaîne commune ne présente pas le changement à l'auteur avant le rendu et n'attend pas sa réponse. Deux lacunes sont démontrées :
@@ -325,9 +325,9 @@ La commande complète, avec un faux moteur local, avait donné lors de l'étude 
 6. Les propositions et décisions doivent-elles être enregistrées dans Git dès la réponse ? C'est la seule trace prévue d'une réponse réécrite, mais le dépôt est public : les réponses citées le seraient aussi.
 
 ## Relecture indépendante
-Deux relectures ont eu lieu le 1er janvier 2027. Verdict reçu les deux fois : **FAIL**, sur des points de détail. Les deux ont jugé le verdict global défendable et confirmé les deux lacunes centrales.
+Deux relectures ont eu lieu le 1er janvier 2027. Verdict reçu les deux fois : **FAIL**. Les deux ont jugé le verdict global défendable et confirmé les deux lacunes centrales.
 
-Les points de la seconde relecture sont corrigés ou retirés dans cette version. Les exigences qu'elle a trouvées absentes sont inscrites parmi ce qui reste à faire, sans être traitées. Cette version n'a pas été relue de façon indépendante.
+Les points de la seconde relecture sont corrigés ou retirés dans cette version. Les exigences qu'elle a trouvées absentes sont inscrites parmi ce qui reste à faire, sans être traitées. Vérification de clôture par Codex, bornée à ces points : aucun point ouvert ; deux formulations inexactes, dans l'en-tête et dans cette section, corrigées depuis sans nouvelle relecture.
 
 **Réserves non levées** :
 

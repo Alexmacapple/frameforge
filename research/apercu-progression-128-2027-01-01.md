@@ -347,7 +347,7 @@ Sorties du garde et du témoin, interruption, dépendances manquantes, aperçus 
 
 ## Relecture indépendante
 
-Deux relectures par Codex, le 1er janvier 2027. Verdict reçu : FAIL les deux fois, sur des points de détail. Le verdict global du rapport a été jugé défendable les deux fois. Les points de la seconde relecture sont corrigés dans cette version, ou inscrits dans « Ce qui reste non vérifié ». Cette version n'a pas été relue.
+Deux relectures par Codex, le 1er janvier 2027. Verdict reçu : FAIL les deux fois. Le verdict EXTRACT_ONLY a été jugé défendable les deux fois. Les points de la seconde relecture sont corrigés dans cette version, inscrits dans « Ce qui reste non vérifié » ou listés ci-dessous comme réserve non levée. Vérification de clôture par Codex, bornée à ces points : aucun point ouvert ; deux formulations inexactes de cette section, corrigées depuis sans nouvelle relecture.
 
 **Réserves non levées**
 
