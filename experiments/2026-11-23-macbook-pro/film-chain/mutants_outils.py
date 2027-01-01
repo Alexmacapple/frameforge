@@ -145,7 +145,7 @@ OTHERS = (
     ("witness_reference.py", "couche perdue au rendu", "        film_guard.wrapper.refuse_layer_loss(log)\n        os.link", "        os.link"),
     ("witness_reference.py", "couche perdue au journal", "    film_guard.wrapper.refuse_layer_loss(log)\n    if", "    if"),
     ("witness_reference.py", "moteur en échec", "    done.check_returncode()\n", ""),
-    ("witness_reference.py", "sortie du moteur en direct", "                    sys.stderr.write(line)\n", ""),
+    ("witness_reference.py", "sortie du moteur en direct", "                    sys.stderr.write(line)\n", "                    pass\n"),
     ("witness_reference.py", "terminal fermé", "contextlib.suppress(OSError, ValueError)", "contextlib.nullcontext()"),
     ("witness_reference.py", "journal lu jusqu'au bout", "        reader.join(timeout=END_OF_LOG)\n", ""),
     ("witness_reference.py", "attente bornée", "timeout=END_OF_LOG", "timeout=None"),

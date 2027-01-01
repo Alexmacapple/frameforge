@@ -277,10 +277,11 @@ Une image perdue donne `FAIL`, avec la scène, l'élément, les images et les in
 
 Limites connues, où un film abîmé garde son `PASS` :
 
-- **Détail trop petit ou trop pâle** : la perte change une case de 16 sur 255 ou moins. C'est le cas d'un point sur un i, d'un texte presque de la couleur de sa bande, ou d'une opacité de 95 %. Pour un texte sur une bande, ajouter un second repère dont l'image « sans » garde la bande vide : si le texte ne s'en distingue pas, le résultat devient `UNVERIFIED`.
+- **Détail trop petit ou trop pâle** : la perte change une case de 16 sur 255 ou moins. C'est le cas d'un détail de quelques pixels, d'un texte presque de la couleur de sa bande, ou d'une opacité de 95 %. Pour un texte sur une bande, ajouter un second repère dont l'image « sans » garde la bande vide : si le texte ne s'en distingue pas, le résultat devient `UNVERIFIED`.
 - **Bord de l'élément de la couleur du fond** : une partie qui dépasse du rectangle sans se distinguer du fond n'est pas mesurée. Rien, dans les deux images, ne dit qu'elle existe.
 - **Repère faux** : paire inversée, tirée d'un film abîmé ou d'un autre film qui lui ressemble. L'origine est exigée, pas vérifiée.
 - **Hors du rectangle ou de la fenêtre** : un élément resté à l'écran trop longtemps, affiché trop tôt ou en double, et une couche que personne ne déclare, ne sont pas cherchés.
+- **Zone réduite** : si les deux images du repère de la capture ne diffèrent que dans un coin, seul ce coin est mesuré. Lire la part de l'image dans le rapport.
 - **Journal d'un autre rendu** : `--journal` ne prouve pas qu'il est celui du témoin.
 
 À l'inverse, un film très compressé (CRF 45 et au-delà sur la mire d'essai) est refusé comme altéré, même si rien n'y manque.
