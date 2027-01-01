@@ -1,8 +1,8 @@
 # HyperFrames : création et montage par commandes sur un film neuf
 
-[Étude nº 129](https://github.com/Alexmacapple/frameforge/issues/129) · 1er janvier 2027 · Mac Studio · rapport corrigé le même jour après relecture indépendante
+[Étude nº 129](https://github.com/Alexmacapple/frameforge/issues/129) · 1er janvier 2027 · Mac Studio · rapport corrigé le même jour après deux relectures indépendantes
 
-**Verdict d'étape proposé : WATCH, inchangé.** Rester sur HyperFrames 0.8.33. Aucune contrainte créative que cette version ne saurait satisfaire n'est démontrée. Il lui manque, d'après le relevé du 1er janvier, un éditeur de timeline en ligne de commande. Un montage y reste possible en écrivant la composition. Le gain d'un tel éditeur pour Alex n'est pas mesuré.
+**Verdict d'étape proposé : WATCH, inchangé.** Rester sur HyperFrames 0.8.33. Aucune contrainte créative que cette version ne saurait satisfaire n'est démontrée. Il lui manque, d'après le relevé du 1er janvier, la commande `timeline`. Un montage y reste possible en écrivant la composition. Le gain de cette commande pour Alex n'est pas mesuré.
 
 **Ce qui change après relecture.** Le protocole n'est plus dit « prêt » : il est rédigé, mais huit conditions restent à lever. L'espace disque n'est plus un blocage établi.
 
@@ -36,8 +36,8 @@ Résultat : `npm error code ENOTCACHED`, code 1. La cause de cette disparition n
 
 Deux conséquences :
 
-- Toute affirmation tirée d'une commande ou du code du Moteur porte ici la mention « relevé le 1er janvier 2027, non rejoué depuis ».
-- L'Enveloppe lance le moteur hors ligne (lignes 38 à 45). Tant que le paquet manque, un rendu gardé ou un témoin devrait échouer sur ce Mac avec la même erreur. C'est une déduction. Le remède, qui demande le réseau, est décrit dans `README.md:281` de la Chaîne.
+- Toute affirmation tirée d'une commande ou du code du Moteur porte ici la mention « relevé le 1er janvier 2027, non rejoué depuis », c'est-à-dire pas dans cette étude.
+- L'Enveloppe lance le moteur hors ligne (lignes 38 à 45). Tant que le paquet manque, un rendu gardé ou un témoin devrait échouer sur ce Mac. C'est une déduction. Le témoin répond alors `report_unreadable`, sans nommer le paquet absent (`composition_check.py:80-91`). Le remède, qui demande le réseau, est décrit dans `README.md:281` de la Chaîne.
 
 ## Référence effective
 
@@ -47,7 +47,7 @@ Relevé du 1er janvier 2027 vers 14 h, sur le Mac Studio.
 |---|---|---|
 | Version gardée | HyperFrames 0.8.33 | Enveloppe, ligne 44 |
 | Commit du tag 0.8.33 | `6e3308be4f2ab886597fcee7c5896a5f842ec4b6` | `research/hyperframes-qualification-2026-12-04.md:20`, non revérifié en ligne |
-| Empreinte du paquet sur ce Mac | inconnue | UNVERIFIED, paquet absent |
+| Empreinte du paquet sur ce Mac | inconnue | UNVERIFIED, paquet absent du cache npm |
 | Machine | Mac Studio, Apple M1 Ultra, 20 cœurs, 64 Gio de mémoire | `sysctl` |
 | Système | macOS 27.2.1, build 26B131, arm64 | `sw_vers`, `uname -m` |
 | Node et npm | 26.15.1 et 11.21.3 | `node -v`, `npm -v` |
@@ -71,7 +71,7 @@ L'équipement initial du Studio, le 26 novembre, utilisait Node 24.22.1 et Chrom
 | #10 | mentions dans les rapports locaux seulement |
 | #106 | `research/grammaire-editoriale-etude-106-2026-12-26.md`, lignes 105 à 130 |
 | #123, #124, #125, #127 | passages utiles des rapports locaux |
-| #128 | rapport entier à `b97335c` ; il est en cours de correction |
+| #128 | rapport entier à `b97335c` ; passages sur le témoin et le cache npm de sa version corrigée, `c8eca68` |
 | #126 | état noté dans `REPRISE.md` ; deux commits sont arrivés ensuite, `ecebd9b` et `3adecdc`, non relus ici |
 
 **UNVERIFIED** : les commentaires publiés sur GitHub pour ces issues n'ont pas été relus pendant la correction.
@@ -81,14 +81,14 @@ L'équipement initial du Studio, le 26 novembre, utilisait Node 24.22.1 et Chrom
 ### Montage
 
 - **Montage par fichier : démontré.** Les attributs de la composition règlent le début, la durée et le point d'entrée d'un média (`dist/docs/data-attributes.md` du paquet, relevé le 1er janvier 2027, non rejoué depuis). L'étude #124 a rendu avec 0.8.33 une composition où la même source est coupée en deux plans (`research/rejeu-coupe-124-2026-12-30.md:20-21`). Le moteur n'impose donc pas une capture continue.
-- **Limite de cette coupe.** Avec un son porté par un WebM, 0.8.33 avance tout le son d'environ 20 ms, même avant la coupe. Si la coupe tombe dans un trou audio, le son qui suit avance d'environ 320 ms. Avec une piste WAV séparée, le son est juste (`research/audio-transitions-124-2026-12-30.md`, tableau « Mesures »).
+- **Limite de cette coupe.** Sur la mire de #124, sans parole, les deux impulsions d'un WebM sortent de 0.8.33 avec environ 20 ms d'avance. Avec une lacune audio à la coupe, la seconde a environ 320 ms d'avance. Avec une piste WAV séparée, les deux tombent juste (`research/audio-transitions-124-2026-12-30.md`, tableau « Mesures »).
 - **Pas de commande `timeline`.** `timeline <dossier> --json` répond `Unknown command timeline`, code 1 (relevé le 1er janvier 2027, non rejoué depuis). Ce refus établit l'absence de cette commande, pas celle de tout montage piloté par commandes. Il concorde avec le Journal, qui annonce la commande en 0.8.51.
 - **Inventaire partiel.** Sur le Film 59, `compositions --json` donne deux compositions : `main`, 66 s et 29 éléments, puis `insert`, 13,125 s, avec son fichier source. `info --json` donne des comptes par type. Aucune des deux commandes ne liste chaque clip avec ses temps (relevé le 1er janvier 2027, non rejoué depuis). Les durées et les 29 éléments ont été retrouvés sans le moteur, par lecture de `index.html`.
 
 ### Aperçu
 
 - `snapshot --at`, `check --at` et `render --composition` couvrent des instants choisis ou une sous-composition (relevé le 1er janvier 2027, non rejoué depuis).
-- `render --start=1 --end=2` répond `Unknown flag: --start`, code 1 (même relevé, non rejoué depuis). Le détail est dans le [rapport #128](apercu-progression-128-2027-01-01.md).
+- `render --start=1 --end=2` répond `Unknown flag: --start`, code 1 (même relevé). Le détail est dans le [rapport #128](apercu-progression-128-2027-01-01.md).
 
 ### Animation
 
@@ -116,7 +116,7 @@ Ces points comptent pour T1. Changer de moteur ne les corrigerait pas à lui seu
 
 Le garde refuse aussi, par lecture du code, une composition dont l'empreinte a changé (`film_guard.py:185-186`) ou qui ne sort pas de la fiche (`film_guard.py:210-214`).
 
-Il ne suffit donc pas de reporter les changements dans la fiche : elle n'a pas de champ pour la coupe ni pour la durée du titre, et elle refuse l'insert intermédiaire.
+Il ne suffit donc pas de reporter les changements dans la fiche : elle n'a pas de champ pour la coupe ni de champ direct pour la durée du titre, et elle refuse l'insert intermédiaire.
 
 ## Ce que l'amont annonce jusqu'à 0.10.84
 
@@ -129,12 +129,12 @@ Le Journal n'annonce pas toutes les opérations d'un coup. La Doc CLI décrit l'
 | Version | Annonce | Ligne du Journal |
 |---|---|---|
 | 0.8.51 | liste des pistes et des clips | 11909 |
-| 0.8.58 | premières commandes d'édition, sans liste détaillée | 11735 |
+| 0.8.58 | premières commandes d'édition, sans liste détaillée | 11734 et 11738 |
 | 0.8.59 | édition de timeline par des agents | 11714 |
 | 0.8.78 | commande `history` : lister, annuler, restaurer | 11243 |
 | 0.8.144 | annulation d'un lot entier par son reçu | 9557 |
 | 0.8.174 | correctif : supprimer une plage ne retire plus tout le clip | 8818 |
-| 0.9.16 | un lot est jugé sur son état final, pas à chaque étape | 6515 |
+| 0.9.16 | le contrôle des chevauchements d'un lot porte sur son état final, pas sur chaque étape | 6515 |
 | 0.10.76 | `trim --start` coupe dans le clip ; avant, il le déplaçait | 436 |
 | 0.10.77 | déplacer, rogner, scinder et dupliquer un SVG temporisé | 411 |
 | 0.10.82 | inventaire JSON des scènes liées, avec le fichier à modifier | 178 |
@@ -155,7 +155,7 @@ Une version intermédiaire ne peut donc pas remplacer 0.10.84 dans T1 sans véri
 
 Le composant du catalogue est antérieur à 0.8.33 : un effet de flou n'est donc pas forcément hors de portée de la référence. Son emploi avec 0.8.33 n'a pas été essayé, et il faudrait le télécharger.
 
-En 0.8.45, le mécanisme d'échantillonnage ne floutait pas le mouvement propre à une vidéo et refusait un rendu contenant des images vidéo. Les films de FrameForge reposent sur une capture vidéo : ce mécanisme ne leur convenait donc pas à cette version (déduction). Les limites en 0.10.84 sont UNVERIFIED.
+En 0.8.45, le mécanisme d'échantillonnage ne floutait pas le mouvement propre à une vidéo et refusait un rendu où le moteur injecte des images vidéo (Journal, ligne 12183). Les films de FrameForge reposent sur une capture vidéo : ce mécanisme pourrait donc ne pas leur convenir à cette version (déduction). Les limites en 0.10.84 sont UNVERIFIED.
 
 ### Autres apports candidats
 
@@ -215,7 +215,7 @@ La décision #87 reste en vigueur : pas de migration, à rouvrir si un film neuf
 4. **Statut de T1 par rapport à la fiche** décidé par Alex. Voir « Compatibilité avec la fiche et le garde ».
 5. **Démarrage de 0.10.84** sous le profil du garde.
 6. **Espace disque** relevé à nouveau.
-7. **Paquet 0.8.33** de nouveau disponible : sans lui, la référence ne peut pas être produite.
+7. **Paquet 0.8.33** de nouveau dans le cache npm : sans lui, la Chaîne ne peut pas produire la référence.
 8. **Comparateur T2** adapté à un extrait. `comparer_rendus.py` attend deux films complets accompagnés de leur fiche.
 
 ### Préparation commune
@@ -237,7 +237,7 @@ Trois demandes, écrites avant l'essai avec les identifiants et les temps exacts
 
 #### Compatibilité avec la fiche et le garde
 
-Aucune des trois demandes ne passe aujourd'hui par la fiche telle quelle. L'essai se fait donc en deux temps :
+La fiche ne permet ni la coupe ni l'insert intermédiaire. Elle ne change la durée du titre qu'en déplaçant le premier sous-titre, jamais indépendamment. L'essai se fait donc en deux temps :
 
 1. **Édition, hors garde.** Chaque méthode modifie une copie de la composition générée. La référence 0.8.33 écrit les attributs dans le fichier. La candidate utilise `timeline`. Les deux rendus gardent le profil réseau du garde. Le résultat est un essai : ni témoin, ni film approuvable.
 2. **Report dans la fiche.** Pour chaque demande, noter si la fiche sait l'exprimer, et le temps de report. Si elle ne le sait pas, noter « non intégrable » et ne pas modifier les contrôles pour la faire passer.
@@ -295,7 +295,7 @@ Le SRT, le VTT et la transcription sont générés par la Chaîne depuis la fich
 3. Appliquer la table aux copies du SRT et du VTT. Le texte ne change pas. La transcription garde les mêmes phrases ; leur ordre ne change que si l'insert déplacé porte une voix.
 4. Comparer les repères obtenus à la table, puis au son décodé.
 
-`comparer_rendus.py` ne peut pas servir seul ici : il s'arrête dès que la durée ou les débuts de scène diffèrent (lignes 149 à 160).
+`comparer_rendus.py` ne peut pas servir seul ici. Si la durée diffère de plus de 0,08 s, ou si le nombre d'images ou les débuts de scène diffèrent, il ne compare plus ni les images ni le son, seulement les fichiers texte (lignes 149 à 213).
 
 #### Critères
 
@@ -340,7 +340,7 @@ Suivre le [rapport #128](apercu-progression-128-2027-01-01.md) pour les protecti
 - fenêtre de 5 à 10 secondes contenant la correction et ses raccords ;
 - comparaison à la même plage du rendu complet de la même version. L'extrait commence à 0 (Doc CLI, ligne 2542) : l'instant du film vaut l'instant de l'extrait plus le début de la fenêtre ;
 - même nombre d'images, écart temporel d'une image au plus et sous-titres identiques ;
-- écart d'image de 16 sur 255 au plus. Ce seuil vient de `comparer_rendus.py:36` ; il a été réglé sur des films complets et reste à confirmer sur un extrait ;
+- écart d'image de 16 sur 255 au plus, pour la pire case et la pire couleur d'une image réduite à 96 × 54 cases. Un détail plus petit qu'une case peut passer (`comparer_rendus.py:10-13`). Ce seuil reste à confirmer sur un extrait ;
 - décalage du son de 40 ms au plus ;
 - gain utile si le temps total baisse d'au moins 50 %, préparation comprise.
 
@@ -351,7 +351,7 @@ Suivre le [rapport #128](apercu-progression-128-2027-01-01.md) pour les protecti
 
 « Rendu en cours » n'est pas un diagnostic utile. Le rapport #128 estime l'attente actuelle à environ 150 secondes pour 66 secondes de film : c'est une addition de relevés anciens, pas une référence mesurée.
 
-**Aperçu présenté comme témoin.** Le refus est établi pour un aperçu plus court que le film : la durée doit concorder à 0,08 s près (`witness_reference.py:113-116`), et #128 l'a essayé. Il n'est **pas démontré** pour un brouillon de durée complète et de qualité réduite, que ce contrôle de durée n'arrête pas. Ce cas est à essayer après #126. D'ici là, « un aperçu ne peut jamais devenir un témoin » reste une exigence, pas un acquis.
+**Aperçu présenté comme témoin.** Le refus n'est établi que si la durée s'écarte de plus de 0,08 s de celle de la fiche (`witness_reference.py:113-116`). L'étude #128 corrigée rapporte deux acceptations de fichiers synthétiques : 3,93 s pour 4 s attendues, et un brouillon très compressé de durée complète (`c8eca68`, lignes 68 à 78 de son rapport). La garantie de refus à l'entrée est donc en **FAIL**. Un vrai rendu `--quality draft` reste UNVERIFIED. « Un aperçu ne peut jamais devenir un témoin » est une exigence, pas un acquis.
 
 **Cas négatifs.** Fin avant le début, fenêtre vide, temps hors du film, interruption, sortie existante, aperçu court présenté comme témoin, brouillon de durée complète présenté comme témoin.
 
@@ -367,7 +367,7 @@ Produire un témoin avec 0.8.33. Ajouter ensuite deux nouveautés au plus, seule
 | Sens avec l'image | même questionnaire | au moins égal au témoin |
 | Lisibilité | `composition_check.py`, puis lecture des images | aucun débordement ; contraste accepté au seuil de l'outil, 3 pour 1, qui ne prouve pas une conformité RGAA |
 | Information | retrait de la couleur, puis du mouvement | rien n'est perdu |
-| Geste probant | images décodées des intervalles listés, comparées au témoin | 16 sur 255 au plus, même nombre d'images |
+| Geste probant | images décodées des intervalles listés, comparées au témoin | 16 sur 255 au plus, mesuré comme en T2, même nombre d'images |
 | Polices | familles déclarées, fichiers et licences listés ; rendu sous le profil réseau, cache de polices vide | aucune police téléchargée ni remplacée |
 | Cohérence éditoriale | grille écrite avant l'essai : même vocabulaire, même habillage, même rythme que le reste du film, un mouvement par idée | aucun écart non justifié |
 | Effets indésirables | question ouverte, puis liste : distraction, gêne, vertige, texte flou, clignotement | aucun signalement bloquant ; au plus trois flashs par seconde |
@@ -431,7 +431,7 @@ Ce n'est pas un blocage établi.
 
 | Essai | Exécution | Résultats | Décision d'étape |
 |---|---|---|---|
-| T1, montage | BLOCKED | UNVERIFIED | WATCH : éditeur de timeline en ligne de commande absent de 0.8.33, gain non mesuré |
+| T1, montage | BLOCKED | UNVERIFIED | WATCH : commande `timeline` absente de 0.8.33, gain non mesuré |
 | T2, aperçu | BLOCKED | UNVERIFIED | WATCH : voir #128, gain non mesuré |
 | T3, animation | BLOCKED | UNVERIFIED | REUSE_EXISTING pour la capacité : 0.8.33 a déjà produit un schéma animé. Sa pertinence pour le film neuf est UNVERIFIED |
 
@@ -461,34 +461,20 @@ La qualification complète demandée par l'issue reste donc ouverte. Ce rapport 
 ## Ce qui reste non vérifié
 
 - Tout comportement réel de 0.10.84, y compris l'isolement de son historique.
-- Les sorties de 0.8.33 relevées le 1er janvier et non rejouées, tant que le paquet manque.
+- Les sorties de 0.8.33 relevées le 1er janvier et non rejouées ici. Le chemin habituel de la Chaîne ne le permet plus hors ligne ; l'étude #128 corrigée signale une autre copie locale.
 - Le Chromium réellement lancé par 0.8.33 avec Node 26.15.1.
 - L'utilité du montage par commandes pour Alex, et la lecture du relevé avec VoiceOver.
 - La compréhension des trois sujets par une personne qui les découvre.
 - Les gains de temps, de mémoire et de qualité annoncés par l'amont.
-- Le refus d'un brouillon de durée complète comme témoin.
+- Le sort d'un vrai rendu `--quality draft` présenté comme témoin.
+- Attendu : reproduction sur le MacBook Pro si le besoin est démontré, en séparant moteur, machine et système.
+- Attendu : liste des tests de #126 à réutiliser, avec leurs résultats attendus, dont les repères sonores de chaque côté d'une coupe.
+- Attendu : contre-essai de reprise et de retour à l'état initial après incident.
+- Attendu : lecture des échecs de la recette complète sur un T1 hors garde.
 - L'attribution de la voix `ff_siwis` en cas de diffusion, notée « non établie » dans le relevé de droits.
 
 ## Relecture indépendante
 
-**1er janvier 2027, par Codex. Verdict reçu : FAIL.** Il porte sur la première version du rapport. La version corrigée n'a pas encore été relue par un tiers.
+Deux relectures par Codex, le 1er janvier 2027. Verdict reçu : **FAIL** les deux fois, sur des points de détail. Le verdict global, WATCH, a été jugé défendable les deux fois.
 
-Corrigé :
-
-- chronologie des commandes d'édition, de 0.8.51 à 0.10.82 ;
-- isolement de l'historique, qui demande plus qu'une variable ;
-- mécanismes de flou séparés ;
-- portée de ce qui manque à 0.8.33, limitée à l'éditeur de timeline en ligne de commande ;
-- protocole dit « rédigé » et non plus « prêt », avec ses conditions et le cas du temps négatif ;
-- espace disque présenté comme un relevé daté ;
-- statuts d'exécution, de résultat et de décision séparés.
-
-Ajouté :
-
-- référence effective et relectures ;
-- apports audio, ProRes, HDR, GPU, reprise et BeginFrame ;
-- relevé lisible, cible ambiguë et repères pour T1 ;
-- premier diagnostic et localisation pour T2 ;
-- polices, cohérence, effets indésirables et gestes probants pour T3.
-
-Laissé ouvert : les livrables qui dépendent du film, et les sorties de 0.8.33 impossibles à rejouer hors ligne.
+Les points de la seconde relecture sont corrigés dans cette version, ou inscrits comme attendus dans la section précédente. Cette version n'a pas été relue par un tiers.

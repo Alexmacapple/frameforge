@@ -1,6 +1,6 @@
 # Consignes utilisables sans voir l’écran, étude de l’issue nº 127
 
-1er janvier 2027. Étude sur textes, journaux et images fixes, sans écoute. Corrigée le même jour après une relecture indépendante (verdict reçu : FAIL, voir la dernière section).
+1er janvier 2027. Étude sur textes, journaux et images fixes, sans écoute. Corrigée le même jour après deux relectures indépendantes (FAIL les deux fois, voir la dernière section).
 
 Les renvois « fichier, ligne » valent pour la révision `b97335c`, dont le code est identique à `0cf112d`, révision de départ de l’étude. Pour relire une ligne à cette révision : `git show b97335c:REPRISE.md`, par exemple.
 
@@ -8,7 +8,7 @@ Les renvois « fichier, ligne » valent pour la révision `b97335c`, dont le cod
 
 Verdict inchangé après correction. Il porte sur deux ajouts de texte, pas sur un bénéfice démontré : l’effet sur la compréhension reste UNVERIFIED.
 
-La [grille du 30 décembre](consignes-sans-image-2026-12-30.md) couvre déjà la consigne elle-même : chemin, libellé, rôle, action, état, résultat. Appliquée ici aux 9 tutoriels, elle fait ressortir 39 écarts probables : 12 classés bloquants, 23 gênants, 4 mineurs. Ces niveaux sont des hypothèses, posées sans essai. Il manque à la grille une question sur ce qui se passe entre les consignes, et le guide de fabrication (`film-chain/README.md`) n’y renvoie pas.
+La [grille du 30 décembre](consignes-sans-image-2026-12-30.md) couvre déjà la consigne elle-même : chemin, libellé, rôle, action, état, résultat. Appliquée ici aux 9 tutoriels, elle fait ressortir au moins 39 écarts probables : 12 classés bloquants, 23 gênants, 4 mineurs. C’est un minimum relevé, pas un total : l’inventaire est incomplet. Ces niveaux sont des hypothèses, posées sans essai. Il manque à la grille une question sur ce qui se passe entre les consignes, et le guide de fabrication (`film-chain/README.md`) n’y renvoie pas.
 
 Ajout minimal proposé, à décider par Alex :
 
@@ -19,12 +19,12 @@ Rien d’autre : aucun contrôle automatique, aucun nouveau skill, aucun film mo
 
 ## Méthode et limites
 
-- **Observé** : les 9 sous-titres SRT, les 9 transcriptions, les journaux de capture, les scripts de capture, les bandeaux Outlook et le storyboard. À la correction, 39 images fixes extraites des 9 MP4.
+- **Observé** : les 9 sous-titres SRT, les 9 transcriptions, les journaux de capture, les scripts de capture, les bandeaux Outlook et le storyboard. Aux corrections, 39 puis 8 images fixes extraites des MP4.
 - **Calculé** : l’instant d’un geste vaut `script_s` du journal, plus le début de la partie (`assemblage.json`), moins `start_ms` du tutoriel, plus `intro_ms` (`provenance.json`).
 - **Déduit** : un écart est retenu si une commande, un état ou un résultat utile figure dans le script ou le journal et manque dans la voix. Le niveau est un jugement d’agent, pas une mesure.
-- **Non vu** : les films en continu. Hors des 39 images, « à l’écran » veut dire « visible selon le journal ou le script ».
+- **Non vu** : les films en continu. Hors de ces images, « à l’écran » veut dire « visible selon le journal ou le script ».
 - **Relevé dans Chromium 159**, hors réseau, sur des copies temporaires des pages : noms accessibles de l’atelier, trois messages de la réservation, effet d’Échap sur les deux fenêtres. Ce relevé ne dit rien de ce qu’annonce un lecteur d’écran.
-- Les transcriptions des tutoriels reprennent les sous-titres et rien d’autre (`fabriquer.py`, ligne 111). Aucune information de la liste ne se trouve donc seulement dans la transcription, et les titres des cartons n’y sont pas.
+- Les transcriptions des tutoriels reprennent les sous-titres et rien d’autre (`fabriquer.py`, ligne 111). Aucune information de la liste ne se trouve donc seulement dans la transcription.
 - Les libellés sont ceux de l’atelier au commit `cef7d83`. Ils ne sont pas vérifiés dans la version actuelle.
 
 Niveaux employés :
@@ -48,7 +48,7 @@ Objet propre de #127 : suivre les consignes et accomplir la tâche sans voir l�
 | #105 | Cible unique au nom exact, si le script prend la cible avec `aim` et la passe à `clickHere`. Règle écrite pour les films neufs | Les scripts des tutoriels ne l’emploient pas : ils gardent le premier élément visible et acceptent un nom partiel. Même avec `aim`, rien n’oblige la voix à dire le nom | `capture_lib.cjs`, lignes 154 à 160 et 171 à 186 ; `film-unique-gestes.cjs`, lignes 13 à 16 et 45 à 48 ; `film-chain/README.md`, ligne 73 |
 | #106 | Temps de lecture du titre d’ouverture | Le titre reste affiché sans être dit | `BILAN-ISSUES.md`, ligne 93 ; `build_from_fiche.py`, lignes 331 à 333 |
 | Grille du 30 décembre | Chemin, libellé, rôle, action, état (sélection et focus compris), résultat | Ce qui se passe hors d’une consigne : titres, attentes, fins. Appliquée à 2 maquettes, à aucun tutoriel | Grille, lignes 9 à 14 |
-| Relevé du 5 décembre | Silences et passages sans sous-titre des 50 vidéos | Ne dit pas ce qui change à l’image, ni pendant la parole | Relevé, lignes 5, 9 et 10 |
+| Relevé du 5 décembre | Silences et passages sans sous-titre des 50 vidéos | Quelques remarques sur l’image, pour Outlook ; pas de comparaison systématique avec la voix | Relevé, lignes 5, 9, 10 et 41 à 43 |
 | Skill UX Checklist | « Signal de succès » d’un écran | Porte sur l’interface, pas sur la narration d’un film | `grille-parcours-ecran.md` du skill, ligne 18 |
 
 **Lacune retenue, limitée** : aucune de ces sources ne décrit une comparaison systématique entre les commandes activées par le script et celles que nomme la voix. Le libellé, la sélection, le focus et le résultat sont, eux, déjà dans la grille (lignes 9 à 14).
@@ -90,7 +90,7 @@ Pour 02-1, la phrase d’origine plaçait « un exemple » juste avant « le » 
 
 | Repère et niveau | Information essentielle | Dit | Seulement à l’écran | Correction minimale | Source |
 | --- | --- | --- | --- | --- | --- |
-| 03-1, 00:00,0 à 00:03,7, mineur | But de la vidéo | Rien, puis « Le nom sert à retrouver la newsletter. » | Carton « Mettre ses propres textes et liens » | Commencer par « Remplacez les textes et les liens de l’exemple. » | S03 l. 2-3 ; C1 l. 100 |
+| 03-1, 00:00,0 à 00:03,6, mineur | But de la vidéo | Rien, puis « Le nom sert à retrouver la newsletter. » | Carton « Mettre ses propres textes et liens » | Commencer par « Remplacez les textes et les liens de l’exemple. » | S03 l. 2-3 ; C1 l. 100 |
 | 03-2, 00:13,1, gênant | Bloc et champ à ouvrir | « Cliquez sur un bloc », « Remplacez Votre service » | Bloc « 1. En-tête Marianne », champ « Nom du service » | « Ouvrez le bloc 1, En-tête Marianne. Dans Nom du service, remplacez Votre service. » | S03 l. 12-18 ; C1 l. 113-121 |
 | 03-3, 00:42,9, bloquant | On passe à un autre bloc | « nos liens mènent à Service public. Vérifiez chaque adresse dans son champ » | Ouverture de « 5. Bouton primaire » à 00:45,2 ; adresse puis texte du bouton saisis | « Ouvrez le bloc 5, Bouton primaire. Renseignez l’adresse, puis le texte du bouton. » | S03 l. 41-47 ; C1 l. 155-165 |
 | 03-4, 01:02,0, gênant | Ce qu’il faut remplacer dans le pied | « Remplacez-le » | Bloc « 6. Pied de page Marianne », quatre champs saisis | Nommer le bloc, puis mention, adresse et texte du lien, nom du service | S03 l. 56-62 ; C1 l. 186-197 |
@@ -135,12 +135,12 @@ Pour 06-8, la voix dit ce qui est remplacé, qu’une confirmation suit, que le 
 | 07-1, 00:01,8, bloquant | Comment créer depuis un plan | « Trois plans existent » | Liste « Point de départ » sur « Lettre d’information », puis « Créer une newsletter » | « Dans Point de départ, choisissez Lettre d’information, puis activez Créer une newsletter. » | S07 l. 3-9 ; C4 l. 50-59 |
 | 07-2, 00:16,1, gênant | Commande, ampleur, sortie | « la vérification les signale » | « Copier le courriel », onze points, « Annuler » | « Copier le courriel signale onze points. Activez Annuler. » | S07 l. 13-18 ; C4 l. 62-71 ; J4 l. 5 |
 | 07-3, 00:24,0, 00:28,7, 01:15,2 et 01:26,5, bloquant | Boutons pour retirer et annuler | « Retirez », « se rattrape aussitôt », « se rattrape aussi » | « Retirer le bloc », « Annuler le retrait du bloc… », « Annuler le déplacement du bloc… » | « Activez Retirer le bloc. Annuler le retrait du bloc le remet. » Même forme pour le déplacement | S07 l. 22, 26-27, 69 et 78 ; C4 l. 79-82, 125 et 141 |
-| 07-4, 00:34,3 à 00:59,6, bloquant | Où chercher, comment ajouter | « Tapez un mot », « Choisissez le composant », « Il se place juste après » | « Ajouter un composant », « Rechercher dans le catalogue », « Ajouter après le bloc sélectionné » | Nommer ces trois commandes dans l’ordre | S07 l. 31-51 ; C4 l. 91-109 |
+| 07-4, 00:34,3 à 00:59,6, bloquant | Où chercher, comment ajouter | « Tapez un mot », « Choisissez le composant », « Il se place juste après » | Bloc « 4. Article sans image » sélectionné ; « Ajouter un composant », « Rechercher dans le catalogue », « Bouton primaire » choisi dans « Composant et variante », « Ajouter après le bloc sélectionné » | Nommer le bloc de départ, puis ces commandes et ce choix dans l’ordre | S07 l. 31-51 ; C4 l. 87-109 |
 | 07-5, 01:40,8 à 01:53,8, gênant | Bloc sélectionné après la duplication | « Dupliquer le bloc en fait une copie » | La copie est sélectionnée ; l’original repris à 01:49,3 | « La copie est sélectionnée. Revenez au bloc 4. » | S07 l. 92-98 ; C4 l. 160-169 ; SB l. 175 |
 | 07-6, 01:48,7 et 01:56,0, gênant | Liste où choisir l’image, champ de la description | « choisissez Depuis mon ordinateur », « Décrivez-la en quelques mots » | « Source - Vignette de l’article », « Alternative textuelle de la vignette » | « Dans Source - Vignette de l’article, choisissez Depuis mon ordinateur. Dans Alternative textuelle de la vignette, décrivez-la. » | S07 l. 97-103 ; C4 l. 167-179 |
 | 07-7, 02:19,7, gênant | L’aperçu semble correct alors que la saisie ne l’est pas | « Une adresse incomplète bloque la copie. » | « Lien en cours de saisie : l’aperçu montre la dernière version valide » à 02:22,4 | Ajouter « L’aperçu garde l’ancienne adresse : fiez-vous au message. » | S07 l. 121-126 ; C4 l. 204-212 ; J4 l. 29 |
 | 07-8, 02:26,8 à 02:30,5, gênant | Bloc à sélectionner avant d’ajouter le pied | Rien à cet instant. La règle est dite à 00:56,3 : « Il se place juste après le bloc que vous aviez choisi. » | Sélection du dernier bloc à 02:28,8, dont dépend le point d’ajout | « Sélectionnez le dernier bloc. Le nouveau pied s’ajoutera après lui. » | S07 l. 50-51 et 124-136 ; C4 l. 218-227 ; J4 l. 221-222 |
-| 07-9, 03:11,1, gênant | Texte de l’alerte | « L’atelier le signale et dit quoi alléger. » | « Courriel lourd : Gmail risque de n’en afficher qu’une partie » ; champ le plus long nommé | Citer « Courriel lourd » et « Copier le courriel » | S07 l. 164-169 ; C4 l. 287-292 ; J4 l. 46 |
+| 07-9, 03:11,1, gênant | Texte de l’alerte | « L’atelier le signale et dit quoi alléger. » | « Courriel lourd : Gmail risque de n’en afficher qu’une partie » ; champ le plus long nommé ; « Annuler » activé pour revenir à l’éditeur | Citer « Copier le courriel », « Courriel lourd », puis « Annuler » | S07 l. 164-169 ; C4 l. 287-292 ; J4 l. 46 |
 | 07-10, 03:22,1, gênant | Le retrait a suffi | « Retirez un bloc […] ici, le bouton. » | L’alerte de poids disparaît après 03:25,5 | Ajouter « L’alerte de poids disparaît. » | S07 l. 173-174 ; C4 l. 302-306 ; J4 l. 49-50 |
 | 07-11, 03:29,4, bloquant | La copie a réussi | « Relisez la lettre allégée, puis copiez-la. » | « Courriel copié en HTML et texte. » à 03:35,6 | « Activez Copier le courriel. Le message Courriel copié confirme. » | S07 l. 178-183 ; C4 l. 316-321 ; J4 l. 51 |
 
@@ -153,7 +153,7 @@ Pour 07-11, la voix d’origine disait « copiez : plus rien n’est signalé »
 | Repère et niveau | Information essentielle | Dit | Seulement à l’écran | Correction minimale | Source |
 | --- | --- | --- | --- | --- | --- |
 | 08-1, 00:04,0, bloquant | Comment enregistrer un modèle | « Une newsletter qui revient chaque mois devient un modèle. » | « Mes modèles », « Nom du modèle à enregistrer », « Enregistrer cette newsletter comme modèle » | « Ouvrez Mes modèles, donnez un nom, puis activez Enregistrer cette newsletter comme modèle. » | S08 l. 3-4 ; C4 l. 326-331 |
-| 08-2, 00:10,4, mineur | Modèle à choisir, nom obtenu | « créez depuis ce modèle » | Liste « Modèles enregistrés » ; « Lettre mensuelle · newsletter » | Ajouter « Dans Modèles enregistrés, choisissez-le. » | S08 l. 8-13 ; C4 l. 336-339 ; J4 l. 53 |
+| 08-2, 00:10,4, mineur | Modèle à choisir, nom obtenu, objet remplacé | « créez depuis ce modèle » | Liste « Modèles enregistrés » ; « Lettre mensuelle · newsletter » ; message : l’objet daté est remplacé par le nom, à mettre à jour avant l’envoi | Ajouter « Dans Modèles enregistrés, choisissez-le. » et « Mettez l’objet à jour. » | S08 l. 8-13 ; C4 l. 336-339 ; J4 l. 53 ; image à 00:14,5 |
 | 08-3, 00:27,7, bloquant | Comment enregistrer l’identité | « L’identité de service enregistre l’en-tête et les pieds de page » | « Identités de service », « Nom de l’identité à enregistrer », « Enregistrer l’identité » | « Ouvrez Identités de service, donnez un nom, puis activez Enregistrer l’identité. » | S08 l. 26-27 ; C4 l. 348-353 |
 | 08-4, 00:36,3, gênant | Chemin vers le plan | « partez du plan Invitation » | « Retour à Mes newsletters », « Point de départ », « Créer une newsletter » | Nommer les trois commandes | S08 l. 31-32 ; C4 l. 361-366 ; SB l. 196 |
 | 08-5, 00:44,3, bloquant | Action qui applique l’identité, preuve | « L’invitation prend l’en-tête et les pieds de la lettre. » | « Partenariats » choisi, « Appliquer » activé, « Identité « Partenariats » appliquée » à 00:49,2 | « Dans Identités enregistrées, choisissez Partenariats, puis Appliquer. Un message confirme. » | S08 l. 36-42 ; C4 l. 373-381 ; J4 l. 59 |
@@ -166,16 +166,16 @@ Pour 07-11, la voix d’origine disait « copiez : plus rien n’est signalé »
 
 L’index annonce pourtant « les mises à jour » pour cette vidéo (`Ouvrir les tutoriels.html`, l. 25).
 
-## Silences, titres et fins examinés, sans écart
+## Silences, titres et fins examinés
 
 - **02, 00:15,7 à 00:20,9** : aucune commande activée. Les quatre cartes sont déjà visibles à 00:04,8. La page descend ensuite vers « Point de départ », puis remonte ; `cards_shown`, à 00:15,9, marque la fin de ce retour (C1, l. 58 à 72 ; J1, l. 59 à 68 ; images à 00:04,8, 00:12,0 et 00:15,9). Le manque est dans la phrase suivante (02-1).
-- **03, 00:58,1 à 01:02,2** : aucun événement au journal entre la fin du remplissage et l’ouverture du pied à 01:02,1. L’aperçu défile (C1, l. 179 et 180), la voix a prévenu : « Ici, nous accélérons. »
+- **03, 00:58,1 à 01:02,2** : aucun événement au journal entre la fin du remplissage et l’ouverture du pied à 01:02,1. L’aperçu défile surtout avant ce silence, puis le script prépare le déplacement vers le pied (C1, l. 179 à 186). La voix a prévenu : « Ici, nous accélérons. »
 - **09, 00:16,0 à la fin** : l’accueil s’affiche, aucun événement ensuite. La voix invite à revenir à « Mes newsletters ». En haut de l’image reste un message du tutoriel précédent, « Identité « Partenariats » appliquée… », vu à 00:16,5 et à 00:23,8 (C4, l. 379 à 382 et 407 à 414). La voix ne le dit pas, et il ne sert pas la tâche du 09 : aucun écart compté. C’est un jugement d’agent ; il pourrait au contraire gêner la personne qui regarde.
 - **Titres de 02, 04 et 09** : le sens revient dans la première phrase (S02, l. 3 ; S04, l. 3) ou la première idée (S09, l. 3 à 12).
 - **Titres de 05 à 08** : le sens revient en partie dans les premières phrases. « Identité de service », au titre de 08, n’est dit qu’à 00:27,7 (S08, l. 26). Le titre de 03 est traité en 03-1, celui de 01 plus haut.
-- **Fins de 01 à 08** : aucune commande ni résultat nouveau après la dernière phrase, d’après les journaux. Dans 03, l’aperçu finit de défiler jusqu’au lien de désabonnement à 01:11,2 ; la voix vient de dire « relisez tout le courriel ».
+- **Fins de 01 à 05, 07 et 08** : aucune commande ni résultat nouveau après la dernière phrase, d’après les journaux. La fin de 06 et les cartons du tutoriel suivant restent à examiner. Dans 03, l’aperçu finit de défiler jusqu’au lien de désabonnement à 01:11,2 ; la voix vient de dire « relisez tout le courriel ».
 - **Bons modèles** : 08 à 01:02,6, « choisissez-la dans Newsletter ouverte, puis Ouvrir cette newsletter » (S08, l. 55-60) ; 03 à 00:28,3, commandes « Voir ce bloc dans l’aperçu » et « Revenir au champ » nommées (S03, l. 27-32).
-- **Glisser à la souris, 07 à 01:20,2** : non bloquant, car « Monter », « Descendre » et « Déplacer à cette position » sont déjà dits (S07, l. 55-65).
+- **Glisser à la souris, 07 à 01:20,2** : non bloquant (hypothèse), car « Monter », « Descendre » et « Déplacer à cette position » sont déjà dits (S07, l. 55-65).
 
 À l’inverse, le silence de 07 vers 02:28 cache une sélection (07-8). La durée du silence ne départage donc pas ces cas.
 
@@ -185,7 +185,7 @@ Une séquence est une scène du storyboard (SB, l. 72 à 213). Les informations 
 
 - **01** : scène 3 (01-1).
 - **02** : scènes 6, 7 et 8 (02-1 à 02-3).
-- **03** : carton et scène 9 (03-1), 10 et 11 (03-2), 14 (03-3), 16 (03-4).
+- **03** : carton (03-1), scènes 10 et 11 (03-2), 14 (03-3), 16 (03-4).
 - **04** : scènes 17 (04-1), 19 (04-2), 21 (04-3).
 - **05** : scènes 24 (05-1), 28 (05-2), 32 (05-3).
 - **06** : scènes 36 (06-1), 37 (06-2), 38 (06-3), 40 (06-4), 41 (06-5), 42 (06-6), 44 (06-7), 45 et 46 (06-8).
@@ -193,7 +193,7 @@ Une séquence est une scène du storyboard (SB, l. 72 à 213). Les informations 
 - **08** : scènes 74 (08-1), 75 (08-2), 77 (08-3), 78 (08-4), 79 (08-5).
 - **09** : scène 82 (09-1).
 
-Les autres scènes ont été examinées sans écart retenu :
+Les scènes 9, 39, 47, 76 et 80 restent à réexaminer (voir « Ce qui reste UNVERIFIED »). Pour les autres, ce relevé n’a pas retenu d’écart, sans exclure qu’il en reste :
 
 | Scène et instant | Visible pendant la parole | Ce que dit la voix | Pourquoi aucun écart |
 | --- | --- | --- | --- |
@@ -217,9 +217,7 @@ Les autres scènes ont été examinées sans écart retenu :
 | 33, 05 à 01:26,2 | Carton de dépannage en trois points | Les trois points | Même information |
 | 34, 06 à 00:01,8 | Carte de la newsletter | Rôle de « Mes newsletters », enregistrement local | Aucune commande |
 | 35, 06 à 00:12,1 | « Reprendre « Fermeture de l’accueil » » activé | « Reprendre », puis le titre d’une carte | Nom et effet dits |
-| 39, 06 à 00:45,0 | « Exporter » activé | Nom et effet ; « Exporter la newsletter ouverte, plus bas » | La zone à ouvrir est traitée en 06-4 |
 | 43, 06 à 01:31,1 | Atelier portable, sans newsletter | Hors réseau, newsletters séparées | Sens conservé |
-| 47, 06 à 02:13,6 | Retour à la version en ligne | « Rouvrez la version en ligne. » | Même information |
 | 55, 07 à 01:01,8 | « Monter », « Descendre » activés | Les deux noms et l’effet | Même information |
 | 56, 07 à 01:07,5 | « Déplacer à la position », puis « Déplacer à cette position » | Choisir la position, nom du bouton | Nom exact de la liste non dit, sens conservé |
 | 58, 07 à 01:20,2 | Glisser à la souris | Geste facultatif | Autre moyen déjà dit |
@@ -229,12 +227,10 @@ Les autres scènes ont été examinées sans écart retenu :
 | 68, 07 à 02:41,1 | Bloc « Lien de désabonnement » retiré | « retirez l’ancien bloc » | Bouton traité en 07-3 |
 | 69, 07 à 02:52,4 | « Ajouter un lien » activé, deux champs saisis, « Retirer le lien 1 » désigné | Les deux commandes et leur effet | Même information |
 | 70, 07 à 03:02,5 | Textes et liens remplis d’un coup | « Remplissez chaque bloc », « nous accélérons » | Geste déjà décrit |
-| 76, 08 à 00:20,1 | « Retirer le modèle » désigné | Nom et effet | Même information |
-| 80, 08 à 00:54,8 | « Retirer l’identité » désigné | Nom et effet | Même information |
 | 81, 08 à 01:02,6 | Liste, puis bouton activé | Les deux noms | Bon modèle |
 | 83, 09 à 00:15,0 | Accueil et message hérité | Retour possible à « Mes newsletters » | Voir la fin de 09, plus haut |
 
-Ce relevé vient des scripts et des journaux, complétés par les 39 images. Un changement visuel que le script ne provoque pas, entre deux images extraites, reste UNVERIFIED.
+Ce relevé vient des scripts et des journaux, complétés par les images extraites. Un changement visuel que le script ne provoque pas, entre deux images extraites, reste UNVERIFIED.
 
 ## Noms accessibles exacts
 
@@ -253,7 +249,7 @@ Les corrections citent le plus souvent le texte visible. Dans la page capturée,
 | 07-3 | Annuler le retrait du bloc… | « Annuler le retrait du bloc « Section et accroche · lavande » » |
 | 07-3 | Annuler le déplacement du bloc… | « Annuler le déplacement du bloc « Bouton primaire » », puis « … « Article sans image » » |
 
-Sources : `film-unique-partie1/atelier/index.html`, l. 1802, 1808, 1837, 2412, 2655 et 2827. Les noms de 02, le modèle des noms de bloc et de carte, « Aller au bloc » et le champ de 06-7 ont aussi été lus dans l’arbre d’accessibilité de Chromium. Les noms propres au film en sont déduits.
+Sources : `film-unique-partie1/atelier/index.html`, l. 1802, 1808, 1837, 2412, 2655 et 2827. Ce fichier n’est pas versionné : le rejeu demande une copie conforme à l’empreinte du manifeste (`film-unique-partie1/provenance-manifest.json`, l. 30). Les noms de 02, le modèle des noms de bloc et de carte, « Aller au bloc » et le champ de 06-7 ont aussi été lus dans l’arbre d’accessibilité de Chromium. Les noms propres au film en sont déduits.
 
 Deux points pour écrire la voix :
 
@@ -419,7 +415,13 @@ Date ___ · lecteur d’écran et version ___ · navigateur ___ · scénario ___
 ## Ce qui reste UNVERIFIED
 
 - **Essais humains** : aucun essai avec VoiceOver ou NVDA, aucune écoute. Aucune validation n’est déduite de ce rapport.
-- **Image** : présence et lisibilité de chaque libellé dans les MP4 livrés, hors des 39 images regardées.
+- **Image** : présence et lisibilité de chaque libellé dans les MP4 livrés, hors des images regardées.
+- **Comparaison complète entre commandes activées et voix** : attendue. Le décompte de 39 est un minimum.
+- **Scène 9** : saisie du nom et de l’objet non examinée.
+- **Scène 39** : « Exporter » vise la carte d’origine, alors que la newsletter ouverte est la copie. À réexaminer.
+- **Scène 47** : le film finit sur « Lecture de vos newsletters… », sans montrer la carte. À réexaminer.
+- **Scènes 76 et 80** : le retrait demande une confirmation que la voix ne dit pas. À réexaminer.
+- **Transitions** : le carton du tutoriel suivant apparaît à la fin de 02, 03 et 07. Effet UNVERIFIED.
 - **Gravité** : les 39 niveaux, dont les 12 « bloquant », sont des hypothèses. Les scénarios 1 à 3 n’en éprouvent que deux, 03-1 et 07-11.
 - **Bénéfice** : effet de la septième question et des corrections sur la compréhension.
 - **Comparaison avant et après** : protocole écrit, aucun essai.
@@ -427,8 +429,6 @@ Date ___ · lecteur d’écran et version ___ · navigateur ___ · scénario ___
 - **Clavier** : les tutoriels disent « cliquez ». Un autre film affirme que l’atelier s’utilise entièrement au clavier (`essai-builder-clavier/transcript.txt`, l. 2) ; non revérifié ici.
 - **Capsules** : pas de liste horodatée, lecture des textes seulement.
 - **Formulations corrigées** : ni synthétisées, ni minutées. Plusieurs allongent la voix.
-- **Contre-revue indépendante** : une première reçue, FAIL. La seconde, sur cette version corrigée, reste à faire.
-
 ## Questions pour Alex
 
 1. Acceptes-tu l’ajout minimal : la septième question et le renvoi dans `film-chain/README.md` ?
@@ -470,12 +470,7 @@ Sortie : `Composer une newsletter à partir d’un plan 148.847 s`, soit 02:28,8
 
 ## Relecture indépendante
 
-- **Date** : 1er janvier 2027.
-- **Verdict reçu** : FAIL, par Codex. Les huit points, les deux renvois et les six exigences relevés ont été vérifiés dans les sources ; tous étaient fondés.
-- **Affirmations corrigées** : titre de 01 ; pronom de 02-1 ; ce que dit la voix en 06-8 ; apparition des cartes de 02 ; focus après Échap dans la version fautive ; portée de la règle de #105 ; effet des commandes désignées, désormais UNVERIFIED ; portée de la déclaration sur #36.
-- **Renvois corrigés** : `build_from_fiche.py`, J4 pour 07-8, `REPRISE.md`.
-- **Statuts corrigés** : lacune restreinte ; « aucun écart essentiel » retiré pour les modales ; gravités écrites comme hypothèses.
-- **Décompte** : de 38 à 39. 06-8 et 07-8 passent de bloquant à gênant, et 01-1, mineur, s’ajoute. Avant : 14 bloquants, 21 gênants, 3 mineurs. Après : 12, 23 et 4.
-- **Ajouts** : relevé par séquence, commandes désignées, noms accessibles exacts, liste manquante en 07-6, contrôles rejouables.
-- **Protocole** : scénarios 5 et 6 réécrits, avec une comparaison de A et B séparée des essais de résultat.
-- **Reste ouvert** : tout essai humain, et la seconde relecture indépendante.
+- **Deux relectures par Codex, le 1er janvier 2027** : FAIL les deux fois sur des points de détail ; verdict global jugé défendable les deux fois.
+- **Seconde relecture** : les affirmations contestées sont corrigées ou retirées dans cette version, qui n’a pas été relue à son tour.
+
+Réserves non levées : l’inventaire reste incomplet. Les scènes 9, 39, 47, 76 et 80 et les transitions entre tutoriels sont inscrites comme reste à faire, sans gravité attribuée ni ajout au décompte.

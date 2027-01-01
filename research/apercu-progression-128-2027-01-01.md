@@ -4,7 +4,7 @@
 
 **Révision décrite : `b97335c`.** Tous les renvois fichier et ligne valent pour cette révision. Son code est identique à celui de `0cf112d`, seuls des documents diffèrent. Pour lire un fichier cité : `git show b97335c:CHEMIN`.
 
-**Verdict proposé : EXTRACT_ONLY, inchangé après relecture indépendante, mais mieux délimité.** Reprendre une seule chose, la progression que HyperFrames 0.8.33 produit déjà. Le garde la masque en entier. Le témoin n'en perd qu'une partie : il laisse passer un journal technique, sans compteur d'images. L'aperçu d'une fenêtre de temps n'est pas à développer maintenant : son gain n'est pas mesuré.
+**Verdict proposé : EXTRACT_ONLY, inchangé après relecture indépendante, mais mieux délimité.** Reprendre une seule chose, la progression que HyperFrames 0.8.33 produit déjà. Le garde la masque en entier. Le témoin n'en perd qu'une partie : il laisse passer un journal technique, avec au plus un relevé intermédiaire d'images par rendu étudié. L'aperçu d'une fenêtre de temps n'est pas à développer maintenant : son gain n'est pas mesuré.
 
 L'étude a aussi trouvé trois défauts autour du témoin : une interruption laisse un processus actif, une dépendance manquante est annoncée sans sa cause, et un brouillon de durée complète est accepté comme référence.
 
@@ -47,12 +47,12 @@ Deux rendus directs des mêmes entrées, dans la Reprise ciblée, montrent ce de
 
 Cela prouve que le cache existe et sert lors d'un rendu direct. Cela ne prouve ni reprise partielle du rendu, ni gain global : le second passage a capturé de nouveau toutes les images, en 9,7 secondes sur 14,1.
 
-**Dans la chaîne, ce cache ne semble jamais servir.** Les 43 journaux de témoins portent tous 0 succès et 1 échec. Explication déduite du code : la clé du cache contient le chemin et la date de la vidéo (Moteur, lignes 87900 à 87916), or le témoin et le garde rendent chaque fois une copie neuve dans un nouveau dossier. L'extraction y a pris de 0,7 à 4 secondes : le gain possible est faible.
+**Dans la chaîne, ce cache ne semble jamais servir.** Les 43 journaux de témoins portent tous 0 succès et 1 échec. Explication déduite du code : la clé du cache contient le chemin et la date de la vidéo (Moteur, lignes 87900 à 87916), or le témoin et le garde rendent chaque fois une copie neuve dans un nouveau dossier. L'extraction y a pris de 0,7 à 4 secondes.
 
 ### Ce que HyperFrames 0.8.33 offre
 
 - **Aperçu interactif** : `preview` ouvre le Studio dans un navigateur, sur un serveur local. Quatorze fichiers `package.json` du dépôt l'appellent par leur script `dev` (par exemple `package.json:6` dans la Reprise ciblée). La Chaîne ne l'utilise pas. Il ne produit pas de MP4 borné. Ce script n'impose pas `--offline` : il peut donc télécharger le paquet. Son usage avec VoiceOver est UNVERIFIED.
-- **Progression** : pourcentage, étape et nombre d'images, sur la sortie normale, une ligne par mise à jour hors terminal interactif (Moteur, lignes 147482 à 147492). La capture est annoncée toutes les 30 images et à la dernière (lignes 128098 à 128110).
+- **Progression** : pourcentage, étape et nombre d'images, sur la sortie normale, une ligne par mise à jour hors terminal interactif (Moteur, lignes 147482 à 147492). En capture parallèle sur disque, suivie par les 43 témoins étudiés, elle est annoncée toutes les 30 images et à la dernière (lignes 128098 à 128110).
 - **Journal technique** : étapes, durées et avertissements, sur la sortie d'erreur (Moteur, lignes 117710 à 117734).
 - **Images fixes** : `snapshot --at` produit des images à des instants choisis, sans rendu.
 - **Contrôle ciblé** : `check --at` contrôle des instants choisis.
@@ -76,7 +76,7 @@ Essai du 1er janvier 2027, avec des films synthétiques FFmpeg et une fiche de 4
 
 - **Aperçu court : protégé.** Le témoin tolère 0,08 seconde d'écart (`witness_reference.py:113-116`), comme le garde (`film_guard.py:260`). La recette compte en plus les images.
 - **Brouillon de durée complète : non protégé à l'entrée. FAIL, démontré avec un fichier synthétique.** Rien ne distingue un brouillon d'un témoin. Une image de 640 × 360 a aussi été acceptée par le témoin. La recette ne donne pas non plus de FAIL à un film de cette définition (`test_recette.py`, `test_healthy_film_has_no_failure`).
-- **Il ne devient pas pour autant un film validé.** La recette laisse `revue_humaine` en UNVERIFIED. `repin.py --record-output` le refuse : « film sans reçu de rendu ». Avec cette fausse référence, le garde refuse ensuite un encodage ordinaire des mêmes images : `output_video_changed`. Le coût serait un film neuf bloqué, pas un faux succès.
+- **Il ne devient pas pour autant un film validé.** La recette laisse `revue_humaine` en UNVERIFIED. Si le fichier passe d'abord le garde, `repin.py --record-output` le refuse : « film sans reçu de rendu ». Avec cette fausse référence, le garde refuse ensuite un encodage ordinaire des mêmes images : `output_video_changed`. Le coût serait un film neuf bloqué, pas un faux succès.
 - **Film déjà rendu : protégé.** Une fiche qui porte l'empreinte d'un film refuse toute nouvelle référence (`witness_reference.py:163-166`).
 - **Approbation.** Le contrôle exige un document humain qui nomme l'empreinte du film et celle de la fiche (`check_manifest.py:651-696`). Il ne sait pas qu'un fichier est un aperçu. Une approbation donnée par erreur à un aperçu n'a pas été essayée : UNVERIFIED.
 
@@ -84,7 +84,7 @@ Un vrai rendu `--quality draft` n'a pas été essayé : UNVERIFIED.
 
 ## Ce qui manque
 
-### Écart 1 : la progression est masquée ou peu lisible
+### Écart 1 : la progression est masquée ou partielle
 
 Les deux chemins diffèrent.
 
@@ -96,10 +96,10 @@ Les deux chemins diffèrent.
 
 Contre-essai : le moteur est remplacé par un faux programme qui écrit une ligne sur chaque sortie, puis copie une vidéo synthétique. Les deux outils réels rendent `PASS`. Avec le garde, aucune ligne ne ressort. Avec le témoin, seule celle de la sortie d'erreur ressort.
 
-**Ce que le témoin montre vraiment**, d'après les 43 journaux, pour des films de 16 à 35 secondes :
+**Ce que le témoin montre vraiment**, d'après les 43 journaux, pour des films de 16 à 35 secondes, sous Node 24.22.1 :
 
 - les étapes sont annoncées : compilation, extraction, son, capture, encodage, assemblage ;
-- aucun compteur d'images n'apparaît, car il passe par la sortie normale ;
+- les annonces régulières `Capturing frame` manquent, car elles passent par la sortie normale. Des compteurs (`framesCompleted`, `totalFrames`) figurent dans le JSON, mais six journaux seulement donnent une valeur intermédiaire pendant la capture ;
 - pendant la capture, de 16 à 39 secondes, il sort au plus une ligne. La capture occupe de 59 à 85 % du temps du moteur ;
 - chaque journal compte de 53 à 105 lignes. De 18 à 70 d'entre elles répètent `/bin/ps: Operation not permitted`. Les lignes d'étape contiennent du JSON et atteignent 444 caractères.
 
@@ -120,7 +120,7 @@ Essai : le faux moteur lance un sous-processus dans une session séparée, puis 
 | `SIGTERM` | −15 | encore actif | reste sur le disque | aucun |
 | `SIGINT` | −2 | encore actif | supprimé | aucun |
 
-**Indice avec le vrai moteur.** Après un rendu direct tué par `SIGKILL` (`interruption.json`), le suivant a annoncé `Recovered 1 orphaned browser process tree` (`resumed-render.log:8`). Un navigateur avait donc survécu, et HyperFrames l'a arrêté au rendu suivant. Ce n'était pas un témoin lancé par la Chaîne.
+**Indice avec le vrai moteur.** Après un rendu direct tué par `SIGKILL` (`interruption.json`), le suivant a annoncé `Recovered 1 orphaned browser process tree` (`resumed-render.log:8`). Ce message ne prouve ni l'origine du processus, ni son arrêt effectif : UNVERIFIED. Ce n'était pas un témoin lancé par la Chaîne.
 
 **UNVERIFIED** : le comportement du témoin avec HyperFrames et Chrome réels, et avec Ctrl-C au clavier, qui atteint tout le groupe de processus.
 
@@ -136,7 +136,7 @@ Bilan par dépendance :
 |---|---|---|---|
 | HyperFrames 0.8.33 | version imposée par la commande ; disponibilité hors ligne vérifiée par `test_composition_check.py:38-50`, pas par les outils | cause perdue par le témoin, nommée par le garde | `README.md:281`, absent du message |
 | `sandbox-exec` | avant le rendu (Enveloppe, lignes 40 à 42) | `no_network_sandbox_unavailable` | aucun |
-| FFmpeg et ffprobe | aucun contrôle préalable dédié ; version non figée (`README.md:295`) | `witness_reference.py --from` nomme `ffprobe` | aucun |
+| FFmpeg et ffprobe | aucun dans la Chaîne ; le Moteur les contrôle avant le rendu (lignes 138839 à 138903 et 147955 à 147969) ; version non figée (`README.md:295`) | `witness_reference.py --from` nomme `ffprobe` | donné par le Moteur, pas par `--from` |
 | Médias | garde : empreinte de chaque fichier (`film_guard.py:197-200`) | `asset_changed`, suivi du nom | aucun |
 | Médias, pour le témoin | aucun : un fichier absent est ignoré à la copie (`witness_reference.py:62-66`) | aucun avec le faux moteur, témoin accepté | aucun |
 | Polices | aucun dans la Chaîne ; la composition demande Arial (`build_from_fiche.py:28`) | le Moteur avertit sans échouer (lignes 124125 à 124137 et 124486 à 124513) ; le garde masque cet avertissement | donné par le Moteur |
@@ -148,7 +148,7 @@ Bilan par dépendance :
 - Pour les polices, le comportement est déduit du code. Aucun cas de police manquante n'a été produit. Aucun des 43 journaux ne porte cet avertissement.
 - Les droits d'écriture n'ont pas été étudiés.
 
-**Proposition, non réalisée.** Avant le témoin et le rendu gardé, vérifier la présence de `npx`, `sandbox-exec`, `ffmpeg` et `ffprobe`, la réponse hors ligne de HyperFrames, la présence des médias déclarés et l'espace libre. Afficher pour chaque manque son nom et son remède, sans rien installer ni télécharger. Réutiliser la fonction de `test_composition_check.py:38-50` et les lignes utiles de `doctor --json`.
+**Proposition, non réalisée.** Avant le témoin et le rendu gardé, vérifier la présence de `npx` et de `sandbox-exec`, la réponse hors ligne de HyperFrames et la présence des médias déclarés. Pour FFmpeg, ffprobe et l'espace libre, restituer les diagnostics de HyperFrames. Afficher pour chaque manque son nom et son remède, sans rien installer ni télécharger. Réutiliser la fonction de `test_composition_check.py:38-50` et les lignes utiles de `doctor --json`.
 
 ## Coûts déjà consignés
 
@@ -189,7 +189,7 @@ Ce tableau suppose la capture sur disque. C'est bien le chemin suivi dans les 43
 | #41 | fermé | une fiche modifiée perd son approbation | aucun nouveau statut d'approbation nécessaire |
 | #65 | fermé | rendu sans réseau extérieur | garder le même bac à sable |
 | #73 | fermé | film intact malgré un autre FFmpeg | sans rapport avec la progression |
-| #78 | fermé | témoin muet, noir, figé ou sans son dans le créneau d'une phrase refusé | contrôle à conserver avant toute référence |
+| #78 | fermé | témoin refusé s'il est muet, noir, figé, ou si les silences détectés couvrent au moins 80 % d'une phrase | contrôle à conserver avant toute référence |
 | #123 | fermé | disparition de sous-titres | ne pas refaire |
 | #125 | ouvert | retouche de rushes | chantier distinct |
 | #126 | ouvert, prioritaire | première référence et synchronisation | passe avant toute modification du témoin |
@@ -219,7 +219,7 @@ Règles proposées :
 - **Total** : il doit rester constant et valoir la durée de la fiche multipliée par 30, à une image près.
 - **Concordance finale** : comparer le total annoncé aux images réellement décodées dans le MP4. Un écart est signalé. Il ne remplace pas le verdict du garde.
 
-Ces règles ont été confrontées au seul journal complet versionné qui porte les compteurs :
+Ces règles ont été confrontées au journal `resumed-render.log` :
 
 ```bash
 cd "$(git rev-parse --show-toplevel)/experiments/2026-11-23-macbook-pro/ff10-targeted-resume"
@@ -303,7 +303,7 @@ Résultat : 97 tests en une demi-minute environ, `OK (skipped=15)`. Les 15 tests
 
 ### Aides et options du moteur
 
-`HF` désigne le dossier `bin` d'un paquet `hyperframes` 0.8.33 déjà installé. Sans cette copie locale, ce bloc n'est pas rejouable. Le bac à sable interdit le réseau et toute écriture hors du dossier temporaire.
+`HF` désigne le dossier `bin` d'un paquet `hyperframes` 0.8.33 déjà installé. Sans cette copie locale, ce bloc n'est pas rejouable. Le bac à sable interdit le réseau et toute écriture hors du dossier temporaire et de `/dev`.
 
 ```bash
 t=$(cd "$(mktemp -d)" && pwd -P)
@@ -329,6 +329,10 @@ Sorties du garde et du témoin, interruption, dépendances manquantes, aperçus 
 - Le confort de la progression et du journal actuel avec VoiceOver ou NVDA.
 - L'accessibilité du Studio ouvert par `preview`.
 - Le nombre réel de lignes et la fiabilité des compteurs avec deux processus.
+- L'usage possible des compteurs déjà présents dans le journal technique : attendu.
+- L'inventaire des caches de navigateur et de polices : attendu.
+- La disponibilité hors ligne du navigateur que le rendu choisit, qui peut différer de celui de `doctor` : UNVERIFIED.
+- Le contrôle général d'espace disque de HyperFrames avant le rendu, distinct de l'estimation avant capture : attendu.
 - L'effet du filtre sur le temps de rendu.
 - L'arrêt de Chrome et de FFmpeg réels pendant la fabrication d'un témoin.
 - L'espace disque réellement occupé et la mémoire vive.
@@ -343,17 +347,8 @@ Sorties du garde et du témoin, interruption, dépendances manquantes, aperçus 
 
 ## Relecture indépendante
 
-**1er janvier 2027. Verdict reçu : FAIL**, rendu par Codex sur la première version de ce rapport. Cette version corrigée n'a pas encore été relue.
+Deux relectures par Codex, le 1er janvier 2027. Verdict reçu : FAIL les deux fois, sur des points de détail. Le verdict global du rapport a été jugé défendable les deux fois. Les points de la seconde relecture sont corrigés dans cette version, ou inscrits dans « Ce qui reste non vérifié ». Cette version n'a pas été relue.
 
-Corrigé :
+**Réserves non levées**
 
-- le silence, attribué à tort au témoin : seul le garde masque tout ;
-- les relevés de cache chaud et froid, déclarés absents à tort ;
-- l'absence de fenêtre de temps, qui reposait sur une seule syntaxe refusée ;
-- la portée de #78 : un son aux bons instants, pas une voix ;
-- le nombre d'annonces de capture, qui ignorait les répétitions ;
-- le chemin de capture sur disque, dit non observé alors que les journaux le montrent ;
-- la limite sur les brouillons de durée complète, désormais essayée ;
-- les renvois à `REPRISE.md` et l'origine des lignes du Moteur.
-
-Ajouté : `preview`, le cache d'extraction, le SHA du moteur, l'isolation et le marquage de l'aperçu, le contrôle des compteurs, le bilan des dépendances et les faux succès face à la recette.
+- L'emplacement de l'installation isolée du moteur n'est pas donné, car le dépôt est public. Seule son empreinte l'est.
