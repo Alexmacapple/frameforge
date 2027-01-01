@@ -1,6 +1,6 @@
 # Synchronisation du son après une coupe et protection des sources
 
-[Issue nº 126](https://github.com/Alexmacapple/frameforge/issues/126), parties A et C, et complément de veille du 1er janvier 2027. La partie B est dans [son propre rapport](premiere-reference-126-2027-01-01.md).
+[Issue nº 126](https://github.com/Alexmacapple/frameforge/issues/126), parties A et C, et complément de veille du 1er janvier 2027. La partie B (première référence, abandon de couche, présence des éléments) n'est pas dans cette branche : sa correction a été retirée le 2 janvier 2027 après trois refus de la vérification indépendante.
 
 - **Premier tour** : départ `c8eca68`, tests rouges `b67abe1`, correctif `99b45d5`. Refusé par la relecture indépendante.
 - **Première reprise** : départ `b547e18`, tests rouges `f359c62`, correctif `bf8079f`. Refusée par la relecture indépendante.
@@ -212,7 +212,7 @@ La mire précédente durait huit secondes, et le film perdait la dernière.
 | Voix retirée à 30 % sous la suivante | FAIL | Contrôle ajouté |
 | Son coupé 200 ms plus loin que l'image | FAIL | Contrôle ajouté |
 | Voix de deux scènes interverties | FAIL | Contrôle ajouté |
-| Image du segment retiré gardée sous la bonne voix | PASS de la synchronisation, FAIL de la présence si le sous-titre y est déclaré | REUSE_EXISTING, `test_image_du_segment_retire_gardee` |
+| Image du segment retiré gardée sous la bonne voix | PASS de la synchronisation, FAIL des gestes (résultat de la scène 2 absent). Sans geste dans la scène, rien ne le verrait : limite écrite, faute de contrôle de présence depuis le retrait de la partie B | REUSE_EXISTING, `test_image_du_segment_retire_gardee` |
 | Sous-titre retiré des fichiers SRT et VTT, voix et image gardées | FAIL du contrôle `fiche` | REUSE_EXISTING, `test_retrait_du_seul_repere_de_sous_titre` |
 | Segment retiré de la fiche, pas du film | FAIL du contrôle `duree`, 210 images au lieu de 120 | REUSE_EXISTING, `test_segment_retire_de_la_fiche_mais_pas_du_film` |
 

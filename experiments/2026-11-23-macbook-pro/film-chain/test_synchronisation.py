@@ -28,7 +28,6 @@ Troisième passe, après un second refus. Attendus écrits avant le correctif :
 
 import array
 import contextlib
-import hashlib
 import importlib
 import io
 import json
@@ -506,28 +505,12 @@ class TroisSegments(Mire):
 
     def test_image_du_segment_retire_gardee(self):
         # La bonne voix sur l'image du segment retiré : son geste tombe au même instant, la synchronisation
-        # est juste. Le contrôle de présence, qui existait déjà, voit la mauvaise bande de sous-titre.
-        bande = "drawbox=x=0:y=300:w=640:h=60:color=blue:t=fill"
-        repere = {
-            "element": "caption2",
-            "fixed_background": True,
-            "origin": "source de la mire",
-        }
-        for cle, image in (("image", f"{mires.FOND},{bande}"), ("without", mires.FOND)):
-            png = self.film / f"{cle}.png"
-            mires.ffmpeg("-f", "lavfi", "-i", image, "-frames:v", "1", str(png))
-            repere |= {
-                f"{cle}_ref": png.name,
-                f"{cle}_sha256": hashlib.sha256(png.read_bytes()).hexdigest(),
-            }
-        (self.film / "presence-reference.json").write_text(
-            json.dumps({"version": 1, "elements": [repere]})
-        )
-        self.assertNotIn("caption2", self.controle()[1]["presence"]["detail"])
+        # est juste. Le contrôle des gestes, qui existait déjà, ne trouve pas le résultat de la scène 2.
+        # La mauvaise bande de sous-titre, elle, n'est lue par rien : la recette n'a pas de contrôle de présence.
         self.couper(image=((0, 2), (2.5, 4.5)))
         dit, _ = self.controle()
         self.assertEqual(dit["statut"], "PASS")
-        self.deja_refuse("presence", "caption2")
+        self.deja_refuse("gestes", "scene-2")
 
     def test_segments_dans_le_desordre(self):
         self.couper(voix=(("voice2.wav", 0.5), ("retiree.wav", 3), ("voice1.wav", 5.5)))
