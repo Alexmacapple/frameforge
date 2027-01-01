@@ -222,6 +222,15 @@ class Horodatages(Mire):
         self.refusee("scene-2", "en retard de 80 ms")
 
 
+class DepartCommun(Mire):
+    def test_deux_pistes_qui_commencent_ensemble_plus_tard(self):
+        # Écrit avec le correctif : le film entier est présenté 0,5 s plus tard, donc synchrone.
+        livre, neuf = self.film / "film.mp4", self.atelier / "neuf.mp4"
+        mires.ffmpeg("-i", str(livre), "-c", "copy", "-output_ts_offset", "0.5", str(neuf))
+        neuf.replace(livre)
+        self.acceptee("image : prévu 3.000 s, mesuré 3.000 s")
+
+
 class TroisSegments(Mire):
     """Le segment du milieu, secondes 2 à 5 de la source, est retiré avec sa voix."""
 
@@ -328,6 +337,78 @@ class PreuveAbsente(Mire):
         self.base.figer()
         self.monter()
         self.non_verifiee("scene-2")
+
+
+class Perimetre(Mire):
+    """Écrits avec le correctif : chaque preuve inutilisable est nommée, sans rien conclure."""
+
+    def mesurer(self, **champs):
+        self.declarer(**champs)
+        return comparer_rendus.synchronisation(self.film, self.film / "film.mp4")
+
+    def manque(self, extrait, **champs):
+        problemes, manques, _ = self.mesurer(**champs)
+        self.assertEqual(problemes, [])
+        self.assertIn(extrait, " ; ".join(manques))
+
+    def test_film_sain_entierement_mesure(self):
+        problemes, manques, mesures = self.mesurer()
+        self.assertEqual((problemes, manques), ([], []))
+        for attendu in ("scene-1", "scene-2", "image : prévu 1.000 s, mesuré 1.000 s"):
+            self.assertIn(attendu, mesures)
+
+    def test_declaration_inutilisable(self):
+        self.manque("tolérance hors de 0 à 0.1 s", tolerance_s=0.5)
+        self.manque("tolérance hors de 0 à 0.1 s", tolerance_s=0)
+        self.manque("instant ou tolérance illisible", tolerance_s="34 ms")
+        self.manque("instant ou tolérance illisible", tolerance_s=TOLERANCE, cuts_s=[-1])
+        self.manque("origine", cuts_s=[2.0], tolerance_origin=" ")
+        del self.reference["tolerance_s"]
+        self.manque("champ absent 'tolerance_s'")
+
+    def test_coupe_oubliee_dans_la_declaration(self):
+        # L'image de la scène 2 est en retard ; ni la coupe ni son repère ne sont déclarés.
+        tardive = mires.SECOND.replace("gte(t,3)", "gte(t,3.2)")
+        self.monter(image=f"{mires.FOND},{mires.PREMIER},{tardive}")
+        self.manque("aucun repère d'image mesuré entre 2.500 s et la fin", cuts_s=[], images_s=[1.0])
+
+    def test_repere_d_image_sans_changement_ou_ambigu(self):
+        self.manque("0 changement(s) autour de 2.000 s", images_s=[1.0, 2.0, 3.0])
+        double = "drawbox=x=300:y=200:w=60:h=60:color=white:t=fill:enable='gte(t,3.3)'"
+        self.monter(image=f"{IMAGE},{double}")
+        self.manque("2 changement(s) autour de 3.000 s", images_s=[1.0, 3.0])
+
+    def test_voix_retiree_presente_deux_fois(self):
+        voix = (("voice1.wav", 0.1), ("retiree.wav", 0.75), ("voice2.wav", 5.1), ("retiree.wav", 5.75))
+        self.monter(voix=voix)
+        problemes, _, _ = self.mesurer(removed_refs=["retiree.wav"])
+        self.assertIn("retiree.wav : voix retirée encore présente", " ; ".join(problemes))
+
+    def test_mouvement_commence_avant_le_repere_d_image(self):
+        # Film sain : l'image change bien à 3 s, mais elle bougeait déjà depuis 2,8 s.
+        bouge = "drawbox=x=300:y=200:w=60:h=60:color=white:t=fill:enable='between(t,2.8,3.2)*mod(n,2)'"
+        self.monter(image=f"{IMAGE},{bouge}")
+        self.manque("mouvement déjà commencé autour de 3.000 s")
+
+    def test_coupe_sans_voix_apres_elle(self):
+        self.manque("aucun repère de voix mesuré entre 3.800", cuts_s=[2.0, 3.8])
+
+    def test_clip_absent_ou_muet(self):
+        (self.film / "retiree.wav").unlink()
+        self.manque("retiree.wav : voix retirée illisible", removed_refs=["retiree.wav"])
+        (self.film / "voice2.wav").unlink()
+        self.manque("scene-2 : voix sans repère fiable à aucun instant", removed_refs=[])
+
+    def test_images_et_horodatages_en_nombre_different(self):
+        instants = comparer_rendus.instants_des_images(self.film / "film.mp4")
+        with mock.patch.object(
+            comparer_rendus, "instants_des_images", return_value=instants[:-1]
+        ):
+            self.manque("images et horodatages en nombre différent")
+
+    def test_film_illisible(self):
+        (self.film / "film.mp4").write_bytes(b"rien")
+        self.manque("synchronisation non mesurable")
 
 
 if __name__ == "__main__":

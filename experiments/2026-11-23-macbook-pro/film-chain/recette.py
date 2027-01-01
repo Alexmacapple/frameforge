@@ -27,6 +27,7 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import check_manifest
+import comparer_rendus
 import content_check
 import controler_narration
 import narration_paths
@@ -112,20 +113,23 @@ def duree(video, attendue):
     return problemes
 
 
-def fin_du_son(video):
-    """Instant où la piste son s'arrête : après lui, le film est muet."""
+def bornes_du_son(video):
+    """Instants où la piste son commence et s'arrête : hors d'eux, le film est muet."""
     lue = subprocess.check_output(
         ["ffprobe", "-v", "error", "-select_streams", "a:0", "-show_entries",
          "stream=start_time,duration", "-of", "json", str(video)],
         timeout=60,
     )  # fmt: skip
     piste = json.loads(lue)["streams"][0]
-    return float(piste["start_time"]) + float(piste["duration"])
+    debut = float(piste["start_time"])
+    return debut, debut + float(piste["duration"])
 
 
-def silences_du_film(mesures, fin_son):
-    """Silences mesurés, plus celui qui suit la fin de la piste son, sans compter un instant deux fois."""
+def silences_du_film(mesures, fin_son, debut_son=0.0):
+    """Silences mesurés, plus ceux d'avant et d'après la piste son, sans compter un instant deux fois."""
     silences, fin = sorted(mesures["silences"]), mesures["duration_s"]
+    if debut_son > 0:
+        silences = [(0.0, debut_son), *((max(a, debut_son), b) for a, b in silences)]
     if fin_son >= fin:
         return silences
     if silences and silences[-1][1] >= fin_son - 0.05:
@@ -416,7 +420,7 @@ def recetter(film, rapport, moteur=None, images=None):
         mesurer("duree", lambda: (duree(video, fiche["film"]["duration_s"]),))
         try:
             mesures = content_check.measure(video)
-            mesures["silences"] = silences_du_film(mesures, fin_du_son(video))
+            mesures["silences"] = silences_du_film(mesures, *reversed(bornes_du_son(video)))
         except (LookupError, ValueError) as erreur:
             noter("voix", "FAIL", str(erreur))
             noter("image", "FAIL", str(erreur))
@@ -437,13 +441,14 @@ def recetter(film, rapport, moteur=None, images=None):
 
         mesurer("gestes", lire_gestes)
         mesurer("presence", lambda: content_check.presence(film, video))
+        mesurer("synchronisation", lambda: comparer_rendus.synchronisation(film, video))
         mesurer("metadonnees", lambda: metadonnees(fiche, film))
         if moteur:
             mesurer("parole", lambda: ([], parole(fiche, film, moteur)))
         else:
             noter("parole", "UNVERIFIED", "écoute non demandée (--ecouter)")
     else:
-        for nom in ("duree", "voix", "image", "gestes", "presence", "metadonnees", "parole"):
+        for nom in ("duree", "voix", "image", "gestes", "presence", "synchronisation", "metadonnees", "parole"):
             noter(nom, "UNVERIFIED", "film absent ou illisible")
     if not any(s["shot_type"] == "insert" for s in fiche["scenes"]):
         noter("inserts", "NOT_APPLICABLE", "aucun insert dans ce film")

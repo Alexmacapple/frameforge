@@ -61,6 +61,12 @@ class ComparerTests(unittest.TestCase):
         rapport = comparer_rendus.comparer(self.avant, apres, changees)
         return rapport["statut"], " ; ".join(rapport["ecarts"])
 
+    def sans_preuve_de_synchronisation(self, apres):
+        """Changement accepté, mais ces films ne déclarent rien pour dater leur son (#126)."""
+        rapport = comparer_rendus.comparer(self.avant, apres, ["scene-2"])
+        self.assertEqual((rapport["statut"], rapport["ecarts"]), ("UNVERIFIED", []))
+        self.assertIn("absent", rapport["synchronisation"]["non_verifie"][0])
+
     def test_same_film_encoded_differently_is_accepted(self):
         autre = self.film("autre", options=("-crf", "30", "-preset", "ultrafast"))
         self.assertNotEqual(
@@ -85,7 +91,7 @@ class ComparerTests(unittest.TestCase):
     def test_announced_change_is_accepted_elsewhere_is_refused(self):
         image = f"{FOND},{CARRE}:enable='between(t,3,3.5)'"
         autre = self.film("autre", image, texte="Trois.")
-        self.assertEqual(self.comparer(autre, ["scene-2"]), ("PASS", ""))
+        self.sans_preuve_de_synchronisation(autre)
         self.assertIn("scene-2 : texte", self.comparer(autre, ["scene-1"])[1])
 
     def test_announced_change_without_any_effect_is_refused(self):
@@ -124,7 +130,7 @@ class ComparerTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, "texte_absent"):
                     self.comparer(autre, ["scene-2"])
                 (autre / nom).write_text(contenu)
-        self.assertEqual(self.comparer(autre, ["scene-2"]), ("PASS", ""))
+        self.sans_preuve_de_synchronisation(autre)
 
     def test_pale_colour_change_is_seen(self):
         blanc = "drawbox=x=100:y=40:w=200:h=100:color={}:t=fill"
