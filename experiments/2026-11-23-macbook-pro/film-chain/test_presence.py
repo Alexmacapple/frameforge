@@ -21,6 +21,8 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
+import threading
 import time
 import unittest
 from pathlib import Path
@@ -49,6 +51,29 @@ FIN = (
     '[INFO] [Render:trace] {"renderJobId":"essai","phase":"pipeline","status":"checkpoint",'
     '"elapsedMs":14136,"message":"artifact validated","totalElapsedMs":14131}'
 )
+DEBUT = '[INFO] [Render] Pipeline started {"renderJobId":"essai"}'
+
+
+def exception_de(action):
+    """Exception levée par une action, ou None : l'assertion qui suit échoue au lieu de planter."""
+    try:
+        action()
+    except (ValueError, RuntimeError, OSError, subprocess.SubprocessError) as exc:
+        return exc
+    return None
+
+
+def lecture(journal):
+    """Ce que le témoin tire d'un journal importé : son statut et la raison donnée."""
+    with tempfile.NamedTemporaryFile() as fichier:
+        fichier.write(journal if isinstance(journal, bytes) else journal.encode())
+        fichier.flush()
+        try:
+            manques = witness.journal_gaps(Path(fichier.name))
+        except (ValueError, RuntimeError) as exc:
+            # Seule une ValueError est un refus dit avec sa raison.
+            return ("BLOCKED" if isinstance(exc, ValueError) else "PANNE"), str(exc)
+    return ("UNVERIFIED", manques[0]) if manques else ("PASS", "")
 
 
 def texte(rang):
@@ -302,7 +327,7 @@ class Perimetre(Mire):
                          "-enc_time_base", "1/15360")  # fmt: skip
         perdus, manques, _ = self.presence()
         self.assertEqual(perdus, [])
-        self.assertIn("cadence constante", manques[0])
+        self.assertIn("cadence constante", " ".join(manques))
 
     def test_film_trop_court(self):
         self.base.livrer(image(), mires.VOIX, "-t", "3.5")
@@ -547,18 +572,19 @@ class SecondeRelecture(Mire):
                 )
 
     def test_journal_sain_qui_cite_un_fichier_au_nom_trompeur(self):
+        # Refus voulu : un nom de fichier ne se distingue pas à coup sûr du message. Le renommer suffit.
         journal = self.film / "moteur.txt"
         for lignes in (
             FIN.replace('"phase"', '"path":"skipping overlay.mp4","phase"'),
             f"[INFO] [Render] Output: media/skipping overlay.mp4\n{FIN}",
-            f"[INFO] [Render] Output: media/skipping overlay\n{FIN}",
-            f"\x1b[?25h{FIN}\n  media/skipping overlay.mp4\n  574.0 KB",
-            f"\udcff octet illisible\n{FIN}",
+            f"[WARN] Missing optional directory: media/skipping overlay\n{FIN}",
+            f"\x1b[?25h{FIN}\n\n◇  media/skipping overlay.mp4\n   574.0 KB",
         ):
             with self.subTest(lignes=lignes):
-                journal.write_text(lignes, errors="surrogateescape")
+                journal.write_text(lignes)
                 _, _, commande, dit = self.juger("--journal", str(journal))
-                self.assertEqual(commande, (0, "PASS", True), dit)
+                self.assertEqual(commande, (2, "BLOCKED", False), dit)
+                self.assertIn("layer_lost", dit["reason"])
 
     def test_journaux_reels_du_moteur(self):
         # Deux vrais rendus de HyperFrames 0.8.33, versionnés : l'un interrompu, l'autre mené au bout.
@@ -648,6 +674,339 @@ class SecondeRelecture(Mire):
                 )
 
 
+class JournalDuMoteur(unittest.TestCase):
+    """Reconnaître une forme ne sert qu'à innocenter : le reste pèse contre le succès."""
+
+    REEL = (CHAIN.parent / "ff10-targeted-resume/resumed-render.log").read_bytes()
+    MOTS = "DOM layer decode/blit failed; skipping overlay for transition scene"
+
+    def attendre(self, statut, cas, extrait=""):
+        for nom, journal in cas.items():
+            with self.subTest(cas=nom):
+                lu, raison = lecture(journal)
+                self.assertEqual(lu, statut, raison)
+                self.assertIn(extrait, raison)
+
+    def test_mots_du_moteur_refuses_ou_qu_ils_soient(self):
+        donnees = ABANDON[ABANDON.index("{") :]
+        self.attendre(
+            "BLOCKED",
+            {
+                "couleur avant les données": ABANDON.replace("scene {", "scene\x1b[0m {"),
+                "couleur entre les mots": ABANDON.replace("g o", "g\x1b[1;33m o"),
+                "couleur dans un mot": ABANDON.replace("overlay", "over\x1b[0mlay"),
+                "accolé à un autre message": f"[INFO] capture 45 {ABANDON}",
+                "accolé à une barre": f"  45%  Capturing frame 45\r{ABANDON}",
+                "niveau INFO": ABANDON.replace("WARN", "INFO"),
+                "niveau DEBUG": ABANDON.replace("WARN", "DEBUG"),
+                "sans niveau": ABANDON.removeprefix("[WARN] "),
+                "dans les données": f'[WARN] [Render:trace] {{"message":"{self.MOTS}"}}',
+                "espace échappée": f'[WARN] {{"message":"{self.MOTS}"}}'.replace("g o", r"g\u0020o"),
+                "données dans des données": r'[INFO] {"m":"{\"m\":\"skipping\\u0020overlay\"}"}',
+                "données coupées": '[WARN] {"message":"skipping\\u0020overlay',
+                "majuscules": ABANDON.upper(),
+                "plusieurs espaces": ABANDON.replace("g o", "g \t  o"),
+                "espace insécable": ABANDON.replace("g o", "g\u00a0o"),
+                "caractère invisible": ABANDON.replace("overlay", "over\u200blay"),
+                "octets nuls": ABANDON.encode("utf-16-le"),
+                "coupé entre les mots": ABANDON.replace("g o", "g\no"),
+                "coupé dans un mot": ABANDON.replace("overlay", "over\nlay"),
+                "titre de fenêtre": "\x1b]0;skipping overlay\x07",
+                "séquence sans fin": f"\x1b]0;{ABANDON}",
+                "sans rien autour": "skipping overlay",
+                "après la fin du rendu": f"{FIN}\n{ABANDON}",
+                "suivi d'autres données": f'[INFO] a {{"b":1}} {ABANDON} [INFO] c {{"d":2}}',
+                "données sans accolade": ABANDON.removesuffix(donnees),
+            },
+            "layer_lost",
+        )
+
+    def test_scene_et_image_gardees_dans_le_refus(self):
+        self.attendre(
+            "BLOCKED",
+            {
+                "couleur": ABANDON.replace("scene {", "scene\x1b[0m {"),
+                "accolé": f'[INFO] a {{"frameIndex":3,"sceneIds":["autre"]}} {ABANDON}',
+                "coupé après la scène": ABANDON[: ABANDON.index(',"error"')],
+                "dans les données": f'[WARN] {{"message":"{self.MOTS}","frameIndex":45,'
+                '"sceneIds":["scene-b"]}',
+            },
+            "scene-b, image 45 (1.500 s)",
+        )
+
+    def test_journal_dont_la_fin_n_est_pas_reconnue(self):
+        suivant = '[INFO] [Render] Pipeline started {"renderJobId":"suivant"}'
+        autre = FIN.replace("essai", "autre")
+        reel = self.REEL.decode()
+        self.attendre(
+            "UNVERIFIED",
+            {
+                "vide": "",
+                "seulement commencé": DEBUT,
+                "autre rendu coupé": f"{FIN}\n{suivant[:-4]}",
+                "autre rendu coupé, journal réel": f"{reel}\n{suivant[:-4]}",
+                "même rendu relancé": f"{FIN}\n{DEBUT}",
+                "même rendu relancé, journal réel": f"{reel}\n{reel}",
+                "entrée sans données": f"{FIN}\n[DEBUG] fermeture",
+                "fragment après une ligne vide": f"{FIN}\n\n[INF",
+                "données seules": f'{FIN}\n{{"renderJobId":"essai"}}',
+                "octets nuls à la fin": f"{FIN}\n\0\0\0",
+                "deux validations": f"{DEBUT}\n{FIN}\n{autre}",
+                "validation d'un autre rendu": f"{DEBUT}\n{autre}",
+                "rendu précédent interrompu": f"{DEBUT}\n{suivant}\n{FIN}",
+                "validation sans identifiant": f'{DEBUT}\n[INFO] {{"message":"artifact validated"}}',
+                "validation d'une autre phase": FIN.replace("pipeline", "capture"),
+                "validation suivie d'un reste": f"{FIN} [INFO] suite",
+                "validation collée à un reste": f"Capturing frame 3{FIN}",
+                "données coupées avant la fin": f'[INFO] capture {{"renderJobId":"es\n{FIN}',
+                "données trop imbriquées": "[INFO] " + '{"a":' * 100_000 + f"\n{FIN}",
+                "erreur avant la fin": f"[ERROR] render failed\n{FIN}",
+            },
+            "journal sans fin de rendu",
+        )
+
+    def test_journal_sain_reconnu(self):
+        reel = self.REEL.decode()
+        barres = "".join(f"  {n}%  Capturing frame {n}/485\r" for n in range(100))
+        self.attendre(
+            "PASS",
+            {
+                "vrai journal": self.REEL,
+                "fins de ligne Windows": self.REEL.replace(b"\n", b"\r\n"),
+                "barre de progression": f"{DEBUT}\n{barres}\n{FIN}",
+                "rendu de plus d'une minute": reel.replace("in 14.2s", "in 2m 14.2s"),
+                "film d'un gros poids": reel.replace("574.0 KB", "1574.0 MB"),
+                "octet illisible": b"\xff octet illisible\n" + FIN.encode(),
+                "sans saut de ligne final": FIN,
+                "avertissement surmonté": f"[WARN] retrying once\n{FIN}",
+                "très gros journal": f"{DEBUT}\n" + f"{barres}\n" * 2000 + FIN,
+            },
+        )
+
+    def test_commande_entiere_avec_ces_journaux(self):
+        # La commande entière, pour un cas de chaque sorte : ce qui est écrit, et ce qui ne l'est pas.
+        mire = Mire()
+        mire.setUp()
+        self.addCleanup(mire.doCleanups)
+        journal = mire.film / "moteur.txt"
+        for lignes, attendu in (
+            (ABANDON.replace("scene {", "scene\x1b[0m {") + f"\n{FIN}", (2, "BLOCKED", False)),
+            (f"[INFO] capture 45 {ABANDON}\n{FIN}", (2, "BLOCKED", False)),
+            (f"{FIN}\n{DEBUT}", (0, "UNVERIFIED", True)),
+            (f"{DEBUT}\n{FIN}", (0, "PASS", True)),
+        ):
+            with self.subTest(journal=lignes):
+                (mire.film / "output-reference.json").unlink(missing_ok=True)
+                journal.write_text(lignes)
+                code, dit, ecrite = mire.referencer("--journal", str(journal))
+                self.assertEqual((code, dit["status"], ecrite), attendu, dit)
+
+
+class RenduLance(Mire):
+    """Le témoin rendu par la commande elle-même ; un faux moteur livre le film sain de la mire."""
+
+    def lancer(self, script, *textes, ecran=None):
+        """Code, statut, témoin déposé, référence écrite ; puis la réponse entière."""
+        depose = self.film / "media/essai-draft.mp4"
+        reference = self.film / "output-reference.json"
+        for chemin in (depose, reference):
+            chemin.unlink(missing_ok=True)
+        guard = SimpleNamespace(config=(), media=(), output=Path("media/essai.mp4"))
+
+        def moteur(_, sortie):
+            commande = ["sh", "-c", f'cp "$1" "$2"; shift 2; {script}', "sh"]
+            return [*commande, str(self.film / "film.mp4"), str(sortie), *textes]
+
+        with (
+            mock.patch.object(witness, "load_guard", return_value=guard),
+            mock.patch.object(witness.composition_check, "run", return_value=[]),
+            mock.patch.object(witness, "render_command", side_effect=moteur),
+            mock.patch.object(sys, "argv", ["witness_reference.py", str(self.film)]),
+            contextlib.redirect_stdout(io.StringIO()) as sortie,
+            contextlib.redirect_stderr(ecran or io.StringIO()),
+        ):
+            code = witness.main()
+        dit = json.loads(sortie.getvalue())
+        return (code, dit["status"], depose.exists(), reference.exists()), dit
+
+    def test_rendu_sain_accepte_et_affiche(self):
+        ecran = io.StringIO()
+        fait, dit = self.lancer('printf "%s\\n" "$@" >&2', DEBUT, FIN, ecran=ecran)
+        self.assertEqual(fait, (0, "PASS", True, True), dit)
+        self.assertEqual(ecran.getvalue(), f"{DEBUT}\n{FIN}\n")
+
+    def test_rendu_muet_ou_inacheve_non_verifie(self):
+        for journal in ("", DEBUT, FIN[:-10]):
+            with self.subTest(journal=journal):
+                fait, dit = self.lancer('printf "%s" "$1" >&2', journal)
+                self.assertEqual(fait, (0, "UNVERIFIED", True, True), dit)
+                self.assertIn("journal sans fin de rendu", " ".join(dit["unverified"]))
+
+    def test_ecran_bloque_le_journal_est_juge_en_entier(self):
+        relache = threading.Event()
+        self.addCleanup(relache.set)
+
+        class Bloque(io.StringIO):
+            def write(self, texte):
+                relache.wait(20)
+                return super().write(texte)
+
+        depart = time.monotonic()
+        fait, dit = self.lancer(
+            'printf "%s\\n" "$@" >&2', DEBUT, ABANDON, FIN, ecran=Bloque()
+        )
+        self.assertEqual(fait, (2, "BLOCKED", False, False), dit)
+        self.assertIn("scene-b, image 45", dit["reason"])
+        self.assertLess(time.monotonic() - depart, 15)
+
+    def test_derniere_ligne_sans_saut_et_sortie_gardee_ouverte(self):
+        # Un enfant du moteur garde la sortie ouverte ; le message, lui, est déjà écrit.
+        fait, dit = self.lancer(
+            '(sleep 12) & printf "%s\\n%s" "$@" >&2', DEBUT, ABANDON
+        )
+        self.assertEqual(fait, (2, "BLOCKED", False, False), dit)
+        self.assertIn("scene-b, image 45", dit["reason"])
+
+    def test_message_sur_la_sortie_standard(self):
+        fait, dit = self.lancer('echo "$1"; echo "$2" >&2', ABANDON, FIN)
+        self.assertEqual(fait, (2, "BLOCKED", False, False), dit)
+
+
+class Pistes(Mire):
+    """La mesure lit la première piste ; un lecteur peut en jouer une autre."""
+
+    def test_film_sans_une_seule_piste_de_chaque_refuse(self):
+        sain, film = self.film.parent / "sain.mp4", self.film / "film.mp4"
+        vide = self.film.parent / "vide.mp4"
+        self.livrer(premier="1", second="1", pont="1")
+        film.rename(vide)
+        self.livrer()
+        film.rename(sain)
+        dessin = self.film / self.reperes[0]["image_ref"]
+        srt = self.film / "captions.srt"
+        seconde = ("-map", "0:v", "-map", "1:v", "-map", "0:a",
+                   "-disposition:v:0", "0", "-disposition:v:1", "default")  # fmt: skip
+        for nom, entree, options in (
+            ("seconde vidéo, affichée par défaut", vide, seconde),
+            ("vidéo sans son", vide, ("-map", "0:v")),
+            ("deux sons", vide, ("-map", "0", "-map", "1:a")),
+            ("sous-titres", srt, ("-map", "0", "-map", "1", "-c:s", "mov_text")),
+            ("image attachée", dessin,
+             ("-map", "0", "-map", "1", "-disposition:v:1", "attached_pic")),
+            ("code temporel", vide, ("-map", "0", "-timecode", "00:00:00:00")),
+        ):  # fmt: skip
+            with self.subTest(piste=nom):
+                mires.ffmpeg("-i", str(sain), "-i", str(entree), "-c", "copy", *options, str(film))
+                perdus, manques, _ = content.presence(self.film, film)
+                self.assertEqual(perdus, [])
+                self.assertIn("une piste vidéo et une piste son", " ".join(manques))
+                code, dit, ecrite = self.referencer()
+                self.assertEqual((code, dit["status"], ecrite), (2, "BLOCKED", False), dit)
+                if nom != "vidéo sans son":
+                    self.assertIn("une piste vidéo et une piste son", dit["reason"])
+        # La recette ne dit pas non plus que la présence est établie.
+        mires.ffmpeg("-i", str(sain), "-i", str(vide), "-c", "copy", *seconde, str(film))
+        self.assertEqual(self.base.lancer()[1]["presence"]["statut"], "UNVERIFIED")
+
+
+class Reperes(Mire):
+    """Opacité et origine des repères, seuils à leur valeur exacte, film décodé une seule fois."""
+
+    def presence(self):
+        self.declarer()
+        return content.presence(self.film, self.film / "film.mp4")
+
+    def voiler(self, nom, filtre):
+        """Le repère du premier sous-titre, avec sa transparence changée."""
+        voile = dict(self.reperes[1])
+        for champ in ("image", "without"):
+            cible = self.film / f"{nom}-{champ}.png"
+            mires.ffmpeg("-i", str(self.film / voile[f"{champ}_ref"]), "-vf",
+                         f"format=rgba,{filtre}", "-frames:v", "1", str(cible))  # fmt: skip
+            voile[f"{champ}_ref"] = cible.name
+            voile[f"{champ}_sha256"] = hashlib.sha256(cible.read_bytes()).hexdigest()
+        return voile
+
+    def test_repere_transparent_inutilisable(self):
+        couleurs = "r='r(X,Y)':g='g(X,Y)':b='b(X,Y)'"
+        transparent = self.voiler("transparent", "colorchannelmixer=aa=0")
+        un_point = self.voiler("point", f"geq={couleurs}:a='255-eq(X,0)*eq(Y,0)'")
+        bon = self.reperes[1]
+        for nom, change in (
+            ("les deux images transparentes", transparent),
+            ("l'image attendue seule",
+             {k: v for k, v in transparent.items() if "without" not in k}),
+            ("l'image sans l'élément seule",
+             {k: v for k, v in transparent.items() if "image" not in k}),
+            ("un seul point, presque opaque", un_point),
+        ):  # fmt: skip
+            with self.subTest(repere=nom):
+                self.reperes[1] = {**bon, **change}
+                perdus, manques, _ = self.presence()
+                self.assertEqual(perdus, [])
+                self.assertIn("n'est pas opaque", " ".join(manques))
+        # Un PNG qui a une couche alpha, mais pleine, est opaque.
+        self.reperes[1] = bon
+        self.reperes[1] = self.voiler("plein", "null")
+        self.assertEqual(self.presence()[:2], ([], []))
+
+    def test_texte_sans_caractere_visible_non_declare(self):
+        for rang, champ in ((1, "origin"), (3, "scene_id"), (3, "element")):
+            for valeur in ("\u200b", "\ufeff", "\u00ad\u2060", "\x00"):
+                with self.subTest(champ=champ, valeur=valeur):
+                    bon = self.reperes[rang]
+                    self.reperes[rang] = {**bon, champ: valeur}
+                    perdus, manques, _ = self.presence()
+                    self.reperes[rang] = bon
+                    self.assertEqual(perdus, [])
+                    self.assertIn("repère inutilisable", " ".join(manques))
+
+    def test_seuils_a_leur_valeur_exacte(self):
+        # Images et film en RVB sans perte : l'écart mesuré est celui qui est dessiné.
+        def pont(rouge, vert, bleu):
+            couleur = f"0x{rouge:02x}{vert:02x}{bleu:02x}"
+            return ["format=gbrp", PONT.replace("yellow", couleur)]
+
+        def livrer(*couleur):
+            self.base.livrer(",".join([mires.FOND, *pont(*couleur)]), mires.VOIX,
+                             "-c:v", "libx264rgb", "-qp", "0", "-pix_fmt", "bgr24")  # fmt: skip
+
+        def mesurer(voulue):
+            fond = ["format=gbrp"]
+            self.reperes = [self.repere("pont", pont(*voulue), fond, scene_id="scene-1",
+                                        start_s=1, end_s=2)]  # fmt: skip
+            perdus, manques, mesure = self.presence()
+            return perdus, [m for m in manques if m.startswith("pont")], mesure
+
+        # Le fond vaut (0x33, 0x66, 0x99). Une perte de 16 passe, une perte de 17 est vue.
+        for perte in (16, 17):
+            with self.subTest(perte=perte):
+                livrer(255, 255 - perte, 0)
+                perdus, manques, mesure = mesurer((255, 255, 0))
+                self.assertEqual(manques, [])
+                self.assertIn(f"écart {perte} sur 255", mesure)
+                self.assertEqual(len(perdus), int(perte > 16), perdus)
+        # Un élément qui ne change le fond que de 16 ne se situe pas ; de 17, oui.
+        for ecart in (16, 17):
+            with self.subTest(contraste=ecart):
+                livrer(0x33 + ecart, 0x66, 0x99)
+                perdus, manques, mesure = mesurer((0x33 + ecart, 0x66, 0x99))
+                self.assertEqual(perdus, [])
+                self.assertEqual(len(manques), int(ecart == 16), manques)
+                self.assertEqual("écart 0 sur 255" in mesure, ecart == 17, mesure)
+
+    def test_film_decode_une_seule_fois_pour_sa_cadence(self):
+        lire = content.retouche_locale.frames
+        commande = ["witness_reference.py", str(self.film), "--from", str(self.film / "film.mp4")]
+        with (
+            mock.patch.object(content.retouche_locale, "frames", side_effect=lire) as lues,
+            mock.patch.object(sys, "argv", commande),
+            contextlib.redirect_stdout(io.StringIO()),
+        ):
+            self.assertEqual(witness.main(), 0)
+        self.assertEqual(lues.call_count, 1)
+
+
 class AbandonDeCouche(unittest.TestCase):
     """Le moteur signale une couche perdue, livre un MP4 décodable et sort avec le code 0."""
 
@@ -712,6 +1071,16 @@ class AbandonDeCouche(unittest.TestCase):
             self.rendre_le_temoin(ABANDON)
         self.assertEqual(list((self.garde.project / "media").iterdir()), [])
 
+    def test_abandon_ecrit_sur_la_sortie_standard(self):
+        def moteur(sortie, message):
+            script = 'cp "$1" "$2" && printf "%s\\n" "$3"'
+            return ["sh", "-c", script, "sh", self.fait, str(sortie), message]
+
+        with mock.patch.object(self, "moteur", side_effect=moteur):
+            refus = exception_de(lambda: self.rendre_par_le_garde(ABANDON))
+        self.assertIn("scene-b, image 45", str(refus))
+        self.assertFalse((self.garde.root / "depose.mp4").exists())
+
     def test_autres_formes_du_message(self):
         # Seconde forme du moteur, sans numéro d'image ; puis un message tronqué.
         for suite, extrait in (
@@ -727,11 +1096,16 @@ class AbandonDeCouche(unittest.TestCase):
                 rendu.wrapper.refuse_layer_loss("skipping overlay" + suite)
 
     def test_moteur_en_echec_toujours_refuse(self):
-        with (
-            mock.patch.object(self, "moteur", return_value=["false"]),
-            self.assertRaises(subprocess.CalledProcessError),
-        ):
-            self.rendre_le_temoin("")
+        # Le moteur livre un film et un journal terminé, puis sort en erreur.
+        script = 'cp "$1" "$2"; printf "%s\\n" "$3" >&2; exit 3'
+
+        def moteur(sortie, message):
+            return ["sh", "-c", script, "sh", self.fait, str(sortie), message]
+
+        with mock.patch.object(self, "moteur", side_effect=moteur):
+            refus = exception_de(lambda: self.rendre_le_temoin(FIN))
+        self.assertIsInstance(refus, subprocess.CalledProcessError)
+        self.assertEqual(list((self.garde.project / "media").iterdir()), [])
 
     def test_journal_sans_abandon_accepte(self):
         # « skipped » figure dans le journal de tout rendu sain.
@@ -779,11 +1153,14 @@ class AbandonDeCouche(unittest.TestCase):
 
     def test_octet_illisible_le_journal_reste_lu_en_entier(self):
         script = 'printf "\\377\\n%s\\n" "$1" >&2'
+        moteur = ["sh", "-c", script, "sh", ABANDON]
         with (
-            mock.patch.object(self, "moteur", return_value=["sh", "-c", script, "sh", ABANDON]),
-            self.assertRaisesRegex(ValueError, "scene-b"),
+            mock.patch.object(self, "moteur", return_value=moteur),
+            contextlib.redirect_stderr(io.StringIO()) as ecran,
         ):
-            self.rendre_le_temoin("")
+            refus = exception_de(lambda: self.rendre_le_temoin(""))
+        self.assertIn("scene-b", str(refus))
+        self.assertEqual(ecran.getvalue(), f"\ufffd\n{ABANDON}\n")
 
     def test_rendu_fini_rien_a_attendre_telemetrie_coupee(self):
         script = 'cp "$1" "$2"; echo "$HYPERFRAMES_NO_TELEMETRY$DO_NOT_TRACK" >&2'
@@ -804,21 +1181,33 @@ class AbandonDeCouche(unittest.TestCase):
     def test_terminal_ferme_le_journal_reste_lu_en_entier(self):
         class Ferme(io.StringIO):
             def write(self, _):
-                raise BrokenPipeError
+                raise self.panne
 
-        with (
-            contextlib.redirect_stderr(Ferme()),
-            self.assertRaisesRegex(ValueError, "scene-b"),
-        ):
-            self.rendre_le_temoin(f"debut\n{ABANDON}")
+        for panne in (BrokenPipeError(), ValueError("I/O operation on closed file")):
+            Ferme.panne = panne
+            with (
+                self.subTest(panne=panne),
+                mock.patch.object(threading, "excepthook") as trace,
+                contextlib.redirect_stderr(Ferme()),
+            ):
+                refus = exception_de(lambda: self.rendre_le_temoin(f"debut\n{ABANDON}"))
+                self.assertIn("scene-b", str(refus))
+                # Et l'écran perdu ne laisse pas une trace Python derrière lui.
+                trace.assert_not_called()
 
     def test_rendu_sans_fin_arrete(self):
+        # Le journal est terminé, mais pas le moteur : c'est le délai qui refuse, pas le journal.
+        script = 'cp "$1" "$2"; printf "%s\\n" "$3" >&2; exec sleep 20'
+
+        def moteur(sortie, message):
+            return ["sh", "-c", script, "sh", self.fait, str(sortie), message]
+
         with (
-            mock.patch.object(self, "moteur", return_value=["sleep", "20"]),
+            mock.patch.object(self, "moteur", side_effect=moteur),
             mock.patch.object(rendu.wrapper, "RENDER_TIMEOUT", 0.3),
-            self.assertRaises(subprocess.TimeoutExpired),
         ):
-            self.rendre_le_temoin("")
+            refus = exception_de(lambda: self.rendre_le_temoin(FIN))
+        self.assertIsInstance(refus, subprocess.TimeoutExpired)
         self.assertEqual(list((self.garde.project / "media").iterdir()), [])
 
     def test_sortie_gardee_ouverte_apres_le_moteur(self):
