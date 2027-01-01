@@ -13,8 +13,10 @@ jumelle sans l'élément. Bornes et seuils fixés avant l'essai, repris de compa
 Ces seuils valent pour la présence sur un fond fixe, pas pour la lisibilité.
 """
 
+import contextlib
 import hashlib
 import importlib
+import io
 import json
 import re
 import subprocess
@@ -40,6 +42,11 @@ ABANDON = (
     "[WARN] DOM layer decode/blit failed; skipping overlay for transition scene "
     '{"renderJobId":"essai","frameIndex":45,"sceneIds":["scene-b"],'
     '"error":"decodePng: not a PNG file"}'
+)
+# Dernier point de contrôle d'un rendu réussi, forme relevée dans ff10-targeted-resume/resumed-render.log.
+FIN = (
+    '[INFO] [Render:trace] {"renderJobId":"essai","phase":"pipeline","status":"checkpoint",'
+    '"elapsedMs":14136,"message":"artifact validated","totalElapsedMs":14131}'
 )
 
 
@@ -335,8 +342,8 @@ class Perimetre(Mire):
             with self.subTest(film=chemin.parent.name):
                 self.assertEqual(set(attendus), set(affiches))
                 for nom, (_, debut, fin) in attendus.items():
-                    self.assertAlmostEqual(debut, affiches[nom][0], delta=0.0011)
-                    self.assertAlmostEqual(fin, affiches[nom][1], delta=0.0011)
+                    self.assertAlmostEqual(debut, affiches[nom][0], delta=1e-9)
+                    self.assertAlmostEqual(fin, affiches[nom][1], delta=1e-9)
         self.assertGreaterEqual(vues, {1, 2, 3})
 
 
@@ -387,6 +394,229 @@ class FilmLivre(Mire):
         self.assertIn("presence", controles)
         self.assertEqual(controles["presence"]["statut"], "UNVERIFIED")
         self.assertEqual(rapport["statut"], "UNVERIFIED")
+
+
+class SecondeRelecture(Mire):
+    """Films abîmés acceptés et films sains refusés, relevés par la relecture du 1er janvier 2027."""
+
+    def juger(self, *options):
+        """Statut de la présence seule, puis de la commande qui écrit la référence."""
+        self.declarer()
+        perdus, manques, _ = content.presence(self.film, self.film / "film.mp4")
+        (self.film / "output-reference.json").unlink(missing_ok=True)
+        code, dit, ecrite = self.referencer(*options)
+        return perdus, manques, (code, dit["status"], ecrite), dit
+
+    def refuser(self, *extraits):
+        perdus, _, commande, dit = self.juger()
+        self.assertEqual(commande, (2, "BLOCKED", False), dit)
+        self.assertEqual(len(perdus), 1, perdus)
+        for extrait in extraits:
+            self.assertIn(extrait, perdus[0])
+
+    def accepter(self):
+        perdus, manques, commande, dit = self.juger()
+        self.assertEqual((perdus, manques), ([], []))
+        self.assertEqual(commande[2], True, dit)
+
+    def traits_bleus(self, perdus=None):
+        """Sous-titre dont les traits ont exactement la couleur du fond, sur une bande sombre."""
+        traits = [
+            f"drawbox=x={x}:y=320:w=20:h=20:color=0x336699:t=fill"
+            for x in range(160, 480, 40)
+        ]
+        self.reperes[1] = self.repere("caption1", [BANDE, *traits], [], nom="bleu")
+        self.livrer(
+            premier="1",
+            apres=[
+                *pendant([BANDE], entre(15, 53)),
+                *pendant(traits, entre(15, 53, perdus)),
+            ],
+        )
+
+    def test_traits_de_la_couleur_du_fond_presents(self):
+        self.traits_bleus()
+        self.accepter()
+
+    def test_traits_de_la_couleur_du_fond_perdus_une_image(self):
+        self.traits_bleus("eq(n,37)")
+        self.refuser("scene-1, caption1", "perdu image 37 (1.233 s)")
+
+    def test_traits_de_la_couleur_du_fond_perdus_partout(self):
+        self.traits_bleus("1")
+        self.refuser("scene-1, caption1", "perdu images 15 à 53")
+
+    def test_couche_d_une_autre_couleur(self):
+        # Chaque couple ne diffère que par des composantes où la couche voulue vaut le fond.
+        for voulue, livree in (
+            ("0xff6699", "0xff0000"),
+            ("0x33ff99", "0x00ff00"),
+            ("0x3366ff", "0x0000ff"),
+        ):
+            pont = [PONT.replace("yellow", voulue)]
+            self.reperes[3] = self.repere(
+                "pont", pont, [], scene_id="scene-1", start_s=1, end_s=2
+            )
+            with self.subTest(voulue=voulue, livree="la même"):
+                self.livrer(pont="1", apres=pendant(pont, entre(30, 59)))
+                self.accepter()
+            with self.subTest(voulue=voulue, livree=livree):
+                autre = [PONT.replace("yellow", livree)]
+                self.livrer(pont="1", apres=pendant(autre, entre(30, 59)))
+                self.refuser("scene-1, pont", "perdu images 30 à 59")
+
+    def test_film_a_une_autre_cadence(self):
+        # Le rang d'une image ne vaut un instant qu'à la cadence pour laquelle la fenêtre est prévue.
+        for cadence in (31, 25, 60):
+            with self.subTest(cadence=cadence):
+                self.base.livrer(image().replace("rate=30", f"rate={cadence}"))
+                perdus, manques, commande, _ = self.juger()
+                self.assertEqual(perdus, [])
+                self.assertIn(f"film à {cadence} images par seconde", " ".join(manques))
+                self.assertEqual(commande, (2, "BLOCKED", False))
+                controles = self.base.lancer()[1]
+                self.assertEqual(controles["presence"]["statut"], "UNVERIFIED")
+
+    def test_origine_du_repere_absente_ou_vide(self):
+        bon = self.reperes[1]
+        for origine in (None, "", "  ", [], 0, False):
+            with self.subTest(origine=origine):
+                self.reperes[1] = {**bon, "origin": origine}
+                perdus, manques, _, dit = self.juger()
+                self.assertEqual((perdus, dit["status"]), ([], "UNVERIFIED"))
+                self.assertIn("origine du repère non déclarée", " ".join(manques))
+        self.reperes[1] = {k: v for k, v in bon.items() if k != "origin"}
+        self.assertIn("champ absent 'origin'", " ".join(self.juger()[1]))
+
+    def test_champ_exige_vide_ou_d_un_autre_type(self):
+        # « null » converti en texte devient « None » : ce n'est pas une déclaration.
+        bon = self.reperes[3]
+        for champ, valeurs in (
+            ("element", (None, "", " ", 3, [])),
+            ("scene_id", (None, "", " ", 3, [])),
+            ("start_s", (None, True, "1")),
+            ("end_s", (None, True, "2")),
+            ("fixed_background", (None, 1, "true")),
+            ("image_ref", (None, "", 3)),
+            ("without_ref", (None, "", 3)),
+            ("image_sha256", (None, "", True)),
+            ("without_sha256", (None, "", True)),
+        ):
+            for valeur in valeurs:
+                with self.subTest(champ=champ, valeur=valeur):
+                    change = {champ: valeur}
+                    # Une fin à « vrai », lue 1, resterait sinon après le début.
+                    if champ == "end_s":
+                        change["start_s"] = 0.5
+                    self.reperes[3] = {**bon, **change}
+                    self.declarer()
+                    perdus, manques, _ = content.presence(
+                        self.film, self.film / "film.mp4"
+                    )
+                    self.assertEqual((perdus, len(manques)), ([], 1))
+                    self.assertIn("repère inutilisable", manques[0])
+
+    def test_journal_qui_ne_finit_pas_par_un_succes(self):
+        journal = self.film / "moteur.txt"
+        suivant = '[INFO] [Render] Pipeline started {"renderJobId":"suivant"}'
+        for lignes in (
+            "[ERROR] no artifact validated: render aborted",
+            '[INFO] [Render:trace] {"message":"no artifact validated"}',
+            '[ERROR] [Render:trace] {"message":"artifact validated"}',
+            FIN[:-40],
+            f"{FIN}\n[ERROR] render aborted",
+            f"{FIN}\n{suivant}",
+        ):
+            with self.subTest(lignes=lignes):
+                journal.write_text(f"debut\n{lignes}\n")
+                _, _, commande, dit = self.juger("--journal", str(journal))
+                self.assertEqual(commande, (0, "UNVERIFIED", True))
+                self.assertEqual(
+                    dit["unverified"], ["abandon de couche : journal sans fin de rendu"]
+                )
+
+    def test_journal_sain_qui_cite_un_fichier_au_nom_trompeur(self):
+        journal = self.film / "moteur.txt"
+        for lignes in (
+            FIN.replace('"phase"', '"path":"skipping overlay.mp4","phase"'),
+            f"[INFO] [Render] Output: media/skipping overlay.mp4\n{FIN}",
+            f"\x1b[?25h{FIN}\n  media/skipping overlay.mp4\n  574.0 KB",
+        ):
+            with self.subTest(lignes=lignes):
+                journal.write_text(lignes)
+                _, _, commande, dit = self.juger("--journal", str(journal))
+                self.assertEqual(commande, (0, "PASS", True), dit)
+
+    def test_journaux_reels_du_moteur(self):
+        # Deux vrais rendus de HyperFrames 0.8.33, versionnés : l'un interrompu, l'autre mené au bout.
+        dossier = CHAIN.parent / "ff10-targeted-resume"
+        self.assertEqual(witness.journal_gaps(dossier / "resumed-render.log"), [])
+        self.assertEqual(
+            witness.journal_gaps(dossier / "interrupted-render.log"),
+            ["abandon de couche : journal sans fin de rendu"],
+        )
+
+    def test_part_de_l_image_mesuree_annoncee(self):
+        # La bande fait 60 lignes sur 360 : 9 rangées de cases sur 54, soit 17 %.
+        self.declarer()
+        mesure = content.presence(self.film, self.film / "film.mp4")[2]
+        self.assertRegex(mesure, r"caption1 images 15 à 53 [^;]*, zone de 17 % de l'image")
+
+    def sous_titre(self, debut, fin):
+        self.base.fiche["scenes"][0]["caption"] = {"start_s": debut, "end_s": fin}
+        self.base.figer()
+
+    def test_fenetre_arrondie_comme_la_composition(self):
+        # La composition écrit 0.5 et 1.3 : le sous-titre quitte l'écran à 1,800 s, image 54 exclue.
+        self.sous_titre(0.5, 1.8001)
+        self.assertIn(
+            'id="caption1" class="clip" data-start="0.5" data-duration="1.3"',
+            build.composition(self.base.fiche),
+        )
+        self.accepter()
+
+    def test_debut_arrondi_comme_la_composition(self):
+        # Affiché dès l'image 15 par la composition : sa perte à cette image est un défaut.
+        self.sous_titre(0.5004, 1.8)
+        self.accepter()
+        self.livrer(premier="eq(n,15)")
+        self.refuser("perdu image 15 (0.500 s)")
+
+    def test_seuil_de_perte(self):
+        # Composante verte du jaune baissée : 10 sur 255 reste sous le seuil de 16, 24 le dépasse.
+        for baisse, perdu in ((10, False), (24, True)):
+            with self.subTest(baisse=baisse):
+                couleur = f"0xff{255 - baisse:02x}00"
+                pont = [PONT.replace("yellow", couleur)]
+                self.livrer(pont="1", apres=pendant(pont, entre(30, 59)))
+                self.refuser("scene-1, pont") if perdu else self.accepter()
+
+    def test_image_sans_element_verifiee_comme_l_autre(self):
+        bon = self.reperes[1]
+        cible = self.film / "sans.jpg"
+        mires.ffmpeg("-i", str(self.film / bon["without_ref"]), str(cible))
+        empreinte = hashlib.sha256(cible.read_bytes()).hexdigest()
+        for change, raison in (
+            ({"without_sha256": "0" * 64}, "caption1-sans.png a changé depuis"),
+            ({"without_ref": "sans.jpg", "without_sha256": empreinte},
+             "sans.jpg n'est pas une image PNG"),
+        ):  # fmt: skip
+            with self.subTest(change=change):
+                self.reperes[1] = {**bon, **change}
+                perdus, manques, _, _ = self.juger()
+                self.assertEqual(perdus, [])
+                self.assertIn(raison, " ".join(manques))
+
+    def test_film_absent_ou_illisible_presence_non_verifiee(self):
+        film = self.film / "film.mp4"
+        for contenu in (b"pas un film", None):
+            with self.subTest(contenu=contenu):
+                film.write_bytes(contenu) if contenu else film.unlink()
+                presence = self.base.lancer()[1].get("presence")
+                self.assertEqual(
+                    presence and (presence["statut"], presence["detail"]),
+                    ("UNVERIFIED", "film absent ou illisible"),
+                )
 
 
 class AbandonDeCouche(unittest.TestCase):
@@ -478,6 +708,32 @@ class AbandonDeCouche(unittest.TestCase):
         sain = '[INFO] [Render:trace] {"phase":"capture_calibration","message":"skipped"}'
         self.assertTrue(self.rendre_par_le_garde(sain).is_file())
         self.assertTrue(self.rendre_le_temoin(sain).is_file())
+
+    def test_sortie_du_moteur_visible_pendant_le_rendu(self):
+        # Le moteur écrit une ligne, puis attend au plus 5 s que quelqu'un l'ait lue.
+        vue, a_temps = self.garde.root / "vue", self.garde.root / "a-temps"
+        script = (
+            'printf "Capturing frame 30/485\\n" >&2; n=0; '
+            'while [ ! -e "$3" ] && [ $n -lt 50 ]; do sleep 0.1; n=$((n+1)); done; '
+            '[ -e "$3" ] && touch "$4"; cp "$1" "$2"'
+        )
+
+        class Ecran(io.StringIO):
+            def write(self, texte):
+                if "Capturing frame 30/485" in texte:
+                    vue.touch()
+                return super().write(texte)
+
+        def moteur(sortie, _):
+            return ["sh", "-c", script, "sh", self.fait, str(sortie), str(vue), str(a_temps)]
+
+        with (
+            mock.patch.object(self, "moteur", side_effect=moteur),
+            contextlib.redirect_stderr(Ecran()) as ecran,
+        ):
+            self.rendre_le_temoin("")
+        self.assertEqual(ecran.getvalue(), "Capturing frame 30/485\n")
+        self.assertTrue(a_temps.exists(), "ligne affichée seulement après la fin du moteur")
 
 
 if __name__ == "__main__":
