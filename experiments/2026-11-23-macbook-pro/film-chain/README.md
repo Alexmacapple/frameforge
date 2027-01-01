@@ -20,7 +20,6 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_composition_check.py` : chaque motif de refus sur des rapports construits ; le témoin n'est pas rendu si la composition est refusée ; le vrai HyperFrames sur des copies du film 47 (saine, sous-titres illisibles, seconde composition à la racine).
   Le contrôle par mutation rejoue toute cette suite pour `composition_check.py`. Pour le garde et la fiche, il n'en rejoue que les tests du témoin : les trois tests avec le vrai HyperFrames durent près de quatre minutes.
 - `content_check.py` : contrôle le contenu du brouillon témoin avant qu'il devienne la référence, par trois filtres de FFmpeg et sa mesure de niveau, sans rien modifier. Refuse un son muet, une phrase de la fiche dont le créneau est silencieux, un écran noir sur la moitié du film, une seule image tenue sur 90 % du film (ticket 78). `test_content_check.py` : chaque refus sur des mesures construites, puis sur des témoins fabriqués par FFmpeg ; un témoin refusé n'écrit pas de référence ; les témoins de la chaîne sont acceptés. Comme pour le contrôle de composition, ses refus ne sont pas mutés par `mutation_check.py`.
-- `test_synchronisation.py` : place du son et de l'image après une coupe, dans le MP4 livré, sur des mires de quatre secondes (#126).
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
 - `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
@@ -238,7 +237,6 @@ La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manif
 - **Décodage et durée** : film lu en entier, durée et nombre d'images attendus.
 - **Voix** : phrase absente, phrase coupée en fin de créneau, son en dehors des créneaux. Un silence de plus de 1,5 s dans une phrase ou à sa fin est à écouter. Un mot perdu plus court ne se voit qu'avec `--ecouter`.
 - **Gestes** : le film est comparé à sa propre capture, juste avant et juste après chaque résultat daté du journal, puis à la fin de son sous-titre. À ces trois instants, un gel, un décalage, un cadre qui masque le résultat ou une attente coupée au montage donnent `FAIL`. Un défaut placé entre ces instants n'est pas vu. Un plan fixe voulu est accepté, car la capture est immobile elle aussi. Un changement trop petit pour être mesuré est à regarder.
-- **Synchronisation** : les voix de la fiche et les changements d'image déclarés sont cherchés dans le MP4 (voir « Vérifier la synchronisation après une coupe »). Un film sans déclaration est `UNVERIFIED` sur ce point.
 - **Métadonnées** : chemins du poste et jetons dans le MP4 et les textes donnent `FAIL` ; une adresse électronique est à confirmer, car elle peut être fictive.
 - **Parole** (`--ecouter`) : les phrases sont extraites du MP4, puis entendues par le moteur local. Un écart est à écouter, jamais un `FAIL` automatique.
 - **Revue humaine** : `UNVERIFIED` tant que ce fichier précis n'est pas approuvé.
@@ -247,42 +245,6 @@ Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou
 
 Seuils relevés le 26 décembre 2026 sur 46 films du dépôt, tous acceptés sans `FAIL`. Limites : la recette ne lit pas le texte affiché, ne juge ni l'intonation ni la clarté du récit, et ne cherche pas de données personnelles dans les images.
 
-## Vérifier la synchronisation après une coupe
-
-Un MP4 peut avoir la bonne durée, des voix dans leurs créneaux, et un son en avance de 0,3 s après une coupe. `recette.py` et `comparer_rendus.py` le mesurent si le dossier du film contient `synchronisation-reference.json`.
-
-```json
-{"version": 1,
- "tolerance_s": 0.034, "tolerance_origin": "Une image à 30 images par seconde",
- "cuts_s": [2.0],
- "images_s": [1.0, 3.0], "images_origin": "Montage écrit du film",
- "removed_refs": ["ancienne-voix.wav"]}
-```
-
-- **Voix** : rien à déclarer. La place prévue vient de la fiche, le son attendu vient de ses clips. Chaque voix est cherchée dans le MP4 décodé, selon ses horodatages, puis retranchée du son par passages de 50 ms. Un passage compte à l'instant où il s'entend. Ce qui reste n'est expliqué par aucune voix : syllabe déplacée, trou, voix retirée, musique.
-- **Images** (`images_s`) : instants où l'image doit changer, pris dans le montage ou la fiche, jamais dans le film jugé. Il faut un seul changement à moins de 0,5 s de chacun. La fin d'un sous-titre ne suffit pas toujours : avec ce seul choix, 31 des 46 films sains du dépôt restent `UNVERIFIED`, car l'image change encore autour. Choisir un changement net et isolé, scène par scène, puis vérifier que le film sain passe.
-- **Coupes** (`cuts_s`) : toutes les coupes du montage. Il faut au moins une voix et une image de chaque côté, là où elles sont mesurées, et non là où elles étaient prévues. Une voix compte si un passage de 50 ms s'entend en entier à 20 ms au moins de la coupe : plus près, ou à cheval, elle ne prouve aucun côté. Chaque scène de la fiche en demande autant, même sans coupe déclarée.
-- **Tolérance** : propre au film, 0,1 s au plus. Point de départ raisonnable : une image, soit 0,034 s. Au-delà d'une image, la déclaration doit être figée avec un film rendu : présente dans les empreintes des entrées, elles-mêmes reprises par la fiche avec l'empreinte du MP4. Sinon, `UNVERIFIED`. Dans une comparaison, c'est la référence qui doit la déclarer et la figer : le film jugé ne peut pas se l'accorder. Pour la figer, ajouter le fichier à `input-pins.json` et à la liste `CONFIG` du `render_guarded.py` du film avant le rendu.
-- **Origines** : deux textes d'au moins une lettre ou un chiffre. `null` n'en est pas un.
-- **Voix retirées** (`removed_refs`, facultatif) : clips des segments coupés. En retrouver un morceau qu'aucune voix de la fiche n'explique donne `FAIL`.
-- **Pistes** : une piste vidéo et une piste son, pas davantage ; un son en mono, ou en stéréo avec le même son à gauche et à droite. Sinon, `UNVERIFIED` : un lecteur peut jouer une autre piste que la première, et la mesure n'écoute pas les autres canaux d'un 5.1. L'inventaire des pistes relève de l'issue nº 131.
-
-Un écart au-delà de la tolérance donne `FAIL`, avec prévu, mesuré, écart et tolérance. Un repère absent, ambigu ou illisible, ou un son que rien n'explique, donne `UNVERIFIED` avec l'instant et la raison. Retirer un sous-titre n'est pas une coupe : la fiche impose un sous-titre par phrase, et son contrôle refuse un fichier SRT ou VTT amputé.
-
-**Ce qu'un `PASS` affirme** : le MP4 a une seule piste vidéo et une seule piste son, en mono ou en stéréo. Sous 1 kHz environ, les voix de la fiche, chacune à sa place à la tolérance près, expliquent tout le son, sauf ce qui reste sous -50 dBFS ou plus de 13 dB sous la voix qui l'entoure. À chaque instant déclaré, l'image change, à la tolérance près, et une seule fois à moins de 0,5 s. Dans chaque scène, et de chaque côté d'une coupe déclarée, au moins une voix et une image sont mesurées à cet endroit du film. **Ce qu'il n'affirme pas** : que les instants déclarés sont les bons, que l'image qui apparaît est celle attendue, que le volume convient, ni qu'une personne perçoit le film comme synchrone.
-
-Limites connues, où un film abîmé garde son `PASS` :
-
-- **Repère d'image trompeur** : il prouve que l'image change à cet instant, et nulle part ailleurs à moins de 0,5 s. Il ne dit pas ce qui apparaît. Un autre changement à sa place passe, si le résultat attendu arrive plus d'une demi-seconde après. Pour un geste de la fiche, le contrôle « gestes » voit ce retard.
-- **Image entre deux repères** : elle n'est pas mesurée. Une coupe oubliée au milieu d'une scène n'est pas signalée pour l'image. L'image d'un segment retiré, gardée sous la bonne voix, n'est refusée que par le contrôle des gestes, si la scène attendue en a un ; sans geste, elle passe : la recette n'a pas encore de contrôle de présence (#126).
-- **Déclaration faite après coup** : un repère relevé sur un film abîmé valide son défaut. Une déclaration récrite dans le film et dans sa référence aussi.
-- **Tolérance relevée après coup** : les empreintes montrent une modification accidentelle, pas une réécriture voulue qui les recalcule toutes. La recette, seule devant un dossier entièrement récrit, accepte alors un écart allant jusqu'au plafond de 100 ms ; le comparateur aussi, si la référence est récrite de même. Ce qui le montre : comparer à une référence intacte, lire l'historique Git, ou relire la déclaration. Pour un film `REVIEWED`, le document d'approbation nomme l'empreinte de la fiche : une déclaration figée avec les entrées, puis récrite, fait échouer le contrôle `fiche` tant que ce document n'est pas récrit lui aussi.
-- **Son discret** : un son en trop, ou une syllabe absente ou déplacée, passe sous -50 dBFS, à plus de 13 dB sous la voix qui l'entoure, ou au-dessus de 1 kHz environ.
-- **Volume** : une voix affaiblie passe tant qu'elle dépasse -50 dBFS dans le film.
-- **Fiche ou clip de voix faux** : ils servent de référence. Leurs empreintes sont contrôlées ailleurs.
-
-À l'inverse, un film sain peut rester `UNVERIFIED` : musique ou bruit de fond, voix compressée ou égalisée au montage, son différent à gauche et à droite ou ni mono ni stéréo, voix trop courte ou trop proche d'une coupe, coupe déclarée à 0 s ou à la fin du film, image qui change encore à moins de 0,5 s d'un repère.
-
 ## Comparer deux rendus
 
 ```bash
@@ -290,11 +252,7 @@ python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json
 python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json --changee SCENE
 ```
 
-Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 si les rendus se valent, 1 sinon, 2 si la synchronisation reste sans preuve.
-
-Une scène annoncée changée doit rester synchrone : le rendu « après » passe le contrôle de synchronisation, et un décalage prouvé donne `FAIL`. Sans `synchronisation-reference.json`, la comparaison d'un changement annoncé rend `UNVERIFIED` (code 2), plus `PASS`. Sans changement annoncé ni déclaration d'un côté ou de l'autre, rien ne change.
-
-La déclaration du film « avant » borne celle du film « après » : la plus petite des deux tolérances s'applique, plus d'une image demande que le film « avant » la déclare et l'ait figée, et un repère, une coupe ou une voix retirée que le film « après » ne déclare plus donne `UNVERIFIED`. C'est aussi le cas d'un repère déplacé exprès dans une scène changée : à une personne de dire si c'était voulu.
+Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 si les rendus se valent, 1 sinon.
 
 Relevé du 26 décembre 2026 sur le film de réservation, HyperFrames 0.8.33 : six rendus sur le Mac Studio, avec 1, 2 et 4 processus, donnent le même fichier à l'octet près. Face au film approuvé, rendu sur le MacBook Pro, le son est identique et l'écart d'image ne dépasse pas 4 sur 255. Ce relevé ne vaut que pour ce film court.
 

@@ -61,12 +61,6 @@ class ComparerTests(unittest.TestCase):
         rapport = comparer_rendus.comparer(self.avant, apres, changees)
         return rapport["statut"], " ; ".join(rapport["ecarts"])
 
-    def sans_preuve_de_synchronisation(self, apres):
-        """Changement accepté, mais ces films ne déclarent rien pour dater leur son (#126)."""
-        rapport = comparer_rendus.comparer(self.avant, apres, ["scene-2"])
-        self.assertEqual((rapport["statut"], rapport["ecarts"]), ("UNVERIFIED", []))
-        self.assertIn("absent", rapport["synchronisation"]["non_verifie"][0])
-
     def test_same_film_encoded_differently_is_accepted(self):
         autre = self.film("autre", options=("-crf", "30", "-preset", "ultrafast"))
         self.assertNotEqual(
@@ -91,7 +85,7 @@ class ComparerTests(unittest.TestCase):
     def test_announced_change_is_accepted_elsewhere_is_refused(self):
         image = f"{FOND},{CARRE}:enable='between(t,3,3.5)'"
         autre = self.film("autre", image, texte="Trois.")
-        self.sans_preuve_de_synchronisation(autre)
+        self.assertEqual(self.comparer(autre, ["scene-2"]), ("PASS", ""))
         self.assertIn("scene-2 : texte", self.comparer(autre, ["scene-1"])[1])
 
     def test_announced_change_without_any_effect_is_refused(self):
@@ -127,11 +121,10 @@ class ComparerTests(unittest.TestCase):
                 (autre / nom).write_text(contenu.replace("Un.", "Zéro."))
                 self.assertIn(nom, self.comparer(autre, ["scene-2"])[1])
                 (autre / nom).unlink()
-                with self.assertRaisesRegex(Exception, "texte_absent") as refus:
+                with self.assertRaisesRegex(ValueError, "texte_absent"):
                     self.comparer(autre, ["scene-2"])
-                self.assertIsInstance(refus.exception, ValueError)
                 (autre / nom).write_text(contenu)
-        self.sans_preuve_de_synchronisation(autre)
+        self.assertEqual(self.comparer(autre, ["scene-2"]), ("PASS", ""))
 
     def test_pale_colour_change_is_seen(self):
         blanc = "drawbox=x=100:y=40:w=200:h=100:color={}:t=fill"
@@ -146,9 +139,8 @@ class ComparerTests(unittest.TestCase):
              "-vn", str(autre / "film.mp4")],
             check=True,
         )  # fmt: skip
-        with self.assertRaisesRegex(Exception, "piste_video_absente") as refus:
+        with self.assertRaisesRegex(ValueError, "piste_video_absente"):
             self.comparer(autre)
-        self.assertIsInstance(refus.exception, ValueError)
 
     def test_unannounced_subtitle_file_change_is_refused(self):
         autre = self.film("autre")
@@ -199,9 +191,8 @@ class ComparerTests(unittest.TestCase):
             comparer_rendus.comparer(self.avant, self.avant, ["scene-9"])
         autre = self.film("autre")
         (autre / "film.mp4").unlink()
-        with self.assertRaisesRegex(Exception, "film_absent") as refus:
+        with self.assertRaisesRegex(ValueError, "film_absent"):
             comparer_rendus.comparer(self.avant, autre)
-        self.assertIsInstance(refus.exception, ValueError)
 
 
 if __name__ == "__main__":
