@@ -18,6 +18,12 @@ Reprise du 1er janvier 2027, après un refus du vérificateur. Attendus écrits 
   qui le couvre (-13 dB). Relevé fait avant, sur 46 films réels sains : le codage y laisse -23,4 dB au
   plus sous une voix, et -66 dBFS au plus dans un silence ;
 - le film jugé n'élargit pas seul sa tolérance : au-delà d'une image, elle doit être figée avec un film.
+
+Troisième passe, après un second refus. Attendus écrits avant le correctif :
+- un repère prouve le côté d'une coupe où il est mesuré ; à cheval sur la coupe, aucun des deux ;
+- un son à moins de 20 ms d'une coupe ne prouve rien : le filtre de mesure étale un son sur 17 ms ;
+- seuls le mono et la stéréo sont jugés ;
+- face à une référence, elle seule peut autoriser plus d'une image de tolérance.
 """
 
 import array
@@ -33,6 +39,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from itertools import groupby
 from pathlib import Path
 from unittest import mock
 
@@ -41,6 +48,7 @@ sys.path.insert(0, str(CHAIN))
 mires = importlib.import_module("test_recette")
 recette = mires.recette
 comparer_rendus = importlib.import_module("comparer_rendus")
+check_manifest = importlib.import_module("check_manifest")
 
 TOLERANCE = 0.034
 REFERENCE = "synchronisation-reference.json"
@@ -54,6 +62,17 @@ COLLE, CALE = "asetpts=PTS-STARTPTS", "asetpts=PTS-5/TB,aresample=async=1:first_
 def bruit(graine, debut=0.4):
     """Voix d'essai : 0,4 s de bruit blanc propre à cette graine, le reste en silence."""
     return f"anoisesrc=r=48000:a=0.3:seed={graine}:d=0.4,adelay={round(debut * 1000)}:all=1"
+
+
+def fort(duree):
+    """Son grave et fort, qui s'arrête net : sa trace dépasse sa fin une fois filtré."""
+    return f"anoisesrc=r=48000:a=1:c=pink:seed=5:d={duree},volume=2"
+
+
+def image_a(instant, autre=None):
+    """L'image de la mire, le second résultat à cet instant ; un carré de plus à « autre »."""
+    carre = f",{CARRE}:enable='gte(t,{autre})'" if autre else ""
+    return IMAGE.replace("gte(t,3)", f"gte(t,{instant})") + carre
 
 
 # Le film sain de départ, fabriqué une fois puis copié par chaque test.
@@ -108,6 +127,25 @@ class Mire(unittest.TestCase):
     def declarer(self, **champs):
         self.reference.update(champs)
         (self.film / REFERENCE).write_text(json.dumps(self.reference))
+
+    def rattacher(self, dossier, **defauts):
+        """Inscrit dans la fiche du dossier l'empreinte des entrées, déclaration comprise, et du MP4."""
+        pins = json.loads((dossier / "input-pins.json").read_text())
+        pins |= {REFERENCE: comparer_rendus.sha(dossier / REFERENCE)}
+        pins |= defauts.get("pins", {})
+        (dossier / "input-pins.json").write_text(json.dumps(pins))
+        fiche = json.loads((dossier / "provenance-manifest.json").read_text())
+        fiche["film"] |= {
+            "inputs_sha256": comparer_rendus.inputs_fingerprint(pins),
+            "output_sha256": comparer_rendus.sha(dossier / "film.mp4"),
+        } | defauts.get("film", {})
+        (dossier / "provenance-manifest.json").write_text(json.dumps(fiche))
+
+    def defauts_de_la_fiche(self):
+        """Ce que le contrôle de la fiche, celui de la recette, refuse dans ce dossier."""
+        fiche = json.loads((self.film / "provenance-manifest.json").read_text())
+        lus = check_manifest.check_data(fiche, self.film)
+        return [c["check"] for c in lus if c["status"] == "FAIL"]
 
     def assembler(self, nom, *places):
         """Clip de la fiche fait de plusieurs fragments (fichier, instant) : seul l'un d'eux sera déplacé."""
@@ -305,13 +343,14 @@ class DepartCommun(Mire):
         self.acceptee("image : prévu 3.000 s, mesuré 3.000 s")
 
 
-def teinte(media, instant, x, y):
-    """Couleur d'un point de l'image, lue directement dans le MP4."""
+def bandes(media, x, y):
+    """Couleur d'un point de chaque image décodée, et nombre d'images qui se suivent avec elle."""
     brut = subprocess.check_output(
-        ["ffmpeg", "-v", "error", "-ss", str(instant), "-i", str(media), "-frames:v", "1", "-vf",
-         f"crop=2:2:{x}:{y},format=rgb24", "-f", "rawvideo", "-"]
+        ["ffmpeg", "-v", "error", "-i", str(media), "-vf", f"crop=2:2:{x}:{y},format=rgb24",
+         "-f", "rawvideo", "-"]
     )  # fmt: skip
-    return tuple(round(c / 255) for c in brut[:3])
+    points = [tuple(round(c / 255) for c in brut[i : i + 3]) for i in range(0, len(brut), 12)]  # fmt: skip
+    return [(couleur, len(list(suite))) for couleur, suite in groupby(points)]
 
 
 def part_de_voix(media, clip, instant):
@@ -386,15 +425,13 @@ class TroisSegments(Mire):
 
     def test_la_mire_contient_trois_segments_et_le_film_deux(self):
         source, film = self.atelier / "trois.mkv", self.film / "film.mp4"
-        rouge, vert, bleu = (1, 0, 0), (0, 1, 0), (0, 0, 1)
+        rouge, vert, bleu = bandes(source, *self.BANDE)
         self.assertEqual(
-            [teinte(source, t, *self.BANDE) for t in (1.5, 3.5, 6.5)],
-            [rouge, vert, bleu],
+            [couleur for couleur, _ in (rouge, vert, bleu)],
+            [(1, 0, 0), (0, 1, 0), (0, 0, 1)],
         )
-        self.assertEqual(
-            [teinte(film, t, *self.BANDE) for t in (0.1, 1.9, 2.1, 3.9)],
-            [rouge, rouge, bleu, bleu],
-        )
+        # Les deux autres segments restent entiers : autant d'images avant et après la coupe.
+        self.assertEqual(bandes(film, *self.BANDE), [rouge, bleu])
         voix = [self.film / nom for nom in ("voice1.wav", "retiree.wav", "voice2.wav")]
         for clip, instant in zip(voix, (0.5, 3, 5.5)):
             self.assertAlmostEqual(part_de_voix(source, clip, instant), 1, delta=0.05)
@@ -403,20 +440,42 @@ class TroisSegments(Mire):
                 self.assertAlmostEqual(
                     part_de_voix(film, clip, instant), part, delta=0.05
                 )
-        # Le sous-titre du milieu part avec son segment ; celui d'après recule de trois secondes.
-        complets = (
-            (0.5, 1.8, "Phrase numéro 1."),
-            (3, 4.2, "Segment retiré."),
-            (5.5, 6.8, "Phrase numéro 2."),
-        )
-        gardes = [
-            (a, b, t) if b <= 2 else (a - 3, b - 3, t)
-            for a, b, t in complets
-            if b <= 2 or a >= 5
-        ]
-        livres = comparer_rendus.cues((self.film / "captions.srt").read_text())
-        self.assertEqual([(round(a, 3), round(b, 3), t) for a, b, t in livres],
-                         [(round(a, 3), round(b, 3), t) for a, b, t in gardes])  # fmt: skip
+
+    def test_les_trois_documents_perdent_la_seule_replique_du_milieu(self):
+        """La réplique retirée part de la transcription, du SRT et du VTT ; la dernière recule de trois secondes."""
+        fiche = json.loads(json.dumps(self.base.fiche))
+        fiche["scenes"] = [mires.scene(1, 0.5), mires.scene(9, 3), mires.scene(2, 5.5)]
+        source = mires.build.render(fiche)
+        film = {nom: (self.film / nom).read_text() for nom in source if nom != "index.html"}  # fmt: skip
+        trois = ["Phrase numéro 1.", "Phrase numéro 9.", "Phrase numéro 2."]
+        deux = [trois[0], trois[2]]
+        self.assertEqual(source["transcript.txt"].splitlines(), trois)
+        self.assertEqual(film.pop("transcript.txt").splitlines(), deux)
+        self.assertEqual(sorted(film), ["captions.srt", "captions.vtt"])
+        for nom in film:
+            with self.subTest(nom=nom):
+                avant, apres = (
+                    [(round(a, 3), round(b, 3), t) for a, b, t in comparer_rendus.cues(textes[nom])]
+                    for textes in (source, film)
+                )  # fmt: skip
+                self.assertEqual([t for *_, t in avant], trois)
+                coupe = [
+                    (a, b, t) if b <= 2 else (round(a - 3, 3), round(b - 3, 3), t)
+                    for a, b, t in avant
+                    if b <= 2 or a >= 5
+                ]
+                self.assertEqual([t for *_, t in coupe], deux)
+                self.assertEqual(apres, coupe)
+        # Les documents de la source, laissés tels quels à côté du film coupé, sont refusés.
+        for nom in ("transcript.txt", *film):
+            with self.subTest(oublie=nom):
+                juste = (self.film / nom).read_text()
+                (self.film / nom).write_text(source[nom])
+                self.base.figer()
+                self.assertIn("texts", self.defauts_de_la_fiche())
+                (self.film / nom).write_text(juste)
+        self.base.figer()
+        self.assertEqual(self.defauts_de_la_fiche(), [])
 
     def test_vraie_coupe_acceptee(self):
         self.acceptee(
@@ -804,6 +863,211 @@ class Contournements(Mire):
         self.compare_non_verifie("synchronisation non mesurable", changees=())
 
 
+class CoteDUneCoupe(Mire):
+    """Un repère prouve le côté d'une coupe où il est mesuré, pas celui où il était prévu."""
+
+    def phrase(self, son, debut):
+        """La phrase de la scène 2, prévue à 2,5 s : ce son, après ce silence en secondes."""
+        self.clip("voice2.wav", f"{son},adelay={round(debut * 1000)}:all=1")
+        self.base.figer()
+
+    def test_voix_prevue_apres_la_coupe_mais_entendue_avant(self):
+        # La voix a 32 ms d'avance, dans la tolérance ; après la coupe, le film est muet.
+        for duree, debut, coupe in ((0.418, 0.2, 3.1), (0.218, 0.4, 3.1), (0.245, 0.4, 3.125)):  # fmt: skip
+            with self.subTest(duree=duree, debut=debut, coupe=coupe):
+                self.phrase(f"anoisesrc=r=48000:a=0.3:seed=79:d={duree}", debut)
+                self.monter(image=image_a(3.3))
+                self.declarer(cuts_s=[coupe], images_s=[1.0, 3.3])
+                shutil.rmtree(self.film.parent / "avant", ignore_errors=True)
+                self.garder_reference()
+                self.monter(second=5.468, image=image_a(3.3))
+                dite = f"aucun repère de voix mesuré entre {coupe:.3f} s et la fin"
+                self.compare_non_verifie(dite)
+        # Témoin : la même avance, mais la voix s'entend encore 168 ms après la coupe.
+        self.phrase("anoisesrc=r=48000:a=0.3:seed=79:d=0.6", 0.2)
+        self.monter(second=5.468, image=image_a(3.3))
+        problemes, manques, mesures = self.mesurer(cuts_s=[3.1])
+        self.assertEqual((problemes, manques), ([], []))
+        self.assertIn("en avance de 32 ms", mesures)
+
+    def test_voix_prevue_avant_la_coupe_mais_entendue_apres(self):
+        # Un son de 10 ms, prévu de 2,935 à 2,945 s et entendu 30 ms plus tard : rien avant 2,95 s.
+        self.phrase(fort(0.01), 0.435)
+        self.monter(second=5.53, image=image_a(3, 2.2))
+        self.manque(
+            "aucun repère de voix mesuré entre 2.000 s et 2.950 s",
+            cuts_s=[2.0, 2.95],
+            images_s=[1.0, 2.2, 3.0],
+        )
+
+    def test_voix_forte_qui_s_arrete_net_sur_la_coupe(self):
+        # Le film est à l'heure et muet après la coupe ; seule la trace laissée par le filtre la dépasse.
+        for duree, dite in ((0.3, "aucun repère de voix mesuré entre 3.000 s et la fin"), (0.4, None)):  # fmt: skip
+            with self.subTest(duree=duree):
+                self.phrase(fort(duree), 0.2)
+                self.monter()
+                if dite:
+                    self.manque(dite, cuts_s=[3.0])
+                else:
+                    self.assertEqual(self.mesurer(cuts_s=[3.0])[:2], ([], []))
+
+    def test_image_prevue_a_la_coupe_mais_vue_avant(self):
+        self.declarer(cuts_s=[3.0])
+        self.garder_reference()
+        self.assertEqual(self.mesurer()[:2], ([], []))
+        self.monter(image=image_a(2.965))
+        dite = "aucun repère d'image mesuré entre 3.000 s et la fin"
+        self.non_verifiee(dite)
+        self.compare_non_verifie(dite)
+
+    def test_image_prevue_avant_la_coupe_mais_vue_dessus(self):
+        # L'image de la coupe appartient au segment qui commence : rien ne change entre 2 et 3 s.
+        self.monter(image=image_a(3, 3.6))
+        self.manque(
+            "aucun repère d'image mesuré entre 2.000 s et 3.000 s",
+            cuts_s=[2.0, 3.0],
+            images_s=[1.0, 2.967, 3.6],
+        )
+
+    def test_image_sur_une_coupe_ecrite_a_la_milliseconde(self):
+        # L'image nº 92 commence à 3,066667 s, et la coupe s'écrit 3,067 : elle est quand même après.
+        self.monter(image=image_a(3.0667))
+        self.assertEqual(
+            self.mesurer(cuts_s=[3.067], images_s=[1.0, 3.067])[:2], ([], [])
+        )
+        self.manque(
+            "aucun repère d'image mesuré entre 2.000 s et 3.067 s", cuts_s=[2.0, 3.067]
+        )
+
+    def test_voix_d_un_cote_retrouvee_de_l_autre(self):
+        self.monter(second=5.05)
+        self.declarer(cuts_s=[2.88])
+        self.refusee("scene-2", "mesuré 2.450 s, en avance de 450 ms")
+
+
+class Canaux(Mire):
+    """La mesure écoute deux canaux au plus : tout autre son échappe à ce qu'elle peut dire."""
+
+    def disposer(self, nom, grave=None):
+        """La voix à gauche et à droite, rien ailleurs, ou un grave de 80 Hz dans ce canal."""
+        canaux = {"2.1": 3, "3.0": 3, "5.1": 6, "7.1": 8}[nom]
+        ajout = "0.4*sin(2*PI*80*t)*between(t,2.65,2.85)"
+        sons = ["val(0)", "val(0)", *["0"] * (canaux - 2)]
+        if grave:
+            sons[grave] = ajout
+        return f"aeval=exprs='{'|'.join(sons)}':c={nom},aformat=channel_layouts={nom}"
+
+    def test_autre_disposition_que_mono_ou_stereo(self):
+        self.declarer()
+        for nom, grave in (("5.1", 3), ("5.1", 4), ("7.1", 3), ("2.1", 2), ("5.1", None), ("3.0", None)):  # fmt: skip
+            with self.subTest(nom=nom, grave=grave):
+                self.monter(apres=self.disposer(nom, grave))
+                self.manque(f"son en {nom}, seuls le mono et la stéréo sont mesurés")
+
+    def test_grave_ajoute_au_film_et_absent_de_sa_reference(self):
+        self.monter(apres=self.disposer("5.1"))
+        self.garder_reference()
+        self.monter(apres=self.disposer("5.1", 3), image=image_a(3, 3.6))
+        self.non_verifiee("son en 5.1")
+        self.compare_non_verifie("son en 5.1")
+
+    def test_mono_et_stereo_acceptes(self):
+        egaux = "pan=stereo|c0=c0|c1=c0"
+        for nom, apres in (
+            ("stéréo", egaux),
+            ("stéréo à 8 kHz", f"{egaux},aresample=8000"),
+            ("mono à 8 kHz", "aresample=8000"),
+            ("mono à 44,1 kHz", "aresample=44100"),
+        ):
+            with self.subTest(nom=nom):
+                self.monter(apres=apres)
+                self.assertEqual(self.mesurer()[:2], ([], []))
+        # Un seul canal, dont le MP4 n'écrit pas la disposition : c'est du mono.
+        self.monter()
+        neuf = self.atelier / "neuf.mp4"
+        mires.ffmpeg("-i", str(self.film / "film.mp4"), "-c:v", "copy", "-c:a", "pcm_s16le", str(neuf))  # fmt: skip
+        neuf.replace(self.film / "film.mp4")
+        self.assertEqual(self.mesurer()[:2], ([], []))
+
+    def test_disposition_qui_change_en_cours_de_piste(self):
+        # Stéréo à la première image, la seule que ffprobe décrit, puis 5.1 : l'AC-3 le permet.
+        livre, sons = self.film / "film.mp4", []
+        for nom, filtre in (
+            ("un", "pan=stereo|c0=c0|c1=c0,atrim=end=2.016"),
+            ("deux", f"atrim=2.016,asetpts=PTS-STARTPTS,{self.disposer('5.1')}"),
+        ):
+            sons.append(self.atelier / f"{nom}.ac3")
+            mires.ffmpeg("-i", str(livre), "-vn", "-af", filtre, "-b:a", "448k", str(sons[-1]))  # fmt: skip
+        joint, neuf = self.atelier / "joint.ac3", self.atelier / "neuf.mp4"
+        joint.write_bytes(b"".join(s.read_bytes() for s in sons))
+        mires.ffmpeg("-i", str(livre), "-i", str(joint), "-map", "0:v", "-map", "1:a", "-c", "copy", str(neuf))  # fmt: skip
+        neuf.replace(livre)
+        self.manque("synchronisation non mesurable")
+
+
+class ToleranceElargie(Mire):
+    """Plus d'une image de tolérance : le film jugé ne peut pas se l'accorder face à une référence."""
+
+    def setUp(self):
+        super().setUp()
+        self.garder_reference()
+        self.monter(second=5.58)
+
+    def test_tolerance_elargie_puis_empreintes_recalculees(self):
+        self.refusee("scene-2", "en retard de 80 ms, tolérance 34 ms")
+        self.declarer(tolerance_s=0.1)
+        self.rattacher(self.film)
+        # Limite écrite : la recette n'a que ce dossier, entièrement récrit.
+        self.acceptee("tolérance de 100 ms, figée avec un film rendu")
+        dite = (
+            "tolérance de 100 ms, plus d'une image, non figée avec le film de référence"
+        )
+        (self.avant / REFERENCE).unlink()
+        self.compare_non_verifie(dite)
+        # Ajoutée aussi à la référence, mais sans ses empreintes.
+        shutil.copyfile(self.film / REFERENCE, self.avant / REFERENCE)
+        self.compare_non_verifie(dite)
+        # Une référence qui la déclare et la fige avec son propre film l'autorise.
+        self.rattacher(self.avant)
+        self.assertEqual(self.comparer()["statut"], "PASS")
+
+    def test_reference_plus_large_que_le_film(self):
+        self.declarer(tolerance_s=0.1)
+        shutil.copyfile(self.film / REFERENCE, self.avant / REFERENCE)
+        self.rattacher(self.avant)
+        self.declarer(tolerance_s=0.034)
+        self.assertIn(
+            "en retard de 80 ms, tolérance 34 ms",
+            " ; ".join(self.comparer()["ecarts"]),
+        )
+        self.declarer(tolerance_s=0.09)
+        self.assertEqual(self.comparer()["statut"], "PASS")
+
+    def test_declaration_recrite_apres_l_approbation(self):
+        """REUSE_EXISTING : l'approbation d'un film couvre sa déclaration, si elle est figée avec ses entrées."""
+
+        def approuver():
+            fiche = json.loads(chemin.read_text())
+            fiche["film"]["approval"] = {"status": "REVIEWED", "ref": "approbation.md"}
+            chemin.write_text(json.dumps(fiche))
+            empreinte = check_manifest.fiche_fingerprint(fiche)
+            (self.film / "approbation.md").write_text(
+                f"Film : `{fiche['film']['output_sha256']}`\n\n"
+                f"Empreinte SHA-256 de la fiche : `{empreinte}`\n"
+            )
+
+        chemin = self.film / "provenance-manifest.json"
+        self.rattacher(self.film)
+        approuver()
+        self.assertEqual(self.defauts_de_la_fiche(), [])
+        self.declarer(tolerance_s=0.1)
+        self.assertEqual(self.defauts_de_la_fiche(), ["pinned_media"])
+        # Les empreintes recalculées se tiennent, mais plus avec le document d'approbation.
+        self.rattacher(self.film)
+        self.assertEqual(self.mesurer()[:2], ([], []))
+        self.assertEqual(self.defauts_de_la_fiche(), ["approval"])
+
+
 class RefusATort(Mire):
     """Les deux films sains que le premier correctif refusait."""
 
@@ -1107,21 +1371,66 @@ class Bornes(Mire):
         )
 
     def test_passage_compte_dans_une_zone_s_il_y_tient_en_entier(self):
+        # À 20 ms au moins de chaque coupe : 960 unités.
         u = comparer_rendus.unites
-        for debut, fin, compte in (
-            (u(2), u(2.05), True),
-            (u(2) - 1, u(2.05), False),
-            (u(2.75), u(2.8), True),
-            (u(2.75), u(2.8) + 1, False),
+        for debut, fin, ecart, compte in (
+            (u(2) + 960, u(2.1), 0, True),
+            (u(2) + 959, u(2.1), 0, False),
+            (u(2.7), u(2.8) - 960, 0, True),
+            (u(2.7), u(2.8) - 959, 0, False),
+            (u(2.02), u(2.07), -1, False),
+            (u(2.02) - 1, u(2.07), 1, True),
+            (u(2.73), u(2.78), 1, False),
+            (u(2.73), u(2.78) + 1, -1, True),
+            (u(2.8), u(2.81), -1500, True),
+            (u(1.99), u(2), 1500, True),
         ):
-            with self.subTest(debut=debut, fin=fin):
+            with self.subTest(debut=debut, fin=fin, ecart=ecart):
                 _, manques = self.mesurer_avec(
-                    passages=[(debut, fin, 0)], cuts_s=[2.0, 2.8]
+                    passages=[(debut, fin, ecart)], cuts_s=[2.0, 2.8]
                 )
                 self.assertEqual(
                     "repère de voix mesuré entre 2.000 s et 2.800 s"
                     in " ".join(manques),
                     not compte,
+                )
+
+    def test_image_compte_la_ou_elle_est_mesuree(self):
+        # Une demi-milliseconde, 24 unités, absorbe l'arrondi d'une coupe écrite à la milliseconde.
+        for image, compte in ((2, True), (2 - 24 * self.UN, True), (2 - 25 * self.UN, False),
+                              (2.4 - 25 * self.UN, True), (2.4 - 24 * self.UN, False)):  # fmt: skip
+            with self.subTest(image=image):
+                prevue = 2.01 if image < 2.2 else 2.39
+                _, manques = self.mesurer_avec(
+                    images=(1.0, image, 3.0),
+                    images_s=[1.0, prevue, 3.0],
+                    cuts_s=[2.0, 2.4],
+                )
+                self.assertEqual(
+                    "aucun repère d'image mesuré entre 2.000 s et 2.400 s" in manques,
+                    not compte,
+                )
+
+    def test_son_et_image_compares_du_meme_cote_prevu(self):
+        # Voix en avance de 25 ms, image en retard de 25 ms : séparées si elles étaient prévues ensemble.
+        u = comparer_rendus.unites
+        for debut, fin, ensemble in (
+            (u(2.75), u(2.8), False),
+            (u(2.75), u(2.8) + 1, True),
+            (u(2), u(2.05), False),
+            (u(2) - 1, u(2.05), True),
+        ):
+            with self.subTest(debut=debut, fin=fin):
+                problemes, _ = self.mesurer_avec(
+                    passages=[(debut, fin, -1200)],
+                    images=(1.0, 2.425, 3.0),
+                    images_s=[1.0, 2.4, 3.0],
+                    cuts_s=[2.0, 2.8],
+                )
+                self.assertEqual(
+                    "son et image séparés de 50 ms après 2.000 s"
+                    in " ".join(problemes),
+                    not ensemble,
                 )
 
     def test_changement_d_image_sur_la_coupe(self):
@@ -1138,21 +1447,7 @@ class Bornes(Mire):
         self.declarer(tolerance_s=0.1)
         manque = "non figée avec un film rendu"
 
-        def figer(**defauts):
-            pins = {
-                "voice1.wav": "a",
-                REFERENCE: comparer_rendus.sha(self.film / REFERENCE),
-            } | defauts.get("pins", {})
-            (self.film / "input-pins.json").write_text(json.dumps(pins))
-            self.base.fiche["film"] |= {
-                "inputs_sha256": comparer_rendus.inputs_fingerprint(pins),
-                "output_sha256": comparer_rendus.sha(self.film / "film.mp4"),
-            } | defauts.get("film", {})  # fmt: skip
-            (self.film / "provenance-manifest.json").write_text(
-                json.dumps(self.base.fiche)
-            )
-
-        figer()
+        self.rattacher(self.film)
         problemes, manques, mesures = self.mesurer()
         self.assertEqual((problemes, manques), ([], []))
         self.assertIn("tolérance de 100 ms, figée avec un film rendu", mesures)
@@ -1162,9 +1457,9 @@ class Bornes(Mire):
             {"film": {"output_sha256": "0" * 64}},
         ):
             with self.subTest(defauts=defauts):
-                figer(**defauts)
+                self.rattacher(self.film, **defauts)
                 self.manque(manque)
-        figer()
+        self.rattacher(self.film)
         self.manque(manque, tolerance_origin="Origine récrite après coup")
 
     def test_tolerance_figee_par_la_reference(self):
@@ -1172,7 +1467,11 @@ class Bornes(Mire):
         self.monter(second=5.58)
         self.declarer(tolerance_s=0.1)
         shutil.copyfile(self.film / REFERENCE, self.avant / REFERENCE)
-        for dossier, statut in ((self.avant, "PASS"), (self.film.parent, "UNVERIFIED")):
+        for dossier, statut in (
+            (self.avant, "PASS"),
+            (self.film, "UNVERIFIED"),
+            (self.film.parent, "UNVERIFIED"),
+        ):
             with (
                 self.subTest(statut=statut),
                 mock.patch.object(
@@ -1377,6 +1676,26 @@ class Mesure(unittest.TestCase):
                 self.regler(RESTE=reste, AUDIBLE=audible)
                 self.assertEqual(bande.inexplique(300, 100), inexplique)
 
+    def test_voix_a_moins_de_50_ms_avant_ou_apres_le_reste(self):
+        for debut, entendue in ((100, 0.0), (200, 1.0), (400, 1.0), (500, 0.0)):
+            with self.subTest(debut=debut):
+                bande = self.bande()
+                bande.son = [0.0] * 600
+                bande.reste = [0.0] * 600
+                bande.son[debut : debut + 100] = [1.0] * 100
+                self.assertEqual(bande.reste_et_voix(300, 100), (0.0, entendue))
+
+    def test_recherche_dans_tout_le_film_par_le_morceau_le_plus_fort(self):
+        # Le morceau faible s'entend deux fois, donc ne se situe pas ; le fort est 4,1 s trop tard.
+        faible, forte = hasard(1, *[0.15] * 10), hasard(2, *[0.45] * 10)
+        son = film_de(15000, (faible, 5200, 1), (faible, 10200, 1), (forte, 11200, 1))
+        voix = [([*faible, *forte], 2000 * comparer_rendus.FINESSE)]
+        verifies, perdues, doubles, _ = comparer_rendus.dater(
+            comparer_rendus.Bande(son, 15000), voix, 1632
+        )
+        decalages = [e / comparer_rendus.FINESSE for *_, e in verifies[0]]
+        self.assertEqual((decalages, perdues, doubles), ([8200] * 20, [], []))
+
     def test_passage_faible_ne_date_rien(self):
         clip = hasard(1, *[0.5] * 9, 0.125)
         for audible, dates in ((1 / 64, 9), (math.nextafter(1 / 64, 0), 10)):
@@ -1408,17 +1727,21 @@ class Mesure(unittest.TestCase):
         self.assertEqual(self.dater(*poses, ecart=1631)[0], [1632] * 10)
 
     def test_voix_ailleurs_et_encore_a_sa_place(self):
-        pose = (self.clip, 3068, 1)
-        for part, ecart, double in (
-            (0.5, 1631, True),
-            (math.nextafter(0.5, 0), 1631, False),
-            (1, 1632, False),
+        # La moitié du volume mesuré : 0,5 pour une voix entière, 0,25 pour une voix deux fois plus basse.
+        for part, gain, ecart, double in (
+            (0.5, 1, 1631, True),
+            (math.nextafter(0.5, 0), 1, 1631, False),
+            (0.25, 0.5, 1631, True),
+            (math.nextafter(0.25, 0), 0.5, 1631, False),
+            (1, 1, 1632, False),
         ):
             with (
-                self.subTest(part=part, ecart=ecart),
+                self.subTest(part=part, gain=gain, ecart=ecart),
                 mock.patch.object(comparer_rendus.Bande, "part", return_value=part),
             ):
-                decalages, _, doubles, _ = self.dater(pose, ecart=ecart)
+                decalages, _, doubles, _ = self.dater(
+                    (self.clip, 3068, gain), ecart=ecart
+                )
                 self.assertEqual(
                     (decalages, doubles), ([], [0]) if double else ([1632] * 10, [])
                 )
