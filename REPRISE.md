@@ -1,6 +1,18 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour le 30 décembre 2026 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
+Dernière mise à jour le 1er janvier 2027 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
+
+## Reprise du 1er janvier 2027, Mac Studio
+
+Vague des onze issues ouvertes, #125 à #135, partie de la révision `0cf112da78547158e918ea2add85cb3b8420ae50` de `main`. Elle est en cours : aucune issue n’est soldée.
+
+- Cinq études écrites, pas encore relues par un vérificateur indépendant : leurs constats et leurs verdicts restent des propositions. [Arbitrage avant rendu nº 125](research/arbitrage-avant-rendu-125-2027-01-01.md), [consignes sans l’image nº 127](research/consignes-voiceover-127-2027-01-01.md), [aperçu et progression nº 128](research/apercu-progression-128-2027-01-01.md), [HyperFrames sur un film neuf nº 129](research/hyperframes-creation-129-2027-01-01.md), [workflows et pilotes nº 130](research/workflows-pilotes-130-2027-01-01.md). Aucun rendu, aucune installation, aucun essai humain.
+- Correctifs #126, #131, #132, #133, #134 et #135 : non commencés. Ordre retenu : #126 partie B puis partie A ; #134 avant #135. Chaque correctif attend un verdict écrit d’un vérificateur indépendant avant d’être dit livré.
+- Référence de départ : la suite `film-chain` à `0cf112d`, lancée dans l’arbre principal par `python3 -B -m unittest`, donne 534 tests, `OK`, 13 sautés, en 330 s.
+- Un worktree ne contient pas les médias non versionnés. La même suite y donne 17 échecs et 40 erreurs, faute de `capture.mp4`, de `media/*.mp4` et de `voice*.wav` : ce n’est pas un défaut du code. Prendre toute référence dans l’arbre principal.
+- Le bac à sable de Codex refuse les ports locaux, `ps`, Chromium et un `sandbox-exec` imbriqué : il ne rejoue que les tests FFmpeg ou Python pur.
+- Aucune issue commentée, étiquetée ni fermée. Aucune validation humaine, avec VoiceOver ou à l’écoute, déduite des études.
+- Prochaine action : correctif #126 partie B, puis #131, #132 et #134.
 
 ## Reprise du 30 décembre 2026, Mac Studio
 
