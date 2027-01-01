@@ -18,8 +18,9 @@ de volume de 1 dB passe donc.
 Synchronisation (#126). Une scène annoncée changée peut l'être, pas se désynchroniser. Le fichier
 synchronisation-reference.json du film donne la tolérance, son origine, les coupes et les images
 attendues. Les voix de la fiche sont cherchées dans le son du MP4, puis retranchées : ce qui reste
-n'est pas expliqué. Chaque passage de 50 ms est daté là où il s'entend. Sans déclaration, sans repère
-exploitable ou avec un reste audible : `UNVERIFIED`.
+n'est pas expliqué. Chaque passage de 50 ms est daté là où il s'entend, et un repère prouve le côté
+d'une coupe où il est mesuré. Sans déclaration, sans repère exploitable, avec un reste audible ou un
+son ni mono ni stéréo : `UNVERIFIED`.
 
 Seuils relevés le 1er janvier 2027, avant le correctif, sur les 47 films du dépôt dont le MP4 et les
 voix sont en local. Les 46 films sains : chaque voix à sa place à 0,02 ms près, ressemblance de 0,9989
@@ -60,7 +61,9 @@ UNITE = HERTZ * FINESSE
 MORCEAU, RECHERCHE, PAS = HERTZ // 2, HERTZ, HERTZ // 20
 AUDIBLE = 10 ** (-50 / 10)
 RESSEMBLANCE, RESTE = 0.9, 0.05
-# Part d'une voix encore à sa place qui interdit de la dire ailleurs : sous une musique, elle y est entière.
+# Part d'une voix encore à sa place qui interdit de la dire ailleurs. Relevé du 1er janvier 2027, 2 812
+# morceaux de voix des 46 films sains : à sa place sous une autre voix, 0,52 au moins. Plus haut, un film
+# sain serait refusé ; plus bas, un décalage prouvé deviendrait plus souvent un doute. Jamais un succès.
 PRESENTE = 0.5
 # Au-delà, la recette refuse déjà un son hors de son créneau : une tolérance plus large cacherait tout.
 TOLERANCE_MAX = 0.1
@@ -68,6 +71,10 @@ TOLERANCE_MAX = 0.1
 UNE_IMAGE = 0.034
 # Plus que les 0,3 s après lesquels la recette cherche un résultat : un retard plus court se voit ici.
 AUTOUR = 0.5
+# Les filtres de mesure étalent un son sur près de 16 ms : plus près d'une coupe, il peut venir de l'autre côté.
+ETALEMENT = UNITE // 50
+# Une coupe s'écrit à la milliseconde, une image commence entre deux.
+ARRONDI = UNITE // 2000
 
 
 def ffmpeg(*arguments):
@@ -200,7 +207,10 @@ def declaration(film):
 
 
 def figee(film, video):
-    """Vrai si la fiche rattache ce MP4 à des entrées qui contenaient déjà cette déclaration."""
+    """Vrai si les empreintes de la fiche, des entrées, de la déclaration et du MP4 se tiennent.
+
+    Une modification accidentelle se voit ainsi. Une réécriture voulue, qui les recalcule toutes, non.
+    """
     try:
         fiche = json.loads((film / "provenance-manifest.json").read_text("utf-8"))
         pins = json.loads((film / fiche["pins_ref"]).read_text("utf-8"))
@@ -216,11 +226,13 @@ def figee(film, video):
 def une_piste_de_chaque(video):
     """Un lecteur peut jouer une autre piste que la première : avec plusieurs, rien n'est jugé (#131).
 
-    La mesure écoute le milieu des deux côtés : un son en opposition de phase s'y annule.
+    La mesure écoute le milieu des deux côtés : un son en opposition de phase s'y annule, et celui des
+    autres canaux s'y perd.
     """
     lu = json.loads(
         subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type", "-of", "json", str(video)],
+            ["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,channels,channel_layout",
+             "-of", "json", str(video)],
             timeout=60,
         )
     )  # fmt: skip
@@ -230,13 +242,21 @@ def une_piste_de_chaque(video):
             raise ValueError(
                 f"{genres.count(genre)} piste(s) {nom}, une seule attendue"
             )
+    son = lu["streams"][genres.index("audio")]
+    disposition = son.get("channel_layout", "disposition inconnue")
+    if son["channels"] != 1 and disposition != "stereo":
+        raise ValueError(
+            f"son en {disposition}, seuls le mono et la stéréo sont mesurés"
+        )
     filtre = (
         f"aformat=channel_layouts=stereo,pan=mono|c0=0.5*c0-0.5*c1,aresample={HERTZ}"
     )
     ecart = array.array(
         "f",
-        ffmpeg("-i", str(video), "-map", "0:a:0", "-af", filtre, "-f", "f32le", "-"),
-    )
+        # ffprobe décrit la première image sonore : si une autre change de disposition, FFmpeg s'arrête.
+        ffmpeg("-reinit_filter", "0", "-i", str(video), "-map", "0:a:0", "-af", filtre,
+               "-f", "f32le", "-"),
+    )  # fmt: skip
     if any(puissance(ecart[i : i + PAS]) > AUDIBLE for i in range(0, len(ecart), PAS)):
         raise ValueError("son différent à gauche et à droite")
 
@@ -522,25 +542,26 @@ def reglage(film, video, reference=None):
     """Déclaration du film, tolérance retenue, ce qui manque pour s'y fier, et la mesure à afficher.
 
     Le film jugé ne peut ni élargir la tolérance de sa référence, ni en perdre un repère. Plus d'une
-    image demande une déclaration figée avec un film rendu.
+    image demande une déclaration figée avec un film rendu : celui de la référence s'il y en a une, car
+    le film jugé peut récrire la sienne.
     """
-    plan, films, manques = declaration(film), [(film, video)], []
+    plan, manques = declaration(film), []
     fixee = plan["tolerance_s"]
+    temoin = "le film de référence" if reference else "un film rendu"
     if reference and (reference[0] / SYNCHRO).is_file():
         avant = declaration(reference[0])
         fixee = min(fixee, avant["tolerance_s"])
-        films.append(reference)
         for champ in ("cuts_s", "images_s", "removed_refs"):
             perdus = [str(x) for x in avant[champ] if x not in plan[champ]]
             if perdus:
                 manques.append(
                     f"{champ} : {', '.join(perdus)} déclaré par la référence, plus par ce film"
                 )
-    fixe = any(figee(*un) for un in films)
+    fixe = figee(*(reference or (film, video)))
     dite = f"tolérance de {fixee * 1000:.0f} ms"
     if fixee > UNE_IMAGE and not fixe:
-        manques.append(f"{dite}, plus d'une image, non figée avec un film rendu")
-    etat = "figée avec un film rendu" if fixe else "non figée"
+        manques.append(f"{dite}, plus d'une image, non figée avec {temoin}")
+    etat = f"figée avec {temoin}" if fixe else "non figée"
     return plan, fixee, manques, f"{dite}, {etat} ({plan['tolerance_origin']})"
 
 
@@ -669,16 +690,22 @@ def synchronisation(film, video, reference=None):
     jouees = [0, *(place - depart for place in places[1:]), math.inf]
     zones = [*pairwise(coupees), *pairwise(jouees)]
     for debut, fin in dict.fromkeys(zones):
-        ici = [
-            [e for a, b, e in reperes if debut <= a and b <= fin]
-            for reperes in (sons, images)
-        ]
-        for quoi, ecarts in zip(("de voix", "d'image"), ici):
-            if not ecarts:
+        # Un repère prouve le côté où il est mesuré, pas celui où il était prévu ; à cheval, aucun.
+        voix_ici = any(
+            debut + ETALEMENT <= a + e and b + e <= fin - ETALEMENT for a, b, e in sons
+        )
+        image_ici = any(debut <= a + e + ARRONDI < fin for a, _, e in images)
+        for quoi, mesure_ici in (("de voix", voix_ici), ("d'image", image_ici)):
+            if not mesure_ici:
                 jusque = "la fin" if fin == math.inf else f"{fin / UNITE:.3f} s"
                 manques.append(
                     f"aucun repère {quoi} mesuré entre {debut / UNITE:.3f} s et {jusque}"
                 )
+        # Le son et l'image prévus du même côté doivent rester ensemble.
+        ici = [
+            [e for a, b, e in reperes if debut <= a and b <= fin]
+            for reperes in (sons, images)
+        ]
         seuls = all(abs(e) <= tolerance for e in (*ici[0], *ici[1]))
         pire = max((abs(a - b) for a in set(ici[0]) for b in ici[1]), default=0)
         if seuls and pire > tolerance:

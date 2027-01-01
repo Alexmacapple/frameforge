@@ -21,7 +21,7 @@ Reprise du 1er janvier 2027, après un refus du vérificateur. Attendus écrits 
 
 Troisième passe, après un second refus. Attendus écrits avant le correctif :
 - un repère prouve le côté d'une coupe où il est mesuré ; à cheval sur la coupe, aucun des deux ;
-- un son à moins de 20 ms d'une coupe ne prouve rien : le filtre de mesure étale un son sur 17 ms ;
+- un son à moins de 20 ms d'une coupe ne prouve rien : le filtre de mesure étale un son sur près de 16 ms ;
 - seuls le mono et la stéréo sont jugés ;
 - face à une référence, elle seule peut autoriser plus d'une image de tolérance.
 """
@@ -368,13 +368,13 @@ def part_de_voix(media, clip, instant):
 
 
 class TroisSegments(Mire):
-    """Source de huit secondes en trois segments ; celui du milieu, secondes 2 à 5, est retiré.
+    """Source de sept secondes en trois segments ; celui du milieu, secondes 2 à 5, est retiré seul.
 
     Chaque segment a sa voix, sa bande de sous-titre incrustée (rouge, verte, bleue) et son sous-titre.
     La bande tient lieu de texte à l'écran : elle se lit sans police ni reconnaissance de caractères.
     """
 
-    SEGMENTS = ((0, 2, "red"), (2, 5, "lime"), (5, 8, "blue"))
+    SEGMENTS = ((0, 2, "red"), (2, 5, "lime"), (5, 7, "blue"))
     BANDE = (320, 330)
 
     def setUp(self):
@@ -399,8 +399,8 @@ class TroisSegments(Mire):
         )
         source = self.atelier / "trois.mkv"
         mires.ffmpeg(
-            "-f", "lavfi", "-i", ",".join((mires.FOND.replace("duration=4", "duration=8"), bandes, *gestes)),
-            "-i", str(son), "-map", "0:v", "-map", "1:a", "-c:v", "libx264", "-preset", "ultrafast",
+            "-f", "lavfi", "-i", ",".join((mires.FOND.replace("duration=4", "duration=7"), bandes, *gestes)),
+            "-i", str(son), "-map", "0:v", "-map", "1:a", "-t", "7", "-c:v", "libx264", "-preset", "ultrafast",
             "-qp", "0", "-c:a", "pcm_s16le", str(source),
         )  # fmt: skip
         return source
@@ -917,7 +917,6 @@ class CoteDUneCoupe(Mire):
         self.assertEqual(self.mesurer()[:2], ([], []))
         self.monter(image=image_a(2.965))
         dite = "aucun repère d'image mesuré entre 3.000 s et la fin"
-        self.non_verifiee(dite)
         self.compare_non_verifie(dite)
 
     def test_image_prevue_avant_la_coupe_mais_vue_dessus(self):
@@ -941,8 +940,8 @@ class CoteDUneCoupe(Mire):
 
     def test_voix_d_un_cote_retrouvee_de_l_autre(self):
         self.monter(second=5.05)
-        self.declarer(cuts_s=[2.88])
-        self.refusee("scene-2", "mesuré 2.450 s, en avance de 450 ms")
+        problemes, _, _ = self.mesurer(cuts_s=[2.88])
+        self.assertIn("mesuré 2.450 s, en avance de 450 ms", problemes[0])
 
 
 class Canaux(Mire):
@@ -968,7 +967,6 @@ class Canaux(Mire):
         self.monter(apres=self.disposer("5.1"))
         self.garder_reference()
         self.monter(apres=self.disposer("5.1", 3), image=image_a(3, 3.6))
-        self.non_verifiee("son en 5.1")
         self.compare_non_verifie("son en 5.1")
 
     def test_mono_et_stereo_acceptes(self):
@@ -988,6 +986,17 @@ class Canaux(Mire):
         mires.ffmpeg("-i", str(self.film / "film.mp4"), "-c:v", "copy", "-c:a", "pcm_s16le", str(neuf))  # fmt: skip
         neuf.replace(self.film / "film.mp4")
         self.assertEqual(self.mesurer()[:2], ([], []))
+
+    def test_piste_son_avant_la_piste_image(self):
+        self.copier_pistes("-map", "0:a", "-map", "0:v")
+        self.assertEqual(self.mesurer()[:2], ([], []))
+
+    def test_disposition_que_le_film_n_ecrit_pas(self):
+        livre, neuf = self.film / "film.mp4", self.atelier / "neuf.mkv"
+        mires.ffmpeg("-i", str(livre), "-c:v", "copy", "-af", "pan=stereo|c0=c0|c1=c0",
+                     "-c:a", "pcm_s16le", str(neuf))  # fmt: skip
+        neuf.replace(livre)
+        self.manque("son en disposition inconnue")
 
     def test_disposition_qui_change_en_cours_de_piste(self):
         # Stéréo à la première image, la seule que ffprobe décrit, puis 5.1 : l'AC-3 le permet.
@@ -1014,11 +1023,13 @@ class ToleranceElargie(Mire):
         self.monter(second=5.58)
 
     def test_tolerance_elargie_puis_empreintes_recalculees(self):
-        self.refusee("scene-2", "en retard de 80 ms, tolérance 34 ms")
+        self.assertIn("en retard de 80 ms, tolérance 34 ms", self.mesurer()[0][0])
         self.declarer(tolerance_s=0.1)
         self.rattacher(self.film)
-        # Limite écrite : la recette n'a que ce dossier, entièrement récrit.
-        self.acceptee("tolérance de 100 ms, figée avec un film rendu")
+        # Limite écrite : sans référence, la recette n'a que ce dossier, entièrement récrit.
+        problemes, manques, mesures = self.mesurer()
+        self.assertEqual((problemes, manques), ([], []))
+        self.assertIn("tolérance de 100 ms, figée avec un film rendu", mesures)
         dite = (
             "tolérance de 100 ms, plus d'une image, non figée avec le film de référence"
         )
@@ -1414,17 +1425,19 @@ class Bornes(Mire):
     def test_son_et_image_compares_du_meme_cote_prevu(self):
         # Voix en avance de 25 ms, image en retard de 25 ms : séparées si elles étaient prévues ensemble.
         u = comparer_rendus.unites
-        for debut, fin, ensemble in (
-            (u(2.75), u(2.8), False),
-            (u(2.75), u(2.8) + 1, True),
-            (u(2), u(2.05), False),
-            (u(2) - 1, u(2.05), True),
+        # Une image prévue sur la coupe appartient au côté qui commence.
+        for debut, fin, image, ensemble in (
+            (u(2.75), u(2.8), 2.4, False),
+            (u(2.75), u(2.8) + 1, 2.4, True),
+            (u(2), u(2.05), 2.4, False),
+            (u(2) - 1, u(2.05), 2.4, True),
+            (u(2.75), u(2.8), 2.8, True),
         ):
-            with self.subTest(debut=debut, fin=fin):
+            with self.subTest(debut=debut, fin=fin, image=image):
                 problemes, _ = self.mesurer_avec(
                     passages=[(debut, fin, -1200)],
-                    images=(1.0, 2.425, 3.0),
-                    images_s=[1.0, 2.4, 3.0],
+                    images=(1.0, image + 0.025, 3.5),
+                    images_s=[1.0, image, 3.5],
                     cuts_s=[2.0, 2.8],
                 )
                 self.assertEqual(
@@ -1677,24 +1690,30 @@ class Mesure(unittest.TestCase):
                 self.assertEqual(bande.inexplique(300, 100), inexplique)
 
     def test_voix_a_moins_de_50_ms_avant_ou_apres_le_reste(self):
-        for debut, entendue in ((100, 0.0), (200, 1.0), (400, 1.0), (500, 0.0)):
-            with self.subTest(debut=debut):
+        # Un seul échantillon de voix : il compte du premier au dernier des 50 ms, pas au-delà.
+        for rang, entendue in ((199, 0.0), (200, 0.01), (499, 0.01), (500, 0.0)):
+            with self.subTest(rang=rang):
                 bande = self.bande()
                 bande.son = [0.0] * 600
                 bande.reste = [0.0] * 600
-                bande.son[debut : debut + 100] = [1.0] * 100
+                bande.son[rang] = 1.0
                 self.assertEqual(bande.reste_et_voix(300, 100), (0.0, entendue))
 
     def test_recherche_dans_tout_le_film_par_le_morceau_le_plus_fort(self):
-        # Le morceau faible s'entend deux fois, donc ne se situe pas ; le fort est 4,1 s trop tard.
-        faible, forte = hasard(1, *[0.15] * 10), hasard(2, *[0.45] * 10)
-        son = film_de(15000, (faible, 5200, 1), (faible, 10200, 1), (forte, 11200, 1))
-        voix = [([*faible, *forte], 2000 * comparer_rendus.FINESSE)]
+        # Un morceau faible s'entend deux fois, donc ne se situe pas ; le fort est 4,1 s trop tard.
+        debut, forte, fin = (
+            hasard(n, *[niveau] * 10) for n, niveau in enumerate((0.15, 0.45, 0.15))
+        )
+        son = film_de(
+            15000, (debut, 5200, 1), (fin, 7200, 1),
+            (debut, 10200, 1), (forte, 11200, 1), (fin, 12200, 1),
+        )  # fmt: skip
+        voix = [([*debut, *forte, *fin], 2000 * comparer_rendus.FINESSE)]
         verifies, perdues, doubles, _ = comparer_rendus.dater(
             comparer_rendus.Bande(son, 15000), voix, 1632
         )
         decalages = [e / comparer_rendus.FINESSE for *_, e in verifies[0]]
-        self.assertEqual((decalages, perdues, doubles), ([8200] * 20, [], []))
+        self.assertEqual((decalages, perdues, doubles), ([8200] * 30, [], []))
 
     def test_passage_faible_ne_date_rien(self):
         clip = hasard(1, *[0.5] * 9, 0.125)

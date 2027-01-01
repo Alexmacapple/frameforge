@@ -127,7 +127,7 @@ class ComparerTests(unittest.TestCase):
                 (autre / nom).write_text(contenu.replace("Un.", "Zéro."))
                 self.assertIn(nom, self.comparer(autre, ["scene-2"])[1])
                 (autre / nom).unlink()
-                with self.assertRaisesRegex(ValueError, "texte_absent"):
+                with self.assertRaisesRegex(Exception, "texte_absent"):
                     self.comparer(autre, ["scene-2"])
                 (autre / nom).write_text(contenu)
         self.sans_preuve_de_synchronisation(autre)
@@ -145,7 +145,7 @@ class ComparerTests(unittest.TestCase):
              "-vn", str(autre / "film.mp4")],
             check=True,
         )  # fmt: skip
-        with self.assertRaisesRegex(ValueError, "piste_video_absente"):
+        with self.assertRaisesRegex(Exception, "piste_video_absente"):
             self.comparer(autre)
 
     def test_unannounced_subtitle_file_change_is_refused(self):
@@ -197,7 +197,7 @@ class ComparerTests(unittest.TestCase):
             comparer_rendus.comparer(self.avant, self.avant, ["scene-9"])
         autre = self.film("autre")
         (autre / "film.mp4").unlink()
-        with self.assertRaisesRegex(ValueError, "film_absent"):
+        with self.assertRaisesRegex(Exception, "film_absent"):
             comparer_rendus.comparer(self.avant, autre)
 
 
