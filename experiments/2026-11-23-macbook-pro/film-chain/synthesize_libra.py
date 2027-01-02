@@ -25,7 +25,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-from narration_paths import REDO_HELP, deposit, spoken, to_say
+from narration_paths import deposit, spoken, to_say
+from prises import add_options, asked, prepare, record, tell
 
 ENGINE = "libra-tts"
 CODE_COMMIT = "2642632179db91866041ba1a90d0988705217a09"
@@ -162,14 +163,16 @@ class LibraEngine:
 
         self.tts = LibraTTS(str(model), backend="mlx")
 
-    def write(self, target, text, voice):
-        audio = self.tts.synthesize(text, voice=voice, lang=LANG, seed=SEED)
+    def write(self, target, text, voice, seed=SEED):
+        audio = self.tts.synthesize(text, voice=voice, lang=LANG, seed=seed)
         if len(audio):
             self.tts.save(str(target), audio)
         return len(audio) / self.tts.sample_rate
 
 
-def synthesize(film, model, voice, load=LibraEngine, expected=None, redo=False):
+def synthesize(
+    film, model, voice, load=LibraEngine, expected=None, redo=False, takes=None
+):
     if voice not in VOICES:
         raise ValueError(f"voix_inconnue:{voice}")
     settings = {
@@ -182,18 +185,23 @@ def synthesize(film, model, voice, load=LibraEngine, expected=None, redo=False):
         "seed": SEED,
         "target_lufs": TARGET_LUFS,
     }
-    todo = to_say(film, settings, redo)
+    if takes:
+        clip = prepare(film, settings, *takes)
+    else:
+        todo = to_say(film, settings, redo)
     # Un lexique illisible se refuse avant le chargement de la voix.
     spoken(film, "")
     check_model(model, MODEL_SHA256 if expected is None else expected)
     engine = load(model)
 
-    def say(target, text):
-        duration = engine.write(target, text, voice)
+    def say(target, text, **seed):
+        duration = engine.write(target, text, voice, **seed)
         if not duration or not target.is_file():
             raise ValueError(f"aucun_son:{target.name}")
         return {"duration_s": round(duration, 3), **level(target, target.name)}
 
+    if takes:
+        return record(film, settings, clip, takes[1], say)
     return deposit(film, settings, todo, say, redo)
 
 
@@ -202,15 +210,19 @@ def main():
     parser.add_argument("film", type=Path)
     parser.add_argument("--voice", default="nina")
     parser.add_argument("--model", type=Path, default=DEFAULT_MODEL)
-    parser.add_argument("--corriger", action="store_true", help=REDO_HELP)
+    add_options(parser)
     args = parser.parse_args()
+    takes = asked(parser, args)
     try:
         report = synthesize(
-            args.film.resolve(), args.model, args.voice, redo=args.corriger
+            args.film.resolve(), args.model, args.voice, redo=args.corriger, takes=takes
         )
     except ValueError as exc:
-        print(json.dumps({"status": "FAIL", "reason": str(exc)}, ensure_ascii=False))
+        tell([json.dumps({"status": "FAIL", "reason": str(exc)}, ensure_ascii=False)])
         return 1
+    if takes:
+        tell(report)
+        return 0
     print(
         json.dumps(
             {

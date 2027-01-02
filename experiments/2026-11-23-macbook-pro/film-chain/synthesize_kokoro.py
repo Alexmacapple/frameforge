@@ -5,7 +5,8 @@ import json
 import sys
 from pathlib import Path
 
-from narration_paths import REDO_HELP, deposit, spoken, to_say
+from narration_paths import deposit, spoken, to_say
+from prises import add_options, asked, prepare, record, tell
 
 REPO = "hexgrad/Kokoro-82M"
 VOICE, LANG, SPEED, SEED, RATE = "ff_siwis", "f", 1.2, 20261123, 24000
@@ -19,8 +20,8 @@ def load_engine():
 
     pipeline = KPipeline(lang_code=LANG, repo_id=REPO)
 
-    def write(path, text):
-        torch.manual_seed(SEED)
+    def write(path, text, seed=SEED):
+        torch.manual_seed(seed)
         parts = [
             np.asarray(audio, dtype=np.float32)
             for _, _, audio in pipeline(
@@ -36,29 +37,38 @@ def load_engine():
     return write
 
 
-def synthesize(film, load=load_engine, redo=False):
+def synthesize(film, load=load_engine, redo=False, takes=None):
     settings = {"voice": VOICE, "lang": LANG, "speed": SPEED, "seed": SEED}
-    todo = to_say(film, settings, redo)
+    if takes:
+        clip = prepare(film, settings, *takes)
+    else:
+        todo = to_say(film, settings, redo)
     # Un lexique illisible se refuse avant le chargement de la voix.
     spoken(film, "")
     write = load()
 
-    def say(target, text):
-        return {"duration_s": round(write(target, text), 3)}
+    def say(target, text, **seed):
+        return {"duration_s": round(write(target, text, **seed), 3)}
 
+    if takes:
+        return record(film, settings, clip, takes[1], say)
     return deposit(film, settings, todo, say, redo)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("film", type=Path)
-    parser.add_argument("--corriger", action="store_true", help=REDO_HELP)
+    add_options(parser)
     args = parser.parse_args()
+    takes = asked(parser, args)
     try:
-        report = synthesize(args.film.resolve(), redo=args.corriger)
+        report = synthesize(args.film.resolve(), redo=args.corriger, takes=takes)
     except (OSError, ValueError, RuntimeError, ImportError) as exc:
-        print(json.dumps({"status": "FAIL", "reason": str(exc)}, ensure_ascii=False))
+        tell([json.dumps({"status": "FAIL", "reason": str(exc)}, ensure_ascii=False)])
         return 1
+    if takes:
+        tell(report)
+        return 0
     print(
         json.dumps(
             {
