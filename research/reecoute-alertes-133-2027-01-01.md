@@ -54,7 +54,7 @@ Depuis `film-chain`, `python3 -B -m unittest test_reecouter` à chaque révision
 
 La commande est nouvelle : elle n'a pas de rouge avant elle. Les retraits de contrôles qui doivent faire échouer ses tests sont déclarés dans `mutants_outils.py`.
 
-Suite complète, une fois, à `88bb7f0`, par `python3 -B -m unittest` : 585 tests, `OK`, 16 sautés, aucun échec ni erreur. Au départ, `588b613` : 534 tests, 16 sautés. Les 51 tests de plus sont ceux de `test_reecouter.py`. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Le commit suivant ne change que ce rapport et le README.
+Suite complète, une fois, à `88bb7f0`, par `python3 -B -m unittest` : 585 tests, `OK`, 16 sautés, aucun échec ni erreur. Au départ, `588b613` : 534 tests, 16 sautés. Les 51 tests de plus sont ceux de `test_reecouter.py`. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Les commits suivants ne changent que ce rapport et le README.
 
 ## Rejouer l'essai de l'issue
 
@@ -228,7 +228,7 @@ Ce qui reste `UNVERIFIED` alors que le film peut être bon :
 - **Le son réel de `afplay`** : les tests passent par un faux lecteur.
 - **Les alertes d'un vrai moteur** sur un film livré : les réponses d'écoute de ces essais sont fabriquées.
 
-## Protocole VoiceOver pour Alex
+## Protocole VoiceOver
 
 Durée prévue : aucune, elle est à relever. Matériel : ce Mac, VoiceOver, un casque ou les haut-parleurs, l'interface `cohere-transcribe-ui` ouverte par `server.py --full`.
 
