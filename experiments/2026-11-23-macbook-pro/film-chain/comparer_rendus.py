@@ -43,7 +43,7 @@ from pathlib import Path
 
 import film_guard
 from atomic_text import write_text
-from check_manifest import cues
+from check_manifest import CLOCK, cues
 
 COLONNES, LIGNES = 96, 54
 VALEURS = 3 * COLONNES * LIGNES
@@ -65,6 +65,7 @@ NATURES = {
     "data": "données",
 }
 PRESENTATION = ("STYLE", "REGION")
+MINUTAGE_SRT = re.compile(rf"{CLOCK}[ \t]*-->[ \t]*{CLOCK}")
 
 
 def ffmpeg(*arguments):
@@ -279,29 +280,56 @@ def hors_scenes(film, fiche, nom, changees):
             if scene["narration"]["text"] in lignes:
                 lignes.remove(scene["narration"]["text"])
         return lignes
-    fenetres = [
-        [round(s["caption"][borne] * 1000) for borne in ("start_s", "end_s")]
-        for s in scenes
-    ]
-    return lire_sous_titres(contenu, fenetres)
+    return contenu.removeprefix("\ufeff"), [creneau(s) for s in scenes]
 
 
-def lire_sous_titres(contenu, fenetres):
+def creneau(scene):
+    """Début et fin du sous-titre d'une scène, selon la fiche, en millisecondes entières."""
+    return [round(scene["caption"][borne] * 1000) for borne in ("start_s", "end_s")]
+
+
+def creneaux_hors_scene(fiche):
+    """Scènes dont le créneau de sous-titre, selon la fiche, déborde sur une autre scène."""
+    scenes = fiche["scenes"]
+    debuts = [0, *(round(s["narration"]["start_s"] * 1000) for s in scenes[1:])]
+    for scene, debut, suivant in zip(scenes, debuts, [*debuts[1:], math.inf]):
+        a, b = creneau(scene)
+        if a < debut or b > suivant:
+            yield scene["scene_id"]
+
+
+def genre(nom, contenu):
+    """Seuls formats dont l'outil sait reconnaître les sous-titres ; sinon rien."""
+    if re.match(r"WEBVTT(?![^ \t\n])", contenu):
+        return "webvtt"
+    return "srt" if nom.lower().endswith(".srt") else None
+
+
+def lire_sous_titres(contenu, fenetres, lu_comme):
     """Blocs d'un fichier de sous-titres, tels qu'ils sont écrits : (nature, endroit, bloc).
 
     N'y figurent ni les sous-titres des scènes annoncées, ni les notes d'un fichier WebVTT.
     """
-    contenu = contenu.removeprefix("\ufeff")
-    webvtt, place, blocs = contenu.startswith("WEBVTT"), "avant tout sous-titre", []
+    if lu_comme is None:
+        return [("autre contenu", "format non reconnu", contenu)]
+    webvtt, place, blocs = lu_comme == "webvtt", "avant tout sous-titre", []
     for debut, fin, bloc in cues(contenu, whole=True):
         mot = re.match(r"[^ \t\n]*", bloc)[0]
-        if debut >= 0:
+        # Dans un SRT, un minutage incomplet s'affiche avec le sous-titre d'avant.
+        if debut >= 0 and (webvtt or MINUTAGE_SRT.search(bloc)):
             # Même mis à part, un sous-titre situe les blocs qui le suivent.
             place = f"après le sous-titre à {debut:.3f} s"
             d, f = round(debut * 1000), round(fin * 1000)
             # 2 ms de marge, sans prendre un sous-titre qui finit ou commence à la borne.
-            if not any(a - 2 <= d < b and a < f <= b + 2 for a, b in fenetres):
-                blocs.append(("sous-titre", f"sous-titre à {debut:.3f} s", bloc))
+            if not any(
+                a - 2 <= d <= f <= b + 2 and d < b and a < f for a, b in fenetres
+            ):
+                endroit = f"sous-titre à {debut:.3f} s"
+                if not webvtt:
+                    # La valeur d'un numéro de SRT ne compte pas ; son absence, si.
+                    bloc, numero = re.subn(r"\A[0-9]+\n", "", bloc)
+                    endroit += "" if numero else ", sans numéro"
+                blocs.append(("sous-titre", endroit, bloc))
         elif not webvtt or mot != "NOTE" or "-->" in bloc:
             nature = mot if mot in PRESENTATION else "autre contenu"
             blocs.append((nature, f"{nature} {place}", bloc))
@@ -315,20 +343,13 @@ def montrer(valeur):
     return repr(valeur) if valeur else "rien"
 
 
-def sans_compteur(nature, endroit, bloc):
-    """Le même bloc sans le numéro d'un sous-titre de SRT ; un numéro absent se voit encore."""
-    if nature != "sous-titre":
-        return nature, endroit, bloc
-    texte = re.sub(r"\A[0-9]+\n", "", bloc)
-    return nature, endroit + ", sans numéro" * (texte == bloc), texte
-
-
 def ecarts_sous_titres(nom, avant, apres):
-    """Différences établies entre deux lectures, puis celles qu'une personne doit relire."""
+    """Différences établies entre deux fichiers, puis celles qu'une personne doit relire."""
     etablis, doutes, absent = [], [], ("", "")
-    # L'en-tête perdu d'un seul côté ne fait pas un compteur de l'identifiant d'un WebVTT.
-    if not any(bloc.startswith("WEBVTT") for *_, bloc in avant[:1] + apres[:1]):
-        avant, apres = ([sans_compteur(*lu) for lu in x] for x in (avant, apres))
+    genres = {genre(nom, contenu) for contenu, _ in (avant, apres)}
+    # Deux formats différents ne se comparent pas bloc à bloc.
+    lu_comme = genres.pop() if len(genres) == 1 else None
+    avant, apres = (lire_sous_titres(*x, lu_comme) for x in (avant, apres))
     for nature in ("sous-titre", *PRESENTATION, "autre contenu"):
         a, b = ([lu[1:] for lu in blocs if lu[0] == nature] for blocs in (avant, apres))
         perdu = nature in PRESENTATION and len(a) > len(b)
@@ -419,6 +440,11 @@ def comparer(avant, apres, changees=()):
                     "differences": differences,
                 }
             )
+    for cote, fiche in (("avant", fiche_a), ("après", fiche_b)) if changees else ():
+        reserves += [
+            f"{nom} : créneau de sous-titre hors de la scène, fiche d'{cote}"
+            for nom in creneaux_hors_scene(fiche)
+        ]
     textes_a, textes_b = (
         [f["film"]["transcript_ref"], *f["film"]["caption_refs"]]
         for f in (fiche_a, fiche_b)

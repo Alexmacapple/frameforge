@@ -1107,6 +1107,15 @@ class SousTitresTests(unittest.TestCase):
             ajout = f"\n00:00:03.600 --> 00:00:{fin}\nBord.\n"
             self.cas(controle, (fin, self.vtt(), self.vtt() + ajout))
 
+    def regler(self, film, scene, cle, borne, partie="caption"):
+        """Change un temps dans la fiche d'un film, le temps d'un essai."""
+        chemin = film / "provenance-manifest.json"
+        garde = chemin.read_text()
+        self.addCleanup(chemin.write_text, garde)
+        fiche = json.loads(garde)
+        fiche["scenes"][int(scene[-1]) - 1][partie][cle] = borne
+        chemin.write_text(json.dumps(fiche))
+
     def test_caption_slot_that_leaves_its_scene_is_to_be_read_again(self):
         # La scène 1 va de 0 à 2,5 s, la scène 2 commence à 2,5 s.
         sain, bord = self.vtt(), "\n00:00:{} --> 00:00:{} line:20%\nBord.\n"
@@ -1121,25 +1130,23 @@ class SousTitresTests(unittest.TestCase):
         ):
             for cote, film in (("avant", self.avant), ("après", self.arrivees[scene])):
                 with self.subTest(scene=scene, borne=borne, cote=cote):
-                    chemin = film / "provenance-manifest.json"
-                    garde = chemin.read_text()
-                    fiche = json.loads(garde)
-                    fiche["scenes"][int(scene[-1]) - 1]["caption"][cle] = borne
-                    chemin.write_text(json.dumps(fiche))
-                    paire = (
-                        (sain + ajout, sain)
-                        if cote == "avant"
-                        else (sain, sain + ajout)
-                    )
-                    try:
-                        lu = self.verdict(*paire, changees=(scene,))
-                    finally:
-                        chemin.write_text(garde)
+                    self.regler(film, scene, cle, borne)
+                    paire = (sain + ajout, sain)[:: 1 if cote == "avant" else -1]
                     raison = f"{scene} : créneau de sous-titre hors de la scène, fiche d'{cote}"
                     attendu = (
                         ("UNVERIFIED", "", raison) if empiete else ("PASS", "", "")
                     )
-                    self.assertEqual(lu, attendu)
+                    self.assertEqual(self.verdict(*paire, changees=(scene,)), attendu)
+                    # Sans scène annoncée, rien n'est mis à part : le créneau ne compte pas.
+                    self.assertEqual(self.verdict(sain, sain, changees=())[2], "")
+                self.doCleanups()
+
+    def test_scene_start_is_compared_in_whole_milliseconds(self):
+        # 2,01 s fait 2009,9999999999998 ms en machine : un créneau qui finit là reste permis.
+        for film in (self.avant, self.arrivees["scene-1"]):
+            self.regler(film, "scene-1", "end_s", 2.01)
+            self.regler(film, "scene-2", "start_s", 2.01, "narration")
+        self.accepte(self.vtt(), self.vtt(un="Autre."), changees=("scene-1",))
 
     def test_edge_is_compared_in_whole_milliseconds(self):
         # 2 + 0,97 donne 2,9699999999999998 en machine, un peu moins que la borne 2,97 de la fiche.
@@ -1237,11 +1244,13 @@ class SousTitresTests(unittest.TestCase):
         ass = f"[Script Info]\n\n{complet}\n[V4+ Styles]\nStyle: Default,Arial\n"
         ttml = f"<tt><p>\n\n{complet}\n</p><p style='rouge'>Un.</p></tt>\n"
         faux = self.vtt("NOTE Vu.").replace("WEBVTT", "WEBVTTX")
+        tiret = faux.replace("WEBVTTX", "WEBVTT-X")
         for nom, avant, apres in (
             ("captions.ass", ass, ass.replace("Arial", "Verdana")),
             ("captions.ttml", ttml, ttml.replace("rouge", "bleu")),
             ("captions.vtt", faux, faux.replace("Vu", "Lu")),
             ("captions.vtt", faux, faux.replace("Deux", "Trois")),
+            ("captions.vtt", tiret, tiret.replace("Vu", "Lu")),
             ("captions.srt", faux, faux.replace("Vu", "Lu")),
         ):
             self.cas(self.doute, (nom, avant, apres), nom=nom)
@@ -1277,6 +1286,7 @@ class SousTitresTests(unittest.TestCase):
             ("annoncé changé", colle, colle.replace("Deux", "Trois")),
             ("style collé", sur_style, sur_style.replace("yellow", "white")),
             ("en-tête perdu", entete, entete.replace("WEBVTT", "2")),
+            ("en-tête collé", entete, entete.replace("Deux", "Trois")),
             ("annoncé illisible", illisible, illisible.replace("Deux", "Trois")),
         ):
             with self.subTest(cas=cas):
