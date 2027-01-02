@@ -280,7 +280,7 @@ Limites, ces défauts gardent un `PASS` :
 - un écart présent dans un seul des deux canaux, jusqu'à -28 dBFS : il compte pour moitié ;
 - ce qui dépasse 24 kHz : les sons sont comparés à 48 000 échantillons par seconde ;
 - dans un film à un seul son, un début décalé de 0,08 s au plus ;
-- dans un film à un seul son, une scène annoncée par `--changee` dont la voix est remplacée par une autre, ou supprimée s'il reste un son au-dessus du seuil, comme la fin de la phrase d'avant quand elle déborde dans les deux films ;
+- dans un film à un seul son, une scène annoncée par `--changee` dont la voix est remplacée par une autre, ou supprimée s'il reste un son au-dessus du seuil, comme la fin de la phrase d'avant quand elle y déborde dans les deux films ou seulement dans le nouveau ;
 - la langue de la piste vidéo, l'ordre entre des pistes de natures différentes, un changement de codec, les étiquettes du fichier entier, et des proportions changées dans le seul flux H.264 ;
 - les réglages du MP4 que ffprobe ne montre pas : volume, groupe alternatif et certains indicateurs d'une piste, dans sa boîte `tkhd` ;
 - une audiodescription absente ou fausse dans les deux films : l'outil compare deux versions, il ne dit pas si une audiodescription est nécessaire, juste ou bien lue.
