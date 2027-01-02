@@ -967,6 +967,11 @@ class SousTitresTests(unittest.TestCase):
                 srt,
                 self.numeros("?", "1\n", "2\n").split("\n\n", 1)[1],
             ),
+            (
+                "chiffres dans une réplique",
+                self.numeros("1\n", "2\n", "3\n", un="2027\nbis"),
+                self.numeros("1\n", "2\n", "3\n", un="2028\nbis"),
+            ),
             ("texte et numéro", srt, self.numeros("7\n", "8\n", "9\n", un="Zéro.")),
             # Une ligne qui n'est pas faite seulement de chiffres compte telle qu'elle est écrite.
             *(
@@ -977,6 +982,7 @@ class SousTitresTests(unittest.TestCase):
                 )
                 for un, autre in (
                     ("1\n", ""),
+                    ("1\n", "\n"),
                     ("1\n", "1 \n"),
                     ("1 \n", "2 \n"),
                     ("1\n", " 1\n"),
@@ -988,10 +994,13 @@ class SousTitresTests(unittest.TestCase):
             ),
             nom="captions.srt",
         )
-        # L'identifiant d'un WebVTT compte, et l'en-tête perdu d'un seul côté reste à relire.
-        entete = "WEBVTT\n\n"
-        self.cas(self.refuse, ("WebVTT", self.vtt(), self.vtt(ids="32")))
-        self.cas(self.doute, ("en-tête", self.vtt(), self.vtt().removeprefix(entete)))
+        # L'identifiant d'un WebVTT compte, même si l'en-tête se perd dans un des films.
+        vtt, autre = self.vtt(), self.vtt(ids="32")
+        self.cas(
+            self.refuse,
+            ("WebVTT", vtt, autre),
+            ("WebVTT sans en-tête", vtt, autre.removeprefix("WEBVTT\n\n")),
+        )
         # Le numéro d'un bloc illisible n'est pas, à coup sûr, un compteur.
         illisible = srt + "\n4\n0:00:03,950 --> x\nQuatre.\n"
         self.doute(illisible, illisible.replace("\n4\n", "\n5\n"), nom="captions.srt")

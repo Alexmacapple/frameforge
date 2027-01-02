@@ -315,9 +315,20 @@ def montrer(valeur):
     return repr(valeur) if valeur else "rien"
 
 
+def sans_compteur(nature, endroit, bloc):
+    """Le même bloc sans le numéro d'un sous-titre de SRT ; un numéro absent se voit encore."""
+    if nature != "sous-titre":
+        return nature, endroit, bloc
+    texte = re.sub(r"\A[0-9]+\n", "", bloc)
+    return nature, endroit + ", sans numéro" * (texte == bloc), texte
+
+
 def ecarts_sous_titres(nom, avant, apres):
     """Différences établies entre deux lectures, puis celles qu'une personne doit relire."""
     etablis, doutes, absent = [], [], ("", "")
+    # L'en-tête perdu d'un seul côté ne fait pas un compteur de l'identifiant d'un WebVTT.
+    if not any(bloc.startswith("WEBVTT") for *_, bloc in avant + apres):
+        avant, apres = ([sans_compteur(*lu) for lu in x] for x in (avant, apres))
     for nature in ("sous-titre", *PRESENTATION, "autre contenu"):
         a, b = ([lu[1:] for lu in blocs if lu[0] == nature] for blocs in (avant, apres))
         perdu = nature in PRESENTATION and len(a) > len(b)
