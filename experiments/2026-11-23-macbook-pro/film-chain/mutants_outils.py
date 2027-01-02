@@ -180,6 +180,7 @@ OTHERS = (
     ("prises.py", "mesure démesurée", "return is_number(value) and abs(value) < 86_400", "return is_number(value)"),
     ("prises.py", "essai : même phrase", 'sentence(made) != {**sentence(sounds[0]), "audio_ref": ref}', 'made.get("audio_ref") != ref'),
     ("prises.py", "essai : clip demandé", '{**sentence(sounds[0]), "audio_ref": ref}', "sentence(sounds[0])"),
+    ("prises.py", "essai : clip demandé, original compris", '"audio_ref": ref}\n                for made in sounds', '"audio_ref": ref}\n                for made in sounds[1:]'),
     ("prises.py", "essai : prise sans graine", '*(made["seed"] for', '*(made.get("seed") for'),
     ("prises.py", "essai : sons possibles", "or not all(possible(made) for made in sounds)", "or False"),
     ("prises.py", "essai : graine répétée", "            or len(set(seeds)) < len(seeds)\n", ""),

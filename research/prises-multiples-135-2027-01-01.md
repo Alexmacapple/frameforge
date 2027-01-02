@@ -193,14 +193,14 @@ Les contrôles de `e20125d` ont donc été relus ligne à ligne, puis comparés 
 Ce que l'outil laisse passer :
 
 - **Différence à l'oreille.** Deux empreintes différentes ne disent pas deux interprétations différentes.
-- **Essai récrit à la main avec des valeurs plausibles.** `"seed": 42` sur une prise est cru.
+- **Essai récrit à la main avec des valeurs plausibles.** `"seed": 42` sur une prise est cru. Une même prononciation fausse, `"spoken": "Faux."`, récrite sur tous les sons passe au dépôt et à l'écoute ; le choix la refuse.
 - **Prise humaine décrite comme une synthèse.** Son empreinte recopiée dans le rapport, sans `voice_settings` qui l'annonce dans la fiche : les prises sont acceptées. Elle reste l'original de l'essai.
 - **Film rendu que la fiche ne dit pas rendu.** `film.mp4` présent, `output_sha256` absent : c'est un brouillon, comme pour `--corriger`.
 - **`--corriger` sur la phrase gardée.** Si son texte change, elle est redite avec la graine du film, et non celle de la prise. L'essai ouvert est alors à clore.
 - **Graine déjà employée dans un essai clos** : le tirage ne relit pas `local/prises-closes/`. Une graine gardée dans un essai clos peut ressortir, et redonner la même prise si le moteur rend toujours le même son pour une graine.
 - **Mot écrit deux fois dans `prononciation.json`** : `{"SIRET": "a", "SIRET": "b"}`, la dernière valeur l'emporte sans refus. C'est la lecture commune à `--corriger`, non modifiée ici.
 - **Fichier qui entre dans le film pendant une commande** : pendant que la voix parle, l'essai est déposé, puis tout choix est refusé. Pendant que `garder` écrit : non protégé. Observé en déposant un son étranger par renommage : entré avant la mise de côté de l'ancien clip, il est remplacé et sa copie reste dans `local/voix-remplacees/` ; entré après, il est écrasé sans copie.
-- **Fichier plus long que son audio** : une vidéo d'une seconde avec 0,1 s de son est acceptée comme prise d'une seconde. `ffprobe` rend la durée du fichier, et le contrôle `measured_audio` de la fiche fait de même.
+- **Fichier plus long que son audio** : une vidéo d'une seconde avec 0,1 s de son est acceptée comme prise d'une seconde, et même avec un seul échantillon. `ffprobe` rend la durée du fichier, et le contrôle `measured_audio` de la fiche fait de même.
 - **Accord cité avec le statut `DRAFT`** : `"approval": {"ref": "accord.md", "status": "DRAFT"}` est un brouillon, les prises sont acceptées. Seul un accord sans statut est refusé.
 - **Deux `--nombre`** : `--nombre 1 --nombre 3` demande trois prises, le dernier l'emporte.
 - **Dernière phrase retirée de la fiche** pendant un essai : la liste répond `Refus : aucune_phrase`, sans annoncer l'essai orphelin.

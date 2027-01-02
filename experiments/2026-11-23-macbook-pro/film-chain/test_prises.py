@@ -1377,6 +1377,7 @@ class ChoiceTests(TakesCase):
             "texte en liste partout": lambda t: [
                 s.update(text=["x"]) for s in t["sounds"]
             ],
+            "autre clip, original seul": sounds(0, audio_ref="voice1.wav"),
             "clip non nommé partout": lambda t: [
                 s.pop("audio_ref") for s in t["sounds"]
             ],

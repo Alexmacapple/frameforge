@@ -264,14 +264,14 @@ Ce que cet outil ne sait pas, ou laisse passer :
 
 - **Une vraie différence à l'oreille.** Deux empreintes différentes ne disent pas deux interprétations différentes. Aucun vrai moteur n'a été essayé : la diversité des prises reste `UNVERIFIED`. Protocole d'écoute : `research/prises-multiples-135-2027-01-01.md`.
 - **Ce qui a été entendu.** Code 0 d'`ecouter` veut dire que le lecteur de macOS a fini, pas que le son est sorti.
-- **Un essai récrit à la main avec des valeurs plausibles.** `"seed": 42` sur une prise d'`essai.json` est cru : rien, dans un son, ne dit sa graine.
+- **Un essai récrit à la main avec des valeurs plausibles.** `"seed": 42` sur une prise d'`essai.json` est cru : rien, dans un son, ne dit sa graine. De même, une prononciation plausible récrite sur tous les sons s'écoute ; le choix, lui, la refuse.
 - **Une prise humaine décrite comme une synthèse.** Si son empreinte a été recopiée dans le rapport, sans `voice_settings` qui l'annonce dans la fiche, des prises sont acceptées. Elle reste l'original de l'essai et revient avec `garder CIBLE original`.
 - **Un film rendu que la fiche ne dit pas rendu.** `film.mp4` présent, mais `output_sha256` absent : c'est un brouillon, comme pour `--corriger`.
 - **`--corriger` après une prise gardée.** La phrase gardée ne bouge pas si une autre est corrigée. Corrigée à son tour, elle est redite avec la graine du film, et l'essai ouvert ne sert plus : le clore.
 - **Une graine déjà employée dans un essai clos.** Le tirage ne relit pas `local/prises-closes/` : une graine de 1 à 999 999 peut ressortir, et redonner la même prise. Si cette graine est celle de la prise devenue l'original, la nouvelle demande est refusée en entier, après le calcul des voix : `essai.json de voice2.wav se contredit`. Rien n'est déposé ni changé ; il suffit de redemander.
 - **Un mot écrit deux fois dans `prononciation.json`.** `{"SIRET": "a", "SIRET": "b"}` est accepté et la dernière prononciation l'emporte, comme pour `--corriger`.
 - **Un fichier qui entre dans le film pendant une commande.** Pendant que la voix parle, l'essai est déposé quand même ; aucun choix ne touche ensuite au nouveau fichier. Pendant que `garder` écrit : non protégé, il peut être écrasé sans copie.
-- **Un fichier plus long que son audio.** Une vidéo d'une seconde qui ne contient qu'un dixième de seconde de son passe pour une prise d'une seconde : la durée lue est celle du fichier.
+- **Un fichier plus long que son audio.** Une vidéo d'une seconde qui ne contient qu'un dixième de seconde de son passe pour une prise d'une seconde, et même avec un seul échantillon : la durée lue est celle du fichier.
 - **Un accord cité avec un statut de brouillon.** `"approval": {"ref": "accord.md", "status": "DRAFT"}` est un brouillon : les prises sont acceptées.
 - **Deux `--nombre` dans une commande.** `--nombre 1 --nombre 3` demande trois prises : le dernier l'emporte.
 - **La dernière phrase retirée de la fiche.** Sans aucune phrase, la liste répond `Refus : aucune_phrase` et n'annonce pas l'essai orphelin, qui reste dans `local/prises/`.
