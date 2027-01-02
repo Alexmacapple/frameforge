@@ -1,0 +1,382 @@
+"""Réécoute au clavier les alertes de parole d'un rapport de recette.
+
+Usage :
+  python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json                           liste les alertes
+  python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json ecouter 3 --contexte 5    joue l'alerte 3
+  python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json decider 3 accepter        ou corriger, ou revoir
+  python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json ecouter                   reprend la revue
+
+Le rapport vient de `recette.py --ecouter`, passé sur ce fichier de film. Les décisions et la place
+où reprendre vont dans `reecoute-EMPREINTE.json`, dans le dossier du film : une autre version du
+film a un autre carnet. Accepter une alerte n'approuve pas le film et ne change pas la recette.
+
+Le passage est joué par `afplay`, le lecteur de macOS, avant tout texte. Sortie : 0 commande faite,
+ce qui ne dit rien du film ; 1 refus ; 2 passage non mesuré ou non entendu, commande interrompue
+(UNVERIFIED) ou mal écrite.
+"""
+
+import argparse
+import contextlib
+import json
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import recette
+from atomic_text import write_text
+from check_manifest import is_number, is_ref, is_sha, sha
+from controler_narration import A_ECOUTER
+
+CONTEXTE = "5"
+CONTEXTE_MINIMAL = 1
+# Onze jours : au-delà, un nombre n'est pas un instant de film.
+INSTANT_MAXIMAL = 1_000_000
+DECISIONS = {
+    "accepter": "accepter cet écart",
+    "corriger": "demander une correction",
+    "revoir": "à revoir",
+}
+MOTS = re.compile(r"[a-z ]*")
+REPERE = re.compile(
+    r"mesuré|estimé|impossible : (la forme du fichier est illisible|le fichier n'est pas un MP4"
+    r"|le film a \d+ pistes son|le film ne commence pas à zéro|instant annoncé hors de l'extrait)"
+)
+
+
+class NonVerifieError(ValueError):
+    """Le passage n'a pas été mesuré ou entendu : l'alerte reste UNVERIFIED."""
+
+
+def est_mesure(valeur):
+    return is_number(valeur) and abs(valeur) < INSTANT_MAXIMAL
+
+
+# Ce que la recette écrit pour une alerte, et rien d'autre ; l'empreinte du film s'y ajoute.
+FORME = {
+    "id": re.compile(r"phrase-\d+-mot-\d+").fullmatch,
+    "statut": lambda valeur: valeur == "UNVERIFIED",
+    "scene": str.strip,
+    "prevu": MOTS.fullmatch,
+    "entendu": MOTS.fullmatch,
+    "niveau": lambda valeur: valeur in A_ECOUTER,
+    "instant_extrait_s": est_mesure,
+    "instant_film_s": lambda valeur: (
+        valeur is None or (est_mesure(valeur) and valeur >= 0)
+    ),
+    "repere": REPERE.fullmatch,
+}
+
+
+def lisible(alerte, empreinte):
+    """Vrai si l'alerte a la forme que la recette écrit, pour ce fichier de film."""
+    try:
+        return (
+            set(alerte) == {*FORME, "film_sha256"}
+            and alerte["film_sha256"] == empreinte
+            and all(juste(alerte[champ]) for champ, juste in FORME.items())
+            # Un repère impossible n'a pas d'instant, et lui seul.
+            and (alerte["instant_film_s"] is None)
+            == alerte["repere"].startswith("impossible")
+        )
+    except TypeError:
+        return False
+
+
+def en_une_ligne(texte):
+    """Texte court et sans caractère de commande, pour un terminal lu à voix haute."""
+    return "".join(c if c.isprintable() else " " for c in str(texte))[:200]
+
+
+def lire(chemin):
+    """Objet JSON d'un fichier entier."""
+    with contextlib.suppress(ValueError, RecursionError):
+        lu = json.loads(chemin.read_bytes())
+        if isinstance(lu, dict):
+            return lu
+    raise ValueError(f"{chemin.name} est tronqué ou illisible. Rien n'est repris.")
+
+
+def alertes_du_rapport(rapport, empreinte):
+    """Alertes d'un rapport écrit pour ce film, à leur rang ; None à la place d'une alerte illisible."""
+    lu = lire(rapport)
+    if lu.get("film_sha256") != empreinte:
+        raise ValueError(
+            "ce rapport décrit un autre fichier que le film présent. Repasser la recette."
+        )
+    if "alertes_parole" not in lu:
+        raise NonVerifieError(
+            "ce rapport ancien ne garde pas les repères. Repasser la recette avec --ecouter."
+        )
+    alertes, controles = lu["alertes_parole"], lu.get("controles")
+    parole = {}
+    for controle in controles if isinstance(controles, list) else ():
+        if isinstance(controle, dict) and controle.get("controle") == "parole":
+            parole = controle
+    # Une liste vide ne vaut « aucune alerte » que si la recette a bien écouté.
+    if not isinstance(alertes, list) or (
+        not alertes and parole.get("statut") != "PASS"
+    ):
+        detail = en_une_ligne(parole.get("detail") or "raison absente du rapport")
+        raise NonVerifieError(f"parole du film non mesurée : {detail}.")
+    return [alerte if lisible(alerte, empreinte) else None for alerte in alertes]
+
+
+def lire_carnet(carnet, empreinte):
+    """Décisions prises sur ce fichier de film ; refuse un carnet abîmé ou venu d'un autre film."""
+    if not carnet.exists():
+        return {"film_sha256": empreinte, "alertes": []}
+    etat = lire(carnet)
+    if is_sha(etat.get("film_sha256")) and etat["film_sha256"] != empreinte:
+        raise ValueError(
+            f"{carnet.name} porte les décisions d'un autre fichier de film. Rien n'est repris."
+        )
+    if etat.get("film_sha256") != empreinte or not isinstance(
+        etat.get("alertes"), list
+    ):
+        raise ValueError(f"{carnet.name} est abîmé. Rien n'est repris ni écrit.")
+    return etat
+
+
+def suivi_lisible(suivi):
+    """Une décision connue, et jamais un accord donné sans écoute."""
+    return (
+        isinstance(suivi, dict)
+        and set(suivi) == {"alerte", "ecoutee", "decision"}
+        and isinstance(suivi["ecoutee"], bool)
+        and suivi["decision"] in (None, *DECISIONS.values())
+        and (suivi["ecoutee"] or suivi["decision"] != DECISIONS["accepter"])
+    )
+
+
+def suivi_de(etat, alerte):
+    """Ce qui a été noté pour cette alerte, à condition que rien n'en ait changé."""
+    return next(
+        (s for s in etat["alertes"] if suivi_lisible(s) and s["alerte"] == alerte), None
+    )
+
+
+def inscrire(carnet, empreinte, alerte, **faits):
+    """Relit le carnet, y porte ces faits et la place de l'alerte, puis le remplace d'un coup."""
+    etat = lire_carnet(carnet, empreinte)
+    suivi = suivi_de(etat, alerte)
+    if suivi is None:
+        suivi = {"alerte": alerte, "ecoutee": False, "decision": None}
+        etat["alertes"].append(suivi)
+    suivi.update(faits)
+    etat["position"] = alerte["id"]
+    write_text(carnet, recette.en_json(etat))
+    return etat
+
+
+def decision_de(etat, alerte):
+    suivi = alerte and suivi_de(etat, alerte)
+    return suivi and suivi["decision"]
+
+
+def a_reprendre(alertes, etat):
+    """Numéro de la première alerte sans décision, depuis la dernière place, puis depuis le début."""
+    places = [alerte and alerte["id"] for alerte in alertes]
+    position = etat.get("position")
+    depart = places.index(position) if position in places else 0
+    for rang in (*range(depart, len(alertes)), *range(depart)):
+        if alertes[rang] and not decision_de(etat, alertes[rang]):
+            return rang + 1
+    return None
+
+
+def en_clair(instant):
+    minutes, centiemes = divmod(round(instant * 100), 6000)
+    secondes = f"{centiemes // 100},{centiemes % 100:02d} s"
+    return f"{minutes} min {secondes}" if minutes else secondes
+
+
+def decrire(numero, alertes, etat):
+    """Une alerte en une ligne, à lire par un lecteur d'écran."""
+    alerte = alertes[numero - 1]
+    if alerte is None:
+        return f"Alerte {numero}. Illisible dans le rapport, elle reste UNVERIFIED."
+    if alerte["instant_film_s"] is None:
+        lieu = f"repère {alerte['repere']}"
+    elif alerte["repere"] == "estimé":
+        lieu = f"vers {en_clair(alerte['instant_film_s'])} du film, repère estimé"
+    else:
+        lieu = f"à {en_clair(alerte['instant_film_s'])} du film"
+    scene = en_une_ligne(alerte["scene"])
+    morceaux = [
+        f"Alerte {numero}. Scène {scene}, {lieu}. Niveau {alerte['niveau']}.",
+        f"Prévu : {alerte['prevu'] or 'rien'}. Entendu : {alerte['entendu'] or 'rien'}.",
+    ]
+    memes = [
+        rang
+        for rang, autre in enumerate(alertes, 1)
+        if autre and alerte["prevu"] and autre["prevu"] == alerte["prevu"]
+    ]
+    if len(memes) > 1:
+        morceaux.append(f"Occurrence {memes.index(numero) + 1} sur {len(memes)}.")
+    decision = decision_de(etat, alerte)
+    morceaux.append(f"Décision : {decision or 'aucune'}.")
+    return " ".join(morceaux)
+
+
+def bilan(alertes, etat):
+    if not alertes:
+        return "Aucune alerte : les écoutes n'ont relevé aucun écart de parole à réécouter."
+    decisions = [decision_de(etat, alerte) for alerte in alertes]
+    faites = sum(decision is not None for decision in decisions)
+    phrases = [f"Alertes : {len(alertes)}. Avec une décision : {faites}."]
+    if illisibles := alertes.count(None):
+        phrases.append(f"Illisibles dans le rapport : {illisibles}.")
+    if suivante := a_reprendre(alertes, etat):
+        phrases.append(f"La revue reprend à l'alerte {suivante}.")
+    else:
+        rangs = [n for n, d in enumerate(decisions, 1) if d == DECISIONS["revoir"]]
+        phrases.append(f"À revoir : {', '.join(map(str, rangs)) or 'aucune'}.")
+    return " ".join(phrases)
+
+
+def non_repris(carnet, alertes, etat):
+    """Dit les décisions laissées de côté : autre film, écart qui a changé, entrée illisible."""
+    carnets = carnet.parent.glob(f"reecoute-{'[0-9a-f]' * 16}.json")
+    autres = sum(autre.name != carnet.name for autre in carnets)
+    illisibles = changees = 0
+    for suivi in etat["alertes"]:
+        if not (suivi_lisible(suivi) and lisible(suivi["alerte"], etat["film_sha256"])):
+            illisibles += 1
+        elif suivi["decision"] and suivi["alerte"] not in alertes:
+            changees += 1
+    return [
+        f"{raison} : {nombre}."
+        for raison, nombre in (
+            ("Carnets d'un autre fichier de film, non repris", autres),
+            (
+                "Décisions sur un écart absent de ce rapport ou changé, non reprises",
+                changees,
+            ),
+            ("Entrées illisibles du carnet, non reprises", illisibles),
+        )
+        if nombre
+    ]
+
+
+def jouer(extrait):
+    """Fait entendre l'extrait ; vrai si le lecteur est allé au bout."""
+    return subprocess.run(["afplay", str(extrait)], check=False).returncode == 0
+
+
+def faire_entendre(video, empreinte, alerte, contexte):
+    """Joue le passage autour du repère, borné au film ; rend son début et sa fin dans le film."""
+    instant = alerte["instant_film_s"]
+    if instant is None:
+        raise NonVerifieError(
+            f"repère {alerte['repere']}. Choisir corriger ou revoir pour passer à la suite."
+        )
+    debut = round(max(0.0, instant - contexte), 3)
+    with tempfile.TemporaryDirectory(prefix="reecoute-") as temporaire:
+        extrait = Path(temporaire) / "passage.wav"
+        duree = round(instant + contexte - debut, 3)
+        if recette.extrait_son(video, debut, duree, extrait).returncode:
+            raise NonVerifieError("le son de ce passage est illisible.")
+        fin = debut + recette.longueur(extrait)
+        if round(fin * 1000) <= round(instant * 1000):
+            raise NonVerifieError("le son du film s'arrête avant ce repère.")
+        if sha(video) != empreinte:
+            raise ValueError("le film a changé entre-temps. Rien n'est joué.")
+        if not jouer(extrait):
+            raise NonVerifieError("la lecture n'est pas allée au bout.")
+    return debut, fin
+
+
+def en_secondes(texte):
+    """Contexte demandé, écrit avec une virgule ou un point."""
+    if re.fullmatch(r"\d{1,6}([.,]\d{1,3})?", texte, re.ASCII):
+        contexte = float(texte.replace(",", "."))
+        if contexte >= CONTEXTE_MINIMAL:
+            return contexte
+    raise ValueError(
+        f"contexte refusé : un nombre de secondes, {CONTEXTE_MINIMAL} au moins, 3 décimales au plus."
+    )
+
+
+def revoir(options):
+    """Fait ce qui est demandé et rend les lignes à écrire, après la lecture du passage."""
+    film = options.film.resolve()
+    declares = lire(film / "provenance-manifest.json").get("film")
+    nom = declares.get("output_ref") if isinstance(declares, dict) else None
+    if not is_ref(nom):
+        raise ValueError("la fiche ne nomme pas le fichier du film.")
+    video = film / nom
+    empreinte = sha(video)
+    alertes = alertes_du_rapport(options.rapport, empreinte)
+    carnet = film / f"reecoute-{empreinte[:16]}.json"
+    etat = lire_carnet(carnet, empreinte)
+    avis = non_repris(carnet, alertes, etat)
+    if options.commande == "liste":
+        numeros = range(1, len(alertes) + 1)
+        lignes = [decrire(numero, alertes, etat) for numero in numeros]
+        return [bilan(alertes, etat), *avis, *lignes]
+    # Redits à chaque geste, mais seulement avant la première décision sur ce rapport.
+    if any(decision_de(etat, alerte) for alerte in alertes):
+        avis = []
+    numero = options.numero
+    if numero is None:
+        numero = a_reprendre(alertes, etat)
+    if numero is None:
+        return [bilan(alertes, etat), *avis]
+    if not 1 <= numero <= len(alertes):
+        raise ValueError(
+            f"numéro d'alerte inconnu, le rapport en compte {len(alertes)}."
+        )
+    alerte = alertes[numero - 1]
+    if alerte is None:
+        raise NonVerifieError(f"alerte {numero} illisible dans le rapport.")
+    if options.commande == "ecouter":
+        contexte = en_secondes(options.contexte)
+        # La place est gardée avant la lecture : une interruption ne la perd pas.
+        inscrire(carnet, empreinte, alerte)
+        debut, fin = faire_entendre(video, empreinte, alerte, contexte)
+        etat = inscrire(carnet, empreinte, alerte, ecoutee=True)
+        passage = f"Passage joué : de {en_clair(debut)} à {en_clair(fin)}."
+        return [decrire(numero, alertes, etat), passage, *avis]
+    suivi = suivi_de(etat, alerte)
+    if options.decision == "accepter" and not (suivi and suivi["ecoutee"]):
+        raise ValueError(f"écouter l'alerte {numero} en entier avant de l'accepter.")
+    etat = inscrire(carnet, empreinte, alerte, decision=DECISIONS[options.decision])
+    suite = f"{bilan(alertes, etat)} Cette décision n'approuve pas le film."
+    return [decrire(numero, alertes, etat), suite, *avis]
+
+
+def main():
+    analyseur = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    analyseur.add_argument("film", type=Path)
+    analyseur.add_argument("rapport", type=Path)
+    commandes = analyseur.add_subparsers(dest="commande")
+    analyseur.set_defaults(commande="liste")
+    commandes.add_parser("liste")
+    ecouter = commandes.add_parser("ecouter")
+    ecouter.add_argument("numero", type=int, nargs="?")
+    ecouter.add_argument("--contexte", default=CONTEXTE)
+    decider = commandes.add_parser("decider")
+    decider.add_argument("numero", type=int)
+    decider.add_argument("decision", choices=DECISIONS)
+    try:
+        print("\n".join(revoir(analyseur.parse_args())))
+    except NonVerifieError as manque:
+        print(f"UNVERIFIED : {manque}")
+        return 2
+    except KeyboardInterrupt:
+        print("UNVERIFIED : commande interrompue. La liste dit ce qui est déjà noté.")
+        return 2
+    except OSError as erreur:
+        nom = en_une_ligne(Path(erreur.filename or "fichier").name)
+        print(f"Refus : {nom} absent ou inaccessible.")
+        return 1
+    except ValueError as erreur:
+        print(f"Refus : {erreur}")
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

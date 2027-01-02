@@ -113,6 +113,7 @@ OTHERS = (
 
 # Alertes de parole et leur réécoute (issue 133), groupées ici avec les tests qui les tiennent.
 TOOLS["recette.py"] += ("test_reecouter",)
+TOOLS["reecouter.py"] = ("test_reecouter",)
 OTHERS += (
     ("recette.py", "extrait calé sur le film", '"aresample=async=1:first_pts=0"', '"anull"'),
     ("recette.py", "son tardif comblé", "async=1:first_pts=0", "async=1"),
@@ -125,6 +126,19 @@ OTHERS += (
     ("recette.py", "repère estimé", '"mesuré" if ecart["entendu"] else "estimé"', '"mesuré"'),
     ("recette.py", "parole non mesurée", "    alertes_parole = None\n    if not", "    alertes_parole = []\n    if not"),
     ("recette.py", "texte impossible à écrire", '"utf-8", "backslashreplace"', '"utf-8"'),
+    ("reecouter.py", "alerte illisible", "alerte if lisible(alerte, empreinte) else None", "alerte"),
+    ("reecouter.py", "alerte d'un autre film", 'and alerte["film_sha256"] == empreinte', ""),
+    ("reecouter.py", "entrée illisible du carnet", 'if suivi_lisible(s) and s["alerte"] == alerte', 'if s["alerte"] == alerte'),
+    ("reecouter.py", "décision d'une alerte changée", 'and s["alerte"] == alerte', 'and s["alerte"]["id"] == alerte["id"]'),
+    ("reecouter.py", "accord sans écoute", 'and (suivi["ecoutee"] or suivi["decision"] != DECISIONS["accepter"])', ""),
+    ("reecouter.py", "autre film annoncé", "non repris\", autres)", "non repris\", 0)"),
+    ("reecouter.py", "écart changé annoncé", "            changees += 1", "            pass"),
+    ("reecouter.py", "entrée illisible annoncée", "            illisibles += 1", "            pass"),
+    ("reecouter.py", "place gardée avant la lecture", "        inscrire(carnet, empreinte, alerte)\n", ""),
+    ("reecouter.py", "contexte borné au début", "max(0.0, instant - contexte)", "instant - contexte"),
+    ("reecouter.py", "carnet recopié sous un autre nom", "{'[0-9a-f]' * 16}", "*"),
+    ("reecouter.py", "contexte minimal", "if contexte >= CONTEXTE_MINIMAL:", "if True:"),
+    ("reecouter.py", "lecture allée au bout", ".returncode == 0", ".returncode >= 0"),
 )  # fmt: skip
 
 

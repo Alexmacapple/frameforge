@@ -11,7 +11,11 @@ import hashlib
 import io
 import itertools
 import json
+import os
+import re
+import shutil
 import subprocess
+import sys
 import tempfile
 import unittest
 import wave
@@ -20,6 +24,7 @@ from pathlib import Path
 from unittest import mock
 
 import recette
+import reecouter
 
 DUREE = 16
 IMAGE = f"color=c=0x336699:size=64x36:rate=30:duration={DUREE}"
@@ -434,6 +439,18 @@ class ReperesDesAlertes(FilmDEssai):
         self.assertIn("mesure impossible", self.parole(rapport)["detail"])
         self.assertIsNone(rapport["alertes_parole"])
 
+    def test_one_unmeasured_sentence_leaves_the_whole_film_unmeasured(self):
+        # Limite écrite : les autres alertes ne sont pas gardées, et la raison est dite.
+        self.entendu[3] = [{"text": "Sylvie", "start": None}]
+        rapport = self.recetter()
+        self.assertEqual(self.parole(rapport)["statut"], "UNVERIFIED")
+        self.assertIsNone(rapport["alertes_parole"])
+        ffmpeg("-i", self.source, "-an", "-c", "copy", self.video)
+        rapport = self.recetter()
+        raison = "mesure impossible : extrait illisible : accueil"
+        self.assertEqual(self.parole(rapport)["detail"], raison)
+        self.assertIsNone(rapport["alertes_parole"])
+
     def test_unreadable_shape_of_the_file_keeps_the_alert(self):
         self.entendu[3] = dit("Sylvie arrive maintenant")
         lire = subprocess.check_output
@@ -498,6 +515,630 @@ class ReperesDesAlertes(FilmDEssai):
         (alerte,) = self.alertes()
         self.assertAlmostEqual(alerte["instant_film_s"], 13.25, delta=TOLERANCE)
         self.assertEqual(alerte["film_sha256"], self.empreinte())
+
+
+class Reecoute(FilmDEssai):
+    """La commande réelle, avec un faux `afplay` qui garde le passage reçu au lieu de le jouer."""
+
+    def setUp(self):
+        super().setUp()
+        lecteur = self.film.parent / "lecteur"
+        lecteur.mkdir()
+        self.joue = lecteur / "joue.wav"
+        self.code = lecteur / "code"
+        self.code.write_text("0")
+        faux = lecteur / "afplay"
+        faux.write_text(
+            '#!/bin/sh\n/bin/cp "$1" "${0%/*}/joue.wav"\nexit $(/bin/cat "${0%/*}/code")\n'
+        )
+        faux.chmod(0o755)
+        # Le vrai lecteur, dans /usr/bin, est hors d'atteinte : aucun test ne peut faire de bruit.
+        chemins = f"{lecteur}:{Path(shutil.which('ffmpeg')).parent}"
+        self.enterContext(mock.patch.dict(os.environ, {"PATH": chemins}))
+        self.assertEqual(shutil.which("afplay"), str(faux))
+        # Trois écarts : au début du film, à 6 s et à 13,25 s.
+        self.entendu[1] = dit("Jean ouvre la porte", 0.5, 1.0, 1.5, 2.0)
+        self.entendu[2] = dit("La fenêtre reste ouverte", 0.5, 1.0, 1.5, 2.0)
+        self.entendu[3] = dit("Sylvie arrive maintenant", 1.25, 1.75, 2.25)
+
+    def lancer(self, *arguments):
+        """Rend le code de sortie et le texte affiché ; le passage précédent est oublié."""
+        self.joue.unlink(missing_ok=True)
+        commande = ["reecouter.py", str(self.film), str(self.rapport), *arguments]
+        sortie = io.StringIO()
+        with (
+            mock.patch.object(sys, "argv", commande),
+            contextlib.redirect_stdout(sortie),
+        ):
+            try:
+                return reecouter.main(), sortie.getvalue()
+            except BaseException as erreur:  # noqa: BLE001
+                self.fail(f"la commande s'est arrêtée sans le dire : {erreur!r}")
+
+    def carnet(self, empreinte=None):
+        return self.film / f"reecoute-{(empreinte or self.empreinte())[:16]}.json"
+
+    def decisions(self):
+        return [
+            (s["alerte"]["id"], s["decision"])
+            for s in json.loads(self.carnet().read_text("utf-8"))["alertes"]
+        ]
+
+    def entendre(self, place):
+        """Instant du film entendu à cette place du passage joué."""
+        self.assertTrue(self.joue.exists(), "aucun passage joué")
+        lue = heure_du_film(self.joue, place)
+        self.assertIsNotNone(lue, f"silence à {place} s du passage")
+        return lue
+
+    def refuse(self, code, extrait, *arguments):
+        """La commande s'arrête avec ce code et cette raison, sans rien jouer."""
+        rendu, texte = self.lancer(*arguments)
+        self.assertEqual(rendu, code, texte)
+        self.assertIn(extrait, texte)
+        self.assertFalse(self.joue.exists(), "un passage a été joué")
+
+    def test_list_is_plain_text_one_line_per_alert(self):
+        self.recetter()
+        attendu = """Alertes : 3. Avec une décision : 0. La revue reprend à l'alerte 1.
+Alerte 1. Scène accueil, à 0,50 s du film. Niveau confirme. Prévu : paul. Entendu : jean. Décision : aucune.
+Alerte 2. Scène porte, à 6,00 s du film. Niveau confirme. Prévu : porte. Entendu : fenetre. Décision : aucune.
+Alerte 3. Scène arrivee, à 13,25 s du film. Niveau confirme. Prévu : marie. Entendu : sylvie. Décision : aucune.
+"""
+        self.assertEqual(self.lancer(), (0, attendu))
+        self.assertEqual(self.lancer("liste"), (0, attendu))
+        # Lire la liste n'écrit rien.
+        self.assertFalse(self.carnet().exists())
+
+    def test_asked_alert_is_played_with_its_context(self):
+        self.recetter()
+        code, texte = self.lancer("ecouter", "3")
+        self.assertEqual(code, 0, texte)
+        self.assertIn("Passage joué : de 8,25 s à 16,00 s.", texte)
+        # Cinq secondes avant le repère, puis la fin du film, plus proche que cinq secondes.
+        self.assertAlmostEqual(self.entendre(5), 13.25, delta=TOLERANCE)
+        self.assertAlmostEqual(self.entendre(0.1), 8.35, delta=TOLERANCE)
+        self.assertAlmostEqual(recette.longueur(self.joue), 7.75, delta=TOLERANCE)
+        with wave.open(str(self.joue)) as son:
+            self.assertEqual(son.getnchannels(), 2, "le son du film n'est plus entier")
+
+    def test_context_is_bounded_by_the_film(self):
+        self.recetter()
+        for numero, contexte, debut, fin in (
+            ("1", "5", 0, 5.5),
+            ("2", "1", 5, 7),
+            ("2", "2,5", 3.5, 8.5),
+            ("2", "60", 0, 16),
+        ):
+            with self.subTest(numero=numero, contexte=contexte):
+                code, texte = self.lancer("ecouter", numero, "--contexte", contexte)
+                self.assertEqual(code, 0, texte)
+                self.assertAlmostEqual(self.entendre(0.1), debut + 0.1, delta=TOLERANCE)
+                self.assertAlmostEqual(
+                    recette.longueur(self.joue), fin - debut, delta=TOLERANCE
+                )
+
+    def test_alerts_at_both_ends_of_the_film_are_played(self):
+        self.fiche["scenes"][2] = phrase("fin", 13, 3, "Marie arrive maintenant.")
+        self.entendu = {
+            1: dit("Jean ouvre la porte"),
+            3: dit("Marie arrive demain", 2, 2.5, 2.9),
+        }
+        self.recetter()
+        for numero, debut, fin in (("1", 0, 1), ("2", 14.9, 16)):
+            with self.subTest(numero=numero):
+                code, texte = self.lancer("ecouter", numero, "--contexte", "1")
+                self.assertEqual(code, 0, texte)
+                self.assertAlmostEqual(self.entendre(0.1), debut + 0.1, delta=TOLERANCE)
+                self.assertAlmostEqual(
+                    recette.longueur(self.joue), fin - debut, delta=TOLERANCE
+                )
+
+    def test_unusable_context_or_number_is_refused(self):
+        self.recetter()
+        for contexte in ("0", "0,999", "-5", "nan", "inf", "1e3", "cinq", ""):
+            with self.subTest(contexte=contexte):
+                self.refuse(
+                    1, "contexte refusé", "ecouter", "1", f"--contexte={contexte}"
+                )
+        for numero in ("0", "4"):
+            with self.subTest(numero=numero):
+                self.refuse(1, "numéro d'alerte inconnu", "ecouter", numero)
+                self.refuse(1, "numéro d'alerte inconnu", "decider", numero, "revoir")
+        self.assertFalse(self.carnet().exists())
+
+    def test_gap_or_late_sound_still_plays_the_right_passage(self):
+        def troue():
+            ffmpeg("-i", self.source, "-c", "copy", "-bsf:a",
+                   "noise=drop='between(pts*tb,9,9.6)'", self.video)  # fmt: skip
+
+        def tardif():
+            ffmpeg("-i", self.source, "-itsoffset", "10", "-i", self.source, "-map", "0:v",
+                   "-map", "1:a", "-c", "copy", "-t", DUREE, self.video)  # fmt: skip
+
+        for preparer, heure in ((troue, 13.25), (tardif, 3.25)):
+            with self.subTest(preparer.__name__):
+                preparer()
+                self.recetter()
+                self.assertEqual(self.lancer("ecouter", "3")[0], 0)
+                self.assertAlmostEqual(self.entendre(5), heure, delta=TOLERANCE)
+
+    def test_repeated_alert_gives_each_of_its_places(self):
+        debuts = [0.5 * n for n in range(6)]
+        self.fiche["scenes"] = [
+            phrase("marque", 8, 4, "opquast ici" + " opquast ici" * 5)
+        ]
+        self.entendu = {
+            1: [
+                mot
+                for debut in debuts
+                for mot in dit("upquest ici", debut, debut + 0.25)
+            ]
+        }
+        self.recetter()
+        texte = self.lancer()[1]
+        for rang, debut in enumerate(debuts, 1):
+            with self.subTest(rang=rang):
+                self.assertIn(f"Occurrence {rang} sur 6.", texte)
+                self.assertEqual(
+                    self.lancer("ecouter", str(rang), "--contexte", "1")[0], 0
+                )
+                self.assertAlmostEqual(self.entendre(1), 8 + debut, delta=TOLERANCE)
+
+    def test_added_words_are_not_occurrences_of_each_other(self):
+        self.entendu = {
+            1: dit("Paul ouvre vite la porte"),
+            2: dit("La porte reste encore ouverte"),
+        }
+        self.recetter()
+        texte = self.lancer()[1]
+        self.assertIn("Prévu : rien. Entendu : vite. Décision", texte)
+        self.assertIn("Prévu : rien. Entendu : encore. Décision", texte)
+
+    def test_alerts_at_the_same_instant_keep_their_own_decisions(self):
+        self.entendu = {3: dit("Sylvie arrive demain", 1, 1, 1)}
+        self.recetter()
+        self.lancer("ecouter", "1")
+        self.lancer("decider", "1", "accepter")
+        self.lancer("decider", "2", "corriger")
+        self.assertEqual(
+            self.decisions(),
+            [
+                ("phrase-3-mot-1", "accepter cet écart"),
+                ("phrase-3-mot-3", "demander une correction"),
+            ],
+        )
+
+    def test_decisions_are_kept_and_never_approve_the_film(self):
+        self.recetter()
+        avant = self.rapport.read_bytes()
+        fiche = (self.film / "provenance-manifest.json").read_bytes()
+        # L'écoute manque : l'alerte ne peut pas être acceptée.
+        self.refuse(1, "écouter l'alerte 1 en entier", "decider", "1", "accepter")
+        self.assertFalse(self.carnet().exists())
+        self.assertEqual(self.lancer("ecouter", "1")[0], 0)
+        code, texte = self.lancer("decider", "1", "accepter")
+        self.assertEqual(code, 0, texte)
+        self.assertIn("Cette décision n'approuve pas le film.", texte)
+        # La réponse redit d'abord quelle alerte vient d'être décidée.
+        self.assertRegex(texte, r"^Alerte 1\. .*Décision : accepter cet écart\.\n")
+        self.lancer("decider", "2", "corriger")
+        code, texte = self.lancer("decider", "3", "revoir")
+        self.assertIn("Avec une décision : 3. À revoir : 3.", texte)
+        self.assertEqual(
+            [decision for _, decision in self.decisions()],
+            ["accepter cet écart", "demander une correction", "à revoir"],
+        )
+        texte = self.lancer()[1]
+        for decision in ("accepter cet écart", "demander une correction", "à revoir"):
+            self.assertIn(f"Décision : {decision}.", texte)
+        self.assertEqual(self.rapport.read_bytes(), avant)
+        self.assertEqual((self.film / "provenance-manifest.json").read_bytes(), fiche)
+        self.assertEqual(
+            {p.name for p in self.film.iterdir()},
+            {"film.mp4", "provenance-manifest.json", self.carnet().name},
+        )
+
+    def test_review_resumes_where_it_stopped(self):
+        self.recetter()
+        pendant = []
+
+        def interrompre(_extrait):
+            # La place est déjà sur le disque : même un arrêt brutal la garde.
+            pendant.append(json.loads(self.carnet().read_text("utf-8"))["position"])
+            raise KeyboardInterrupt
+
+        with mock.patch.object(reecouter, "jouer", interrompre):
+            self.refuse(2, "UNVERIFIED : commande interrompue", "ecouter", "2")
+        self.assertIn("La revue reprend à l'alerte 2.", self.lancer()[1])
+        self.assertEqual(pendant, ["phrase-2-mot-2"])
+        # Une écoute interrompue ne suffit pas pour accepter.
+        self.refuse(1, "écouter l'alerte 2 en entier", "decider", "2", "accepter")
+        for reprise, heure in (("2", 6), ("3", 13.25), ("1", 0.5)):
+            code, texte = self.lancer("ecouter", "--contexte", "1")
+            self.assertEqual(code, 0, texte)
+            self.assertTrue(texte.startswith(f"Alerte {reprise}."), texte)
+            self.assertAlmostEqual(self.entendre(min(1, heure)), heure, delta=TOLERANCE)
+            self.lancer("decider", reprise, "accepter")
+        self.refuse(0, "Avec une décision : 3. À revoir : aucune.", "ecouter")
+
+    def test_player_that_fails_is_not_a_listening(self):
+        self.recetter()
+        self.code.write_text("1")
+        code, texte = self.lancer("ecouter", "1")
+        self.assertEqual(code, 2)
+        self.assertIn("UNVERIFIED : la lecture n'est pas allée au bout", texte)
+        self.refuse(1, "écouter l'alerte 1 en entier", "decider", "1", "accepter")
+        (self.joue.parent / "afplay").unlink()
+        self.refuse(1, "afplay absent ou inaccessible", "ecouter", "1")
+
+    def test_replaced_film_does_not_inherit_decisions(self):
+        self.recetter()
+        self.lancer("ecouter", "1")
+        self.lancer("decider", "1", "accepter")
+        ancien, ancienne = self.carnet(), self.carnet().read_bytes()
+        ancien_film, ancien_rapport = self.video.read_bytes(), self.rapport.read_bytes()
+        # Même image, même son, un octet de plus : c'est un autre fichier.
+        self.video.write_bytes(ancien_film + b"\0" * 8)
+        for arguments in ((), ("ecouter", "1"), ("decider", "1", "accepter")):
+            with self.subTest(arguments=arguments):
+                self.refuse(1, "un autre fichier que le film présent", *arguments)
+        self.assertEqual(ancien.read_bytes(), ancienne)
+        self.recetter()
+        code, texte = self.lancer()
+        self.assertEqual(code, 0, texte)
+        # Un carnet recopié à la main sous un autre nom n'est pas celui d'un autre film.
+        shutil.copy(ancien, self.film / "reecoute-copie.json")
+        ecartees = "Carnets d'un autre fichier de film, non repris : 1."
+        self.assertIn(ecartees, texte)
+        self.assertIn("Avec une décision : 0. La revue reprend à l'alerte 1.", texte)
+        # Redit à chaque geste jusqu'à la première décision, puis seulement dans la liste.
+        self.assertIn(ecartees, self.lancer("ecouter", "1")[1])
+        self.assertIn(ecartees, self.lancer("decider", "2", "revoir")[1])
+        self.assertNotIn(ecartees, self.lancer("decider", "3", "revoir")[1])
+        self.assertIn(ecartees, self.lancer("liste")[1])
+        # Sans alerte, ou quand il ne reste rien à jouer, la mise de côté est dite aussi.
+        entendu, self.entendu = self.entendu, {}
+        self.recetter()
+        self.assertIn(ecartees, self.lancer("ecouter")[1])
+        self.entendu = entendu
+        # Le premier film revient : ses décisions aussi, sans mélange.
+        self.video.write_bytes(ancien_film)
+        self.rapport.write_bytes(ancien_rapport)
+        self.assertEqual(self.decisions(), [("phrase-1-mot-1", "accepter cet écart")])
+        self.assertIn("Avec une décision : 1.", self.lancer()[1])
+
+    def test_notebook_of_another_film_is_refused_under_this_name(self):
+        self.recetter()
+        self.lancer("decider", "1", "revoir")
+        ancien = self.carnet()
+        self.video.write_bytes(self.video.read_bytes() + b"\0" * 8)
+        self.recetter()
+        shutil.copy(ancien, self.carnet())
+        for arguments in ((), ("ecouter", "1"), ("decider", "1", "revoir")):
+            self.refuse(1, "porte les décisions d'un autre fichier de film", *arguments)
+        # Empreinte récrite à la main : les alertes, elles, portent encore l'ancienne.
+        etat = json.loads(ancien.read_text("utf-8"))
+        etat["film_sha256"] = self.empreinte()
+        self.carnet().write_text(json.dumps(etat))
+        texte = self.lancer()[1]
+        self.assertIn("Avec une décision : 0.", texte)
+        self.assertIn("Entrées illisibles du carnet, non reprises : 1.", texte)
+
+    def test_damaged_notebook_is_refused_and_left_alone(self):
+        self.recetter()
+        self.lancer("decider", "1", "corriger")
+        sain = self.carnet().read_text("utf-8")
+        etat = json.loads(sain)
+        abimes = [
+            "", "[]", "[" * 100_000, "null", "{}", sain[: len(sain) // 2], sain[:-4],
+            json.dumps({**etat, "alertes": {}}),
+            json.dumps({**etat, "film_sha256": "inconnue"}),
+            json.dumps({**etat, "film_sha256": None}),
+        ]  # fmt: skip
+        for abime in abimes:
+            for arguments in ((), ("ecouter", "1"), ("decider", "1", "revoir")):
+                with self.subTest(abime=abime[:40], arguments=arguments):
+                    self.carnet().write_text(abime, "utf-8")
+                    self.refuse(1, f"Refus : {self.carnet().name} est", *arguments)
+                    self.assertEqual(self.carnet().read_text("utf-8"), abime)
+
+    def test_one_damaged_entry_does_not_lose_the_others(self):
+        self.recetter()
+        self.lancer("ecouter", "1")
+        self.lancer("decider", "1", "accepter")
+        self.lancer("decider", "2", "corriger")
+        etat = json.loads(self.carnet().read_text("utf-8"))
+        bonne, autre = etat["alertes"]
+        for abimee in (
+            "x",
+            None,
+            {k: v for k, v in bonne.items() if k != "ecoutee"},
+            {**bonne, "note": "x"},
+            {**bonne, "ecoutee": 1},
+            {**bonne, "ecoutee": False},
+            {**bonne, "decision": "oui"},
+            {**bonne, "alerte": "x"},
+            {**bonne, "alerte": {**bonne["alerte"], "prevu": 3}},
+        ):
+            with self.subTest(abimee=abimee):
+                self.carnet().write_text(
+                    json.dumps({**etat, "alertes": [abimee, autre]})
+                )
+                code, texte = self.lancer()
+                self.assertEqual(code, 0, texte)
+                self.assertIn("Alertes : 3. Avec une décision : 1.", texte)
+                self.assertIn("Entrées illisibles du carnet, non reprises : 1.", texte)
+                self.assertIn("Décision : demander une correction.", texte)
+                self.refuse(
+                    1, "écouter l'alerte 1 en entier", "decider", "1", "accepter"
+                )
+                # Écrire ailleurs dans le carnet n'efface pas l'entrée illisible.
+                self.assertEqual(self.lancer("decider", "3", "revoir")[0], 0)
+                gardees = json.loads(self.carnet().read_text("utf-8"))["alertes"]
+                self.assertEqual(gardees[:2], [abimee, autre])
+                self.assertEqual(len(gardees), 3)
+
+    def test_unknown_place_resumes_from_the_start(self):
+        self.recetter()
+        self.lancer("decider", "1", "revoir")
+        etat = json.loads(self.carnet().read_text("utf-8"))
+        for position in ("phrase-9-mot-9", None, 3, []):
+            with self.subTest(position=position):
+                self.carnet().write_text(json.dumps({**etat, "position": position}))
+                self.assertIn("La revue reprend à l'alerte 2.", self.lancer()[1])
+        del etat["position"]
+        self.carnet().write_text(json.dumps(etat))
+        self.assertIn("La revue reprend à l'alerte 2.", self.lancer()[1])
+
+    def test_one_damaged_alert_does_not_lose_the_others(self):
+        rapport = self.recetter()
+        premiere, bonne, derniere = rapport["alertes_parole"]
+        abimees = ["x", None, 3, {**bonne, "note": 1}]
+        abimees += [{k: v for k, v in bonne.items() if k != cle} for cle in bonne]
+        for cle, valeurs in (
+            ("id", (3, "phrase-2", "phrase-2-mot-2 privé")),
+            ("statut", ("PASS",)),
+            ("scene", ("  ", "", 3)),
+            ("prevu", ("/ailleurs/privé", 3)),
+            ("entendu", ("/ailleurs/privé", 3)),
+            ("niveau", ("isole", 3)),
+            ("instant_extrait_s", ("1", True, None, float("nan"), float("inf"))),
+            ("instant_film_s", ("6", True, -0.001, 1_000_000, float("nan"), None)),
+            ("repere", ("privé", "impossible : privé", 3,
+                        "impossible : le film ne commence pas à zéro")),
+            ("film_sha256", ("0" * 64, None)),
+        ):  # fmt: skip
+            abimees += [{**bonne, cle: valeur} for valeur in valeurs]
+        for abimee in abimees:
+            with self.subTest(abimee=abimee):
+                alertes = [premiere, abimee, derniere]
+                self.rapport.write_text(
+                    json.dumps({**rapport, "alertes_parole": alertes})
+                )
+                code, texte = self.lancer()
+                self.assertEqual(code, 0, texte)
+                lignes = texte.splitlines()
+                self.assertIn("Alertes : 3. Avec une décision : 0.", lignes[0])
+                self.assertIn("Illisibles dans le rapport : 1.", lignes[0])
+                self.assertIn("à 0,50 s du film", lignes[1])
+                self.assertEqual(
+                    lignes[2],
+                    "Alerte 2. Illisible dans le rapport, elle reste UNVERIFIED.",
+                )
+                self.assertIn("à 13,25 s du film", lignes[3])
+                self.assertNotIn("privé", texte)
+                self.refuse(2, "alerte 2 illisible dans le rapport", "ecouter", "2")
+                self.refuse(2, "alerte 2 illisible", "decider", "2", "revoir")
+                self.assertFalse(self.carnet().exists())
+        # Une entrée du carnet sans alerte ne décide pas pour celle qui est illisible.
+        vide = {"alerte": None, "ecoutee": True, "decision": "à revoir"}
+        self.rapport.write_text(
+            json.dumps({**rapport, "alertes_parole": [premiere, None, derniere]})
+        )
+        self.carnet().write_text(
+            json.dumps({"film_sha256": self.empreinte(), "alertes": [vide]})
+        )
+        self.assertIn("Alertes : 3. Avec une décision : 0.", self.lancer()[1])
+        ecartees = "Entrées illisibles du carnet, non reprises : 1."
+        self.assertIn(ecartees, self.lancer("ecouter")[1])
+        self.carnet().unlink()
+        # La revue passe de l'alerte 1 à l'alerte 3, et la fin ne cache pas l'alerte illisible.
+        self.assertIn("reprend à l'alerte 3", self.lancer("decider", "1", "revoir")[1])
+        self.assertIn(
+            "Avec une décision : 2. Illisibles dans le rapport : 1. À revoir : 1.",
+            self.lancer("decider", "3", "corriger")[1],
+        )
+
+    def test_every_reason_written_by_the_recipe_is_read_back(self):
+        # Une raison nouvelle dans la recette doit être ajoutée ici et dans la lecture.
+        rapport = self.recetter()
+        alerte = rapport["alertes_parole"][0]
+        source = Path(recette.__file__).read_text("utf-8")
+        corps = source[source.index("def sans_repere") : source.index("def parole(")]
+        ecrites = re.findall(r'(?:return|obstacle =) f?"(.+)"', corps)
+        self.assertEqual(len(ecrites), 5)
+        for raison in ecrites:
+            repere = "impossible : " + raison.replace("{pistes}", "12")
+            with self.subTest(repere=repere):
+                lue = {**alerte, "instant_film_s": None, "repere": repere}
+                self.rapport.write_text(
+                    json.dumps({**rapport, "alertes_parole": [lue]})
+                )
+                self.assertIn(f"repère {repere}.", self.lancer()[1])
+
+    def test_strange_scene_name_is_shown_in_one_plain_line(self):
+        rapport = self.recetter()
+        nom = "étape\u00a01 \u001b[31m\n\ud800" + "x" * 300
+        rapport["alertes_parole"][0]["scene"] = nom
+        self.rapport.write_text(json.dumps(rapport))
+        self.assertEqual(self.lancer("decider", "1", "revoir")[0], 0)
+        code, texte = self.lancer()
+        self.assertEqual(code, 0, texte)
+        self.assertIn("Scène étape 1  [31m  xxx", texte)
+        self.assertNotIn("x" * 190, texte)
+        self.assertEqual(len(texte.splitlines()), 4)
+        # Le nom entier est gardé : la décision est retrouvée.
+        self.assertIn("Avec une décision : 1.", texte)
+
+    def test_alert_changed_by_another_run_is_to_be_decided_again(self):
+        self.recetter()
+        self.lancer("ecouter", "3")
+        self.lancer("decider", "3", "accepter")
+        # Même film, même recette rejouée : la décision tient.
+        self.recetter()
+        self.assertIn("Avec une décision : 1.", self.lancer()[1])
+        self.lancer("ecouter", "1")
+        self.entendu[1] = dit("Jean ouvre la porte", 0.75, 1.0, 1.5, 2.0)
+        # Même film et mêmes mots, mais la fiche déplace la phrase : un autre passage a été écouté.
+        self.fiche["scenes"][2]["narration"]["start_s"] = 11
+        self.recetter()
+        # L'alerte 1, écoutée sans décision avant de changer, n'est pas annoncée.
+        changee = (
+            "Décisions sur un écart absent de ce rapport ou changé, non reprises : 1."
+        )
+        texte = self.lancer()[1]
+        self.assertIn("Avec une décision : 0.", texte)
+        self.assertIn(changee, texte)
+        self.refuse(1, "écouter l'alerte 3 en entier", "decider", "3", "accepter")
+        self.assertIn(changee, self.lancer("decider", "3", "revoir")[1])
+        # Le même écart entendu à un autre niveau compte aussi comme une autre alerte.
+        self.entendu[3, "nano"] = dit("Jeanne arrive maintenant", 1.25, 1.75, 2.25)
+        self.recetter()
+        self.assertIn("Avec une décision : 0.", self.lancer()[1])
+
+    def test_report_that_says_nothing_of_this_film_is_not_used(self):
+        rapport = self.recetter()
+        ancien = {k: v for k, v in rapport.items() if k != "alertes_parole"}
+        autre = {**rapport, "film_sha256": "0" * 64}
+        for contenu, code, raison in (
+            (ancien, 2, "ce rapport ancien ne garde pas les repères"),
+            (autre, 1, "un autre fichier"),
+            # Le refus établi passe avant ce qui manque ou se lit mal.
+            ({**autre, "alertes_parole": ["x"]}, 1, "un autre fichier"),
+            ({**ancien, "film_sha256": "0" * 64}, 1, "un autre fichier"),
+            ([], 1, "recette.json est tronqué ou illisible"),
+        ):
+            with self.subTest(raison=raison):
+                self.rapport.write_text(json.dumps(contenu))
+                for arguments in ((), ("ecouter", "1"), ("decider", "1", "revoir")):
+                    self.refuse(code, raison, *arguments)
+        entier = json.dumps(rapport)
+        self.rapport.write_text(entier[: len(entier) // 2])
+        self.refuse(1, "recette.json est tronqué ou illisible")
+        self.rapport.unlink()
+        self.refuse(1, "recette.json absent")
+        self.assertFalse(self.carnet().exists())
+
+    def test_absent_measure_is_not_an_absence_of_alert(self):
+        self.recetter(moteur=None)
+        self.refuse(2, "UNVERIFIED : parole du film non mesurée : écoute non demandée")
+        with mock.patch.object(
+            self, "ecouter", side_effect=ValueError("moteur_injoignable")
+        ):
+            self.recetter()
+        self.refuse(2, "moteur_injoignable", "ecouter")
+        self.entendu = {}
+        self.recetter()
+        self.refuse(0, "Aucune alerte")
+        self.refuse(0, "Aucune alerte", "ecouter")
+        # Ni une valeur vide d'une autre forme, ni une liste vide que rien n'appuie.
+        rapport = json.loads(self.rapport.read_text("utf-8"))
+        for change in (
+            {"alertes_parole": {}},
+            {"alertes_parole": ""},
+            {"alertes_parole": 0},
+            {"controles": []},
+            {"controles": None},
+            {"controles": ["x", {"controle": "voix", "statut": "PASS"}]},
+            {"controles": [{"controle": "parole", "statut": "UNVERIFIED"}]},
+        ):
+            with self.subTest(change=change):
+                self.rapport.write_text(json.dumps({**rapport, **change}))
+                self.refuse(2, "UNVERIFIED : parole du film non mesurée")
+        self.refuse(2, "non mesurée : raison absente du rapport")
+        self.rapport.write_text(json.dumps(rapport))
+        self.refuse(1, "numéro d'alerte inconnu", "ecouter", "1")
+
+    def test_alert_without_place_stays_unverified(self):
+        ffmpeg("-i", self.source, "-i", self.source, "-map", "0:v", "-map", "0:a",
+               "-map", "1:a", "-c", "copy", self.video)  # fmt: skip
+        self.recetter()
+        self.assertIn("repère impossible : le film a 2 pistes son", self.lancer()[1])
+        self.refuse(2, "UNVERIFIED : repère impossible", "ecouter", "1")
+        self.refuse(1, "écouter l'alerte 1 en entier", "decider", "1", "accepter")
+        # La revue n'est pas bloquée : l'alerte peut être mise de côté.
+        self.assertEqual(self.lancer("decider", "1", "revoir")[0], 0)
+        self.refuse(2, "UNVERIFIED : repère impossible", "ecouter")
+        self.assertEqual(
+            json.loads(self.carnet().read_text("utf-8"))["position"], "phrase-2-mot-2"
+        )
+
+    def test_place_after_the_end_of_the_sound_is_not_played(self):
+        # La piste son s'arrête à 10 s : la dernière phrase n'est pas dans le film.
+        ffmpeg("-i", self.source, "-c:v", "copy", "-af", "atrim=0:10", self.video)
+        self.entendu[3] = []
+        self.recetter()
+        self.assertIn("vers 12,00 s du film, repère estimé", self.lancer()[1])
+        # Le passage commence avant la fin du son, puis après.
+        for contexte in ("5", "1"):
+            self.refuse(
+                2, "le son du film s'arrête avant ce repère",
+                "ecouter", "3", "--contexte", contexte,
+            )  # fmt: skip
+        # À la borne : le repère est l'instant exact où le son s'arrête, puis un peu avant.
+        for instant, code in ((5.0, 2), (4.9, 0)):
+            self.fiche["scenes"][1]["narration"]["duration_s"] = 6
+            self.entendu[2] = dit("La fenêtre reste ouverte", 0, instant, 5, 5)
+            self.recetter()
+            with self.subTest(instant=instant):
+                self.assertEqual(self.lancer("ecouter", "2")[0], code)
+                self.assertEqual(self.joue.exists(), code == 0)
+
+    def test_film_or_sheet_that_cannot_be_read_is_refused(self):
+        self.recetter()
+        fiche = self.film / "provenance-manifest.json"
+        for contenu, raison in (
+            ("{", "provenance-manifest.json est tronqué"),
+            ("{}", "la fiche ne nomme pas le fichier du film"),
+            ('{"film": []}', "la fiche ne nomme pas le fichier du film"),
+            ('{"film": {"output_ref": "../film.mp4"}}', "la fiche ne nomme pas"),
+            ('{"film": {"output_ref": "absent.mp4"}}', "absent.mp4 absent"),
+        ):
+            with self.subTest(contenu=contenu):
+                fiche.write_text(contenu)
+                self.refuse(1, raison)
+
+    def test_place_that_cannot_be_kept_stops_before_the_sound(self):
+        self.recetter()
+        plein = OSError(28, "No space left on device")
+        with mock.patch.object(reecouter, "write_text", side_effect=plein):
+            self.refuse(1, "Refus : fichier absent ou inaccessible", "ecouter", "1")
+
+    def test_film_changed_during_the_extraction_is_not_played(self):
+        self.recetter()
+        extraire = recette.extrait_son
+
+        def remplacer(*arguments):
+            lu = extraire(*arguments)
+            self.video.write_bytes(self.source.read_bytes() + b"\0" * 8)
+            return lu
+
+        with mock.patch.object(recette, "extrait_son", remplacer):
+            self.refuse(1, "le film a changé", "ecouter", "1")
+
+    def test_unreadable_passage_is_unverified(self):
+        self.recetter()
+        echec = subprocess.CompletedProcess([], 1)
+        with mock.patch.object(recette, "extrait_son", return_value=echec):
+            self.refuse(2, "le son de ce passage est illisible", "ecouter", "1")
+
+    def test_instants_are_said_in_minutes_and_seconds(self):
+        for instant, attendu in (
+            (0, "0,00 s"), (59.994, "59,99 s"), (59.996, "1 min 0,00 s"),
+            (125.25, "2 min 5,25 s"),
+        ):  # fmt: skip
+            self.assertEqual(reecouter.en_clair(instant), attendu)
 
 
 if __name__ == "__main__":
