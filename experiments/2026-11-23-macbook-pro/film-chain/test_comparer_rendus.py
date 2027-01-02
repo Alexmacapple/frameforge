@@ -895,6 +895,7 @@ class SousTitresTests(unittest.TestCase):
                     ("vertical:rl", "vertical:lr"),
                     ("region:haut", "region:bas"),
                     ("line:10% line:90%", "line:40% line:90%"),
+                    ("line:10% line:90%", "line:10% line:80%"),
                     ("position:10% position:60%", "position:60%"),
                     ("line:20% align:start", "align:start line:20%"),
                     ("line:20% align:start", "line:20%\u00a0align:start"),
@@ -999,12 +1000,14 @@ class SousTitresTests(unittest.TestCase):
             ),
             nom="captions.srt",
         )
-        # L'identifiant d'un WebVTT compte, même si l'en-tête se perd dans un des films.
+        # L'identifiant d'un WebVTT compte ; sans en-tête d'un côté ou des deux, tout est à relire.
         vtt, autre = self.vtt(), self.vtt(ids="32")
+        sans, autre_sans = (x.removeprefix("WEBVTT\n\n") for x in (vtt, autre))
+        self.cas(self.refuse, ("WebVTT", vtt, autre))
         self.cas(
-            self.refuse,
-            ("WebVTT", vtt, autre),
-            ("WebVTT sans en-tête", vtt, autre.removeprefix("WEBVTT\n\n")),
+            self.doute,
+            ("en-tête perdu", vtt, autre_sans),
+            ("sans en-tête", sans, autre_sans),
         )
         # Le numéro d'un bloc illisible n'est pas, à coup sûr, un compteur.
         illisible = srt + "\n4\n0:00:03,950 --> x\nQuatre.\n"
@@ -1093,6 +1096,51 @@ class SousTitresTests(unittest.TestCase):
                 apres = avant.replace("20%", "80%")
                 (self.accepte if annonce else self.refuse)(avant, apres)
 
+    def test_subtitle_that_ends_before_it_starts_is_never_set_aside(self):
+        # Dans la scène annoncée, qui va de 2,5 à 3,7 s ; une durée nulle y reste admise.
+        for fin, controle in (
+            ("02.600", self.refuse),
+            ("03.598", self.refuse),
+            ("03.599", self.refuse),
+            ("03.600", self.accepte),
+        ):
+            ajout = f"\n00:00:03.600 --> 00:00:{fin}\nBord.\n"
+            self.cas(controle, (fin, self.vtt(), self.vtt() + ajout))
+
+    def test_caption_slot_that_leaves_its_scene_is_to_be_read_again(self):
+        # La scène 1 va de 0 à 2,5 s, la scène 2 commence à 2,5 s.
+        sain, bord = self.vtt(), "\n00:00:{} --> 00:00:{} line:20%\nBord.\n"
+        for scene, cle, borne, ajout, empiete in (
+            ("scene-1", "end_s", 2.6, bord.format("02.500", "02.600"), True),
+            ("scene-1", "end_s", 2.501, "", True),
+            ("scene-1", "end_s", 2.5, bord.format("01.800", "02.500"), False),
+            ("scene-1", "start_s", 0, bord.format("00.000", "00.400"), False),
+            ("scene-2", "start_s", 1.9, bord.format("01.900", "02.400"), True),
+            ("scene-2", "start_s", 2.499, "", True),
+            ("scene-2", "end_s", 9, bord.format("03.800", "03.900"), False),
+        ):
+            for cote, film in (("avant", self.avant), ("après", self.arrivees[scene])):
+                with self.subTest(scene=scene, borne=borne, cote=cote):
+                    chemin = film / "provenance-manifest.json"
+                    garde = chemin.read_text()
+                    fiche = json.loads(garde)
+                    fiche["scenes"][int(scene[-1]) - 1]["caption"][cle] = borne
+                    chemin.write_text(json.dumps(fiche))
+                    paire = (
+                        (sain + ajout, sain)
+                        if cote == "avant"
+                        else (sain, sain + ajout)
+                    )
+                    try:
+                        lu = self.verdict(*paire, changees=(scene,))
+                    finally:
+                        chemin.write_text(garde)
+                    raison = f"{scene} : créneau de sous-titre hors de la scène, fiche d'{cote}"
+                    attendu = (
+                        ("UNVERIFIED", "", raison) if empiete else ("PASS", "", "")
+                    )
+                    self.assertEqual(lu, attendu)
+
     def test_edge_is_compared_in_whole_milliseconds(self):
         # 2 + 0,97 donne 2,9699999999999998 en machine, un peu moins que la borne 2,97 de la fiche.
         # Une fiche plus fine que la milliseconde est arrondie, comme dans build_from_fiche.py.
@@ -1101,7 +1149,9 @@ class SousTitresTests(unittest.TestCase):
             self.addCleanup(chemin.write_text, chemin.read_text())
         dehors = self.vtt() + "\n00:00:02.970 --> 00:00:02.971\nBord.\n"
         dedans = self.vtt() + "\n00:00:02.500 --> 00:00:02.972\nBord.\n"
-        for borne in (2.97, 2.9704, 2.9696):
+        # 2,514 s fait 2514,0000000000005 ms en machine, un peu plus que la borne et sa marge.
+        fin = self.vtt() + "\n00:00:02.500 --> 00:00:02.514\nBord.\n"
+        for borne in (2.97, 2.9704, 2.9696, 2.512):
             for film in (self.avant, self.arrivees["scene-2"]):
                 chemin = film / "provenance-manifest.json"
                 fiche = json.loads(chemin.read_text())
@@ -1109,7 +1159,8 @@ class SousTitresTests(unittest.TestCase):
                 chemin.write_text(json.dumps(fiche))
             with self.subTest(borne=borne):
                 self.refuse(dehors, dehors.replace("Bord", "Autre"), "Autre")
-                self.accepte(dedans, dedans.replace("Bord", "Autre"))
+                sain = fin if borne == 2.512 else dedans
+                self.accepte(sain, sain.replace("Bord", "Autre"))
 
     def test_scene_missing_from_the_new_fiche_is_refused(self):
         chemin = self.arrivees["scene-2"] / "provenance-manifest.json"
@@ -1161,6 +1212,55 @@ class SousTitresTests(unittest.TestCase):
         ttml = '<tt><!-- a -->\n<p style="jaune">Un.</p>\n</tt>\n'
         self.cas(
             self.doute, ("TTML", ttml, ttml.replace("jaune", "x")), nom="captions.ttml"
+        )
+
+    def test_format_is_known_before_a_subtitle_is_set_aside(self):
+        # Un minutage incomplet n'ouvre pas de sous-titre dans un SRT : FFmpeg l'affiche, balises
+        # comprises, avec la réplique d'avant.
+        srt, complet = self.srt(), "00:00:02,500 --> 00:00:03,700"
+        for court in (
+            "00:02,500 --> 00:03,700",
+            "00:02,500 --> 00:00:03,700",
+            "00:00:02,500 --> 00:03,700",
+        ):
+            abime = srt.replace(complet, court)
+            gras = abime.replace("Deux.", "<b>Deux.</b>")
+            self.cas(
+                self.doute,
+                (f"{court}, perdu", srt, abime),
+                (f"{court}, balise", abime, gras),
+                nom="captions.srt",
+            )
+        court = srt.replace("00:00:00,500 --> 00:00:01,700", "00:00,500 --> 00:01,700")
+        self.accepte(court, court.replace("Deux.", "Autre."), nom="captions.srt")
+        # Une ligne qui ressemble au minutage annoncé, dans un format que l'outil ne lit pas.
+        ass = f"[Script Info]\n\n{complet}\n[V4+ Styles]\nStyle: Default,Arial\n"
+        ttml = f"<tt><p>\n\n{complet}\n</p><p style='rouge'>Un.</p></tt>\n"
+        faux = self.vtt("NOTE Vu.").replace("WEBVTT", "WEBVTTX")
+        for nom, avant, apres in (
+            ("captions.ass", ass, ass.replace("Arial", "Verdana")),
+            ("captions.ttml", ttml, ttml.replace("rouge", "bleu")),
+            ("captions.vtt", faux, faux.replace("Vu", "Lu")),
+            ("captions.vtt", faux, faux.replace("Deux", "Trois")),
+            ("captions.srt", faux, faux.replace("Vu", "Lu")),
+        ):
+            self.cas(self.doute, (nom, avant, apres), nom=nom)
+        # Sains : chaque signature permise, et l'extension SRT en majuscules.
+        for entete in ("WEBVTT", "WEBVTT ", "WEBVTT\tTitre", "WEBVTT - Titre"):
+            sain = self.vtt("NOTE Vu.").replace("WEBVTT", entete)
+            for nom in ("captions.vtt", "captions.srt"):
+                with self.subTest(entete=entete, nom=nom):
+                    self.accepte(sain, sain.replace("Deux", "Trois"), nom=nom)
+                    self.accepte(sain, sain.replace("Vu", "Lu"), nom=nom)
+        self.accepte(srt, self.srt(ids="32", deux="Autre."), nom="captions.SRT")
+        espaces = srt.replace(" --> ", "  -->\t")
+        self.accepte(espaces, espaces.replace("Deux", "Trois"), nom="captions.srt")
+        self.doute(
+            ass,
+            ass.replace("Arial", "Verdana"),
+            "captions.ass, format non reconnu : attendu 'Style: Default,Arial', "
+            "lu 'Style: Default,Verdana' ; à relire",
+            nom="captions.ass",
         )
 
     def test_subtitles_that_cannot_be_told_apart_are_never_set_aside(self):
