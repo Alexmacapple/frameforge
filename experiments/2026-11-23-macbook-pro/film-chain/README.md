@@ -259,7 +259,7 @@ Ce que ce contrôle laisse passer :
 - **Erreur avant la recette.** La synthèse ne lit pas `voice_settings` : elle ne refuse pas une autre voix.
 - **Timbre, débit entendu, intonation** : à écouter. Un nom de voix n'est pas un son.
 
-`test_reglages_voix.py` tient ces verdicts avec de faux moteurs, et les limites sur le brouillon, l'empreinte recopiée, le réglage cité d'aucun côté et la clé écrite deux fois.
+`test_reglages_voix.py` tient ces verdicts avec de faux moteurs, et les limites sur le brouillon, l'empreinte recopiée, le réglage cité d'aucun côté et la clé écrite deux fois. `test_fiche_checks.py` tient la fiche refusée et l'approbation.
 
 ## Passer la recette du film livré
 
