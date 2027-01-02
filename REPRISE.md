@@ -1,10 +1,21 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour le 1er janvier 2027 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
+Dernière mise à jour le 2 janvier 2027 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
+
+## Reprise du 2 janvier 2027, Mac Studio
+
+Vague #125 à #135 : fusionnée dans `main` par la PR #136, à la demande d’Alex. Aucune issue n’est encore commentée, étiquetée ni fermée.
+
+- **Où est le travail.** Dans `main`. Les cinq correctifs y sont réunis (`8ee0a7a`) par des fusions, pour garder les SHA que citent les rapports.
+- **État des onze issues, preuves et questions** : [BILAN-ISSUES.md](BILAN-ISSUES.md), première partie. Livrées et acceptées par le vérificateur : #131, #132, #133, #134, #135. Études décidées : #125, #127, #128, #129, #130. Retirée : #126.
+- **#126** : archives `archive/126b-presence-tour3` (`585f283`) et `archive/126a-synchro-tour3` (`edfa2e2`). Le défaut reste dans `main`.
+- **Pièces de la campagne**, hors dépôt : `~/Claude-worktrees/frameforge-campagne-126-135/` (consignes, verdicts, scripts du vérificateur, journaux).
+- **Blocage** : le cache npm est vidé, `npx --offline --yes hyperframes@0.8.33` échoue. Aucun rendu réel sans retéléchargement, qui attend l’accord d’Alex.
+- **Prochaine action** : réponses d’Alex aux questions du bilan, à commencer par la fermeture de #131 à #135. La PR porte les sorties avant et après en texte ; aucune capture d’écran n’est jointe.
 
 ## Reprise du 1er janvier 2027, Mac Studio
 
-Vague des onze issues ouvertes, #125 à #135, partie de la révision `0cf112da78547158e918ea2add85cb3b8420ae50` de `main`. Elle est en cours : aucune issue n’est soldée.
+Vague des onze issues ouvertes, #125 à #135, partie de la révision `0cf112da78547158e918ea2add85cb3b8420ae50` de `main`. État de ce jour-là ; la suite est dans la reprise du 2 janvier.
 
 - Cinq études écrites, pas encore relues par un vérificateur indépendant : leurs constats et leurs verdicts restent des propositions. [Arbitrage avant rendu nº 125](research/arbitrage-avant-rendu-125-2027-01-01.md), [consignes sans l’image nº 127](research/consignes-voiceover-127-2027-01-01.md), [aperçu et progression nº 128](research/apercu-progression-128-2027-01-01.md), [HyperFrames sur un film neuf nº 129](research/hyperframes-creation-129-2027-01-01.md), [workflows et pilotes nº 130](research/workflows-pilotes-130-2027-01-01.md). Aucun rendu, aucune installation, aucun essai humain.
 - Correctifs #126, #131, #132, #133, #134 et #135 : non commencés. Ordre retenu : #126 partie B puis partie A ; #134 avant #135. Chaque correctif attend un verdict écrit d’un vérificateur indépendant avant d’être dit livré.

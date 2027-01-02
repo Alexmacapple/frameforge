@@ -116,6 +116,8 @@ def comparer(prevus, entendus):
 
     def ajouter(i, j, k, m):
         instant = entendus[min(k, len(entendus) - 1)][1] if entendus else 0.0
+        if isinstance(instant, bool):
+            raise ValueError("instant_illisible")  # noqa: TRY004
         dits = [mot for mot, _ in entendus[k:m]]
         ecarts.append((i, j, prevus[i:j], dits, round(instant, 2)))
 
@@ -203,8 +205,8 @@ def ecouter(moteur, audio, modele, ecoutes):
         raise ValueError(f"moteur_en_erreur:{audio.name}:{detail}") from erreur
     except OSError as erreur:
         raise ValueError(f"moteur_injoignable:{moteur}") from erreur
-    if resultat.get("words") is None:
-        raise ValueError(f"ecoute_sans_horodatage:{audio.name}")
+    if not isinstance(resultat, dict) or not isinstance(resultat.get("words"), list):
+        raise ValueError(f"ecoute_sans_horodatage:{audio.name}")  # noqa: TRY004
     if garde:
         write_text(garde, json.dumps(resultat, ensure_ascii=False))
     return resultat["words"]

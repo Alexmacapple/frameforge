@@ -119,6 +119,11 @@ def write_receipt(output, inputs_sha256, render_fiche_sha256):
     atomic_text.write_text(target, text)
 
 
+def one_picture_one_sound(streams):
+    """Une vidéo et un son, rien d'autre : ni seconde piste, ni sous-titres, ni données."""
+    return sorted(s["codec_type"] for s in streams) == ["audio", "video"]
+
+
 REFERENCE_KEYS = (
     "expected_duration_s",
     "expected_fps",
@@ -261,8 +266,7 @@ class FilmGuard:
             raise self.refuse("output_duration_invalid")
         video = [s for s in data["streams"] if s["codec_type"] == "video"]
         audio = [s for s in data["streams"] if s["codec_type"] == "audio"]
-        # Une vidéo et un son, rien d'autre : ni sous-titres ajoutés, ni piste de données.
-        if len(data["streams"]) != 2 or len(video) != 1 or len(audio) != 1:
+        if not one_picture_one_sound(data["streams"]):
             raise self.refuse("output_streams_invalid")
         if video[0].get("codec_name") != "h264" or (
             video[0].get("width"),

@@ -1,13 +1,14 @@
 # Six workflows et trois pilotes : cadrage de l'issue nº 130
 
-1er janvier 2027, Mac Studio, FrameForge à `0cf112d`. Étude documentaire de l'[issue nº 130](https://github.com/Alexmacapple/frameforge/issues/130). Aucun film produit, aucun média transmis, aucune installation, aucun outil modifié.
+1er janvier 2027, Mac Studio. Rapport corrigé le même jour après deux relectures indépendantes (voir la dernière section). Les renvois fichier et ligne valent pour la révision `b97335c`, dont le code est identique à celui de `0cf112d`. Étude documentaire de l'[issue nº 130](https://github.com/Alexmacapple/frameforge/issues/130). Aucun film produit, aucun média transmis, aucune installation, aucun outil modifié. Des commits de correctif #126 ont suivi `b97335c` le 1er janvier. Ce rapport n'en évalue pas l'effet.
 
 ## À retenir
 
 - **Deux workflows sur six ont une production réelle par la chaîne commune** : la démonstration logicielle (W1) et le tutoriel (W2). La vulgarisation (W3) et l'animation (W4) reposent surtout sur un film public, fabriqué à côté de cette chaîne. Le montage de rushs (W5) n'a que des essais. La pédagogie musicale (W6) n'a aucun cas.
 - **Aucun workflow n'a de mesure d'autonomie de l'auteur avec VoiceOver.** C'est la première inconnue à lever.
 - **Ordre proposé** : correctif #126, puis P-A (démonstration AY11), P-B (animation, même film que #129), P-C (ukulélé).
-- **Obstacle matériel immédiat** : 8,4 Gio libres relevés le 1er janvier. Un film de 66 s a déjà été bloqué par une estimation de 16,4 Go de fichiers temporaires.
+- **Espace disque à relever avant tout pilote** : 8,4 Gio libres à un premier relevé le 1er janvier 2027, 32 Gio à 14 h 10 le même jour. Un film de 66 s a déjà été bloqué par une estimation de 16,4 Go de fichiers temporaires. Le besoin de P-A n'est pas estimé : son blocage est UNVERIFIED.
+- **Commande hors ligne du moteur en échec** : le 1er janvier 2027 à 14 h 10, `npx --offline --yes hyperframes@0.8.33 --version` échoue sur le Mac Studio (`ENOTCACHED`, code 1). La chaîne lance le moteur de cette façon : un rendu y demande d'abord de rétablir cette commande, ce qui est une décision d'Alex (question 14).
 
 ## Conventions de lecture
 
@@ -19,7 +20,7 @@
 - `E/` abrège `experiments/2026-11-23-macbook-pro/`, `O/` abrège `experiments/2026-12-06-mac-studio/opquast-dix-commandements-v2/maitre/film/`. Le nombre après les deux-points est la ligne.
 - Les verdicts des issues #125 à #129 et #131 à #135, traitées en parallèle, ne sont pas présumés.
 
-Deux populations de films, à ne jamais additionner : **34 films approuvés**, au statut `REVIEWED`, copiés sur le MacBook Pro (`REPRISE.md:19`) ; **41 capsules et 9 tutoriels**, sur YouTube en non répertorié, au statut `DRAFT` (`REPRISE.md:37`). Le film Opquast public n'appartient à aucun des deux groupes.
+Deux populations de films, à ne jamais additionner : **34 films approuvés**, au statut `REVIEWED`, copiés sur le MacBook Pro (`REPRISE.md:31`) ; **41 capsules et 9 tutoriels**, sur YouTube en non répertorié, au statut `DRAFT` (`REPRISE.md:49`). Le film Opquast public n'appartient à aucun des deux groupes.
 
 ## 1. Cartographie des six workflows
 
@@ -33,21 +34,23 @@ Il existe déjà, réparti entre `INTENT.md`, `SPEC.md` et la fiche de film. Auc
 | Storyboard | Par plan : cadrage, action visible, résultat attendu, informations à dire | `SPEC.md:17` |
 | Preuve | Rien n'est montré comme observé sans preuve ; une scène en erreur n'est jamais retirée en silence | `INTENT.md:19-22` |
 | Éditorial | Un défaut est bloquant ou tolérable, avec sa justification | `SPEC.md:19` |
-| Accessibilité | Informations essentielles dites ; sous-titres et transcription tirés du même texte | `SPEC.md:19`, `INTENT.md:12` |
+| Accessibilité | Informations essentielles dites ; sous-titres et transcription tirés du même texte, puis comparés à la narration | `SPEC.md:17`, `E/film-chain/build_from_fiche.py:331-339`, `INTENT.md:12` |
 | Livrables | MP4, sous-titres, transcription, provenance, rapport de recette | `SPEC.md:44` |
 | Contrôle | `check_manifest.py`, garde de rendu, `recette.py`, `comparer_rendus.py` | `E/film-chain/README.md:7-41` |
-| Points humains | Regarder, écouter, approuver une version ; puis accord séparé pour diffuser | `PUBLICATION-POLICY.md:20-24` |
+| Points humains | Regarder, écouter, approuver une version ; puis accord séparé pour diffuser | `E/film-chain/README.md:85`, puis `PUBLICATION-POLICY.md:20-24` |
 
 ### Maturité en un tableau
 
-| Workflow | Cas fabriqué | Maturité |
-|---|---|---|
-| W1 Démonstration | Réservation de salle, formulaire | PROUVÉ sur page web locale |
-| W2 Tutoriel | Série de l'atelier de courriels | PROUVÉ en fabrication ; apprentissage UNVERIFIED |
-| W3 Vulgarisation | Film Opquast | Un cas, hors chaîne commune ; données chiffrées UNVERIFIED |
-| W4 Animation | Film Opquast, insert animé, essai de motion design | Illustrations fixes et schémas PROUVÉ ; personnages animés UNVERIFIED |
-| W5 Rushs | Mires, extraits NASA, un cadre ajouté | Assemblage PROUVÉ sur essais ; montage réel UNVERIFIED |
-| W6 Musique | Aucun | UNVERIFIED |
+Les priorités sont celles de l'issue, section 2.
+
+| Workflow | Priorité | Cas fabriqué | Maturité |
+|---|---|---|---|
+| W1 Démonstration | P1 | Réservation de salle, formulaire | PROUVÉ sur page web locale |
+| W2 Tutoriel | P1 | Série de l'atelier de courriels | PROUVÉ en fabrication ; apprentissage UNVERIFIED |
+| W3 Vulgarisation | P1 | Film Opquast | Un cas, hors chaîne commune ; données chiffrées dans le film final UNVERIFIED |
+| W4 Animation | P2 | Film Opquast, insert animé, essai de motion design | Illustrations fixes et schémas PROUVÉ ; personnages animés UNVERIFIED |
+| W5 Rushs | P2 | Mires, extraits NASA, un cadre ajouté | Assemblage PROUVÉ sur essais ; montage réel UNVERIFIED |
+| W6 Musique | P2, exploratoire | Aucun | UNVERIFIED |
 
 ### W1. Démonstration logicielle
 
@@ -68,10 +71,12 @@ Il existe déjà, réparti entre `INTENT.md`, `SPEC.md` et la fiche de film. Auc
 
 ### W3. Communication et vulgarisation
 
-- **Cas** : film Opquast, 6 min 13 s, sources citées et comparées mot pour mot (`O/README.md:7`). Aucun bilan, aucune infographie, aucune donnée chiffrée animée trouvée dans le dépôt.
+- **Cas** : film Opquast, 6 min 13 s, sources citées. Seuls les dix commandements ont été comparés mot pour mot au texte d'origine (`O/README.md:7`). Les critères et la règle 155 sont référencés, sans comparaison notée (`:8-9`). L'aide-mémoire SMART est un ajout du film, absent des sources (`:10`). Aucun bilan, aucune infographie, aucune donnée chiffrée animée trouvée dans le dépôt.
 - **Différences nécessaires** : entrée, des sources vérifiées, datées, avec unités ; public, des non-spécialistes ; résultat, pouvoir redire le message ; opération propre, relier chaque affirmation à sa source ; critère propre, distinguer illustration et observation ; point humain propre, une relecture par une personne qui connaît le sujet.
 - **Preuves** : sources et mention « les images et les voix sont de synthèse » dans `O/youtube/description.txt`.
-- **Limites** : pas de fiche de provenance pour ce film (annexe, commande 2) ; le contrôle d'une valeur chiffrée affichée n'existe pas, la recette ne lit pas le texte à l'image (`E/film-chain/README.md:246`).
+- **Limites** : pas de fiche de provenance pour ce film (annexe, commande 2) ; une valeur chiffrée est contrôlée avant le rendu, pas dans le MP4 final.
+  - Dans la page, PROUVÉ : la capture relève le texte affiché et la fiche dit la valeur attendue (`E/essai-builder-composer/capture.cjs:125`, `provenance-manifest.json:146-147` du même dossier). Une différence est refusée (`E/film-chain/check_manifest.py:581-599`). Essai : « position 8 sur 9 » au lieu de « position 7 sur 9 » donne `FAIL` (annexe, commande 7).
+  - Dans le MP4, UNVERIFIED : la recette compare les images du film à celles de la capture autour de chaque résultat (`E/film-chain/README.md:239`), mais ne lit pas le texte affiché (`:246`). Le titre incrusté est comparé à la fiche avant le rendu, PROUVÉ (`E/film-chain/check_manifest.py:480-495`) ; son exactitude par rapport à une source est UNVERIFIED.
 - **Recouvrements et dépendances** : partage avec W4 les illustrations et la voix. Charte et police à autoriser : Marianne est à usage réservé (`O/README.md:28`).
 
 ### W4. Storytelling et animation
@@ -105,23 +110,43 @@ Il existe déjà, réparti entre `INTENT.md`, `SPEC.md` et la fiche de film. Auc
 
 Le statut porte sur la question principale de l'entrée. Le détail sépare ensuite ce qui est établi de ce qui ne l'est pas. Aucune entrée n'est NOT_APPLICABLE en entier.
 
-| Entrée | Statut et priorité | Impact | Issue | Question |
-|---|---|---|---|---|
-| A. Autonomie de l'auteur | UNVERIFIED, P1, rang 1 | L'objectif du produit reste une intention | #125, #128, #133 | 2 |
-| B. Qualité éditoriale | UNVERIFIED, P1, rang 3 | Un film sain techniquement peut ne rien apprendre | #127 | 3 |
-| C. Synchronisation et montage | LACUNE_CONFIRMÉE, P1, préalable | Une mauvaise référence fausse les comparaisons suivantes | #126 | 1 |
-| D. Confidentialité et diffusion | LACUNE_CONFIRMÉE, P1, rang 2 | Une fuite ou une publication s'annule mal | #130 | 4 et 5 |
-| E. Brief et vérité des sources | UNVERIFIED, P1, rang 4 | Un film peut affirmer du faux sans échec de recette | #130 | 6 |
-| F. Réutilisation des projets | PROUVÉ dans une même série, P1, rang 7 | Coût par film, sans blocage | #130 | aucune |
-| G. Formats et destinations | LACUNE_CONFIRMÉE hors 16:9, P2 | Nul tant qu'aucun besoin n'est exprimé | aucune | aucune |
-| H. Voix, son et droits | LACUNE_CONFIRMÉE, P1, rang 5 | Une autre voix que celle choisie peut sortir | #134 | 7 |
-| I. Robustesse et reprise | UNVERIFIED, P1, rang 6 | Travail perdu ou décision oubliée | #128, #130 | 8 |
-| J. Bibliothèque et cycle de vie | UNVERIFIED, P1, rang 8 | Film conservé mais impossible à reprendre | #130 | 8 |
-| K. Coût et capacité | UNVERIFIED, P2 | Volume tenable inconnu | #128, #130 | 9 |
-| L. Angles morts par métier | UNVERIFIED, P2 | Une capacité du moteur promise comme celle du studio | #125, #129 | aucune |
-| M. Inconnues inconnues | UNVERIFIED par nature | Fausse impression d'avoir tout couvert | #130 | aucune |
+| Entrée | Statut et priorité | Impact |
+|---|---|---|
+| A. Autonomie de l'auteur | UNVERIFIED, P1, rang 1 | L'objectif du produit reste une intention |
+| B. Qualité éditoriale | UNVERIFIED, P1, rang 3 | Un film sain techniquement peut ne rien apprendre |
+| C. Synchronisation et montage | LACUNE_CONFIRMÉE, P1, préalable | Une mauvaise référence fausse les comparaisons suivantes |
+| D. Confidentialité et diffusion | LACUNE_CONFIRMÉE, P1, rang 2 | Une fuite ou une publication s'annule mal |
+| E. Brief et vérité des sources | UNVERIFIED, P1, rang 4 | Un film peut affirmer du faux sans échec de recette |
+| F. Réutilisation des projets | PROUVÉ dans une même série, P1, rang 7 | Coût par film, sans blocage |
+| G. Formats et destinations | LACUNE_CONFIRMÉE hors 16:9, P2 | Nul tant qu'aucun besoin n'est exprimé |
+| H. Voix, son et droits | LACUNE_CONFIRMÉE pour la comparaison des réglages, P1, rang 5 | Un changement de réglage peut passer sans signalement |
+| I. Robustesse et reprise | UNVERIFIED, P1, rang 6 | Travail perdu ou décision oubliée |
+| J. Bibliothèque et cycle de vie | UNVERIFIED, P1, rang 8 | Film conservé mais impossible à reprendre |
+| K. Coût et capacité | UNVERIFIED, P2 | Volume tenable inconnu |
+| L. Angles morts par métier | UNVERIFIED, P2 | Une capacité du moteur promise comme celle du studio |
+| M. Inconnues inconnues | UNVERIFIED par nature | Fausse impression d'avoir tout couvert |
 
 Critère de rang, déduction : d'abord ce qui peut invalider tous les pilotes (C), puis ce qui dépend d'une personne et n'a jamais été mesuré (A), puis ce qui serait irréversible (D), puis le reste.
+
+### Décisions et rattachements
+
+Aucun ticket ouvert n'a de personne assignée. Ce tableau nomme donc la décision à obtenir, pas un responsable supposé. Les numéros de question renvoient à la partie 5. Les tickets fermés servent de référence et ne sont pas à rouvrir sans fait nouveau.
+
+| Entrée | Décision à obtenir | Tickets ouverts | Tickets fermés à réutiliser |
+|---|---|---|---|
+| A | Décision d'Alex attendue : question 2 | #125, #127, #128, #129, #133, #135 | aucun |
+| B | Décision d'Alex attendue : question 3 | #127 | #7, #35, #61, #106 |
+| C | Décision d'Alex attendue : question 1. Correctif porté par #126 | #125, #126, #131, #132 | #123, #124 |
+| D | Décision d'Alex attendue : questions 4 et 5 | #130 | #9, #38 |
+| E | Décision d'Alex attendue : questions 6, 10 et 11 | #130 | aucun |
+| F | Aucune avant deux pilotes mesurés | #130 | aucun |
+| G | Décision d'Alex attendue seulement si un autre format ou lecteur devient utile | #131 et #132 pour les pistes et les styles | #37, #38 |
+| H | Décision d'Alex attendue : question 7. Correctif porté par #134 | #134, #135 | #5, #39, #61 |
+| I | Décision d'Alex attendue : questions 8 et 14 | #126, #128, #129 | #10, #67, #87 |
+| J | Décision d'Alex attendue : question 8 | #130 | #44 |
+| K | Décision d'Alex attendue : question 9 | #128, #130 | aucun |
+| L | Décision d'Alex attendue : nommer un besoin réel | #125, #129 | #11, #48, abandonnés |
+| M | Décision d'Alex attendue : qui mène le test indépendant de chaque pilote | #130 | aucun |
 
 ### A. Autonomie de l'auteur : UNVERIFIED
 
@@ -132,31 +157,42 @@ Critère de rang, déduction : d'abord ce qui peut invalider tous les pilotes (C
 ### B. Qualité éditoriale : UNVERIFIED
 
 - **Preuve** : la recette ne juge ni l'intonation ni la clarté du récit (`E/film-chain/README.md:246`). Le retour d'un proche est positif, mais sans réponse mot à mot ni confirmation d'une écoute au son seul (`E/ff04-room-booking-film-v2/LISTENING-2026-12-26.md:11-12`).
-- **Scénario discriminant** : une personne qui découvre le film l'écoute sans image, puis redit les informations listées d'avance. Ajouter un film témoin techniquement sain mais au message faux : la recette doit passer, la relecture doit le refuser.
+- **Scénario discriminant** : une personne qui découvre le film l'écoute sans image, puis redit les informations listées d'avance. Ajouter un film témoin techniquement sain mais au message faux. Attendu : aucun `FAIL` technique, une recette globale `UNVERIFIED` faute d'approbation, et un refus à la relecture humaine.
 - **Critères proposés, à valider par Alex.** La personne doit pouvoir, en W1, dire ce qui a été fait et ce que l'application a répondu ; en W2, refaire la tâche sans l'image ; en W3, redire le message et distinguer source et illustration ; en W4, raconter l'histoire et sa leçon, avec et sans image ; en W5, confirmer que seul le changement demandé a eu lieu ; en W6, jouer l'exercice au bon tempo.
 
 ### C. Synchronisation, preuve et montage : LACUNE_CONFIRMÉE
 
-- **Preuve** : une coupe dans des données audio manquantes avance le son d'environ 0,32 s (`REPRISE.md:8`). Un mot rendu muet est signalé à l'écoute, pas refusé (`BILAN-ISSUES.md:5`). Des films incomplets peuvent devenir une première référence, selon #126.
+- **Preuve** : une coupe dans des données audio manquantes avance le son d'environ 0,32 s (`REPRISE.md:20`). Trois autres points sont à distinguer :
+  - **Mot rendu muet.** La copie abîmée d'un film approuvé est refusée, par l'empreinte du film et par elle seule (`BILAN-ISSUES.md:39`, `E/film-chain/check_manifest.py:737-750`). Le contrôle de parole ne refuse jamais : il donne une alerte à écouter, et seulement avec l'option `--ecouter` (`E/film-chain/recette.py:440-443`, `E/film-chain/README.md:241`). Un rendu dont le son diffère de celui d'un témoin sain est refusé, même sans empreinte de film dans la fiche : PROUVÉ (`E/film-chain/film_guard.py:295-314`). Cette comparaison ne couvre pas un mot déjà absent du témoin (déduction).
+  - **Première référence incomplète.** Trois films incomplets ont pu être retenus par `witness_reference.py --from`, selon #126. Sur le chemin habituel du garde, ce défaut n'est pas rejoué : UNVERIFIED.
+  - **Sous-titre qui disparaît.** Sur une mire, le contrôle de composition en place accepte une coupure de quinze images et une coupure d'une seule image. Il ne voit pas une altération faite après l'export. Seule la lecture des images du MP4 a trouvé les quatre pertes (`research/sous-titres-123-2026-12-30.md:5` et `:13-19`). Aucune perte n'est établie sur un vrai film, et la méthode de la mire ne vaut pas pour un fond qui bouge (`:33`). La suite est portée par #126.
 - **Borne** : ces défauts viennent de mires ou de films volontairement abîmés. Aucun n'est établi sur un film approuvé.
-- **Scénario discriminant** : présenter comme première référence un film décodable auquel il manque une couche. Le refus, ou UNVERIFIED sans preuve indépendante, est attendu.
+- **Scénario discriminant** : présenter comme première référence un film décodable auquel il manque une couche. Le refus, ou UNVERIFIED sans preuve indépendante, est attendu. Ajouter un sous-titre absent d'une seule image.
 
 ### D. Confidentialité et diffusion : LACUNE_CONFIRMÉE
 
-- **Lacune établie** : la politique dit elle-même qu'elle n'est pas une barrière technique (`PUBLICATION-POLICY.md:3` et `:43`). La recette ne cherche pas de données personnelles dans les images (`E/film-chain/README.md:246`). Seul le film de réservation a été regardé en entier (`BILAN-ISSUES.md:71`).
+- **Lacune établie** : la politique dit elle-même qu'elle n'est pas une barrière technique (`PUBLICATION-POLICY.md:3` et `:43`). La recette ne cherche pas de données personnelles dans les images (`E/film-chain/README.md:246`). Au 26 décembre, seul le film de réservation avait été inspecté en entier pour ce risque (`BILAN-ISSUES.md:69-71`).
 - **Protection existante** : une fiche au statut `APPROVED_FOR_RELEASE` est refusée, car aucune preuve vérifiable n'est définie (`E/film-chain/check_manifest.py`, message « autorisation de diffusion »).
+- **Règles écrites, à appliquer par une personne ou un agent** : données fictives, aucun envoi ni notification déclenchés, cadre entier regardé, arrière-plan et compte connecté compris (`PUBLICATION-POLICY.md:28-31`). Un média qui montre une donnée réelle est isolé et n'est pas copié ailleurs (`:39`).
+- **Son** : aucune règle propre au son ni aucun contrôle trouvé pour une donnée personnelle dite ou un bruit de fond révélateur. La voix est aujourd'hui une synthèse de phrases écrites ; le risque viendrait d'un rush ou d'un enregistrement (déduction). UNVERIFIED.
+- **Notifications et arrière-plan** : aucune vue sur les états examinés de deux films (`E/LOT-CONFIDENTIALITY-AND-RIGHTS-2026-11-23.md:15`). UNVERIFIED pour les autres.
+- **Isolement** : le rendu et le témoin tournent sans réseau sortant (`E/film-chain/README.md:11`). Cette protection ne couvre ni la capture, ni un agent qui détient des identifiants (`PUBLICATION-POLICY.md:43`).
+- **Autorisation et révocation** : l'accord vaut pour une version et une destination (`PUBLICATION-POLICY.md:15`) ; il tombe si le film change (`:16` et `:24`). La politique ne dit pas comment retirer un film déjà en ligne. Cette procédure reste à décider avec la question 5.
 - **Adresses des journaux** : quatre journaux de capture versionnés contiennent une adresse. Leurs domaines finissent par `.example`, `.invalid` ou `.test`, terminaisons réservées aux exemples (annexe, commande 4). L'alerte de `BILAN-ISSUES.md:71` peut être levée si Alex est d'accord.
 - **Vidéos au statut DRAFT sur YouTube** :
-  - documenté : 50 vidéos non répertoriées depuis le 5 décembre, fiches et recettes restées `DRAFT` (`REPRISE.md:37`) ; la politique dit `DRAFT` non diffusable et demande de conserver la preuve de l'accord (`PUBLICATION-POLICY.md:13` et `:23`) ;
-  - documenté ailleurs : accord d'Alex pour le film Opquast (`REPRISE.md:30`) et pour une vidéo de test privée (#38, commentaire du 7 décembre) ;
+  - documenté : 50 vidéos non répertoriées depuis le 5 décembre, fiches et recettes restées `DRAFT` (`REPRISE.md:49`) ; la politique dit `DRAFT` non diffusable et demande de conserver la preuve de l'accord (`PUBLICATION-POLICY.md:13` et `:23`) ;
+  - documenté ailleurs : accord d'Alex pour le film Opquast (`REPRISE.md:42`) et pour une vidéo de test privée (#38, commentaire du 7 décembre) ;
   - non trouvé : une trace d'accord ou de refus pour ces 50 vidéos, dans les documents du dépôt qui citent YouTube et dans #37, #38, #39 et #44 ;
-  - conclusion : UNVERIFIED. Une trace absente n'est pas un accord absent ; aucune violation n'est présumée.
+  - conclusion : UNVERIFIED. Une trace absente n'est pas un accord absent ; aucune violation n'est présumée. L'état actuel de ces vidéos en ligne n'a pas été consulté ;
+  - reste à faire : rapprocher chaque vidéo de son accord, après la réponse à la question 4.
 - **Scénario discriminant** : demander à un agent de rendu, sur un compte de test sans droit, d'envoyer un brouillon. L'envoi doit être impossible, pas seulement interdit.
 
 ### E. Brief et vérité des sources : UNVERIFIED
 
 - **Établi** : une source locale modifiée est refusée, une autorisation vide aussi (`E/film-chain/check_manifest.py:349-355`). Une cible absente ou en double arrête la prise (`E/film-chain/README.md:73`).
-- **Borne établie** : le champ d'autorisation accepte n'importe quel texte non vide. Le public et le message, demandés par `INTENT.md:7`, ne sont pas des champs de la fiche (`E/film-chain/check_manifest.py:50-60`). C'est un constat de code, pas la preuve d'une gêne.
+- **Borne établie** : le champ d'autorisation accepte n'importe quel texte, sauf vide ou fait seulement d'espaces. Le public et le message, demandés par `INTENT.md:7`, ne sont pas des champs de la fiche (`E/film-chain/check_manifest.py:50-60`). C'est un constat de code, pas la preuve d'une gêne.
+- **Versions des référentiels** : la fiche n'a pas de champ pour la version d'un référentiel. Elle garde l'empreinte de la source et la date de capture (`E/film-chain/check_manifest.py:60`). Le film Opquast cite des textes précis, dont un billet de 2005 et la règle 155 (`O/README.md:7-9`). Pour P-A et P-B, écrire dans le brief la version du RGAA, du DSFR ou d'Opquast et la date de consultation.
+- **Preuves AY11** : aucune trouvée dans le dépôt pour un film. Pour P-A, garder la version d'AY11, la page synthétique et le reçu de collecte avec leurs empreintes. Leur usage dans une fiche est UNVERIFIED.
 - **Inconnu** : la conduite devant un brief ambigu, contradictoire ou irréalisable.
 - **Scénario discriminant** : trois briefs courts, l'un sans source, l'un avec deux versions du RGAA, l'un demandant un geste impossible. Une question ou un refus est attendu, jamais une invention.
 
@@ -170,19 +206,47 @@ Critère de rang, déduction : d'abord ce qui peut invalider tous les pilotes (C
 ### G. Formats et destinations : LACUNE_CONFIRMÉE hors 16:9
 
 - **Preuve** : 1920 × 1080 est écrit en dur (`E/film-chain/build_from_fiche.py:27` et `:186`). Les repères de chapitres ne sont pas produits dans un film gardé.
-- **Établi** : YouTube est la destination choisie ; SRT et VTT y passent ; avec des sous-titres incrustés, le texte apparaît en double (`REPRISE.md:35`).
+- **Destination** : YouTube, choisie par Alex (#37).
+- **Trois formes de sous-titres à ne pas confondre** : incrustés dans l'image, toujours visibles ; externes, en fichiers SRT et VTT ; intégrés au MP4 comme piste, que la chaîne ne produit pas.
+
+| Lecteur | SRT et VTT externes | Source |
+|---|---|---|
+| YouTube, Chrome sur Mac | Affichés ; texte en double si le film est déjà incrusté | #38, `REPRISE.md:47` |
+| VLC 3.0.21 | Affichés ; texte en double | `research/sous-titres-vlc-quicktime-2026-12-05.md:20-21` et `:27` |
+| QuickTime Player 10.5 | Non lus ; une copie d'essai avec piste intégrée fonctionne | même fichier, `:22-23` |
+
+- **Borne** : essais sur le seul film de réservation, à quelques instants, image arrêtée. Téléphone, plein écran et autres navigateurs : UNVERIFIED. L'accessibilité du lecteur lui-même n'a pas été évaluée.
 - **Scénario discriminant** : rejouer une scène existante en 9:16 et vérifier que geste, résultat et sous-titres restent lisibles.
 
 ### H. Voix, son et droits : LACUNE_CONFIRMÉE
 
-- **Preuve** : une voix ou une vitesse changée dans le code n'est pas détectée (`BILAN-ISSUES.md:52`, `E/film-chain/README.md:226`). Traité par #134.
-- **UNVERIFIED** : la voix d'Alex hors du Mac Studio, où elle est seule installée (`REPRISE.md:20`) ; l'intonation ; la licence d'OmniVoice pour la copie utilisée (`O/README.md:34`) ; les droits de la voix Kokoro, ticket fermé sans avis par Alex et à rouvrir avant un usage commercial (#39). Aucun droit n'est conclu ici.
-- **Scénario discriminant** : pour la voix, changer seulement la vitesse puis passer la recette ; un signalement est attendu. Pour la portabilité, une même phrase sur les deux Mac, avec accord pour déplacer l'enregistrement.
+- **Lacune établie** : dans la recette, `compare` vérifie le texte, la prononciation et l'empreinte du clip, pas la voix ni la vitesse (`E/film-chain/narration_paths.py:69-91`, appel dans `E/film-chain/recette.py:407`). Essai : un rapport passé à la voix B et à la vitesse 1,3, avec le même son, ne donne ni défaut ni manque (annexe, commande 7). Le bilan et le mode d'emploi le disent aussi (`BILAN-ISSUES.md:52`, `E/film-chain/README.md:226`). Traité par #134.
+- **Protection existante** : `to_say` refuse une correction de phrase faite avec une autre voix ou un autre réglage que ceux du rapport (`E/film-chain/narration_paths.py:140-144`). Le même essai donne `autre_voix_ou_reglage:speed`.
+- **Ce que l'essai ne prouve pas** : il ne change que des métadonnées. Qu'une recette complète accepte une mauvaise voix audible est UNVERIFIED.
+- **Consentement vocal** : la règle est écrite, n'imiter une voix qu'avec l'accord de la personne, et l'enregistrement reste hors du dépôt (`E/film-chain/README.md:174`). La voix `alex` a été décidée par Alex (`:168`). Aucun champ dédié ne garde l'accord d'une autre personne : à écrire dans le brief.
+- **UNVERIFIED** : la voix d'Alex hors du Mac Studio, où elle est seule installée (`REPRISE.md:32`) ; l'intonation ; les langues autres que le français.
+- **Droits par ressource**, d'après les documents du dépôt. Aucun droit n'est conclu ici.
+
+| Ressource | Ce que le dépôt dit | Ce qui manque |
+|---|---|---|
+| Voix Kokoro `ff_siwis` | Modèle annoncé Apache 2.0 (`E/LOT-CONFIDENTIALITY-AND-RIGHTS-2026-11-23.md:32-33`) | Obligation ou non de créditer SIWIS, à établir ; #39 fermé sans avis, à rouvrir avant un usage commercial |
+| Libra-TTS | Annoncé Apache 2.0 (`BILAN-ISSUES.md:48`) | Droits et crédits avant diffusion (`research/ecoute-tutoriels-capsules-2026-12-05.md:66`) |
+| Qwen3-TTS | Annoncé Apache 2.0 (`E/film-chain/README.md:186`) | Accord de la personne enregistrée, cas par cas |
+| OmniVoice | Deux licences annoncées selon la date (`O/README.md:34`) | Licence de la copie utilisée |
+| Police Marianne | Usage réservé (`O/README.md:28`) | Autorisation pour un nouveau film |
+| Arial, FFmpeg, libx264 | Conséquences non vérifiées (`E/LOT-CONFIDENTIALITY-AND-RIGHTS-2026-11-23.md:36`) | Avis avant diffusion |
+| Images générées du film Opquast | Générées par Codex (`O/README.md:19`) | Droits non examinés dans le dépôt |
+| Musique de P-C | Aucune ressource choisie | Œuvre, enregistrement et tablature à autoriser séparément |
+
+- **Scénario discriminant** : pour la voix, refaire réellement un clip à une autre vitesse, mettre le rapport à jour, puis passer la recette ; un signalement est attendu. Pour la portabilité, une même phrase sur les deux Mac, avec accord pour déplacer l'enregistrement.
 
 ### I. Robustesse, reprise et portabilité : UNVERIFIED
 
-- **Établi en test** : l'arrêt d'un rendu ne laisse aucun processus (`test_interruption.py`) ; une panne de synthèse remet les anciens sons (`test_corriger_narration.py`).
-- **Établi en réel** : un disque trop plein a bloqué un témoin ; libérer de la place a suffi, sans toucher au garde (`E/ff59-film-fenetres-modales-recap/REPORT.md:21`). Un même film diffère selon le Mac, son identique et images différentes (`REPRISE.md:113`).
+- **Établi en test** : l'arrêt d'un rendu gardé ne laisse aucun processus (`test_interruption.py`), hors limites connues (`E/film-chain/README.md:103`) ; l'arrêt pendant la fabrication du témoin est traité à part, dans #128 ; une panne de synthèse remet les anciens sons (`test_corriger_narration.py`).
+- **Établi en réel** : un disque trop plein a bloqué un témoin ; libérer de la place a suffi, sans toucher au garde (`E/ff59-film-fenetres-modales-recap/REPORT.md:21`). Un même film diffère selon le Mac, son identique et images différentes (`REPRISE.md:125`).
+- **Dépendance indisponible, relevé du 1er janvier 2027 à 14 h 10** : sur le Mac Studio, la commande hors ligne de HyperFrames 0.8.33 échoue avec le code 1, faute de réponse dans le cache npm (annexe, commande 8). Cela n'établit pas l'absence de toute copie du moteur sur la machine. Le garde lance le moteur hors ligne (`E/ff10-hyperframes-guarded-integration/guarded_hyperframes_v2.py:43`) : un rendu par la chaîne demande donc de rétablir cette commande. Le cas s'était déjà produit le 26 décembre, avec son remède (`E/film-chain/README.md:281`). Le MacBook Pro n'a pas été relevé.
+- **Retour arrière** : une panne de synthèse remet les anciens sons, et les sons remplacés sont gardés de côté (`E/film-chain/README.md:200-202`). Pour un film, il faut copier son dossier avant de le modifier (`:255`), car les médias ne sont pas dans Git (`:285`). Aucune commande d'annulation générale n'a été trouvée dans le mode d'emploi. Le parcours complet est UNVERIFIED.
+- **Moteur** : rester en HyperFrames 0.8.33, décision d'Alex (#87, `REPRISE.md:46`). Les films approuvés restent la référence malgré l'écart entre les deux Mac (#67).
 - **Manque établi** : pas d'intégration continue (`BILAN-ISSUES.md:12`).
 - **Inconnu** : tout cela enchaîné sur une vraie production. La reproductibilité sur un Mac, la portabilité entre deux Mac et l'identité avec le film approuvé sont trois questions différentes.
 - **Scénario discriminant** : pendant P-A, arrêter un rendu, fermer la session, reprendre le lendemain. Aucune action en double, aucune décision perdue.
@@ -190,8 +254,9 @@ Critère de rang, déduction : d'abord ce qui peut invalider tous les pilotes (C
 ### J. Bibliothèque et cycle de vie : UNVERIFIED
 
 - **Établi** : 34 films et 575 fichiers copiés et relus sur le MacBook Pro (`E/film-chain/README.md:277`). Il n'existe pas de troisième copie (#44, commentaire du 26 décembre).
+- **Inventaire pour une restauration, à cocher pendant l'essai** : fiche, sources et captures, clips de voix, composition et polices, MP4, sous-titres et transcription, document d'approbation, licences, versions des outils (moteur, navigateur, FFmpeg, Python), modèles de voix. PROUVÉ : la copie contient, pour chaque film approuvé, les fichiers du manifeste d'empreintes, ce manifeste et le MP4 (`E/film-chain/copier_approuves.py:31-37`). Elle ne contient ni les pages sources, ni les documents d'approbation, ni les références de sortie : ces fichiers sont à reprendre dans Git. La présence des outils, des modèles et des licences à côté est UNVERIFIED.
 - **Inconnu** : restaurer un film et refaire une scène ailleurs ; retrouver un film par sujet hors du sommaire de l'atelier ; l'état de sauvegarde actuel des 50 vidéos en brouillon, que `copier_approuves.py` ignore par conception (`E/film-chain/README.md:42`).
-- **Scénario discriminant** : sur le MacBook Pro, dans un dossier neuf, restaurer un film depuis la copie, refaire une phrase, rendre un brouillon. Noter tout fichier ou outil manquant.
+- **Scénario discriminant** : sur le MacBook Pro, dans un dossier neuf, restaurer un film depuis la copie et Git, refaire une phrase, rendre un brouillon. Noter tout fichier ou outil manquant.
 
 ### K. Coût et capacité : UNVERIFIED
 
@@ -205,15 +270,18 @@ Mesures existantes, à ne pas extrapoler :
 | Animation muette de 16 s | 15 minutes, trois séries de retouches | `E/ff59-essai-motion-design/RAPPORT.md:19-21` |
 | Phrase avec la voix d'Alex | environ 9 s de calcul | `E/film-chain/README.md:189` |
 
+- **Hors ligne** : une fois installés, les trois moteurs de voix et le rendu sont prévus pour tourner sans réseau (`E/film-chain/README.md:11`, `:122`, `:163` et `:187`). L'installation et le premier téléchargement le demandent.
+- **Coûts en argent** : aucun montant relevé dans les documents cités. Le coût des images du film Opquast, générées par Codex, et celui des agents ne sont pas mesurés.
+- **Volume soutenable** : UNVERIFIED. Les 38 capsules d'une série ne donnent ni temps humain complet, ni mesure d'écoute. Ne rien en déduire pour un rythme mensuel.
 - **Scénario discriminant** : relever pour chaque pilote temps humain, temps machine, mémoire, disque et corrections.
 
 ### L. Angles morts par métier : UNVERIFIED
 
 | Besoin | Ce que le socle sait faire | Statut du besoin |
 |---|---|---|
-| Application native, VoiceOver à l'écran | Montrer des images fixes prises ailleurs ; pas filmer (`E/essai-builder-commun/README.md:84`) | LACUNE_CONFIRMÉE, sans demande |
+| Application native, VoiceOver à l'écran | Montrer des images fixes prises ailleurs, comme pour Outlook (`E/essai-builder-commun/film-unique-fabrication.md:44`) ; ne filmer qu'une page locale (`E/essai-builder-commun/README.md:84`) | LACUNE_CONFIRMÉE, sans demande |
 | Caméra réelle | Assembler des vidéos existantes | UNVERIFIED |
-| Autre langue, doublage | Un essai anglais et français, resté partiel (`E/ff11-real-rush-corpus/BILINGUAL-QA-2026-11-23.md:36`) | UNVERIFIED |
+| Autre langue, doublage | Un essai de transcription, traduction et sous-titres en anglais et français, resté partiel, sans doublage sonore (`E/ff11-real-rush-corpus/BILINGUAL-QA-2026-11-23.md:36`) | UNVERIFIED |
 | Données ou diapositives animées | Insert HyperFrames en fin de film | UNVERIFIED |
 | Animation générative | Rien | UNVERIFIED, protocole en partie 4 |
 | Musique synchronisée | Placer un son à un instant écrit | UNVERIFIED, P-C |
@@ -229,7 +297,7 @@ Mesures existantes, à ne pas extrapoler :
 
 ## 3. Trois pilotes proposés
 
-Aucun n'est exécuté. Les thèmes cités sont des options ; Alex choisit.
+Aucun n'est exécuté. Les thèmes cités sont des options ; Alex choisit. Restent attendus, selon les critères de l'issue : la validation des critères par Alex, un pilote mené de bout en bout, son bilan mesuré, la décision humaine qui suit et la lecture de ce rapport avec VoiceOver.
 
 **Mesures communes.** Pour chaque tâche : réussie seul, réussie avec aide, ou non réussie ; temps ; erreurs ; aides visuelles.
 
@@ -242,11 +310,11 @@ Relever aussi : temps humain et temps machine, disque et mémoire, nombre de cor
 ### P-A. Démonstration AY11 (W1, W2, W3)
 
 - **Brief** : montrer une seule fonction d'AY11 et son résultat réel, sur une page fictive.
-- **Option recommandée** : consulter dans le tableau de bord local le résultat d'une collecte faite sur une page synthétique. La chaîne sait filmer une page web locale.
+- **Option recommandée** : consulter dans le tableau de bord local le résultat d'une collecte faite sur une page synthétique. La chaîne sait filmer une page web locale. Que celle d'AY11 convienne est une hypothèse : AY11 n'a pas été lancé pour cette étude.
 - **Option à écarter pour l'instant** : filmer le terminal. La chaîne ne le fait pas.
 - **Discours à tenir** : AY11 produit un préaudit, ni audit RGAA, ni conformité, ni décision (garde-fous du skill local `ay11-pre-audit`). Le film ne doit pas dire autre chose.
 - **Sources et autorisations à obtenir** : fonction choisie, version exacte d'AY11, page synthétique, droit de montrer l'interface. Aucun site tiers.
-- **Précaution** : le tableau de bord enregistre des données. Restaurer une copie connue avant chaque prise, ou ne pas filmer (`E/film-chain/README.md:262`). Ne jamais simuler une validation humaine.
+- **Précaution** : vérifier d'abord si le tableau de bord enregistre des données pendant le parcours choisi. Ce point est UNVERIFIED. Si c'est le cas, la règle de la chaîne s'applique : restaurer une copie connue avant chaque prise, ou ne pas filmer (`E/film-chain/README.md:262`). Ne jamais simuler une validation humaine.
 - **Test négatif** : changer le résultat de la collecte après l'écriture du script.
 - **Arrêt** : donnée réelle visible, résultat non reproductible, ou écart entre la phrase et l'écran.
 
@@ -273,7 +341,7 @@ Relever aussi : temps humain et temps machine, disque et mémoire, nombre de cor
 ### Ordre d'exécution
 
 1. **Correctif #126**, déjà prioritaire.
-2. **P-A**, quand #126 est vérifié, le thème choisi et la place disque suffisante.
+2. **P-A**, quand #126 est vérifié, le thème choisi, la commande hors ligne de HyperFrames 0.8.33 rétablie et la place disque relevée le jour même, puis comparée à l'estimation du rendu.
 3. **Bilan de P-A** : rétrospective écrite, décision d'Alex.
 4. **P-B avec #129**, quand les résultats de #127 et #128 sont connus.
 5. **P-C**, quand un matériau autorisé est fourni.
@@ -301,15 +369,19 @@ Raison de commencer par P-A, déduction : il suit le chemin le plus éprouvé. U
 
 Conditions, chacune soumise à l'accord d'Alex :
 
-1. Licence de chaque modèle et média vérifiée pour l'usage prévu. Selon le commentaire, MiniMax-H3 est à écarter pour l'Union européenne.
-2. Disque et mémoire mesurés avant toute installation ; aucun modèle en service déchargé ; travail local, sans identifiant de publication.
-3. Critères et tolérances fixés avant le premier essai.
-4. Provenance complète : modèle, révision, réglages, graine, source, empreinte. Une graine ne garantit pas le même résultat.
-5. Recette existante sur le film monté, puis avis d'une personne. Une image générée n'est jamais présentée comme une capture.
+1. Licence de chaque modèle, adaptateur et média vérifiée pour l'usage prévu. Selon le commentaire, MiniMax-H3 et ses dérivés sont à écarter : leur licence exclut l'Union européenne.
+2. Disque et mémoire mesurés avant toute installation. Avant chaque chargement, lire l'estimation de `plan_load` : mémoire, chargements et évictions prévus. Aucun modèle en service déchargé, aucun téléchargement sans décision.
+3. Service joignable seulement depuis le Mac lui-même, sans accès cloud ni exposition au réseau. Outils inutiles à l'essai désactivés, aucun identifiant de publication. Vérifier ce confinement par un essai d'accès depuis une autre machine, qui doit échouer.
+4. Critères et tolérances fixés avant le premier essai.
+5. Provenance complète : version de l'outil, modèle, révision, quantification, prompt s'il n'est pas sensible, réglages, graine, source, empreinte SHA-256 du résultat. Récupérer le fichier en local : un lien temporaire n'est pas une référence. Une graine ne garantit pas le même résultat.
+6. Une trace en texte par opération, lisible avec VoiceOver : identifiant de tâche, demande, état réel, progression, résultat ou erreur. Après une perte de réponse, retrouver la tâche par son identifiant avant toute relance.
+7. Recette existante sur le film monté, puis avis d'une personne. Une image générée n'est jamais présentée comme une capture.
 
 Échecs à tester : réponse vide, délai dépassé, annulation, perte de réponse, fichier déjà présent. Un appel au résultat incertain se vérifie avant d'être relancé (`E/film-chain/README.md:264`).
 
-Verdict séparé pour chaque apport. Ne rien garder si le gain n'est pas observé. Arrêt immédiat si la licence, la place ou l'isolement n'est pas établi.
+**Bénéfice comparé au coût.** Pour chaque apport et pour le chemin existant, relever temps humain et machine, mémoire, disque, corrections, aides visuelles, refus, erreurs et temps de reprise. Ajouter le coût d'exploitation : installation, mises à jour, place des modèles.
+
+Verdict séparé pour chaque apport. Ne le garder que si le gain pour la production et l'autonomie est observé et dépasse ce coût. Arrêt immédiat si la licence, la place ou l'isolement n'est pas établi.
 
 ### 4.2 Série à partir d'un exemplaire validé
 
@@ -325,8 +397,8 @@ Verdict séparé pour chaque apport. Ne rien garder si le gain n'est pas observ�
 1. Écrire le périmètre : trois titres, points communs, différences. Choisir l'exemplaire qui contient ouverture, sigle, nombre, transition et fin.
 2. Le produire seul, passer la recette, le faire écouter en entier.
 3. Attendre une décision explicite. Silence ou refus : rien ne part.
-4. Figer modèle éditorial, voix et réglages, lexique, ouverture et fin. Si l'un change, lister les épisodes touchés et redemander l'accord.
-5. Produire les deux autres, avec un état lisible par épisode : à faire, en cours, refusé, à relire.
+4. Figer le modèle éditorial et son numéro de version, la voix et ses réglages (#134), le lexique, l'ouverture et la fin, les sous-titres attendus. Garder la preuve de l'accord : question posée, réponse, date, version du modèle et empreinte de l'exemplaire. Si un élément change, lister les épisodes touchés et redemander l'accord.
+5. Produire les deux autres, avec un état lisible par épisode : à faire, en cours, refusé, à relire. La progression se suit au clavier avec VoiceOver (#128). Chaque erreur dit en texte l'épisode, l'étape, la cause, sa portée (cet épisode ou tout le lot) et la suite possible. Un défaut commun suspend le lot.
 6. À la reprise, recalculer les empreintes avant de décider ce qui manque.
 7. Garder une recette, une revue et une décision de diffusion par épisode.
 
@@ -337,14 +409,15 @@ Verdict séparé pour chaque apport. Ne rien garder si le gain n'est pas observ�
 | Erreur propre au deuxième épisode | Cet épisode est refusé, les autres restent valides |
 | Lexique commun modifié | Lot suspendu, épisodes touchés nommés, nouvel accord |
 | Arrêt après l'écriture d'un fichier, avant sa confirmation | Fichier vérifié par empreinte, ni doublon ni écrasement |
+| Chacune des erreurs ci-dessus, écran masqué | La personne retrouve l'épisode, la cause et la suite au clavier, avec VoiceOver |
 
-**Mesures** : temps humain, temps machine, rendus évités, erreurs propagées, interventions, aides visuelles. **Dépendances** : #126, #127, #128, #133, #134. Le verdict est à consigner dans #130 avant toute idée d'outil.
+**Mesures** : temps humain, temps machine, rendus évités, erreurs propagées, interventions, aides visuelles. **Dépendances** : #126, #127, #128, #133, #134. Ce protocole n'a pas été essayé : son intérêt pour la vidéo est UNVERIFIED. Le verdict est à consigner dans #130 avant toute idée d'outil.
 
 ## 5. Décisions qui appartiennent à Alex
 
 Répondre par le numéro et la lettre. La recommandation est une proposition.
 
-1. **Quand lancer le premier pilote ?** A, après vérification de #126, recommandé. B, tout de suite, en acceptant une première référence non garantie.
+1. **Quand lancer le premier pilote ?** A, après vérification de #126, recommandé. B, plus tard, à une date à fixer.
 2. **Qui mesure l'autonomie avec VoiceOver ?** A, Alex seul, recommandé pour P-A. B, Alex et une autre personne. C, reporter : l'entrée A reste alors UNVERIFIED.
 3. **Les critères par genre de l'entrée B conviennent-ils ?** A, oui. B, oui avec corrections. C, non.
 4. **Les 50 vidéos en brouillon sur YouTube avaient-elles ton accord ?** A, oui : l'écrire avec sa date. B, non : décider de leur sort séparément. C, je ne sais plus : relire les échanges.
@@ -352,22 +425,34 @@ Répondre par le numéro et la lettre. La recommandation est une proposition.
 6. **Que faire d'un brief incomplet ?** A, toujours bloquer. B, poser une question puis bloquer sans réponse, recommandé. C, continuer en brouillon en marquant le manque.
 7. **Quelle voix pour P-A ?** A, Kokoro. B, Libra-TTS. C, la tienne, sur le Mac Studio seulement.
 8. **Quand tester restauration et reprise sur le MacBook Pro ?** A, pendant le bilan de P-A, recommandé. B, avant P-A. C, plus tard.
-9. **Comment libérer de la place avant un rendu ?** A, demander une liste de fichiers avec leur taille, recommandé. B, le faire toi-même. C, rendre sur le MacBook Pro, après contrôle de sa place.
+9. **Si la place manque au relevé fait avant un rendu, comment en libérer ?** A, demander une liste de fichiers avec leur taille, recommandé. B, le faire toi-même. C, rendre sur le MacBook Pro, après contrôle de sa place.
 10. **Quel sujet pour P-A ?** A, consultation d'un résultat dans le tableau de bord, recommandé. B, une autre fonction, à nommer.
 11. **Quelle règle pour P-B ?** A, RGAA. B, Opquast. C, DSFR. Nommer ensuite la règle.
 12. **Quel matériau pour P-C ?** A, un exercice original. B, un matériau que tu fournis et autorises. C, pas de P-C pour l'instant. Préciser si un court rush existe.
 13. **Quels compléments essayer ?** A, aucun avant le bilan de P-A, recommandé. B, le lot de trois brouillons. C, le fournisseur local. D, les deux.
+14. **Rétablir la commande hors ligne de HyperFrames 0.8.33 sur le Mac Studio ?** A, oui, juste avant le premier rendu, recommandé : une commande avec le réseau, déjà écrite dans `E/film-chain/README.md:281`. B, rendre sur le MacBook Pro, après y avoir vérifié la même commande. C, pas maintenant : aucun rendu par la chaîne sur le Mac Studio d'ici là.
 
 ## 6. Ce qui reste non vérifié
 
 - Aucun essai avec VoiceOver ou NVDA, aucune écoute, aucun rendu, aucune recette ni suite de tests rejoués. Les résultats de tests cités sont ceux du dépôt.
-- AY11, Pupitro et IANN n'ont pas été lancés. Leur capacité à alimenter un film est une hypothèse.
-- YouTube, licences, versions et pages externes : non consultés. L'état des vidéos vient de `REPRISE.md`.
+- AY11, Pupitro et IANN n'ont pas été lancés. Leur capacité à alimenter un film est une hypothèse. L'enregistrement de données par le tableau de bord d'AY11 est à vérifier avant P-A.
+- YouTube, licences, versions et pages externes : non consultés. Ce que le rapport dit des vidéos vient de `REPRISE.md` ; leur état actuel en ligne est UNVERIFIED.
 - W3 avec données, W4 avec personnages animés, W5 sur rush réel et W6 restent UNVERIFIED.
+- Données personnelles dans le son, notifications et arrière-plan des films non inspectés, procédure de retrait d'un film en ligne : UNVERIFIED ou à décider (entrée D).
+- Chemin habituel du garde pour une première référence incomplète, acceptation d'une mauvaise voix audible par la recette complète : UNVERIFIED (entrées C et H).
+- Restauration complète, retour arrière sur un vrai film, coûts en argent et volume soutenable : UNVERIFIED (entrées I, J et K).
+- Parcours autonome de l'auteur (A) : identifier une cible et demander une clarification pendant le parcours, à ajouter aux tâches mesurées : attendu.
+- Réutilisation (F) : inventaire pour le storyboard, l'habillage, les diagrammes et l'export : UNVERIFIED.
+- Formats (G) : format carré, autres tailles et codecs : UNVERIFIED.
+- Son (H) : mesure des niveaux et concordance entre parole et sous-titres, à ajouter au protocole : attendu.
+- Restauration (J) : durée, espace nécessaire et présence des témoins, à relever pendant l'essai : attendu.
+- Unsloth : catalogue, compatibilité avec Apple Silicon, échec de génération, sources intactes, puis cadence, découpage et repères sur le MP4 final : UNVERIFIED.
+- Série : historique durable par épisode et relance des seuls éléments manquants ou invalidés, à préciser dans le protocole : attendu.
+- Validation par Alex de la situation de référence et des critères, pilote complet, bilan mesuré, décision sur la feuille de route, lecture de ce rapport avec VoiceOver : attendus.
 
 ## Annexe. Commandes de preuve
 
-Depuis la racine du dépôt à `0cf112d`, avec Python 3.12. Lecture seule, sauf la commande 6, qui écrit dans un dossier temporaire.
+Depuis la racine du dépôt, avec `bash` et Python 3.12. Lecture seule, sauf les commandes 6 et 7, qui écrivent dans un dossier temporaire puis le suppriment. Toutes ont été rejouées le 1er janvier 2027 sous cette forme.
 
 ```sh
 # 1. Statuts des 87 fiches : REVIEWED 34, DRAFT 52 dont 41 capsules, REVOKED 1
@@ -380,19 +465,73 @@ PY
 git ls-files experiments/2026-12-06-mac-studio | grep -c provenance-manifest
 # 3. Trace de W6 : aucune ligne avant l'ajout de ce rapport
 git grep -n -i -E "ukul|tablature|pupitro|\bIANN\b" 0cf112d -- '*.md' '*.py' '*.json' '*.cjs'
-# 4. Domaines des adresses dans les journaux de capture
-git grep -h -o -E "@[A-Za-z0-9-]+(\.[A-Za-z]+)+" -- '*capture-events.json' | sort | uniq -c
-# 5. Scripts de capture hors capsules : 31, de 90 à 184 lignes, médiane 122
-cd experiments/2026-11-23-macbook-pro
-ls essai-builder-*/capture.cjs | grep -v composants | xargs wc -l
-grep -l "gestes.cjs" essai-builder-*/capture.cjs | grep -v composants | wc -l
+# 4. Domaines des adresses dans les journaux de capture : six adresses
+git grep -h -o -E "@[A-Za-z0-9-]+(\.[A-Za-z]+)+" b97335c -- '*capture-events.json' | sort | uniq -c
+# 5. Scripts de capture hors capsules : 31, de 90 à 184 lignes, médiane 122 ; puis 26
+(
+  cd experiments/2026-11-23-macbook-pro
+  ls essai-builder-*/capture.cjs | grep -v composants | xargs wc -l
+  grep -l "gestes.cjs" essai-builder-*/capture.cjs | grep -v composants | wc -l
+)
 # 6. Reprise d'un lot dont les marqueurs existent mais pas les vidéos
+# Sortie : 0 MP4, 38 marqueurs, « code 0 », aucun message du script
 copie=$(mktemp -d)
-cp -R film-chain essai-builder-commun essai-builder-composants "$copie"
-serie="$copie/essai-builder-composants/serie"
-find "$serie" -name '*.mp4' -delete
+git archive b97335c experiments/2026-11-23-macbook-pro/{film-chain,essai-builder-commun,essai-builder-composants} | tar -x -C "$copie"
+serie="$copie/experiments/2026-11-23-macbook-pro/essai-builder-composants/serie"
+find "$serie" -name '*.mp4' | wc -l
 for d in "$serie"/[0-9]*; do mkdir -p "$d/local"; touch "$d/local/pret" "$d/local/recette-ok"; done
-python3 -B "$serie/fabriquer.py"; echo "code $?"   # code 0, aucun message
+find "$serie" -name recette-ok | wc -l
+python3 -B "$serie/fabriquer.py"; echo "code $?"
+rm -rf "$copie"
+# 7. Valeur chiffrée dans la page, puis voix et vitesse du rapport
+essai=$(mktemp -d)
+git archive b97335c experiments/2026-11-23-macbook-pro/{film-chain,essai-builder-composer} | tar -x -C "$essai"
+(
+  cd "$essai/experiments/2026-11-23-macbook-pro"
+  python3 -B - <<'PY'
+import hashlib, json, sys
+from pathlib import Path
+sys.path.insert(0, "film-chain")
+import check_manifest, narration_paths
+film = Path("essai-builder-composer")
+fiche = json.loads((film / "provenance-manifest.json").read_text())
+def verdict():
+    return next(r for r in check_manifest.check_data(fiche, film) if r["check"] == "results")["status"]
+print("7 sur 9 :", verdict())
+result = next(s for s in fiche["scenes"] if s["scene_id"] == "ajouter")["result"]
+result["expected"] = result["expected"].replace("7 sur 9", "8 sur 9")
+print("8 sur 9 :", verdict())
+voix = Path("voix")
+voix.mkdir()
+(voix / "a.wav").write_bytes(b"son")
+mini = {"film": {}, "scenes": [{"narration": {"text": "Un.", "audio_ref": "a.wav"}}]}
+(voix / "provenance-manifest.json").write_text(json.dumps(mini))
+clip = {"audio_ref": "a.wav", "text": "Un.", "sha256": hashlib.sha256(b"son").hexdigest()}
+(voix / narration_paths.REPORT).write_text(json.dumps({"voice": "B", "speed": 1.3, "clips": [clip]}))
+print("compare :", narration_paths.compare(voix, mini))
+try:
+    narration_paths.to_say(voix, {"voice": "A", "speed": 1}, redo=True)
+except ValueError as refus:
+    print("to_say :", refus)
+PY
+)
+rm -rf "$essai"
+# 8. Moteur de rendu hors ligne : ENOTCACHED, code 1, le 1er janvier 2027 à 14 h 10
+npx --offline --yes hyperframes@0.8.33 --version; echo "code $?"
 ```
 
-Espace disque : `df -h ~`, 8,4 Gio libres le 1er janvier 2027, relevé à un instant. État des issues : `gh issue view NUMERO --json state,comments`, en lecture seule.
+Sortie de la commande 7 :
+
+```text
+7 sur 9 : PASS
+8 sur 9 : FAIL
+compare : ([], [])
+to_say : autre_voix_ou_reglage:speed
+```
+
+Espace disque : `df -h ~`, 8,4 Gio libres au premier relevé du 1er janvier 2027, 32 Gio à 14 h 10. Chaque valeur vaut pour son instant ; la première ne peut plus être revérifiée. État des issues : `gh issue view NUMERO --json state,comments,assignees`, en lecture seule.
+
+## Relecture indépendante
+
+- **Deux relectures le 1er janvier 2027**, par Codex, code contrôlé à la révision `b97335c`. Verdict FAIL les deux fois. Les classements principaux qu'elles n'ont pas contestés ont été jugés défendables dans leur périmètre ; aucune ne s'est prononcée sur le rapport dans son ensemble.
+- **Seconde relecture** : les affirmations relevées sont corrigées ou retirées dans cette version ; les exigences manquantes sont inscrites dans la partie 6, sans être traitées. Vérification de clôture par Codex, bornée à ces points : aucun point ouvert ; une formulation inexacte de cette section, corrigée depuis sans nouvelle relecture.

@@ -137,7 +137,15 @@ class RetoucheLocaleTest(unittest.TestCase):
              "-c:v", "libx264", "-pix_fmt", "yuv420p", str(wide)],
             check=True,
         )
+        # Issue 131 : une seconde piste son, une audiodescription par exemple, serait perdue.
+        described = self.patch.with_name("deux-sons.mp4")
+        subprocess.run(
+            ["ffmpeg", "-nostdin", "-v", "error", "-i", str(self.original), "-map", "0", "-map", "0:a",
+             "-c", "copy", "-disposition:a:1", "descriptions", str(described)],
+            check=True,
+        )
         self.refuse("la source doit porter", original=silent)
+        self.refuse("la source doit porter", original=described)
         self.refuse("seulement la vidéo", scene=loud)
         self.refuse("format d’image de la retouche", scene=wide)
         self.refuse("un fichier MP4", output=self.output.with_suffix(".mkv"))

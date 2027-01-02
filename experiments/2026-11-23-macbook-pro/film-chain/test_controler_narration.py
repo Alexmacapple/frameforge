@@ -228,14 +228,19 @@ class ControlerNarration(unittest.TestCase):
         for statut, corps, motif in (
             (500, b"panne", "moteur_en_erreur:clip.wav:panne"),
             (200, b'{"text": "Bonjour"}', "ecoute_sans_horodatage:clip.wav"),
+            # Ni une liste de mots vide, ni même un objet : rien n'a été entendu.
+            (200, b'{"words": {}}', "ecoute_sans_horodatage:clip.wav"),
+            (200, b'{"words": ""}', "ecoute_sans_horodatage:clip.wav"),
+            (200, b"[]", "ecoute_sans_horodatage:clip.wav"),
         ):
             with (
-                self.subTest(motif),
+                self.subTest(motif, corps=corps),
                 mock.patch.object(Moteur, "reponse", (statut, corps)),
             ):
+                self.rapport.unlink(missing_ok=True)
                 resultat = self.lancer(PHRASE)
-                self.assertEqual(resultat.returncode, 1)
                 self.assertIn(motif, resultat.stdout)
+                self.assertEqual(resultat.returncode, 1)
                 self.assertFalse(self.rapport.exists())
 
     def test_paires_vides_ou_son_absent_refuses(self):
