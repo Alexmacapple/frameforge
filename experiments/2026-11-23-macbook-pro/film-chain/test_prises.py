@@ -17,6 +17,7 @@ import inspect
 import io
 import json
 import os
+import random
 import shutil
 import subprocess
 import sys
@@ -60,6 +61,31 @@ class Takes(corriger.Voice):
         if duration:
             base.tone(target, f"sine=frequency={pitch}:duration={duration}", "6")
         return duration
+
+
+class Odd(Takes):
+    """Dit un son, puis récrit son fichier ou annonce une autre durée que la sienne."""
+
+    def __init__(self, *sounds, told=None, change=bytes):
+        super().__init__(*sounds)
+        self.told, self.change = told, change
+
+    def write(self, target, text, voice=None, seed=None):
+        duration = super().write(target, text, voice, seed)
+        target.write_bytes(self.change(target.read_bytes()))
+        return duration if self.told is None else self.told
+
+
+def video(folder):
+    """Une seconde d'image, sans aucune piste audio."""
+    path = folder / "image.mp4"
+    source = ["-f", "lavfi", "-i", "color=black:s=16x16:d=1"]
+    subprocess.run(
+        ["ffmpeg", "-nostdin", "-v", "error", "-y", *source, str(path)], check=True
+    )
+    content = path.read_bytes()
+    path.unlink()
+    return content
 
 
 class Content(bytes):
@@ -140,6 +166,11 @@ class TakesCase(reglages.ReglagesCase):
             yield film, run
 
     def ask(self, run, engine, target=REF, count=3):
+        """Demande des prises qui doivent être acceptées."""
+        with self.no_trace():
+            return self.request(run, engine, target, count)
+
+    def request(self, run, engine, target=REF, count=3):
         """Demande des prises. Avant ce correctif, seule la correction existe : son refus est cité."""
         self.possible(lambda: run(engine, redo=True))
         return run(engine, takes=(target, count))
@@ -153,6 +184,39 @@ class TakesCase(reglages.ReglagesCase):
             self.fail(f"aucune nouvelle prise possible : {refusal}")
         self.fail("aucune nouvelle prise possible")
 
+    @contextlib.contextmanager
+    def no_trace(self):
+        """Un arrêt imprévu est un échec de l'essai, pas une erreur : le contrôle en cause est nommé."""
+        try:
+            yield
+        except (
+            ArithmeticError,
+            AttributeError,
+            LookupError,
+            NameError,
+            OSError,
+            TypeError,
+            ValueError,
+            subprocess.SubprocessError,
+        ) as error:
+            self.fail(f"arrêt imprévu : {error!r}")
+
+    def denied(self, film, run, engine, reason, **options):
+        """La demande refuse, dit pourquoi, et aucun fichier du dossier n'a bougé."""
+        before, text = self.files(film), None
+        with self.no_trace():
+            try:
+                self.request(run, engine, **options)
+            except ValueError as refusal:
+                text = str(refusal)
+        if text is None:
+            # Le cas suivant repart d'un film sans essai.
+            shutil.rmtree(film / TRIAL, ignore_errors=True)
+            self.fail("demande acceptée")
+        self.assertRegex(text, reason)
+        self.assertEqual(self.files(film), before)
+        return text
+
     def order(self, film, *words):
         """Lance prises.py comme au clavier ; rend (code, texte)."""
         out = io.StringIO()
@@ -160,6 +224,7 @@ class TakesCase(reglages.ReglagesCase):
         with (
             mock.patch.object(sys, "argv", argv),
             contextlib.redirect_stdout(out),
+            self.no_trace(),
         ):
             code = importlib.import_module("prises").main()
         return code, out.getvalue()
@@ -169,12 +234,12 @@ class TakesCase(reglages.ReglagesCase):
         self.assertEqual(code, 0, text)
         return text
 
-    def refused(self, film, *words, reason=""):
+    def refused(self, film, *words, reason="."):
         """La commande refuse, dit pourquoi, et aucun fichier du dossier n'a bougé."""
         before = self.files(film)
         code, text = self.order(film, *words)
         self.assertEqual(code, 1, text)
-        self.assertIn(reason, text)
+        self.assertRegex(text, reason)
         self.assertEqual(self.files(film), before)
         return text
 
@@ -193,6 +258,15 @@ class TakesCase(reglages.ReglagesCase):
 
     def entry(self, film, rank=1):
         return self.lire(film)["clips"][rank]
+
+    def stranger(self, path):
+        """Un vrai son d'une seconde, que ni le film ni ses essais ne connaissent."""
+        path.unlink(missing_ok=True)
+        base.tone(path, "sine=frequency=900:duration=1", "6")
+        return path
+
+    def trial_sound(self, film, rank):
+        return self.lire(film / TRIAL, "essai.json")["sounds"][rank]
 
     def trial(self, film, change):
         """Récrit essai.json avec ce changement."""
@@ -313,9 +387,10 @@ class AskTests(TakesCase):
             for unknown in ("scene-9", "voice9.wav", "VOICE1.WAV", "scene-1 ", "", "2"):
                 with self.subTest(cible=unknown):
                     engine = Takes()
-                    with self.assertRaisesRegex(ValueError, "cible inconnue") as seen:
-                        self.ask(run, engine, target=unknown)
-                    self.assertIn("voice1.wav (scene-1)", str(seen.exception))
+                    text = self.denied(
+                        film, run, engine, "cible inconnue", target=unknown
+                    )
+                    self.assertIn("voice1.wav (scene-1)", text)
                     self.assertEqual(engine.said, [])
                     self.refused(film, "garder", unknown, 1, reason="cible inconnue")
 
@@ -329,22 +404,18 @@ class AskTests(TakesCase):
                 fiche = self.lire(film, FICHE)
                 fiche["scenes"][0]["scene_id"] = name
                 self.ecrire(film, fiche)
-                before, engine = self.files(film), Takes()
-                with self.assertRaisesRegex(ValueError, "cible ambiguë") as seen:
-                    self.ask(run, engine, target=target)
-                self.assertIn(choices, str(seen.exception))
-                self.assertEqual((engine.said, self.files(film)), ([], before))
+                engine = Takes()
+                text = self.denied(film, run, engine, "cible ambiguë", target=target)
+                self.assertIn(choices, text)
+                self.assertEqual(engine.said, [])
 
     def test_more_than_three_takes_are_refused(self):
         with self.trio() as (film, run):
-            before, engine = self.files(film), Takes()
+            engine = Takes()
             for count in (4, 0, -1):
-                with (
-                    self.subTest(nombre=count),
-                    self.assertRaisesRegex(ValueError, "de 1 à 3 prises"),
-                ):
-                    self.ask(run, engine, count=count)
-            self.assertEqual((engine.said, self.files(film)), ([], before))
+                with self.subTest(nombre=count):
+                    self.denied(film, run, engine, "de 1 à 3 prises", count=count)
+            self.assertEqual(engine.said, [])
 
     def test_command_line_of_each_voice_asks_for_takes(self):
         self.possible()
@@ -358,6 +429,8 @@ class AskTests(TakesCase):
                 (["--prises", "scene-2", "--nombre", "4"], SystemExit),
                 (["--prises", "scene-2", "--corriger"], SystemExit),
                 (["--nombre", "2"], SystemExit),
+                (["--prises", "scene-1", "--prises", "scene-2"], SystemExit),
+                (["--prises", "", "--prises", "scene-2"], SystemExit),
             ):
                 with self.subTest(module=module.__name__, options=words):
                     out = io.StringIO()
@@ -375,7 +448,7 @@ class AskTests(TakesCase):
                         contextlib.redirect_stderr(io.StringIO()),
                     ):
                         if wanted is SystemExit:
-                            with self.assertRaises(SystemExit) as seen:
+                            with self.assertRaises(SystemExit) as seen, self.no_trace():
                                 module.main()
                             self.assertEqual(seen.exception.code, 2)
                             run.assert_not_called()
@@ -401,6 +474,7 @@ class AskTests(TakesCase):
                         sys, "argv", ["x", "/film", "--prises", REF, *extra]
                     ),
                     contextlib.redirect_stdout(out),
+                    self.no_trace(),
                 ):
                     self.assertEqual(module.main(), wanted)
                     out.flush()
@@ -448,8 +522,8 @@ class AskTests(TakesCase):
                     (Takes(SHORT, (0, 0)), ValueError),
                 ):
                     with self.subTest(panne=failure, rang=engine.fail_at):
-                        with self.assertRaises(failure):
-                            self.ask(run, engine)
+                        with self.no_trace(), self.assertRaises(failure):
+                            self.request(run, engine)
                         self.assertEqual(self.files(film), before)
                         self.assertEqual(list((film / "local").glob(".prises-*")), [])
                 self.assertIn("Aucun essai en cours", self.done(film))
@@ -467,17 +541,82 @@ class AskTests(TakesCase):
                 return 1.0
 
         with self.trio() as (film, run):
-            before = self.files(film)
             for content, reason in (
-                (None, "aucun_son:prise-1.wav"),
-                (b"pas un son", "prise-1.wav : durée illisible"),
+                (None, "prise-1.wav"),
+                (b"pas un son", "prise-1.wav : .*lisible"),
+                (video(film.parent), "prise-1.wav : aucun son lisible"),
             ):
                 engine = Mute()
                 engine.content = content
-                with self.subTest(contenu=content):
-                    with self.assertRaisesRegex(ValueError, reason):
-                        self.ask(run, engine)
-                    self.assertEqual(self.files(film), before)
+                with self.subTest(contenu=content and content[:12]):
+                    self.denied(film, run, engine, reason)
+
+    def test_take_that_lies_about_its_length_is_not_deposited(self):
+        # Le fichier dure 0,800 s ; un écart de 20 ms, et pas un de plus, passe dans les deux sens.
+        with self.trio() as (film, run):
+            for told in (0.779, 0.821, 1.8, 0, -0.8, float("nan"), float("inf")):
+                with self.subTest(duree=told):
+                    engine = Odd(SHORT, told=told)
+                    self.denied(film, run, engine, "prise-1.wav", count=1)
+            for told in (0.78, 0.82):
+                with self.subTest(duree=told):
+                    shutil.rmtree(film / TRIAL, ignore_errors=True)
+                    self.ask(run, Odd(SHORT, told=told), count=1)
+                    text = self.done(film, "garder", REF, 1)
+                    self.assertIn("0,400 s de moins que le créneau", text)
+                    self.done(film, "garder", REF, "original")
+                    self.done(film, "clore", REF)
+
+    def test_same_samples_in_another_file_are_the_same_sound(self):
+        def noted(content):
+            """Même son, avec une note de plus à la fin du fichier."""
+            return content + b"LIST\x04\x00\x00\x00INFO"
+
+        def slower(content):
+            """Mêmes échantillons, lus deux fois moins vite : un autre son."""
+            rate = int.from_bytes(content[24:28], "little") // 2
+            return content[:24] + rate.to_bytes(4, "little") + content[28:]
+
+        with self.trio() as (film, run):
+            lines = self.ask(run, Odd(SAME, LONG, LONG, change=noted))
+            self.assertRegex(lines[2], "^Prise 1 : .* Même son que : original.$")
+            self.assertNotIn("Même son", lines[3])
+            self.assertRegex(lines[4], "^Prise 3 : .* Même son que : prise 2.$")
+            self.done(film, "garder", REF, 1)
+            # L'empreinte du rapport reste celle du fichier retenu.
+            self.assertIn("Dans le film : prise 1.", self.done(film))
+            digest = hashlib.sha256((film / REF).read_bytes()).hexdigest()
+            self.assertEqual(self.entry(film)["sha256"], digest)
+            self.assertNotEqual(digest, self.trial_sound(film, 0)["sha256"])
+            self.done(film, "garder", REF, "original")
+            self.done(film, "clore", REF)
+            lines = self.ask(run, Odd(SAME, SAME, SAME, change=noted))
+            self.assertTrue(any("identiques à l'original" in line for line in lines))
+            self.done(film, "clore", REF)
+            engine = Odd(SAME, told=2.0, change=slower)
+            lines = self.ask(run, engine, count=1)
+            self.assertNotIn("Même son", "\n".join(lines))
+
+    def test_seeds_of_a_trial_are_all_different(self):
+        self.possible()
+        prises = importlib.import_module("prises")
+        with self.trio() as (film, run):
+            with mock.patch.object(prises, "SEEDS", range(1, 4)):
+                # Ce tirage rendrait deux fois la même graine s'il remettait chaque graine dans le sac.
+                self.assertLess(
+                    len(set(random.Random(0).choices(prises.SEEDS, k=3))), 3
+                )
+                fixed = mock.patch.object(
+                    prises, "SystemRandom", lambda: random.Random(0)
+                )
+                with fixed:
+                    self.ask(run, engine := Takes())
+                self.assertEqual(sorted(engine.seeds), [1, 2, 3])
+                self.done(film, "garder", REF, 2)
+                self.done(film, "clore", REF)
+                # La prise gardée est le nouvel original : tirer de nouveau sa graine ne dépose rien.
+                self.denied(film, run, Takes(), "essai.json de voice2.wav se contredit")
+            self.ask(run, Takes())
 
     def test_film_changed_while_the_voice_speaks_is_left_alone(self):
         with self.trio() as (film, run):
@@ -488,7 +627,10 @@ class AskTests(TakesCase):
                 (film / REF).write_bytes(b"prise humaine")
                 return Takes().write
 
-            with self.assertRaisesRegex(ValueError, "a changé pendant la demande"):
+            refusal = self.assertRaisesRegex(
+                ValueError, "original.wav|a changé pendant"
+            )
+            with self.no_trace(), refusal:
                 corriger.kokoro.synthesize(film, load=load, takes=(REF, 1))
             self.assertEqual(self.files(film), {**before, REF: b"prise humaine"})
             # Un clip qui n'est pas un son, même décrit par le rapport, n'a pas de prise.
@@ -506,12 +648,26 @@ class AskTests(TakesCase):
                 REPORT,
             )
             engine = Takes()
-            with self.assertRaisesRegex(ValueError, "original.wav : durée illisible"):
-                run(engine, takes=(REF, 1))
+            self.denied(film, run, engine, "wav : .*lisible")
             self.assertEqual(engine.said, [])
             self.assertFalse((film / TRIAL).exists())
             (film / REF).write_bytes(sound)
             self.ecrire(film, report, REPORT)
+
+            class Human(Takes):
+                """Une prise humaine entre dans le film pendant que la voix parle."""
+
+                def write(self, target, text, voice=None, seed=None):
+                    (film / REF).write_bytes(b"prise humaine")
+                    return super().write(target, text, voice, seed)
+
+            # Limite : l'essai est déposé, mais aucun choix ne touche au nouveau fichier.
+            self.ask(run, Human(), count=1)
+            for choice in (1, "original"):
+                self.refused(film, "garder", REF, choice, reason="prise humaine")
+            self.done(film, "clore", REF)
+            self.assertEqual((film / REF).read_bytes(), b"prise humaine")
+            (film / REF).write_bytes(sound)
 
             class Rival(Takes):
                 """Un autre essai arrive sur la même phrase pendant que la voix parle."""
@@ -521,7 +677,7 @@ class AskTests(TakesCase):
                     (film / TRIAL / "essai.json").write_text("autre essai")
                     return super().write(target, text, voice, seed)
 
-            with self.assertRaises(OSError):
+            with self.no_trace(), self.assertRaises(OSError):
                 run(Rival(), takes=(REF, 1))
             self.assertEqual(self.files(film / TRIAL), {"essai.json": b"autre essai"})
             self.assertEqual((film / REF).read_bytes(), sound)
@@ -549,11 +705,8 @@ class AskTests(TakesCase):
         with self.trio() as (film, run):
             self.ask(run, Takes(), count=1)
             before, engine = self.files(film), Takes()
-            with self.assertRaisesRegex(
-                ValueError, "essai déjà en cours pour voice2.wav"
-            ):
-                self.ask(run, engine)
-            self.assertEqual((engine.said, self.files(film)), ([], before))
+            self.denied(film, run, engine, "essai déjà en cours pour voice2.wav")
+            self.assertEqual(engine.said, [])
             # Une autre phrase a son propre essai, et un choix ne touche que la sienne.
             self.ask(run, Takes(LONG), target="scene-3", count=1)
             self.done(film, "garder", "scene-3", 1)
@@ -571,8 +724,7 @@ class AskTests(TakesCase):
             away = film.parent / "ailleurs"
             away.mkdir()
             (film / "local").symlink_to(away)
-            with self.assertRaisesRegex(ValueError, "passe par un lien"):
-                self.ask(run, Takes())
+            self.denied(film, run, Takes(), "passe par un lien")
             self.assertEqual(list(away.iterdir()), [])
             (film / "local").unlink()
             self.ask(run, Takes())
@@ -583,6 +735,15 @@ class AskTests(TakesCase):
             )
             self.refused(film, "clore", REF, reason="prises-closes passe par un lien")
             self.assertEqual(list(away.iterdir()), [])
+            # Un essai entier rangé ailleurs n'est pas suivi.
+            (film / TRIAL).rename(away / REF)
+            (film / TRIAL).symlink_to(away / REF)
+            moved = self.files(away / REF)
+            for words in (("garder", REF, 1), ("ecouter", REF, 1), ("clore", REF)):
+                with self.subTest(commande=words):
+                    self.refused(film, *words, reason="passe par un lien")
+            self.assertIn("passe par un lien", self.order(film)[1])
+            self.assertEqual(self.files(away / REF), moved)
 
 
 class ChoiceTests(TakesCase):
@@ -661,10 +822,42 @@ class ChoiceTests(TakesCase):
             )
             self.assertEqual(self.files(film), files)
 
-    def test_original_comes_back_even_if_the_report_gave_it_another_length(self):
+    def test_original_that_contradicts_its_description_gives_no_take(self):
         with self.trio() as (film, run):
             report = self.lire(film)
-            report["clips"][1]["duration_s"] = 9
+            for case, change in {
+                "durée d'un autre son": {"duration_s": 9},
+                "durée trop longue de 21 ms": {"duration_s": 1.021},
+                "durée négative": {"duration_s": -17},
+                "durée sans valeur": {"duration_s": float("nan")},
+                "graine fausse": {"seed": False},
+                "graine nulle": {"seed": None},
+                "niveau sans valeur": {"lufs": float("nan")},
+                "niveau nul": {"lufs": None},
+                "niveau en texte": {"gain_db": "3"},
+                "limiteur en texte": {"peak_limited": "non"},
+                "prononciation nulle": {"spoken": None},
+                "débit propre à ce clip": {"speed": 1.9},
+                "durée absente": {"duration_s": "à retirer"},
+            }.items():
+                with self.subTest(description=case):
+                    changed = copy.deepcopy(report)
+                    changed["clips"][1].update(change)
+                    if change.get("duration_s") == "à retirer":
+                        del changed["clips"][1]["duration_s"]
+                    self.ecrire(film, changed, REPORT)
+                    engine = Takes()
+                    self.denied(film, run, engine, "voice2.wav")
+                    self.assertEqual(engine.said, [])
+            # Un original sain revient toujours, même décrit à 20 ms près et avec toutes ses mesures.
+            report["clips"][1].update(
+                duration_s=1.02,
+                source_lufs=-31.5,
+                gain_db=12.5,
+                peak_limited=True,
+                lufs=-19.0,
+                true_peak_dbtp=-1.5,
+            )
             self.ecrire(film, report, REPORT)
             before = self.outside(film)[REF]
             self.ask(run, Takes())
@@ -697,6 +890,40 @@ class ChoiceTests(TakesCase):
             self.refused(film, "garder", "scene-1", 1, reason="aucun essai en cours")
             self.refused(film, "clore", "scene-1", reason="aucun essai en cours")
 
+    def repaired(self, film, original):
+        """Choix coupé, puis essai ou fiche qui refuse tout : clore ne range rien sans dire comment réparer."""
+        asked = film.parent / "coupé"
+        for case, change in {
+            "essai illisible": lambda f: (f / TRIAL / "essai.json").write_text("{"),
+            "film approuvé": lambda f: self.approve(f),
+            "clip mis de côté": lambda f: [
+                (f / TRIAL / "essai.json").write_text("{"),
+                (f / REF).unlink(),
+            ],
+        }.items():
+            with self.subTest(apres_la_coupure=case):
+                shutil.rmtree(asked, ignore_errors=True)
+                shutil.copytree(film, asked)
+                change(asked)
+                self.refused(asked, "garder", REF, "original")
+                self.refused(asked, "clore", REF, reason="recopier sur le clip")
+                # Le geste annoncé suffit : le son que décrit le rapport, puis clore.
+                digest = self.entry(asked)["sha256"]
+                (found, *_) = (
+                    path
+                    for path in sorted((asked / "local").rglob("*.wav"))
+                    if path.is_file()
+                    and hashlib.sha256(path.read_bytes()).hexdigest() == digest
+                )
+                shutil.copyfile(found, asked / REF)
+                self.assertEqual((asked / REF).read_bytes(), original)
+                self.done(asked, "clore", REF)
+
+    def approve(self, film):
+        fiche = self.lire(film, FICHE)
+        fiche["film"]["approval"]["status"] = "REVIEWED"
+        self.ecrire(film, fiche)
+
     def test_choice_killed_between_two_writes_never_loses_the_original(self):
         with self.trio() as (film, run):
             self.ask(run, Takes())
@@ -722,6 +949,7 @@ class ChoiceTests(TakesCase):
                         )
                         self.assertIn("Aucun son sûr dans le film", self.done(film))
                         self.refused(film, "clore", REF, reason="relancer garder")
+                        self.repaired(film, old[REF])
                     # Relancer le choix l'achève ; choisir l'original l'annule.
                     for choice, wanted in ((2, new), ("original", old)):
                         self.done(film, "garder", REF, choice)
@@ -773,6 +1001,28 @@ class ChoiceTests(TakesCase):
                             )
                 self.assertGreater(undone, 5)
 
+    def test_disk_failure_that_lasts_is_told_and_repaired_by_a_new_choice(self):
+        replace = os.replace
+
+        def full(source, target):
+            if Path(target).parent == film.resolve() and Path(target).name == REPORT:
+                raise OSError(28, "No space left", str(target))
+            replace(source, target)
+
+        with self.trio() as (film, run):
+            self.ask(run, Takes())
+            before = self.outside(film)
+            with mock.patch.object(os, "replace", full):
+                code, text = self.order(film, "garder", REF, 1)
+            self.assertEqual(code, 1, text)
+            self.assertIn("disque plein", text)
+            # Limite : la panne a aussi empêché de remettre l'ancien clip.
+            self.assertNotEqual(self.outside(film), before)
+            self.assertIn("Aucun son sûr dans le film", self.done(film))
+            self.refused(film, "clore", REF, reason="relancer garder")
+            self.done(film, "garder", REF, "original")
+            self.assertEqual(self.outside(film), before)
+
     def test_wrong_state_between_the_request_and_the_choice_is_refused(self):
         def fiche(change):
             def apply(film):
@@ -810,6 +1060,29 @@ class ChoiceTests(TakesCase):
             (film / REF).rename(film / "autre.wav")
             (film / REF).symlink_to("autre.wav")
 
+        def both(*changes):
+            return lambda film: [change(film) for change in changes]
+
+        def neighbour(make):
+            def apply(film):
+                (film / "voice1.wav").unlink()
+                make(film / "voice1.wav")
+                # Le rapport décrit bien ce que l'on lit sous ce nom : seul le lien est en cause.
+                content = (film / REF).read_bytes()
+                digest = hashlib.sha256(content).hexdigest()
+                report(lambda r: r["clips"][0].update(sha256=digest))(film)
+
+            return apply
+
+        def aside(film):
+            (film / REF).rename(film / "a-part.wav")
+
+        def another(film):
+            shutil.copyfile(film / TRIAL / "prise-3.wav", film / REF)
+
+        human = validated(voice="enregistrement humain")
+        twin = "voice[12].wav est un lien, ou le fichier d'une autre phrase"
+
         cases = {
             "film rendu": (
                 fiche(lambda f: f["film"].update(output_sha256="a" * 64)),
@@ -818,6 +1091,10 @@ class ChoiceTests(TakesCase):
             "film relu": (status("REVIEWED"), "film_deja_approuve"),
             "film approuvé": (status("APPROVED_FOR_RELEASE"), "film_deja_approuve"),
             "film retiré": (status("REVOKED"), "film_deja_approuve"),
+            "accord cité sans statut": (
+                fiche(lambda f: f["film"].update(approval={"ref": "accord.md"})),
+                "sans statut",
+            ),
             "statut écrit deux fois": (
                 text(FICHE, '"status": ', '"status": "REVIEWED", "status": '),
                 "clé répétée",
@@ -852,6 +1129,14 @@ class ChoiceTests(TakesCase):
                 'voice attendu "am_adam"',
             ),
             "autre débit validé": (validated(speed=1.3), "speed attendu 1.3"),
+            "même voix écrite autrement": (
+                validated(voice="FF_Siwis"),
+                'voice attendu "FF_Siwis"',
+            ),
+            "réglage que le rapport ne donne pas": (
+                validated(engine="kokoro"),
+                'engine attendu "kokoro"',
+            ),
             "voix validée sans forme": (
                 fiche(
                     lambda f: f["scenes"][1]["narration"].update(voice_settings=None)
@@ -863,13 +1148,25 @@ class ChoiceTests(TakesCase):
                 "humaine",
             ),
             "clip remplacé par un lien": (link, f"{REF} est un lien"),
+            "voisin qui est un lien vers le clip": (
+                neighbour(lambda path: path.symlink_to(REF)),
+                twin,
+            ),
+            "voisin qui est un lien sans cible": (
+                neighbour(lambda path: path.symlink_to("absent.wav")),
+                twin,
+            ),
+            "voisin qui est le même fichier": (
+                neighbour(lambda path: os.link(path.parent / REF, path)),
+                twin,
+            ),
             "autre voix dans le rapport": (
                 report(lambda r: r.update(voice="am_adam")),
                 "autre_voix_ou_reglage:voice",
             ),
             "réglage propre au clip": (
                 report(lambda r: r["clips"][1].update(voice="am_adam")),
-                "ses propres réglages",
+                "description|propres réglages",
             ),
             "clip décrit deux fois": (
                 report(lambda r: r["clips"].append(dict(r["clips"][1]))),
@@ -903,6 +1200,22 @@ class ChoiceTests(TakesCase):
                 "la description de voice2.wav a changé",
             ),
             "phrase retirée": (fiche(lambda f: f["scenes"].pop(1)), "cible inconnue"),
+            "prise humaine annoncée, clip mis de côté": (
+                both(human, aside),
+                'voice attendu "enregistrement humain"',
+            ),
+            "prise humaine annoncée, autre son de l'essai": (
+                both(human, another),
+                'voice attendu "enregistrement humain"',
+            ),
+            "autre voix validée, clip mis de côté": (
+                both(validated(voice="am_adam"), aside),
+                'voice attendu "am_adam"',
+            ),
+            "autre débit validé, autre son de l'essai": (
+                both(validated(speed=1.9), another),
+                "speed attendu 1.9",
+            ),
         }
         with self.trio() as (film, run):
             bare = film.parent / "avant"
@@ -923,10 +1236,18 @@ class ChoiceTests(TakesCase):
                     shutil.rmtree(film)
                     shutil.copytree(bare, film)
                     change(film)
-                    before, engine = self.files(film), Takes()
-                    with self.assertRaisesRegex(ValueError, reason):
-                        self.ask(run, engine)
-                    self.assertEqual((engine.said, self.files(film)), ([], before))
+                    engine = Takes()
+                    self.denied(film, run, engine, reason)
+                    self.assertEqual(engine.said, [])
+
+    def test_agreement_without_a_status_does_not_stop_a_correction(self):
+        with self.trio() as (film, run):
+            fiche = self.lire(film, FICHE)
+            fiche["film"]["approval"] = {"ref": "accord.md"}
+            self.ecrire(film, fiche)
+            self.rewrite(film, 1, "Seconde autre.")
+            run(voice := corriger.Voice(), redo=True)
+            self.assertEqual(voice.said, ["Seconde autre."])
 
     def test_report_without_the_fingerprint_of_the_clip_gives_no_take(self):
         with self.trio() as (film, run):
@@ -936,14 +1257,10 @@ class ChoiceTests(TakesCase):
                     changed = copy.deepcopy(report)
                     changed["clips"][1]["sha256"] = digest
                     self.ecrire(film, changed, REPORT)
-                    with self.assertRaisesRegex(
-                        ValueError, "n'est pas le son que décrit"
-                    ):
-                        self.ask(run, Takes())
+                    self.denied(film, run, Takes(), "n'est pas le son que décrit")
             (film / REF).unlink()
             self.ecrire(film, report, REPORT)
-            with self.assertRaisesRegex(ValueError, "n'est pas le son que décrit"):
-                self.ask(run, Takes())
+            self.denied(film, run, Takes(), "n'est pas le son que décrit")
             # Les mêmes chiffres en majuscules sont la même empreinte.
             shutil.copyfile(film / "voice1.wav", film / REF)
             digest = hashlib.sha256((film / REF).read_bytes()).hexdigest()
@@ -965,6 +1282,7 @@ class ChoiceTests(TakesCase):
             self.refused(film, "garder", REF, "original", reason="le sortir du film")
             (film / REF).rename(film / "ma-prise.wav")
             self.assertIn("Aucun son sûr dans le film", self.done(film))
+            self.refused(film, "clore", REF, reason="relancer garder")
             self.done(film, "garder", REF, "original")
             self.assertEqual((film / "ma-prise.wav").read_bytes(), b"prise humaine")
             (film / "ma-prise.wav").unlink()
@@ -998,6 +1316,27 @@ class ChoiceTests(TakesCase):
             "voix propre à l'original": sounds(0, voice="am_adam"),
             "empreinte tronquée": sounds(3, sha256="abc"),
             "empreinte nulle de l'original": sounds(0, sha256=None),
+            "prononciation nulle": sounds(3, spoken=None),
+            "prononciation nulle partout": lambda t: [
+                s.update(spoken=None) for s in t["sounds"]
+            ],
+            "graine négative": sounds(3, seed=-7),
+            "graine nulle": sounds(3, seed=0),
+            "graine au-delà du tirage": sounds(3, seed=1_000_000),
+            "graine répétée": lambda t: t["sounds"][3].update(
+                seed=t["sounds"][2]["seed"]
+            ),
+            "graine de l'original répétée": lambda t: t["sounds"][0].update(
+                seed=t["sounds"][2]["seed"]
+            ),
+            "graine fausse de l'original": sounds(0, seed=False),
+            "durée négative de l'original": sounds(0, duration_s=-17),
+            "durée sans valeur de l'original": sounds(0, duration_s=float("nan")),
+            "niveau sans valeur de l'original": sounds(0, lufs=float("-inf")),
+            "niveau en texte d'une prise": sounds(3, gain_db="3"),
+            "limiteur en nombre": sounds(3, peak_limited=1),
+            "débit propre à une prise": sounds(3, speed=1.9),
+            "texte absent partout": lambda t: [s.pop("text") for s in t["sounds"]],
             "graine absente": drop(3, "seed"),
             "graine vraie": sounds(3, seed=True),
             "graine en texte": sounds(3, seed="7"),
@@ -1074,21 +1413,60 @@ class ChoiceTests(TakesCase):
             (folder / "prise-2.wav").write_bytes((folder / "prise-3.wav").read_bytes())
             (folder / "prise-3.wav").unlink()
             text = self.done(film)
-            self.assertIn("Prise 2 : fichier absent ou modifié", text)
-            self.assertIn("Prise 3 : fichier absent ou modifié", text)
-            self.refused(film, "garder", REF, 2, reason="prise-2.wav n'est plus le son")
-            self.refused(film, "garder", REF, 3, reason="prise-3.wav")
-            self.refused(
-                film, "ecouter", REF, 2, reason="prise-2.wav n'est plus le son"
-            )
+            for rank in (2, 3):
+                self.assertRegex(text, f"Prise {rank} : .*ne peut pas être gardé")
+                self.refused(film, "garder", REF, rank, reason=f"prise-{rank}.wav")
+                self.refused(film, "ecouter", REF, rank, reason=f"prise-{rank}.wav")
             self.done(film, "garder", REF, 1)
             (folder / "original.wav").write_bytes(b"autre")
-            self.refused(
-                film, "garder", REF, "original", reason="original.wav n'est plus"
-            )
+            self.refused(film, "garder", REF, "original", reason="original.wav")
             # L'original reste dans les sons remplacés, avec son rapport.
             (aside,) = (film / "local" / "voix-remplacees").iterdir()
             self.assertEqual((aside / REF).read_bytes(), before[REF])
+
+    def test_take_that_is_not_a_sound_is_refused_when_the_trial_is_opened(self):
+        with self.trio() as (film, run):
+            self.ask(run, Takes(EQUAL, LONG), count=2)
+            content = video(film.parent)
+            (film / TRIAL / "prise-1.wav").write_bytes(content)
+            digest = hashlib.sha256(content).hexdigest()
+            self.trial(film, lambda t: t["sounds"][1].update(sha256=digest))
+            self.assertRegex(
+                self.done(film), "Prise 1 : .*ne peut pas être gardé.*aucun son lisible"
+            )
+            for command in ("garder", "ecouter"):
+                self.refused(film, command, REF, 1, reason="aucun son lisible")
+            self.done(film, "garder", REF, 2)
+            self.done(film, "garder", REF, "original")
+
+    def test_sound_changed_while_it_is_copied_is_never_deposited(self):
+        copied = shutil.copyfile
+
+        def damaged(source, target):
+            copied(source, target)
+            copied(other, target)
+
+        with self.trio() as (film, run):
+            other = self.stranger(film.parent / "autre.wav")
+            self.possible(lambda: run(Takes(), redo=True))
+            with mock.patch.object(shutil, "copyfile", damaged):
+                self.denied(film, run, engine := Takes(), "original.wav|a changé")
+            self.assertEqual(engine.said, [])
+            self.ask(run, Takes())
+            for choice, name in ((3, "prise-3.wav"), ("original", "original.wav")):
+                with mock.patch.object(shutil, "copyfile", damaged):
+                    self.refused(film, "garder", REF, choice, reason=name)
+
+    def test_unknown_sound_described_by_a_changed_trial_is_protected(self):
+        # Une prise humaine est dans le film ; son empreinte n'est recopiée que dans essai.json.
+        with self.trio() as (film, run):
+            self.ask(run, Takes())
+            self.stranger(film / REF)
+            digest = hashlib.sha256((film / REF).read_bytes()).hexdigest()
+            self.trial(film, lambda t: t["sounds"][3].update(sha256=digest))
+            for choice in (1, "original"):
+                self.refused(film, "garder", REF, choice, reason="prise humaine")
+            self.assertRegex(self.done(film), "Aucun choix possible : .*prise humaine")
 
     def test_sound_is_never_given_the_name_of_another(self):
         # Prise 1 dans le film ; chaque changement décale les entrées par rapport aux fichiers.
@@ -1103,14 +1481,15 @@ class ChoiceTests(TakesCase):
                 (
                     "prise 1 citée deux fois",
                     lambda s: s.insert(2, s.pop(3) and s[1]),
-                    True,
+                    False,
                 ),
                 (
                     "original cité deux fois",
                     lambda s: s.insert(0, s.pop(3) and s[0]),
                     False,
                 ),
-                ("prises échangées", lambda s: s.insert(1, s.pop(2)), True),
+                ("prises échangées", lambda s: s.insert(1, s.pop(2)), False),
+                ("prises 2 et 3 échangées", lambda s: s.insert(2, s.pop(3)), True),
                 (
                     "original à la fin",
                     lambda s: s.append({**s.pop(0), "seed": 1}),
@@ -1132,12 +1511,15 @@ class ChoiceTests(TakesCase):
                         self.assertEqual((film / REF).read_bytes(), original)
                     else:
                         self.refused(film, "garder", REF, "original")
-            # La copie de la prise en place a disparu : l'original revient quand même.
+            # La copie de la prise en place a disparu : ce son est peut-être le dernier, il est protégé.
             shutil.rmtree(film)
             shutil.copytree(model, film)
             (film / TRIAL / "prise-1.wav").unlink()
-            self.assertIn("impossible à nommer, prise-1.wav", self.done(film))
-            self.refused(film, "garder", REF, 1, reason="prise-1.wav")
+            self.assertRegex(self.done(film), "Prise 1 : .*ne peut pas être gardé")
+            self.refused(film, "garder", REF, 1)
+            for choice in (2, "original"):
+                self.refused(film, "garder", REF, choice, reason="le sortir du film")
+            (film / REF).rename(film / "a-part.wav")
             self.done(film, "garder", REF, "original")
             self.assertEqual((film / REF).read_bytes(), original)
 
@@ -1159,6 +1541,8 @@ class ChoiceTests(TakesCase):
                 (1.321, False),
                 (1.279, False),
                 (1.319, True),
+                (1.32, True),
+                (1.28, True),
             ):
                 with self.subTest(duree=told):
                     self.trial(
@@ -1167,8 +1551,9 @@ class ChoiceTests(TakesCase):
                     )
                     if kept:
                         self.done(film, "garder", REF, 2)
+                        self.done(film, "garder", REF, "original")
                     else:
-                        self.refused(film, "garder", REF, 2, reason="sur la durée")
+                        self.refused(film, "garder", REF, 2, reason="durée")
 
     def test_correction_and_kept_take_live_together(self):
         with self.trio() as (film, run):
@@ -1250,13 +1635,28 @@ class ChoiceTests(TakesCase):
             self.assertEqual((film / "film.mp4").read_bytes(), b"film")
             self.done(film, "garder", REF, "original")
             self.assertEqual((film / REF).read_bytes(), before[REF])
-            # L'essai d'une phrase retirée de la fiche reste là, sans être listé.
+
+    def test_trial_of_a_sentence_that_left_the_fiche_is_told(self):
+        with self.trio() as (film, run):
+            self.ask(run, Takes())
+            self.ask(run, Takes(), target="scene-3", count=1)
             fiche = self.lire(film, FICHE)
+            removed = fiche["scenes"].pop(1)
+            self.ecrire(film, fiche)
+            text = self.done(film)
+            self.assertIn(f"Essai orphelin : la fiche ne cite plus {REF}", text)
+            self.assertIn(TRIAL, text)
+            self.assertIn("Essai en cours sur voice3.wav", text)
+            self.assertEqual(text.count("orphelin"), 1)
+            self.refused(film, "clore", REF, reason="cible inconnue")
+            # Les deux gestes annoncés : remettre la phrase, ou ranger le dossier à la main.
+            fiche["scenes"].insert(1, removed)
+            self.ecrire(film, fiche)
+            self.assertNotIn("orphelin", self.done(film))
             fiche["scenes"].pop(1)
             self.ecrire(film, fiche)
-            self.assertIn("Aucun essai en cours", self.done(film))
-            self.refused(film, "clore", REF, reason="cible inconnue")
-            self.assertTrue((film / TRIAL / "original.wav").is_file())
+            (film / TRIAL).rename(film.parent / "rangé")
+            self.assertNotIn("orphelin", self.done(film))
 
 
 class CloseTests(TakesCase):
@@ -1323,6 +1723,39 @@ class CloseTests(TakesCase):
             self.assertIn("ce qui s'y trouvait", self.done(film, "clore", REF))
             self.assertEqual(self.outside(film), before)
 
+    def test_unreadable_trial_closes_only_if_the_clip_is_the_reported_one(self):
+        with self.trio() as (film, run):
+            self.ask(run, Takes())
+            sound = (film / REF).read_bytes()
+            (film / TRIAL / "essai.json").write_text("{")
+            (film / REF).write_bytes(b"prise humaine")
+            self.refused(film, "clore", REF, reason="recopier sur le clip")
+            (film / REF).write_bytes(sound)
+            report = self.lire(film)
+            for case, change in (
+                ("sans empreinte", lambda clips: clips[1].pop("sha256")),
+                ("décrit deux fois", lambda clips: clips.append(clips[1])),
+                ("non décrit", lambda clips: clips.pop(1)),
+            ):
+                with self.subTest(rapport=case):
+                    changed = copy.deepcopy(report)
+                    change(changed["clips"])
+                    self.ecrire(film, changed, REPORT)
+                    self.refused(film, "clore", REF, reason="recopier sur le clip")
+            # Ni empreinte ni clip : deux manques ne font pas un accord.
+            changed = copy.deepcopy(report)
+            del changed["clips"][1]["sha256"]
+            self.ecrire(film, changed, REPORT)
+            (film / REF).unlink()
+            self.refused(film, "clore", REF, reason="recopier sur le clip")
+            (film / REF).write_bytes(sound)
+            (film / REPORT).unlink()
+            self.refused(film, "clore", REF, reason=f"{REPORT} absent")
+            self.ecrire(film, report, REPORT)
+            before = self.outside(film)
+            self.assertIn("ce qui s'y trouvait", self.done(film, "clore", REF))
+            self.assertEqual(self.outside(film), before)
+
     def test_closing_killed_before_any_of_its_writes_keeps_the_trial(self):
         with self.trio() as (film, run):
             self.ask(run, Takes())
@@ -1339,18 +1772,17 @@ class ListenTests(TakesCase):
     """Écouter : l'ordre des sons confiés à afplay. Rien n'est joué ici."""
 
     def played(self, film, *words, codes=()):
-        player = mock.Mock(
-            side_effect=[SimpleNamespace(returncode=code) for code in (*codes, 0, 0, 0)]
-        )
+        real, heard, left = subprocess.run, [], [*codes, 0, 0, 0]
+
+        def player(command, **options):
+            if command[0] != "afplay":
+                return real(command, **options)
+            heard.append(str(Path(command[1]).relative_to(film.resolve())))
+            return SimpleNamespace(returncode=left.pop(0))
+
         with mock.patch("subprocess.run", player):
             code, text = self.order(film, "ecouter", *words)
-        for call in player.call_args_list:
-            self.assertEqual(call.args[0][0], "afplay")
-        names = [
-            str(Path(c.args[0][1]).relative_to(film.resolve()))
-            for c in player.call_args_list
-        ]
-        return code, text, names
+        return code, text, heard
 
     def test_take_is_heard_alone_then_between_its_neighbours(self):
         with self.trio() as (film, run):
@@ -1389,10 +1821,15 @@ class ListenTests(TakesCase):
             self.assertEqual((code, names), (1, []))
             self.assertIn("voice3.wav absent, rien n'est joué", text)
             self.assertEqual(self.played(film, REF, 1)[0], 0)
-            with mock.patch(
-                "subprocess.run", side_effect=FileNotFoundError(2, "x", "afplay")
-            ):
-                self.assertIn("afplay", self.refused(film, "ecouter", REF, 1))
+            real = subprocess.run
+
+            def missing(command, **options):
+                if command[0] == "afplay":
+                    raise FileNotFoundError(2, "x", "afplay")
+                return real(command, **options)
+
+            with mock.patch("subprocess.run", missing):
+                self.refused(film, "ecouter", REF, 1, reason="afplay")
 
 
 class CueTests(TakesCase):
