@@ -137,6 +137,7 @@ OTHERS = (
     ("comparer_rendus.py", "raccourci de style", "autres and (mots <= autres or autres <= mots)", "False"),
     ("comparer_rendus.py", "valeur vide ailleurs", "autres and (mots <= autres or autres <= mots)", "(mots <= autres or autres <= mots)"),
     ("comparer_rendus.py", "sous-titre visé", "return change and any(cible and cible <= mots for cible in cibles for mots in vises)", "return change"),
+    ("comparer_rendus.py", "classe ou voix de même nom", 'MOTS = r"[.#]?', 'MOTS = r"'),
     ("comparer_rendus.py", "identifiant visé", 'if ident_a != ident_b and "#" in selecteurs', "if False"),
     ("comparer_rendus.py", "région citée", '"" if region in citees else', '"" if True else'),
     ("comparer_rendus.py", "ordre des règles", 'if styles_a == styles_b and a["styles"] != b["styles"]', "if False"),

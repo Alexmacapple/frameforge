@@ -1215,9 +1215,20 @@ class SousTitresTests(unittest.TestCase):
             self.vtt(),
             "REGION haut, width : attendu 40%",
         )
+        # Classe, voix, balise et identifiant de même nom ne se confondent pas.
+        for selecteur, options in (
+            (".alice", {"un": "<v alice>Un."}),
+            ("v", {"un": "<c.v>Un.</c>"}),
+            ("b", {"ids": "bz"}),
+            ("#a", {"un": "<c.a>Un.</c>"}),
+            ("#a", {"ids": ("a.c", "2")}),
+        ):
+            with self.subTest(selecteur=selecteur, options=options):
+                style = f"STYLE\n::cue({selecteur}) {{ color: yellow; }}"
+                self.doute(self.vtt(style, **options), self.vtt(**options), "STYLE")
         # Un mot du texte n'est pas une balise.
-        style = "STYLE\n::cue(.alice) { color: yellow; }"
-        self.doute(self.vtt(style, un="alice"), self.vtt(un="alice"), "STYLE")
+        style = "STYLE\n::cue(b) { color: yellow; }"
+        self.doute(self.vtt(style, un="a b"), self.vtt(un="a b"), "STYLE")
         # Deux sous-titres portent chacun une des deux classes : aucun ne porte les deux.
         trois = "\n3\n00:00:03.800 --> 00:00:03.900\n<c.fort>Trois.</c>\n"
         style = "STYLE\n::cue(.alice.fort) { color: yellow; }"

@@ -283,7 +283,7 @@ Limites, ces défauts gardent un `PASS` :
 Avec `--changee`, donnent `FAIL` :
 
 - sur un sous-titre d'une autre scène, un texte, une balise, un temps ou un réglage WebVTT (`line`, `position`, `size`, `align`, `vertical`, `region`) changé, ajouté ou retiré ;
-- une règle de style perdue, ajoutée ou changée, si elle vise à coup sûr un de ces sous-titres : par exemple `::cue`, ou la classe ou la voix qu'il porte ;
+- une règle de style perdue, ajoutée ou changée, si elle vaut pour tous, comme `::cue`, ou si un de ces sous-titres porte tout ce qu'elle nomme : balise, classe, voix, identifiant ;
 - un style qui cesse d'agir parce qu'il est passé après un sous-titre, dans une note ou dans l'en-tête ;
 - une région changée, si un de ces sous-titres la cite ; un identifiant changé, si un style le vise ;
 - la première ligne `WEBVTT` perdue ;
@@ -301,7 +301,7 @@ Ne comptent pas : l'ordre des réglages, les espaces et commentaires isolés d'u
 Limites :
 
 - gardent un `PASS` : des espaces ordinaires en début ou en fin de ligne de texte ; un identifiant visé seulement par une page web ; un style écrit dans la page ; un fichier que la fiche ne cite pas ; un défaut présent dans les deux films ;
-- donnent `FAIL` sur un fichier peut-être sain : un réglage par défaut écrit ou retiré, comme `align:center` ; une région renommée partout ; une couleur remplacée par son synonyme, comme `aqua` et `cyan` ; une propriété sans effet visible ; un minutage réécrit sans les heures, avec d'autres espaces, ou avec un point au lieu d'une virgule dans un SRT ; une espace insécable en début ou en fin de ligne ;
+- donnent `FAIL` sur un fichier peut-être sain : un réglage par défaut écrit ou retiré, comme `align:center` ; une région renommée partout ; une couleur remplacée par son synonyme, comme `aqua` et `cyan` ; un style sans effet visible ; un minutage réécrit sans les heures, avec d'autres espaces, ou avec un point au lieu d'une virgule dans un SRT ; une espace insécable en début ou en fin de ligne ;
 - l'outil compare des fichiers. Il ne dit ni ce qu'un lecteur vidéo affiche, ni si les sous-titres sont lisibles.
 
 `check_manifest.py` refuse toujours un sous-titre positionné (`repères différents de la fiche`) et `build_from_fiche.py` réécrit les sous-titres sans leur style : refaire la présentation après lui.

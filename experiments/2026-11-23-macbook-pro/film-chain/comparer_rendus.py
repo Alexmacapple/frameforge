@@ -302,7 +302,8 @@ REGLAGES_REGION = {
 NON_LU = "mots non interprétés"
 # Ce qui précède un minutage collé, sans ligne vide : un autre minutage, ou deux lignes.
 COLLE = r"(\n[^\n]*-->[^\n]*|\n[^\n]+\n[^\n]+)(?=\n[ \t]*[0-9]+:[0-9:.,]+[ \t]*-->)"
-MOTS = r"[\w-]+"
+# Mots d'un sélecteur, d'une balise ou d'une valeur : « .nom » est une classe, « #nom » un identifiant.
+MOTS = r"[.#]?[\w-]+"
 NOMBRE = r"[0-9]+(?:\.[0-9]+)?|\.[0-9]+"
 # Deux valeurs de style différentes, écrites de la même de ces façons, n'ont pas le même sens.
 ECRITURES = ("[a-z-]+", "#[0-9a-f]{3}", "#[0-9a-f]{6}")
@@ -466,9 +467,8 @@ def ecarts_sous_titres(nom, a, b):
                 doute = "" if nomme else "un style vise un identifiant"
                 noter(f"{ou}, identifiant", ident_a, ident_b, doute)
             balises = re.findall("<([^<>]*)>", faits_a.get("texte", ""))
-            vises.append(
-                {"cue", "voice", *re.findall(MOTS, " ".join([ident_a, *balises]))}
-            )
+            portes = re.findall(MOTS, " ".join(balises))
+            vises.append({"cue", "voice", f"#{ident_a}", *portes})
             citees.add(faits_a.get("region"))
     for cle in {**styles_a, **styles_b}:
         attendu, lu = styles_a.get(cle), styles_b.get(cle)
