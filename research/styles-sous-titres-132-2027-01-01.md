@@ -388,6 +388,7 @@ Ces changements gardent un `PASS` :
 - un sous-titre d'une autre scène passé, dans le fichier, de l'autre côté du sous-titre annoncé : l'ordre n'est comparé qu'entre les sous-titres restants ;
 - un fichier d'un autre format nommé `.srt`, si une ligne y ressemble au minutage annoncé ;
 - un bloc déplacé entre deux sous-titres annoncés qui commencent au même instant ;
+- un créneau de la fiche qui déborde de moins d'une demi-milliseconde sur la scène voisine, comme 0,5004 s pour une scène qui finit à 0,500 s ;
 - un style écrit dans la page qui montre la vidéo ;
 - un fichier de sous-titres que la fiche ne cite pas ;
 - un défaut présent dans les deux films.
