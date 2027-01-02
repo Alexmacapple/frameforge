@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -313,19 +314,116 @@ def metadonnees(fiche, film):
     return problemes, alertes
 
 
+def en_json(donnees):
+    """JSON lisible ; un caractère impossible à écrire en UTF-8 y garde sa forme échappée."""
+    texte = json.dumps(donnees, ensure_ascii=False, indent=2) + "\n"
+    return texte.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
+# Onze jours : au-delà, un nombre n'est pas un instant de film.
+INSTANT_MAXIMAL = 1_000_000
+
+
+def extrait_son(video, debut, duree, cible, *options):
+    """Écrit en WAV le son d'un passage, calé sur l'horloge du film.
+
+    Sans ce calage, un trou de la piste son, ou une piste qui commence tard, avance tout ce qui suit.
+    Tout trou de plus d'un millième de seconde est comblé ; sans `min_hard_comp`, FFmpeg en laisse
+    jusqu'à un dixième.
+    """
+    return ffmpeg(
+        "-ss", str(debut), "-i", str(video), "-t", str(duree), "-vn", *options,
+        "-af", "aresample=async=1:first_pts=0:min_hard_comp=0.001", str(cible),
+    )  # fmt: skip
+
+
+def longueur(extrait):
+    """Durée d'un extrait WAV, comptée dans ses échantillons."""
+    with wave.open(str(extrait)) as son:
+        return son.getnframes() / son.getframerate()
+
+
+def sans_repere(video):
+    """Dit pourquoi l'instant d'un extrait ne se reporte pas dans ce fichier ; vide s'il s'y reporte."""
+    try:
+        lu = json.loads(
+            subprocess.check_output(
+                ["ffprobe", "-v", "error", "-show_entries",
+                 "format=format_name,start_time:stream=codec_type", "-of", "json", str(video)],
+                timeout=60,
+            )
+        )  # fmt: skip
+        en_mp4 = "mp4" in lu["format"]["format_name"].split(",")
+        # Passé par le texte : pour float, « false » vaudrait zéro.
+        depart = float(str(lu["format"]["start_time"]))
+        pistes = sum(piste["codec_type"] == "audio" for piste in lu["streams"])
+    except (
+        subprocess.SubprocessError,
+        AttributeError,
+        LookupError,
+        TypeError,
+        ValueError,
+    ):
+        return "la forme du fichier est illisible"
+    if not en_mp4:
+        return "le fichier n'est pas un MP4"
+    if pistes != 1:
+        return f"le film a {pistes} pistes son"
+    # Écrit à l'envers pour refuser aussi un départ qui n'est pas un nombre.
+    if not abs(depart) <= 1 / IMAGES_PAR_SECONDE:
+        return "le film ne commence pas à zéro"
+    return ""
+
+
+def alerte(rang, scene, ecart, duree, obstacle, empreinte):
+    """Un écart à écouter, avec de quoi le retrouver dans ce fichier de film, et dans lui seul."""
+    # Le contrôleur arrondit l'instant à 0,01 s : il peut dépasser l'extrait de 5 millièmes.
+    if not 0 <= round(ecart["instant_s"] * 1000) <= round(duree * 1000) + 5:
+        obstacle = "instant annoncé hors de l'extrait"
+    instant_film = round(scene["narration"]["start_s"] + ecart["instant_s"], 3)
+    if not obstacle and instant_film >= INSTANT_MAXIMAL:
+        obstacle = "la fiche place ce passage hors de tout film"
+    repere = "mesuré" if ecart["entendu"] else "estimé"
+    return {
+        "id": f"phrase-{rang}-mot-{ecart['position'] + 1}",
+        "statut": "UNVERIFIED",
+        "scene": scene["scene_id"],
+        "prevu": ecart["prevu"],
+        "entendu": ecart["entendu"],
+        "niveau": ecart["niveau"],
+        "instant_extrait_s": ecart["instant_s"],
+        "instant_film_s": None if obstacle else instant_film,
+        "repere": f"impossible : {obstacle}" if obstacle else repere,
+        "film_sha256": empreinte,
+    }
+
+
+def annonces(alertes):
+    """Ce que le contrôle « parole » dit de ces alertes ; la réécoute le confronte à leur liste."""
+    return [
+        f"{a['scene']} : prévu « {a['prevu']} », entendu « {a['entendu']} »"
+        for a in alertes
+    ]
+
+
 def parole(fiche, film, moteur):
-    """Fait entendre chaque phrase telle qu'elle sort du MP4, pas telle que le clip la porte."""
+    """Fait entendre chaque phrase telle qu'elle sort du MP4, pas telle que le clip la porte.
+
+    Rend une alerte par écart à écouter, à son instant dans le film.
+    """
     video = film / fiche["film"]["output_ref"]
+    empreinte, obstacle = check_manifest.sha(video), sans_repere(video)
+    longueurs = []
     with tempfile.TemporaryDirectory(prefix="recette-") as temporaire:
         dossier, paires = Path(temporaire), []
         for rang, scene in enumerate(fiche["scenes"], 1):
             phrase, extrait = scene["narration"], dossier / f"{rang}.wav"
-            lu = ffmpeg(
-                "-ss", str(phrase["start_s"]), "-i", str(video),
-                "-t", str(phrase["duration_s"]), "-vn", "-ac", "1", str(extrait),
-            )  # fmt: skip
+            lu = extrait_son(
+                video, phrase["start_s"], phrase["duration_s"], extrait, "-ac", "1"
+            )
             if lu.returncode:
                 raise ValueError(f"extrait illisible : {scene['scene_id']}")
+            longueurs.append(longueur(extrait))
             paires.append(
                 {
                     "nom": scene["scene_id"],
@@ -345,9 +443,14 @@ def parole(fiche, film, moteur):
                     moteur=moteur,
                 )
             )
+    noms = [scene["scene_id"] for scene in fiche["scenes"]]
+    if [clip["nom"] for clip in rapport["clips"]] != noms:
+        raise ValueError("le résultat d'écoute ne suit pas les phrases de la fiche")
     return [
-        f"{clip['nom']} : prévu « {e['prevu']} », entendu « {e['entendu']} »"
-        for clip in rapport["clips"]
+        alerte(rang, scene, e, duree, obstacle, empreinte)
+        for rang, (scene, duree, clip) in enumerate(
+            zip(fiche["scenes"], longueurs, rapport["clips"]), 1
+        )
         for e in clip["ecarts"]
         if e["niveau"] in controler_narration.A_ECOUTER
     ]
@@ -381,6 +484,7 @@ def recetter(film, rapport, moteur=None, images=None):
         except (
             OSError,
             LookupError,
+            OverflowError,
             TypeError,
             ValueError,
             subprocess.SubprocessError,
@@ -422,6 +526,7 @@ def recetter(film, rapport, moteur=None, images=None):
         lecture = ffmpeg("-xerror", "-i", str(video), "-f", "null", "-")
         illisible = lecture.returncode or lecture.stderr
         conclure("decodage", ["le MP4 ne se décode pas en entier"] if illisible else [])
+    alertes_parole = None
     if not illisible:
         mesurer("duree", lambda: (duree(video, fiche["film"]["duration_s"]),))
         try:
@@ -447,8 +552,17 @@ def recetter(film, rapport, moteur=None, images=None):
 
         mesurer("gestes", lire_gestes)
         mesurer("metadonnees", lambda: metadonnees(fiche, film))
+
+        def lire_parole():
+            nonlocal alertes_parole
+            lues = parole(fiche, film, moteur)
+            if check_manifest.sha(video) != empreinte:
+                raise ValueError("film modifié pendant la recette")
+            alertes_parole = lues
+            return [], annonces(alertes_parole)
+
         if moteur:
-            mesurer("parole", lambda: ([], parole(fiche, film, moteur)))
+            mesurer("parole", lire_parole)
         else:
             noter("parole", "UNVERIFIED", "écoute non demandée (--ecouter)")
     else:
@@ -473,8 +587,10 @@ def recetter(film, rapport, moteur=None, images=None):
         "film_sha256": empreinte,
         "fiche_sha256": hashlib.sha256(contenu).hexdigest(),
         "controles": controles,
+        # Liste vide : rien à réécouter. null : la parole n'a pas été mesurée.
+        "alertes_parole": alertes_parole,
     }
-    write_text(rapport, json.dumps(resultat, ensure_ascii=False, indent=2) + "\n")
+    write_text(rapport, en_json(resultat))
     return resultat
 
 
