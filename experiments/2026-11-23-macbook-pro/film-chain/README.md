@@ -241,25 +241,42 @@ Les clés et les valeurs sont celles que la synthèse écrit dans `narration-syn
 
 Aucun outil n'écrit ce champ. Recopier le rapport sans le relire reviendrait à le comparer à lui-même. La recette rend alors `reglages_voix` :
 
-- **`FAIL`** : le clip est bien celui du rapport et, pour un même réglage, la fiche et le rapport donnent deux mots ou deux nombres différents. Le détail donne la scène, le réglage, la valeur attendue et la valeur lue.
-- **`UNVERIFIED`** : phrase sans `voice_settings` (tous les films d'avant janvier 2027), rapport absent ou illisible, clip absent, décrit deux fois ou différent de celui du rapport, réglage présent d'un seul côté, voix, langue ou débit écrit d'aucun côté, valeur écrite autrement (majuscules, espaces en bord, accents décomposés, nombre écrit comme un texte) ou d'une autre nature (vide, liste, vrai ou faux).
-- **`PASS`** : pour chaque phrase, les mêmes réglages des deux côtés et un clip dont l'empreinte est celle du rapport. 1 et 1.0 sont le même nombre.
-- **`debit_voix`, `NOT_APPLICABLE`** : toutes les phrases ont une voix validée et viennent, d'après le rapport, de Libra-TTS ou de Qwen3-TTS, à qui nos synthèses ne transmettent aucun débit. Un débit demandé à l'un des deux reste `UNVERIFIED`.
+- **`FAIL`** : le clip est bien celui du rapport et, pour un même réglage, la fiche et le rapport donnent deux mots ou deux nombres différents. Le détail donne la scène, le réglage, la valeur attendue et la valeur lue. Une entrée mal formée ailleurs dans le rapport ne cache pas cet écart.
+- **`UNVERIFIED`**, avec la scène ou l'entrée du rapport concernée :
+  - phrase sans `voice_settings` (tous les films d'avant janvier 2027) ;
+  - rapport absent ou illisible, liste des clips illisible, entrée mal formée (nommée par son rang) ;
+  - clip absent, illisible ou différent de celui du rapport ;
+  - clip décrit deux fois, même si son chemin est écrit autrement : `./voice2.wav`, `a/../voice2.wav`, barre oblique en trop, autre casse, accents décomposés, chemin absolu, lien symbolique ;
+  - empreinte du clip décrite ailleurs dans le rapport, sous n'importe quel nom, avec d'autres réglages ;
+  - réglage présent d'un seul côté, ou réglage de la liste ci-dessus absent des deux ;
+  - réglage hors de la liste ci-dessus, même écrit à l'identique des deux côtés : un débit pour Libra-TTS ou Qwen3-TTS, par exemple. Un moteur absent de la liste ne valide rien ;
+  - valeur écrite autrement : majuscules, espaces en bord, accents décomposés, autre apostrophe ;
+  - valeur qui ne prouve rien, même répétée dans la fiche : texte vide, sans lettre ni chiffre ou contenant un caractère non imprimable au sens de Python (espace sans chasse, substitut isolé), nombre infini, liste, objet, vrai ou faux, texte à la place d'un nombre ou l'inverse.
+- **`PASS`** : pour chaque phrase, tous les réglages de la liste ci-dessus pour son moteur, et aucun autre, égaux des deux côtés, et un clip dont l'empreinte est celle du rapport. 1 et 1.0 sont le même nombre ; il n'y a pas de tolérance.
+- **`debit_voix`, `NOT_APPLICABLE`** : toutes les phrases ont une voix validée et viennent, d'après le rapport, de Libra-TTS ou de Qwen3-TTS, à qui nos synthèses ne transmettent aucun débit, et aucun débit n'est écrit. Un débit demandé à l'un des deux reste `UNVERIFIED`, que le rapport l'annonce ou non ; deux débits différents donnent `FAIL`.
 - **Fiche refusée** : `voice_settings` vide, ou contenant autre chose que des mots et des nombres.
 
-**Plusieurs voix** : donner à chaque phrase les réglages de son personnage. Nos synthèses ne connaissent qu'une voix par film ; un rapport à plusieurs voix écrit sur chaque clip les réglages qui lui sont propres, et ils priment sur ceux du film. **Prise humaine** : écrire `{"voice": "enregistrement humain"}`. Une synthèse annoncée à sa place par le rapport donne `FAIL` ; la prise elle-même reste `UNVERIFIED`, car aucun rapport ne la prouve. **Changement voulu** : refaire la voix et changer `voice_settings` dans la fiche.
+Le détail ne recopie que les valeurs des réglages de la liste ci-dessus : un nombre, ou un mot simple (lettres, chiffres, point, tiret, souligné, apostrophe), de 64 caractères au plus ; `model` admet en plus une barre oblique, et « enregistrement humain » est cité. Toute autre valeur est annoncée par sa nature, et par sa longueur si c'est un texte. Un nom de réglage n'est recopié que s'il tient en 40 lettres sans accent, chiffres ou soulignés.
+
+**Plusieurs voix** : donner à chaque phrase les réglages de son personnage. Nos synthèses ne connaissent qu'une voix par film ; un rapport à plusieurs voix écrit sur chaque clip les réglages qui lui sont propres, et ils priment sur ceux du film. **Prise humaine** : écrire `{"voice": "enregistrement humain"}`. Une synthèse annoncée à sa place par le rapport donne `FAIL` ; la prise elle-même reste `UNVERIFIED`, car aucun rapport ne la prouve, même si des réglages de synthèse l'accompagnent des deux côtés. **Changement voulu** : refaire la voix et changer `voice_settings` dans la fiche.
 
 Ce que ce contrôle laisse passer :
 
 - **Fiche et rapport d'un brouillon changés ensemble.** Rien ne l'empêche : seule la relecture des deux fichiers le montre. Dans une fiche `REVIEWED`, changer `voice_settings` fait échouer le contrôle de la fiche (`approval`), sauf si l'empreinte du document de validation est récrite aussi.
 - **Clip remplacé dont l'empreinte est recopiée dans le rapport.** Rien dans un clip ne dit quelle voix l'a produit : la recette croit le rapport.
 - **Son du MP4.** Le contrôle porte sur les clips du dossier. Un brouillon rendu avec d'anciens clips n'est pas signalé ici.
-- **Réglage que ni la fiche ni le rapport ne citent**, sauf voix, langue et débit. Un autre modèle Kokoro, ou un `reference.txt` corrigé pour Qwen3-TTS, ne se voit pas.
+- **Ce que le rapport n'écrit jamais.** Un autre modèle Kokoro, ou un `reference.txt` corrigé pour Qwen3-TTS, ne se voit pas.
+- **Valeur invraisemblable écrite des deux côtés.** Un débit 0 ou une voix qui n'existe pas donnent `PASS` : seule l'égalité est jugée.
+- **Décimaux de plus de 15 chiffres significatifs.** Deux valeurs voisines peuvent se lire pareil : `1.20000000000000001` vaut `1.2`, alors que `1.20000000000001` s'en distingue.
+- **Marqueur de prise humaine écrit autrement.** Il est reconnu s'il contient « humain ». « prise au micro », accompagné de réglages de synthèse des deux côtés, donne `PASS`. À l'inverse, une voix de synthèse nommée « surhumain » reste `UNVERIFIED`.
+- **Entrée du rapport sous un autre nom et sans l'empreinte du clip.** `{"audio_ref": "copie.wav", "voice": "am_adam"}` est ignorée, même si `copie.wav` est un lien dur vers le clip. Un chemin absolu qui passe par un autre point de montage est dans le même cas.
+- **Clip décrit deux fois.** Il n'est pas comparé : si les deux descriptions s'écartent de la fiche, le résultat reste `UNVERIFIED`.
+- **Mot simple mais privé.** Un prénom donné comme voix, ou le nom en un mot d'un réglage inconnu, est recopié dans le détail.
 - **Clé écrite deux fois** dans le même objet JSON : la dernière valeur compte.
 - **Erreur avant la recette.** La synthèse ne lit pas `voice_settings` : elle ne refuse pas une autre voix.
 - **Timbre, débit entendu, intonation** : à écouter. Un nom de voix n'est pas un son.
 
-`test_reglages_voix.py` tient ces verdicts avec de faux moteurs, et les limites sur le brouillon, l'empreinte recopiée, le réglage cité d'aucun côté et la clé écrite deux fois. `test_fiche_checks.py` tient la fiche refusée et l'approbation.
+`test_reglages_voix.py` tient ces verdicts avec de faux moteurs, et les limites sur le brouillon, l'empreinte recopiée, la clé écrite deux fois, les valeurs invraisemblables, les décimaux, le marqueur de prise humaine, l'entrée sous un autre nom, le clip décrit deux fois et le mot privé. `test_fiche_checks.py` tient la fiche refusée et l'approbation.
 
 ## Passer la recette du film livré
 

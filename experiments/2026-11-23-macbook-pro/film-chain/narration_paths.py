@@ -96,8 +96,63 @@ MEASURES = {
     "audio_ref", "text", "spoken", "duration_s", "sha256",
     "source_lufs", "gain_db", "peak_limited", "lufs", "true_peak_dbtp",
 }  # fmt: skip
-# Moteurs à qui nos synthèses ne transmettent aucun débit.
-WITHOUT_SPEED = ("libra-tts", "qwen3-tts")
+# Réglages que chaque synthèse écrit toujours dans son rapport ; celui de Kokoro ne nomme pas le moteur.
+# Un réglage hors de cette liste n'est jamais validé : rien ne dit que le moteur le reçoit.
+SETTINGS = {
+    "kokoro": {"voice", "lang", "speed", "seed"},
+    "libra-tts": {
+        "engine", "code_commit", "model", "model_revision", "voice", "lang", "seed",
+        "target_lufs",
+    },
+    "qwen3-tts": {
+        "engine", "model", "model_revision", "voice", "voice_sha256", "lang", "seed",
+        "target_lufs", "final_silence_s",
+    },
+}  # fmt: skip
+NUMBERS = {"speed", "seed", "target_lufs", "final_silence_s"}
+WORDS = set().union(*SETTINGS.values()) - NUMBERS
+
+
+def place(film, entry):
+    """Chemin réel du clip que cite une entrée, quelle que soit son écriture ; None si elle est mal formée."""
+    try:
+        if entry["audio_ref"].strip():
+            return same_word(os.path.realpath(film / entry["audio_ref"]))
+    except (AttributeError, LookupError, TypeError, ValueError):
+        pass
+    return None
+
+
+def legible(key, value):
+    """Valeur qui peut prouver un accord ou un écart : un nombre fini ou un mot visible, selon le réglage."""
+    if type(value) in (int, float):
+        return key not in WORDS and abs(value) < float("inf")
+    word = value.strip() if isinstance(value, str) else ""
+    return key not in NUMBERS and word.isprintable() and any(map(str.isalnum, word))
+
+
+def shown(key, value):
+    """Valeur citée dans un détail : nombre ou mot simple d'un réglage connu. Le reste peut être privé."""
+    word = r"\w[\w.'’-]*"
+    form = f"{word}(/{word})?" if key == "model" else f"{word}|enregistrement humain"
+    if (
+        legible(key, value)
+        and len(str(value)) <= 64
+        and (key in NUMBERS or (key in WORDS and re.fullmatch(form, value)))
+    ):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, str):
+        return f"une valeur non recopiée (texte, longueur {len(value)})"
+    kinds = {list: "liste", dict: "objet", bool: "vrai ou faux", type(None): "null"}
+    return f"une valeur non recopiée ({kinds.get(type(value), 'nombre')})"
+
+
+def named(keys):
+    """Noms de réglages cités dans un détail ; un nom inhabituel, peut-être privé, n'est pas recopié."""
+    usual = re.compile(r"[A-Za-z0-9_]{1,40}")
+    return ", ".join(
+        sorted(key if usual.fullmatch(key) else "un nom non recopié" for key in keys)
+    )
 
 
 def differs(wanted, read):
@@ -111,19 +166,35 @@ def compare_settings(film, fiche):
     """Confronte les réglages du rapport de voix à ceux que l'auteur a validés, scène par scène.
 
     La référence est le champ `voice_settings` de chaque phrase de la fiche, jamais écrit par un outil.
-    Un réglage porté par un clip du rapport prime sur celui du film. Rend (défauts, manques, vrai si
-    aucun moteur du film ne reçoit de débit).
+    Un réglage porté par un clip du rapport prime sur celui du film. Chaque entrée du rapport est lue
+    seule : une entrée mal formée ne cache pas un écart établi ailleurs. Rend (défauts, manques, vrai
+    si aucun moteur du film ne reçoit de débit).
     """
     if not (film / REPORT).is_file():
         return [], ["rapport de voix absent"], False
     report = json.loads((film / REPORT).read_text("utf-8"))
-    clips = [(clip["audio_ref"], clip) for clip in report["clips"]]
+    listed = report["clips"]
     common = {key: value for key, value in report.items() if key != "clips"}
     problems, missing, unset, no_speed = [], [], [], 0
+    if not isinstance(listed, list):
+        missing.append("liste des clips du rapport de voix illisible")
+        listed = []
+    clips = [(place(film, clip), clip) for clip in listed]
+    lost = [str(rank) for rank, (cited, _) in enumerate(clips, 1) if not cited]
+    if lost:
+        missing.append("entrées illisibles du rapport de voix : " + ", ".join(lost))
+    clips = [(cited, clip) for cited, clip in clips if cited]
+
+    def settings(clip):
+        own = {key: value for key, value in clip.items() if key not in MEASURES}
+        return {**common, **own}
+
     for scene in fiche["scenes"]:
-        name, ref = scene["scene_id"], scene["narration"]["audio_ref"]
+        # Un nom de scène illisible ne doit pas empêcher d'écrire le rapport de recette.
+        name = scene["scene_id"].encode("utf-8", "backslashreplace").decode("utf-8")
+        ref, where = scene["narration"]["audio_ref"], place(film, scene["narration"])
         wanted, media = scene["narration"].get("voice_settings"), film / ref
-        made = [clip for cited, clip in clips if cited == ref]
+        made = [clip for cited, clip in clips if cited == where]
         if not wanted:
             unset.append(name)
             continue
@@ -131,36 +202,47 @@ def compare_settings(film, fiche):
             count = f"décrit {len(made)} fois dans le" if made else "absent du"
             missing.append(f"{name} : clip {count} rapport de voix")
             continue
-        if not media.is_file():
-            missing.append(f"{name} : clip absent en local")
+        try:
+            if not media.is_file():
+                missing.append(f"{name} : clip absent en local")
+                continue
+            digest = hashlib.sha256(media.read_bytes()).hexdigest()
+        except OSError:
+            missing.append(f"{name} : clip illisible en local")
             continue
-        if made[0].get("sha256") != hashlib.sha256(media.read_bytes()).hexdigest():
+        if made[0].get("sha256") != digest:
             missing.append(f"{name} : le clip présent n'est pas celui du rapport")
             continue
-        own = {key: value for key, value in made[0].items() if key not in MEASURES}
-        read = {**common, **own}
-        unsaid = {"voice", "lang", "speed"} - wanted.keys() - read.keys()
-        if "speed" in unsaid and read.get("engine") in WITHOUT_SPEED:
-            unsaid.remove("speed")
+        read = settings(made[0])
+        if any(c.get("sha256") == digest and settings(c) != read for _, c in clips):
+            missing.append(
+                f"{name} : même empreinte, autres réglages ailleurs dans le rapport de voix"
+            )
+        engine, both = read.get("engine", "kokoro"), wanted.keys() & read.keys()
+        known = SETTINGS.get(engine, set()) if isinstance(engine, str) else set()
+        unsaid = known - wanted.keys() - read.keys()
+        if known and "speed" not in known | wanted.keys() | read.keys():
             no_speed += 1
         for keys, state in (
             (wanted.keys() - read.keys(), "validés mais absents du rapport de voix"),
             (read.keys() - wanted.keys(), "du rapport de voix non validés"),
             (unsaid, "ni validés ni annoncés"),
+            (both - known, "inconnus de cette synthèse"),
         ):
             if keys:
-                missing.append(f"{name} : réglages {state} : {', '.join(sorted(keys))}")
-        for key in sorted(wanted.keys() & read.keys()):
-            if wanted[key] == read[key] and not isinstance(read[key], bool):
+                missing.append(f"{name} : réglages {state} : {named(keys)}")
+        for key in sorted(both):
+            sure = legible(key, wanted[key]) and legible(key, read[key])
+            if sure and wanted[key] == read[key]:
+                if key == "voice" and "humain" in same_word(read[key]):
+                    missing.append(f"{name} : prise humaine non prouvée par ce rapport")
                 continue
-            asked, told = (
-                json.dumps(s[key], ensure_ascii=False) for s in (wanted, read)
-            )
-            if differs(wanted[key], read[key]):
-                problems.append(f"{name} : {key} attendu {asked}, lu {told}")
+            asked, told = (shown(key, s[key]) for s in (wanted, read))
+            if sure and differs(wanted[key], read[key]):
+                problems.append(f"{name} : {named([key])} attendu {asked}, lu {told}")
             else:
                 missing.append(
-                    f"{name} : {key} attendu {asked}, écrit autrement : {told}"
+                    f"{name} : {named([key])} attendu {asked}, écrit autrement : {told}"
                 )
     if unset:
         missing.append("aucune voix validée dans la fiche : " + ", ".join(unset))
