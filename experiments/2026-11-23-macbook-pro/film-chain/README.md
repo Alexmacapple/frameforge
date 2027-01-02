@@ -38,7 +38,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `synthesize_qwen.py`, `qwen-requirements.txt` : troisième voix, celle d'une personne qui s'est enregistrée, par Qwen3-TTS (voir « Utiliser une voix enregistrée »). `test_synthesize_qwen.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si le modèle ou la voix manque sur le Mac.
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
 - `recette.py` : contrôle le MP4 livré, ses textes et ce que l'image montre après chaque geste, et rend un seul rapport (voir « Passer la recette du film livré »). `test_recette.py` : un film sain accepté et chaque défaut volontaire refusé, sur des films de quatre secondes fabriqués par FFmpeg.
-- `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé ; piste d'audiodescription perdue, échangée, muette ou retardée refusée, sur des films à plusieurs pistes fabriqués par FFmpeg.
+- `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé ; piste d'audiodescription perdue, échangée, muette ou retardée refusée, piste illisible jamais acceptée, sur des films à une ou plusieurs pistes son fabriqués par FFmpeg.
 - `copier_approuves.py` : copie les films approuvés et leurs entrées sur un autre support et relit chaque empreinte (voir « Mettre les films approuvés à l'abri »). `test_copier_approuves.py` : brouillon ignoré, fichier différent de la fiche refusé, copie existante jamais écrasée.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
@@ -255,28 +255,32 @@ python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json --
 
 Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 (`PASS`) si les rendus se valent, 1 (`FAIL`) s'il y a un défaut établi, 2 (`UNVERIFIED`) si rien n'est établi mais qu'une preuve manque.
 
-**Pistes du MP4** (issue 131). Les deux films doivent porter les mêmes pistes : même nombre, même nature, même langue, même rôle tel que ffprobe le lit, et un début à 0,08 s près. Une audiodescription perdue, ajoutée, échangée avec une autre piste ou privée de son rôle donne `FAIL`, avec le nom de la piste. Un film à une vidéo et un son garde la mesure d'origine. Dès qu'il porte une autre piste, chaque son est comparé à part, au même seuil de -34 dBFS, canal par canal et à ses vrais instants.
+**Pistes du MP4** (issue 131). Les deux films doivent porter les mêmes pistes : même nombre, même nature, même langue, même rôle tel que ffprobe le lit, et un début à 0,08 s près. Une audiodescription perdue, ajoutée ou privée de son rôle donne `FAIL`, avec le nom de la piste. Chaque piste son est ensuite comparée à part, au seuil de -34 dBFS et à ses vrais instants, même quand le film n'en a qu'une. Pour un son stéréo, l'outil compare la somme des deux canaux, puis leur différence : deux canaux opposés s'annulent dans la somme seule.
 
-Pour ce film à plusieurs pistes, et sans défaut établi, le résultat est `UNVERIFIED`, avec sa raison dans `reserves`, dans les cas suivants :
+Sans défaut établi, le résultat est `UNVERIFIED`, avec sa raison dans `reserves`, dans les cas suivants :
 
-- une piste son ne se décode pas ;
+- une piste ne se lit pas sans faute, dans un film ou dans les deux, même si ses paquets sont identiques ;
 - une piste son a plus de deux canaux, ou son nombre de canaux a changé ;
-- une piste son ne dépasse pas -28 dBFS : baissée de moitié, elle resterait sous le seuil ;
+- une piste son ne dépasse pas -27,9 dBFS : l'outil pourrait ne pas voir qu'elle a baissé de moitié ;
 - des sous-titres, des données ou une seconde vidéo ont changé : rien ne les mesure ici ;
-- le titre d'une piste a changé : il peut être seul à dire qu'elle est une audiodescription ;
-- le son d'une piste a changé dans une scène annoncée par `--changee` : il faut l'écouter.
+- un autre réglage d'une piste a changé, comme son titre, sa rotation, ses proportions ou ses couleurs : un titre peut être seul à dire qu'elle est une audiodescription ;
+- dans une scène annoncée par `--changee`, une des pistes son d'un film qui en a plusieurs a changé, le son unique est devenu muet, ou une piste n'a pas pu être mesurée.
 
-Pour tout film, le résultat est aussi `UNVERIFIED` si FFmpeg ou ffprobe manque ou ne répond pas à temps ; aucun rapport n'est alors écrit.
+Le résultat est aussi `UNVERIFIED` si FFmpeg ou ffprobe manque ou ne répond pas à temps ; aucun rapport n'est alors écrit. Une fiche sans aucune scène est refusée.
 
-Plus de deux canaux, une piste trop faible, des sous-titres, des données ou une seconde vidéo sont acceptés si leurs paquets sont identiques dans les deux films. Une copie par FFmpeg peut perdre un titre ou réécrire l'en-tête des sous-titres : le résultat est alors `UNVERIFIED` même si le film est sain.
+Plus de deux canaux, une piste trop faible, des sous-titres, des données ou une seconde vidéo sont acceptés si leurs paquets et leurs réglages sont identiques dans les deux films et se lisent sans faute. Une copie par FFmpeg peut perdre un titre ou réécrire l'en-tête des sous-titres : le résultat est alors `UNVERIFIED` même si le film est sain. Un réencodage qui change un réglage absent de la liste `REENCODAGE`, comme le format des pixels, le donne aussi. Des sous-titres en images, que FFmpeg ne convertit pas en texte, le donnent toujours.
 
 Limites, ces défauts gardent un `PASS` :
 
-- dans une piste comparée à part, ce qui reste sous le seuil : une petite baisse de volume, une coupure d'une milliseconde, un passage plus faible que -34 dBFS ; et un trou de 9 ms dans les instants ;
-- dans un film à une vidéo et un son, un trou dans les instants du son, un son passé d'un canal à l'autre, un titre changé ;
-- la langue de la piste vidéo, et l'ordre entre des pistes de natures différentes ;
-- tout défaut d'image ou de son si la fiche ne cite aucune scène : rien n'est alors mesuré. `check_manifest.py` refuse cette fiche ;
+- dans une piste son, ce qui reste sous le seuil : une petite baisse de volume, une coupure d'une milliseconde, un passage plus faible que -34 dBFS ; et un trou de 9 ms dans les instants ;
+- un écart présent dans un seul des deux canaux, jusqu'à -28 dBFS : il compte pour moitié ;
+- ce qui dépasse 24 kHz : les sons sont comparés à 48 000 échantillons par seconde ;
+- dans un film à un seul son, un début décalé de 0,08 s au plus, et un son remplacé par un autre dans une scène annoncée par `--changee` ;
+- la langue de la piste vidéo, l'ordre entre des pistes de natures différentes, un changement de codec, les étiquettes du fichier entier, et des proportions changées dans le seul flux H.264 ;
+- le titre d'un chapitre remplacé par un titre de même longueur : FFmpeg ne livre pas tous ces titres, et une piste de données n'est pas décodée ;
 - une audiodescription absente ou fausse dans les deux films : l'outil compare deux versions, il ne dit pas si une audiodescription est nécessaire, juste ou bien lue.
+
+La lecture des paquets, faite par `film_guard.py`, n'a pas de délai : si FFmpeg se bloque à cette étape, la commande ne rend pas la main.
 
 Relevé du 26 décembre 2026 sur le film de réservation, HyperFrames 0.8.33 : six rendus sur le Mac Studio, avec 1, 2 et 4 processus, donnent le même fichier à l'octet près. Face au film approuvé, rendu sur le MacBook Pro, le son est identique et l'écart d'image ne dépasse pas 4 sur 255. Ce relevé ne vaut que pour ce film court.
 

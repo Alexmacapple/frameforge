@@ -308,6 +308,9 @@ class PistesTests(unittest.TestCase):
         chapitres.write_text(chapitres.read_text().replace("title=Un", "title=Deux"))
         autre = self.variante("autre-titre", *options, depuis=self.principal)
         self.doute(autre, "données 1 (", "contenu changé")
+        # Limite écrite : FFmpeg ne livre pas tous les titres ; à longueur égale, l'un peut changer.
+        chapitres.write_text(chapitres.read_text().replace("title=Deux", "title=Il"))
+        self.accepte(self.variante("titre-aussi-long", *options, depuis=self.principal))
 
     # Inventaire : nombre, ordre, langue, rôle et début.
 
@@ -338,6 +341,8 @@ class PistesTests(unittest.TestCase):
                     "-disposition:a:1", seconde,
                 )  # fmt: skip
                 self.refuse(film, "son 2 (langue fra, rôle ", "descriptions) : rôle")
+                # Le rôle est nommé une seule fois, parmi les défauts établis.
+                self.assertEqual(self.verdict(film)[2], "")
 
     def test_changed_language_is_refused(self):
         options = ("-map", "0", "-c", "copy", "-metadata:s:a:1", "language=eng")
@@ -570,6 +575,13 @@ class PistesTests(unittest.TestCase):
         self.accepte(self.decrit("sans-passage-discret", self.DESCRIPTION))
         self.avant = self.decrit("court", self.DESCRIPTION, duree=3.5)
         self.accepte(self.troue(9))
+        # Un écart dans un seul canal compte pour moitié : -30 dBFS passe, -26 est refusé.
+        note = self.DESCRIPTION
+        bruit = f"{note}+%s*sin(2*PI*440*t)*{self.PASSAGES}:c=stereo"
+        self.avant = self.decrit("stereo", f"{note}|{note}:c=stereo", "-c:a:1", "alac")
+        for force, juge in (("0.045", self.accepte), ("0.071", self.refuse)):
+            son = f"{note}|{bruit % force}"
+            juge(self.decrit(f"un-canal-{force}", son, "-c:a:1", "alac"))
         # Étiquette du fichier entier, et non d'une piste.
         copie = ("-map", "0", "-c", "copy")
         self.accepte(self.variante("etiquette", *copie, "-metadata", "title=Autre"))
@@ -640,6 +652,18 @@ class PistesTests(unittest.TestCase):
                 with self.subTest(film=film.name, nom=nom):
                     nom = f"{film.name}-{nom}"
                     self.accepte(self.variante(nom, "-map", "0", *options))
+        self.avant = self.principal
+        autre_encodeur = ("-c", "copy", "-metadata:s:v", "encoder=Autre")
+        self.accepte(self.variante("autre-encodeur", *autre_encodeur))
+        hevc = ("-c:v", "libx265", "-x265-params", "log-level=error", "-c:a", "copy")
+        self.accepte(self.variante("hevc", *hevc))
+        # En H.264, une plage de couleurs réduite se lit de même, qu'elle soit annoncée ou non.
+        reduite = ("-c", "copy", "-bsf:v", "h264_metadata=video_full_range_flag=0")
+        self.accepte(self.variante("plage-reduite", *reduite))
+        # Une copie par FFmpeg retire la date de création ; l'image et le son n'y perdent rien.
+        date = ("-c", "copy", "-metadata", "creation_time=2027-01-02T10:00:00Z")
+        self.avant = self.variante("datee", *date)
+        self.accepte(self.variante("datee-copie", "-c", "copy"))
 
     def test_single_sound_track_counts_channel_by_channel(self):
         note = self.DESCRIPTION
@@ -676,6 +700,15 @@ class PistesTests(unittest.TestCase):
         self.avant = abime
         self.doute(intact, "son 1 (", "lecture impossible (avant)")
 
+    def test_unreadable_track_does_not_hide_the_others(self):
+        # Abîmé dès son premier paquet, que FFmpeg lit à l'ouverture, quelle que soit la piste voulue.
+        abime = self.abime("abime", "a:0", (0, 1), self.decrit("muette", "0"))
+        statut, ecarts, reserves = self.verdict(abime)
+        self.assertEqual(statut, "FAIL")
+        self.assertIn("scene-1 : son 2 (", ecarts)
+        seul = "son 1 (langue fra, rôle default) : lecture impossible (après)"
+        self.assertEqual(reserves, seul)
+
     def test_same_damage_on_both_sides_is_never_accepted(self):
         sous_titres = self.racine / "sous-titres.srt"
         sous_titres.write_text("1\n00:00:00,500 --> 00:00:01,500\nUn.\n")
@@ -709,7 +742,15 @@ class PistesTests(unittest.TestCase):
         self.assertNotEqual(self.verdict(tronque)[0], "PASS")
         self.avant = tronque
         self.assertNotEqual(self.verdict(entier)[0], "PASS")
-        self.doute(tronque, "lecture impossible (avant et après)")
+        # Pour l'image, FFmpeg signale le fichier incomplet mais termine sans échec.
+        image = "vidéo 1 (langue und, rôle default) : lecture impossible"
+        self.doute(tronque, f"{image} (avant et après)")
+
+    def test_interrupted_reading_proves_nothing(self):
+        for code, lu in ((0, True), (-9, False)):
+            fini = subprocess.CompletedProcess([], code, b"", b"")
+            with mock.patch("comparer_rendus.subprocess.run", return_value=fini):
+                self.assertIs(comparer_rendus.lisible("film.mp4", 0), lu)
 
     def test_display_settings_of_any_picture_are_compared(self):
         copie = ("-map", "0", "-c", "copy")
@@ -722,15 +763,33 @@ class PistesTests(unittest.TestCase):
             str(self.avant / "film.mp4"), "-map", "1", "-c", "copy",
         )  # fmt: skip
         self.doute(retournee, "vidéo 2 (", "side_data_list")
+        # Mêmes paquets, mais annoncés sous un autre code : un lecteur peut les refuser.
+        autre_code = self.variante("avc3", *copie, "-tag:v:1", "avc3")
+        self.doute(autre_code, "vidéo 2 (", "codec_tag_string « avc3 »")
         # Réglages de la seule image d'un film : la mesure des images ne les voit pas.
         self.avant = self.principal
+        tournee = self.variante(
+            "tournee", "-display_rotation", "180", "-i",
+            str(self.avant / "film.mp4"), "-map", "1", "-c", "copy",
+        )  # fmt: skip
+        self.doute(tournee, "vidéo 1 (", "side_data_list")
+        recadree = self.variante(
+            "recadree", *copie, "-bsf:v", "h264_metadata=crop_right=8"
+        )
+        self.assertEqual(self.lancer(recadree)[0], 1)
         for fait, *options in (
             ("sample_aspect_ratio", "-aspect", "2.5"),
+            # Plage annoncée pleine à tort : l'image ne change que de 9 sur 255, sous le seuil.
+            ("color_range", "-bsf:v", "h264_metadata=video_full_range_flag=1"),
             ("color_primaries", "-bsf:v", "h264_metadata=colour_primaries=9"),
             ("color_transfer", "-bsf:v", "h264_metadata=transfer_characteristics=16"),
         ):
             with self.subTest(fait=fait):
                 self.doute(self.variante(fait, *copie, *options), "vidéo 1 (", fait)
+        # La règle de H.264 sur la plage non annoncée n'est pas étendue aux autres codages.
+        mpeg4 = self.variante("mpeg4", "-c:v", "mpeg4", "-c:a", "copy")
+        image = comparer_rendus.pistes(mpeg4 / "film.mp4")["vidéo 1"]
+        self.assertNotIn("color_range", image["faits"])
 
     def test_each_label_of_a_track_is_compared(self):
         def nomme(nom, *etiquettes, film=""):
@@ -793,6 +852,16 @@ class PistesTests(unittest.TestCase):
         # Rien ne change et tout est mesuré ou identique : l'annonce est fausse.
         copie = self.variante("copie", "-map", "0", "-c", "copy")
         self.refuse(copie, "aucun changement dans le film", changees=["scene-2"])
+
+    def test_announced_scene_with_a_single_sound_track(self):
+        self.avant = self.seul_son(self.avant)
+        muet = self.DESCRIPTION + r"*lt(t\,2)"
+        muet = self.seul_son(self.decrit("muet", muet))
+        self.doute(muet, "scene-2", "son devenu muet", changees=["scene-2"])
+        # Une nouvelle voix est acceptée : l'outil ne dit pas si c'est la bonne.
+        autre = self.DESCRIPTION + r"*(1-0.5*gt(t\,2))"
+        autre = self.seul_son(self.decrit("autre", autre))
+        self.accepte(autre, changees=["scene-2"])
 
     def test_channel_layouts_left_to_the_packets(self):
         pistes = ("-map", "0", "-c", "copy", "-c:a:1", "aac")
