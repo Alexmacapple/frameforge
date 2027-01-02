@@ -366,6 +366,8 @@ def recetter(film, rapport, moteur=None, images=None):
     controles = []
 
     def noter(controle, statut, detail=""):
+        # Un substitut Unicode isolé empêcherait d'écrire le rapport.
+        detail = detail.encode("utf-8", "backslashreplace").decode("utf-8")
         controles.append({"controle": controle, "statut": statut, "detail": detail})
 
     def conclure(controle, problemes, alertes=(), detail=""):
@@ -467,7 +469,7 @@ def recetter(film, rapport, moteur=None, images=None):
     statuts = {c["statut"] for c in controles}
     resultat = {
         "statut": next((s for s in ("FAIL", "UNVERIFIED") if s in statuts), "PASS"),
-        "film": fiche["film"]["id"],
+        "film": fiche["film"]["id"].encode("utf-8", "backslashreplace").decode("utf-8"),
         "film_sha256": empreinte,
         "fiche_sha256": hashlib.sha256(contenu).hexdigest(),
         "controles": controles,

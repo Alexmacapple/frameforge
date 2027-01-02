@@ -70,23 +70,23 @@ def compare(film, fiche):
     """Confronte le rapport de voix à la fiche, au lexique et aux clips : (défauts, manques)."""
     if not (film / REPORT).is_file():
         return [], ["rapport de voix absent"]
-    made = {
-        clip["audio_ref"]: clip
-        for clip in json.loads((film / REPORT).read_text("utf-8"))["clips"]
-    }
-    problems, missing = [], []
+    clips, missing = entries(film, json.loads((film / REPORT).read_text("utf-8")))
+    made = {clip["audio_ref"]: clip for _, clip in clips}
+    problems = []
     for scene in fiche["scenes"]:
         text, ref = scene["narration"]["text"], scene["narration"]["audio_ref"]
-        clip, media = made.get(ref), film / ref
+        clip, (digest, gap) = made.get(ref), fingerprint(film / ref)
         if clip is None:
             missing.append(f"{ref} : absent du rapport de voix")
-        elif not media.is_file():
-            missing.append(f"{ref} : clip absent en local")
+        elif gap:
+            missing.append(f"{ref} : {gap}")
+        elif not {"text", "sha256"} <= clip.keys():
+            missing.append(f"{ref} : entrée incomplète dans le rapport de voix")
         elif clip["text"] != text:
             problems.append(f"{ref} : texte changé depuis la voix")
         elif clip.get("spoken", text) != spoken(film, text):
             problems.append(f"{ref} : prononciation changée depuis la voix")
-        elif clip["sha256"] != hashlib.sha256(media.read_bytes()).hexdigest():
+        elif clip["sha256"] != digest:
             problems.append(f"{ref} : clip remplacé depuis la voix")
     return problems, missing
 
@@ -114,17 +114,40 @@ WORDS = set().union(*SETTINGS.values()) - NUMBERS
 
 
 def place(film, entry):
-    """Chemin réel du clip que cite une entrée, quelle que soit son écriture ; None si elle est mal formée."""
+    """Chemin du clip que cite une entrée, liens suivis ; vide si l'entrée est mal formée."""
     try:
         if entry["audio_ref"].strip():
-            return same_word(os.path.realpath(film / entry["audio_ref"]))
+            return os.path.realpath(film / entry["audio_ref"])
     except (AttributeError, LookupError, TypeError, ValueError):
         pass
-    return None
+    return ""
+
+
+def entries(film, report):
+    """Entrées du rapport de voix, chacune avec le chemin de son clip, et manques nommés.
+
+    Chaque entrée est lue seule : une entrée mal formée ne cache pas un écart établi ailleurs.
+    """
+    if not isinstance(report["clips"], list):
+        return [], ["liste des clips du rapport de voix illisible"]
+    clips = [(place(film, clip), clip) for clip in report["clips"]]
+    lost = [str(rank) for rank, (cited, _) in enumerate(clips, 1) if not cited]
+    told = "entrées illisibles du rapport de voix : " + ", ".join(lost)
+    return [pair for pair in clips if pair[0]], [told] if lost else []
+
+
+def fingerprint(media):
+    """Empreinte d'un clip, ou ce qui empêche de la lire : (empreinte, manque)."""
+    try:
+        if media.is_file():
+            return hashlib.sha256(media.read_bytes()).hexdigest(), ""
+    except OSError:
+        return "", "clip illisible en local"
+    return "", "clip absent en local"
 
 
 def legible(key, value):
-    """Valeur qui peut prouver un accord ou un écart : un nombre fini ou un mot visible, selon le réglage."""
+    """Valeur qui peut prouver un accord ou un écart : nombre fini ou mot imprimable, selon le réglage."""
     if type(value) in (int, float):
         return key not in WORDS and abs(value) < float("inf")
     word = value.strip() if isinstance(value, str) else ""
@@ -166,35 +189,26 @@ def compare_settings(film, fiche):
     """Confronte les réglages du rapport de voix à ceux que l'auteur a validés, scène par scène.
 
     La référence est le champ `voice_settings` de chaque phrase de la fiche, jamais écrit par un outil.
-    Un réglage porté par un clip du rapport prime sur celui du film. Chaque entrée du rapport est lue
-    seule : une entrée mal formée ne cache pas un écart établi ailleurs. Rend (défauts, manques, vrai
-    si aucun moteur du film ne reçoit de débit).
+    Un réglage porté par un clip du rapport prime sur celui du film. Rend (défauts, manques, vrai si
+    aucun moteur du film ne reçoit de débit).
     """
     if not (film / REPORT).is_file():
         return [], ["rapport de voix absent"], False
     report = json.loads((film / REPORT).read_text("utf-8"))
-    listed = report["clips"]
+    clips, missing = entries(film, report)
     common = {key: value for key, value in report.items() if key != "clips"}
-    problems, missing, unset, no_speed = [], [], [], 0
-    if not isinstance(listed, list):
-        missing.append("liste des clips du rapport de voix illisible")
-        listed = []
-    clips = [(place(film, clip), clip) for clip in listed]
-    lost = [str(rank) for rank, (cited, _) in enumerate(clips, 1) if not cited]
-    if lost:
-        missing.append("entrées illisibles du rapport de voix : " + ", ".join(lost))
-    clips = [(cited, clip) for cited, clip in clips if cited]
+    problems, unset, no_speed = [], [], 0
 
     def settings(clip):
         own = {key: value for key, value in clip.items() if key not in MEASURES}
         return {**common, **own}
 
     for scene in fiche["scenes"]:
-        # Un nom de scène illisible ne doit pas empêcher d'écrire le rapport de recette.
-        name = scene["scene_id"].encode("utf-8", "backslashreplace").decode("utf-8")
-        ref, where = scene["narration"]["audio_ref"], place(film, scene["narration"])
+        name, ref = scene["scene_id"], scene["narration"]["audio_ref"]
         wanted, media = scene["narration"].get("voice_settings"), film / ref
-        made = [clip for cited, clip in clips if cited == where]
+        # Sur un Mac, « Clip.wav » et « clip.wav » sont le même fichier.
+        where = same_word(place(film, scene["narration"]))
+        made = [clip for cited, clip in clips if same_word(cited) == where]
         if not wanted:
             unset.append(name)
             continue
@@ -202,19 +216,22 @@ def compare_settings(film, fiche):
             count = f"décrit {len(made)} fois dans le" if made else "absent du"
             missing.append(f"{name} : clip {count} rapport de voix")
             continue
-        try:
-            if not media.is_file():
-                missing.append(f"{name} : clip absent en local")
-                continue
-            digest = hashlib.sha256(media.read_bytes()).hexdigest()
-        except OSError:
-            missing.append(f"{name} : clip illisible en local")
+        digest, gap = fingerprint(media)
+        if gap:
+            missing.append(f"{name} : {gap}")
             continue
         if made[0].get("sha256") != digest:
             missing.append(f"{name} : le clip présent n'est pas celui du rapport")
             continue
         read = settings(made[0])
-        if any(c.get("sha256") == digest and settings(c) != read for _, c in clips):
+        if any(
+            settings(clip) != read
+            and (
+                clip.get("sha256") == digest
+                or (os.path.exists(cited) and os.path.samefile(cited, media))
+            )
+            for cited, clip in clips
+        ):
             missing.append(
                 f"{name} : même empreinte, autres réglages ailleurs dans le rapport de voix"
             )
