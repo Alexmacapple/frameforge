@@ -205,8 +205,8 @@ def ecouter(moteur, audio, modele, ecoutes):
         raise ValueError(f"moteur_en_erreur:{audio.name}:{detail}") from erreur
     except OSError as erreur:
         raise ValueError(f"moteur_injoignable:{moteur}") from erreur
-    if resultat.get("words") is None:
-        raise ValueError(f"ecoute_sans_horodatage:{audio.name}")
+    if not isinstance(resultat, dict) or not isinstance(resultat.get("words"), list):
+        raise ValueError(f"ecoute_sans_horodatage:{audio.name}")  # noqa: TRY004
     if garde:
         write_text(garde, json.dumps(resultat, ensure_ascii=False))
     return resultat["words"]

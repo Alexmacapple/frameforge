@@ -32,17 +32,17 @@ from controler_narration import A_ECOUTER
 
 CONTEXTE = "5"
 CONTEXTE_MINIMAL = 1
-# Onze jours : au-delà, un nombre n'est pas un instant de film.
-INSTANT_MAXIMAL = 1_000_000
 DECISIONS = {
     "accepter": "accepter cet écart",
     "corriger": "demander une correction",
     "revoir": "à revoir",
 }
+RENOMMER = "Le renommer pour repartir d'un carnet neuf."
 MOTS = re.compile(r"([a-z]+( [a-z]+)*)?")
 IMPOSSIBLE = re.compile(
     r"impossible : (la forme du fichier est illisible|le fichier n'est pas un MP4"
-    r"|le film a \d+ pistes son|le film ne commence pas à zéro|instant annoncé hors de l'extrait)"
+    r"|le film a \d+ pistes son|le film ne commence pas à zéro|instant annoncé hors de l'extrait"
+    r"|la fiche place ce passage hors de tout film)"
 )
 
 
@@ -85,7 +85,10 @@ def lisible(alerte, empreinte):
         return IMPOSSIBLE.fullmatch(alerte["repere"]) is not None
     nature = "mesuré" if alerte["entendu"] else "estimé"
     return alerte["repere"] == nature and (
-        0 <= alerte["instant_extrait_s"] <= alerte["instant_film_s"] < INSTANT_MAXIMAL
+        0
+        <= alerte["instant_extrait_s"]
+        <= alerte["instant_film_s"]
+        < recette.INSTANT_MAXIMAL
     )
 
 
@@ -94,18 +97,27 @@ def en_une_ligne(texte):
     return "".join(c if c.isprintable() else " " for c in str(texte))[:200]
 
 
-def lire(chemin):
-    """Objet JSON d'un fichier entier."""
+def sans_repetition(paires):
+    """Refuse une clé répétée : Python n'en garderait que la dernière valeur."""
+    if len(dict(paires)) < len(paires):
+        raise ValueError("clé répétée")
+    return dict(paires)
+
+
+def lire(chemin, sortie):
+    """Objet JSON d'un fichier entier ; `sortie` dit quoi faire s'il ne se lit pas."""
     with contextlib.suppress(ValueError, RecursionError):
-        lu = json.loads(chemin.read_bytes())
+        lu = json.loads(chemin.read_bytes(), object_pairs_hook=sans_repetition)
         if isinstance(lu, dict):
             return lu
-    raise ValueError(f"{chemin.name} est tronqué ou illisible. Rien n'est repris.")
+    raise ValueError(
+        f"{chemin.name} est tronqué, illisible ou répète une clé. Rien n'est repris. {sortie}"
+    )
 
 
 def alertes_du_rapport(rapport, empreinte):
     """Alertes d'un rapport écrit pour ce film ; un rapport qui se contredit est refusé en entier."""
-    lu = lire(rapport)
+    lu = lire(rapport, "Repasser la recette.")
     if lu.get("film_sha256") != empreinte:
         raise ValueError(
             "ce rapport décrit un autre fichier que le film présent. Repasser la recette."
@@ -144,6 +156,19 @@ def alertes_du_rapport(rapport, empreinte):
         raise NonVerifieError(
             "deux alertes portent le même identifiant. Repasser la recette."
         )
+    phrases = {}
+    for alerte in alertes:
+        phrase = alerte["id"].split("-")[1]
+        scene, debuts = phrases.setdefault(phrase, (alerte["scene"], set()))
+        if alerte["instant_film_s"] is not None:
+            debut = alerte["instant_film_s"] - alerte["instant_extrait_s"]
+            debuts.add(round(debut * 1000))
+        # L'instant du film est arrondi au millième : deux débuts sains diffèrent d'un au plus.
+        if alerte["scene"] != scene or (debuts and max(debuts) - min(debuts) > 1):
+            raise NonVerifieError(
+                "les alertes d'une même phrase n'ont pas la même scène ou le même début."
+                " Repasser la recette."
+            )
     return alertes
 
 
@@ -151,15 +176,14 @@ def lire_carnet(carnet, empreinte):
     """Décisions prises sur ce fichier de film ; refuse un carnet abîmé ou venu d'un autre film."""
     if not carnet.exists():
         return {"film_sha256": empreinte, "position": None, "alertes": []}
-    etat = lire(carnet)
+    etat = lire(carnet, RENOMMER)
     if is_sha(etat.get("film_sha256")) and etat["film_sha256"] != empreinte:
         raise ValueError(
             f"{carnet.name} porte les décisions d'un autre fichier de film. Rien n'est repris."
         )
     if not carnet_lisible(etat, empreinte):
         raise ValueError(
-            f"{carnet.name} est abîmé. Rien n'est repris ni écrit."
-            " Le renommer pour repartir d'un carnet neuf."
+            f"{carnet.name} est abîmé. Rien n'est repris ni écrit. {RENOMMER}"
         )
     return etat
 
@@ -271,14 +295,13 @@ def bilan(alertes, etat):
 
 
 def non_repris(carnet, alertes, etat):
-    """Dit ce qui est laissé de côté : carnets d'un autre film, décisions et place sans objet ici."""
+    """Dit ce qui est laissé de côté : carnets d'un autre film, décisions sans objet ici."""
     carnets = carnet.parent.glob(f"reecoute-{'[0-9a-f]' * 16}.json")
     autres = sum(autre.name != carnet.name for autre in carnets)
     changees = sum(
         bool(suivi["decision"]) and suivi["alerte"] not in alertes
         for suivi in etat["alertes"]
     )
-    perdue = etat["position"] not in (None, *(alerte["id"] for alerte in alertes))
     return [
         f"{raison} : {nombre}."
         for raison, nombre in (
@@ -286,10 +309,6 @@ def non_repris(carnet, alertes, etat):
             (
                 "Décisions sur un écart absent de ce rapport ou changé, non reprises",
                 changees,
-            ),
-            (
-                "Place gardée sur une alerte absente de ce rapport, non reprise",
-                int(perdue),
             ),
         )
         if nombre
@@ -338,7 +357,8 @@ def en_secondes(texte):
 def revoir(options):
     """Fait ce qui est demandé et rend les lignes à écrire, après la lecture du passage."""
     film = options.film.resolve()
-    declares = lire(film / "provenance-manifest.json").get("film")
+    fiche = lire(film / "provenance-manifest.json", "Rétablir la fiche du film.")
+    declares = fiche.get("film")
     nom = declares.get("output_ref") if isinstance(declares, dict) else None
     if not is_ref(nom):
         raise ValueError("la fiche ne nomme pas le fichier du film.")
@@ -348,6 +368,8 @@ def revoir(options):
     carnet = film / f"reecoute-{empreinte[:16]}.json"
     etat = lire_carnet(carnet, empreinte)
     avis = non_repris(carnet, alertes, etat)
+    if etat["position"] not in (None, *(alerte["id"] for alerte in alertes)):
+        options.place_perdue = True
     if options.commande == "liste":
         numeros = range(1, len(alertes) + 1)
         lignes = [decrire(numero, alertes, etat) for numero in numeros]
@@ -394,8 +416,10 @@ def main():
     decider = commandes.add_parser("decider")
     decider.add_argument("numero", type=int)
     decider.add_argument("decision", choices=DECISIONS)
+    options = analyseur.parse_args()
+    options.place_perdue = False
     try:
-        print("\n".join(revoir(analyseur.parse_args())))
+        print("\n".join(revoir(options)))
     except NonVerifieError as manque:
         print(f"UNVERIFIED : {manque}")
         return 2
@@ -409,6 +433,10 @@ def main():
     except ValueError as erreur:
         print(f"Refus : {erreur}")
         return 1
+    finally:
+        # Dit même si rien n'a été joué : le geste a pu remplacer la place.
+        if options.place_perdue:
+            print("Place gardée sur une alerte absente de ce rapport, non reprise : 1.")
     return 0
 
 

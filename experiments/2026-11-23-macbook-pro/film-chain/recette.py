@@ -320,6 +320,10 @@ def en_json(donnees):
     return texte.encode("utf-8", "backslashreplace").decode("utf-8")
 
 
+# Onze jours : au-delà, un nombre n'est pas un instant de film.
+INSTANT_MAXIMAL = 1_000_000
+
+
 def extrait_son(video, debut, duree, cible, *options):
     """Écrit en WAV le son d'un passage, calé sur l'horloge du film.
 
@@ -349,10 +353,17 @@ def sans_repere(video):
                 timeout=60,
             )
         )  # fmt: skip
-        en_mp4 = "mp4" in lu["format"]["format_name"]
-        depart = float(lu["format"]["start_time"])
+        en_mp4 = "mp4" in lu["format"]["format_name"].split(",")
+        # Passé par le texte : pour float, « false » vaudrait zéro.
+        depart = float(str(lu["format"]["start_time"]))
         pistes = sum(piste["codec_type"] == "audio" for piste in lu["streams"])
-    except (subprocess.SubprocessError, LookupError, TypeError, ValueError):
+    except (
+        subprocess.SubprocessError,
+        AttributeError,
+        LookupError,
+        TypeError,
+        ValueError,
+    ):
         return "la forme du fichier est illisible"
     if not en_mp4:
         return "le fichier n'est pas un MP4"
@@ -369,6 +380,9 @@ def alerte(rang, scene, ecart, duree, obstacle, empreinte):
     # Le contrôleur arrondit l'instant à 0,01 s : il peut dépasser l'extrait de 5 millièmes.
     if not 0 <= round(ecart["instant_s"] * 1000) <= round(duree * 1000) + 5:
         obstacle = "instant annoncé hors de l'extrait"
+    instant_film = round(scene["narration"]["start_s"] + ecart["instant_s"], 3)
+    if not obstacle and instant_film >= INSTANT_MAXIMAL:
+        obstacle = "la fiche place ce passage hors de tout film"
     repere = "mesuré" if ecart["entendu"] else "estimé"
     return {
         "id": f"phrase-{rang}-mot-{ecart['position'] + 1}",
@@ -378,9 +392,7 @@ def alerte(rang, scene, ecart, duree, obstacle, empreinte):
         "entendu": ecart["entendu"],
         "niveau": ecart["niveau"],
         "instant_extrait_s": ecart["instant_s"],
-        "instant_film_s": None
-        if obstacle
-        else round(scene["narration"]["start_s"] + ecart["instant_s"], 3),
+        "instant_film_s": None if obstacle else instant_film,
         "repere": f"impossible : {obstacle}" if obstacle else repere,
         "film_sha256": empreinte,
     }
@@ -431,10 +443,13 @@ def parole(fiche, film, moteur):
                     moteur=moteur,
                 )
             )
+    noms = [scene["scene_id"] for scene in fiche["scenes"]]
+    if [clip["nom"] for clip in rapport["clips"]] != noms:
+        raise ValueError("le résultat d'écoute ne suit pas les phrases de la fiche")
     return [
         alerte(rang, scene, e, duree, obstacle, empreinte)
         for rang, (scene, duree, clip) in enumerate(
-            zip(fiche["scenes"], longueurs, rapport["clips"], strict=True), 1
+            zip(fiche["scenes"], longueurs, rapport["clips"]), 1
         )
         for e in clip["ecarts"]
         if e["niveau"] in controler_narration.A_ECOUTER
