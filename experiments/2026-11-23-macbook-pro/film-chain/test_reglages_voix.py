@@ -969,6 +969,7 @@ class RepriseTests(ReglagesCase):
                 ("l'eau.2-b_c", 'lu "l\'eau.2-b_c"'),
                 ("l’eau", 'lu "l’eau"'),
                 (".cache", "(texte, longueur 6)"),
+                ("zoé", 'lu "zoé"'),
             ):
                 with self.subTest(valeur=valeur):
                     self.second(film, rapport, voice=valeur)
@@ -977,6 +978,7 @@ class RepriseTests(ReglagesCase):
                 ("Style2", "Style2"),
                 ("k" * 40, "k" * 40),
                 ("k" * 41, "un nom non recopié"),
+                ("réglé", "un nom non recopié"),
             ):
                 with self.subTest(nom=cle):
                     self.second(film, rapport, **{cle: 1})

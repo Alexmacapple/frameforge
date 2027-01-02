@@ -251,7 +251,7 @@ Aucun outil n'écrit ce champ. Recopier le rapport sans le relire reviendrait à
   - réglage présent d'un seul côté, ou réglage de la liste ci-dessus absent des deux ;
   - réglage hors de la liste ci-dessus, même écrit à l'identique des deux côtés : un débit pour Libra-TTS ou Qwen3-TTS, par exemple. Un moteur absent de la liste ne valide rien ;
   - valeur écrite autrement : majuscules, espaces en bord, accents décomposés, autre apostrophe ;
-  - valeur qui ne prouve rien, même répétée dans la fiche : texte vide, sans lettre ni chiffre ou contenant un caractère non imprimable au sens de Python (espace sans chasse, substitut isolé), nombre infini, liste, objet, vrai ou faux, texte à la place d'un nombre ou l'inverse.
+  - valeur qui ne prouve rien, même répétée dans la fiche : texte vide, sans lettre ni chiffre ou contenant, ailleurs qu'en bord, un caractère non imprimable au sens de Python (espace sans chasse, substitut isolé), nombre infini, liste, objet, vrai ou faux, texte à la place d'un nombre ou l'inverse.
 - **`PASS`** : pour chaque phrase, tous les réglages de la liste ci-dessus pour son moteur, et aucun autre, égaux des deux côtés, et un clip dont l'empreinte est celle du rapport. 1 et 1.0 sont le même nombre ; il n'y a pas de tolérance.
 - **`debit_voix`, `NOT_APPLICABLE`** : toutes les phrases ont une voix validée et viennent, d'après le rapport, de Libra-TTS ou de Qwen3-TTS, à qui nos synthèses ne transmettent aucun débit, et aucun débit n'est écrit. Un débit demandé à l'un des deux reste `UNVERIFIED`, que le rapport l'annonce ou non ; deux débits différents donnent `FAIL`.
 - **Fiche refusée** : `voice_settings` vide, ou contenant autre chose que des mots et des nombres.
