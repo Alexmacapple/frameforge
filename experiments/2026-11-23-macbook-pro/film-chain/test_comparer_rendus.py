@@ -946,6 +946,11 @@ class SousTitresTests(unittest.TestCase):
             ("numéros gardés", srt, self.numeros("1\n", "3\n", annonces=())),
             ("départ à zéro", srt, self.numeros("0\n", "1\n", "2\n")),
             ("dizaine", srt, self.numeros("10\n", "11\n", "12\n")),
+            # Un fichier n'est un WebVTT que s'il commence par son en-tête.
+            *(
+                (repr(vides), vides + self.vtt(), vides + self.vtt(ids="32"))
+                for vides in ("\n", "\n\n")
+            ),
             nom="captions.srt",
         )
 
@@ -1429,6 +1434,12 @@ class SousTitresTests(unittest.TestCase):
         # Garde son PASS : dans un SRT, le numéro du sous-titre annoncé remplacé par un mot, que
         # FFmpeg affiche avec le sous-titre précédent.
         self.accepte(self.srt(), self.srt(ids="1b"), nom="captions.srt")
+        # Garde son PASS : ce numéro retiré, alors que FFmpeg perd la réplique « 2027 » d'avant.
+        self.accepte(
+            self.numeros("1\n", "2\n", "3\n", un="2027"),
+            self.numeros("1\n", "", "3\n", un="2027"),
+            nom="captions.srt",
+        )
         # Sain, mais refusé : un sous-titre à cheval sur deux scènes, toutes deux annoncées.
         cheval = self.vtt() + "\n00:00:01.500 --> 00:00:02.600\nEntre.\n"
         self.refuse(

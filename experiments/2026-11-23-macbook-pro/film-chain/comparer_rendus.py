@@ -327,7 +327,7 @@ def ecarts_sous_titres(nom, avant, apres):
     """Différences établies entre deux lectures, puis celles qu'une personne doit relire."""
     etablis, doutes, absent = [], [], ("", "")
     # L'en-tête perdu d'un seul côté ne fait pas un compteur de l'identifiant d'un WebVTT.
-    if not any(bloc.startswith("WEBVTT") for *_, bloc in avant + apres):
+    if not any(bloc.startswith("WEBVTT") for *_, bloc in avant[:1] + apres[:1]):
         avant, apres = ([sans_compteur(*lu) for lu in x] for x in (avant, apres))
     for nature in ("sous-titre", *PRESENTATION, "autre contenu"):
         a, b = ([lu[1:] for lu in blocs if lu[0] == nature] for blocs in (avant, apres))
