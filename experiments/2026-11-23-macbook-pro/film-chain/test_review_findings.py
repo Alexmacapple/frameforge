@@ -190,6 +190,43 @@ class TextFileTests(FilmCopy):
         ends = m.cues("1\n00:00:01,000 --> 00:00:60,000\nPhrase.\n")
         self.assertEqual(ends, [(-1.0, -1.0, "Phrase.")])
 
+    def test_styled_and_positioned_subtitles(self):
+        # Issue 132 : la fiche ignore un bloc STYLE et refuse un sous-titre positionné, comme avant.
+        sain = (self.root / "captions.vtt").read_text()
+        style = "WEBVTT\n\nSTYLE\n::cue { color: yellow; }\n\n"
+        (self.root / "captions.vtt").write_text(sain.replace("WEBVTT\n\n", style))
+        self.assertEqual(self.details()["captions"][0], "PASS")
+        self.edit("captions.vtt", r"( --> \S+)", r"\1 line:20%", 3)
+        self.expect("captions", "captions.vtt : repères différents de la fiche")
+
+    def test_whole_reading_gives_every_block_as_it_is_written(self):
+        # Issue 132 : un bloc n'a de temps que s'il est, à coup sûr, un seul sous-titre.
+        un = "00:00:01.000 --> 00:00:02.000"
+        court = " \t00:05.250 \t--> \t01:06.000"
+        aucun = (-1.0, -1.0)
+        attendu = [
+            (*aucun, "WEBVTT - Titre\nKind: captions"),
+            (*aucun, " STYLE \nx"),
+            (1.0, 2.0, f" a \n{un} line:20% line:5\n Un. \n \n\u2028"),
+            (1.0, 2.0, un),
+            (1.0, 2.0, f"{un}\tline:20%"),
+            (5.25, 66.0, f"{court}\nDeux."),
+            (360000.0, 360001.5, "100:00:00,000-->100:00:01,500 \nTrois."),
+            (*aucun, f"{un}x\nCollé à la fin."),
+            (*aucun, f"{un}\u00a0line:20%"),
+            (*aucun, "0:00:01.000 --> 00:00:02.000"),
+            (*aucun, "00:00:01.000 --> 00:00:60.000"),
+            (*aucun, f"a\nb\n{un}\nDeux lignes au-dessus."),
+            (*aucun, f"{un}\nUn.\n{court}\nDeux."),
+            (*aucun, f"{un}\nMenu --> Fichier"),
+            (*aucun, f"Menu --> Fichier\n{un}"),
+            (*aucun, f"WEBVTT\n{un}\nUn. \t"),
+        ]
+        for vide in ("\n\n", "\n\n\n\n"):
+            with self.subTest(vide=vide):
+                texte = vide.join(bloc for *_, bloc in attendu) + vide
+                self.assertEqual(m.cues(texte, whole=True), attendu)
+
 
 class CompositionTests(FilmCopy):
     def test_embedded_subtitle_duration_is_compared(self):

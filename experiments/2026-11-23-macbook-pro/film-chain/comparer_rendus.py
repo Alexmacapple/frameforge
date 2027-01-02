@@ -7,6 +7,11 @@ Sont comparés : durée, nombre d'images, image et son de chaque scène, repère
 nommée par `--changee` peut différer, et son image ou son son doit différer : sinon le nouveau rendu
 est l'ancien. Les textes des autres scènes restent comparés. Une scène va du début de sa phrase au début de la suivante ; la première commence avec le film.
 
+Sans `--changee`, un fichier de sous-titres doit garder le même texte, fins de ligne à part. Avec
+`--changee`, les sous-titres de ces scènes sont mis à part et le reste est comparé tel qu'il est écrit,
+sans chercher quel style vise quel sous-titre : ce qui change hors des sous-titres est à relire
+(`UNVERIFIED`), sauf un bloc `STYLE` ou `REGION` de moins, qui est une perte (issue 132).
+
 Tolérances mesurées le 26 décembre 2026 sur le film de réservation. Chaque image est réduite à
 96 × 54 cases ; l'écart est celui de la pire case et de la pire couleur, sur 255. Même Mac : 0. Deux
 Mac différents : 4. Réencodage fort (CRF 28) : 12. Image décalée d'un pixel : 116. Le seuil est à 16 :
@@ -34,12 +39,13 @@ import re
 import subprocess
 import sys
 from collections import Counter
-from itertools import pairwise
+from difflib import SequenceMatcher
+from itertools import pairwise, zip_longest
 from pathlib import Path
 
 import film_guard
 from atomic_text import write_text
-from check_manifest import cues
+from check_manifest import CLOCK, cues
 
 COLONNES, LIGNES = 96, 54
 VALEURS = 3 * COLONNES * LIGNES
@@ -75,6 +81,8 @@ NATURES = {
     "subtitle": "sous-titres",
     "data": "données",
 }
+PRESENTATION = ("STYLE", "REGION")
+MINUTAGE_SRT = re.compile(rf"{CLOCK}[ \t]*-->[ \t]*{CLOCK}")
 
 
 def ffmpeg(*arguments):
@@ -314,7 +322,7 @@ def hors_scenes(film, fiche, nom, changees):
         raise ValueError(f"texte_absent:{film.name}/{nom}")
     contenu = (film / nom).read_text("utf-8")
     scenes = [s for s in fiche["scenes"] if s["scene_id"] in changees]
-    if not scenes:
+    if not changees:
         return contenu
     if nom == fiche["film"]["transcript_ref"]:
         lignes = contenu.splitlines()
@@ -322,14 +330,94 @@ def hors_scenes(film, fiche, nom, changees):
             if scene["narration"]["text"] in lignes:
                 lignes.remove(scene["narration"]["text"])
         return lignes
-    fenetres = [(s["caption"]["start_s"], s["caption"]["end_s"]) for s in scenes]
-    return [
-        repere
-        for repere in cues(contenu)
-        if not any(
-            a - 0.002 <= repere[0] <= repere[1] <= b + 0.002 for a, b in fenetres
-        )
-    ]
+    return contenu.removeprefix("\ufeff"), [creneau(s) for s in scenes]
+
+
+def creneau(scene):
+    """Début et fin du sous-titre d'une scène, selon la fiche, en millisecondes entières."""
+    return [round(scene["caption"][borne] * 1000) for borne in ("start_s", "end_s")]
+
+
+def creneaux_hors_scene(fiche):
+    """Scènes dont le créneau de sous-titre, selon la fiche, déborde sur une autre scène."""
+    scenes = fiche["scenes"]
+    debuts = [0, *(round(s["narration"]["start_s"] * 1000) for s in scenes[1:])]
+    for scene, debut, suivant in zip(scenes, debuts, [*debuts[1:], math.inf]):
+        a, b = creneau(scene)
+        if a < debut or b > suivant:
+            yield scene["scene_id"]
+
+
+def genre(nom, contenu):
+    """Seuls formats dont l'outil sait reconnaître les sous-titres ; sinon rien."""
+    if re.match(r"WEBVTT(?![^ \t\n])", contenu):
+        return "webvtt"
+    return "srt" if nom.lower().endswith(".srt") else None
+
+
+def lire_sous_titres(contenu, fenetres, lu_comme):
+    """Blocs d'un fichier de sous-titres, tels qu'ils sont écrits : (nature, endroit, bloc).
+
+    N'y figurent ni les sous-titres des scènes annoncées, ni les notes d'un fichier WebVTT.
+    """
+    if lu_comme is None:
+        return [("autre contenu", "format non reconnu", contenu)]
+    webvtt, place, blocs = lu_comme == "webvtt", "avant tout sous-titre", []
+    for debut, fin, bloc in cues(contenu, whole=True):
+        mot = re.match(r"[^ \t\n]*", bloc)[0]
+        # Dans un SRT, un minutage incomplet s'affiche avec le sous-titre d'avant.
+        if debut >= 0 and (webvtt or MINUTAGE_SRT.search(bloc)):
+            # Même mis à part, un sous-titre situe les blocs qui le suivent.
+            place = f"après le sous-titre à {debut:.3f} s"
+            d, f = round(debut * 1000), round(fin * 1000)
+            # 2 ms de marge, sans prendre un sous-titre qui finit ou commence à la borne.
+            if not any(
+                a - 2 <= d <= f <= b + 2 and d < b and a < f for a, b in fenetres
+            ):
+                endroit = f"sous-titre à {debut:.3f} s"
+                if not webvtt:
+                    # La valeur d'un numéro de SRT ne compte pas ; son absence, si.
+                    bloc, numero = re.subn(r"\A[0-9]+\n", "", bloc)
+                    endroit += "" if numero else ", sans numéro"
+                blocs.append(("sous-titre", endroit, bloc))
+        elif not webvtt or mot != "NOTE" or "-->" in bloc:
+            nature = mot if mot in PRESENTATION else "autre contenu"
+            blocs.append((nature, f"{nature} {place}", bloc))
+    return blocs
+
+
+def montrer(valeur):
+    """Valeur citée dans un message, sauf longue, ou qui peut porter un chemin ou une adresse."""
+    if len(valeur) > 80 or re.search(r"(?<!<)/|[\\@]", valeur):
+        return f"{len(valeur)} caractères non recopiés"
+    return repr(valeur) if valeur else "rien"
+
+
+def ecarts_sous_titres(nom, avant, apres):
+    """Différences établies entre deux fichiers, puis celles qu'une personne doit relire."""
+    etablis, doutes, absent = [], [], ("", "")
+    genres = {genre(nom, contenu) for contenu, _ in (avant, apres)}
+    # Deux formats différents ne se comparent pas bloc à bloc.
+    lu_comme = genres.pop() if len(genres) == 1 else None
+    avant, apres = (lire_sous_titres(*x, lu_comme) for x in (avant, apres))
+    for nature in ("sous-titre", *PRESENTATION, "autre contenu"):
+        a, b = ([lu[1:] for lu in blocs if lu[0] == nature] for blocs in (avant, apres))
+        perdu = nature in PRESENTATION and len(a) > len(b)
+        messages = etablis if nature == "sous-titre" or perdu else doutes
+        for _, i, j, k, l in SequenceMatcher(None, a, b).get_opcodes():
+            for (ici, x), (la, y) in zip_longest(a[i:j], b[k:l], fillvalue=absent):
+                lignes = [(x, y)]
+                if x and y:
+                    lignes = zip_longest(x.split("\n"), y.split("\n"), fillvalue="")
+                # La première ligne qui diffère ; si aucune ne diffère, l'endroit.
+                attendu, lu = next((p for p in lignes if p[0] != p[1]), (ici, la))
+                if attendu != lu:
+                    message = f"attendu {montrer(attendu)}, lu {montrer(lu)}"
+                    messages.append(f"{nom}, {ici or la} : {message}")
+    if avant != apres and not etablis and not doutes:
+        doutes.append(f"{nom} : mêmes blocs, dans un autre ordre")
+    relire = "à relire : l'outil ne sait pas ce que cela change"
+    return etablis, [f"{doute} ; {relire}" for doute in doutes]
 
 
 def comparer(avant, apres, changees=()):
@@ -428,6 +516,11 @@ def comparer(avant, apres, changees=()):
                     "differences": differences,
                 }
             )
+    for cote, fiche in (("avant", fiche_a), ("après", fiche_b)) if changees else ():
+        reserves += [
+            f"{nom} : créneau de sous-titre hors de la scène, fiche d'{cote}"
+            for nom in creneaux_hors_scene(fiche)
+        ]
     textes_a, textes_b = (
         [f["film"]["transcript_ref"], *f["film"]["caption_refs"]]
         for f in (fiche_a, fiche_b)
@@ -435,12 +528,14 @@ def comparer(avant, apres, changees=()):
     if textes_a != textes_b:
         ecarts.append("sous-titres ou transcription : liste différente")
     else:
-        ecarts += [
-            f"{nom} : contenu différent"
-            for nom in textes_a
-            if hors_scenes(avant, fiche_a, nom, changees)
-            != hors_scenes(apres, fiche_b, nom, changees)
-        ]
+        for nom in textes_a:
+            a = hors_scenes(avant, fiche_a, nom, changees)
+            b = hors_scenes(apres, fiche_b, nom, changees)
+            if changees and nom != textes_a[0]:
+                etablis, doutes = ecarts_sous_titres(nom, a, b)
+                ecarts, reserves = ecarts + etablis, reserves + doutes
+            elif a != b:
+                ecarts.append(f"{nom} : contenu différent")
     return {
         "statut": "FAIL" if ecarts else "UNVERIFIED" if reserves else "PASS",
         "duree_s": [duree_a, duree_b],

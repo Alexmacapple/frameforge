@@ -73,8 +73,15 @@ FIELDS = {
     "caption": {"start_s", "end_s"},
 }
 # Minutes et secondes de 00 à 59, millièmes sur trois chiffres : « 00:00:60,000 » est illisible.
-CLOCK = r"([0-9]{2,}):([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
+MINUTES = r"([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
+CLOCK = rf"([0-9]{{2,}}):{MINUTES}"
 CUE_TIME = re.compile(f"{CLOCK} --> {CLOCK}")
+# Un seul sous-titre : une ligne d'identifiant au plus, puis la seule flèche du bloc. WebVTT permet
+# d'omettre les heures et d'espacer la flèche. Un en-tête collé au minutage n'est pas un identifiant.
+SHORT = rf"[ \t]*(?:([0-9]{{2,}}):)?{MINUTES}"
+LONE_CUE = re.compile(
+    rf"(?!WEBVTT)(?:(?!.*-->).*\n)?{SHORT}[ \t]*-->{SHORT}(?![^ \t\n])(?!(?s:.*)-->)"
+)
 AUDIO = re.compile(
     r'<audio[^>]*\ssrc="([^"]+)"[^>]*data-start="([\d.]+)"[^>]*data-duration="([\d.]+)"'
 )
@@ -96,24 +103,33 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def cues(text):
+def cues(text, whole=False):
     """Repères d'un fichier SRT ou VTT : (début, fin, texte entier du repère).
 
     Le texte reprend toutes les lignes du repère : une ligne ajoutée sous la phrase se voit.
     Une ligne de minutage illisible donne un repère sans temps, qui ne peut égaler aucune scène.
+
+    Avec `whole`, chaque bloc est rendu tel qu'il est écrit, sous-titre ou non ; seule une ligne
+    vraiment vide les sépare. Un bloc n'a de temps que s'il est, à coup sûr, un seul sous-titre.
     """
     out = []
-    for block in re.split(r"\n[ \t]*\n", text.strip()):
-        lines = [line.strip() for line in block.splitlines()]
-        at = next((i for i, line in enumerate(lines) if "-->" in line), None)
-        if at is None:
-            continue
-        timing = CUE_TIME.fullmatch(lines[at])
-        said = "\n".join(lines[at + 1 :]).strip()
+    blocks = re.split(r"\n[ \t]*\n", text.strip())
+    if whole:
+        blocks = re.split(r"\n\n+", text.rstrip("\n"))
+    for block in blocks:
+        if whole:
+            timing, said = LONE_CUE.match(block), block
+        else:
+            lines = [line.strip() for line in block.splitlines()]
+            at = next((i for i, line in enumerate(lines) if "-->" in line), None)
+            if at is None:
+                continue
+            timing = CUE_TIME.fullmatch(lines[at])
+            said = "\n".join(lines[at + 1 :]).strip()
         if timing is None:
             out.append((-1.0, -1.0, said))
             continue
-        h1, m1, s1, ms1, h2, m2, s2, ms2 = map(int, timing.groups())
+        h1, m1, s1, ms1, h2, m2, s2, ms2 = (int(n or 0) for n in timing.groups())
         out.append(
             (
                 h1 * 3600 + m1 * 60 + s1 + ms1 / 1000,
