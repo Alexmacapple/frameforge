@@ -282,7 +282,7 @@ Limites, ces défauts gardent un `PASS` :
 
 Avec `--changee`, donnent `FAIL` :
 
-- un sous-titre d'une autre scène écrit autrement, perdu, ajouté ou changé de rang : texte, balises, temps, réglages comme `line`, identifiant, espaces compris ;
+- un sous-titre d'une autre scène écrit autrement, perdu, ajouté ou changé de rang : texte, balises, temps, réglages comme `line`, identifiant, espaces compris, numéro ajouté ou retiré dans un SRT ;
 - un bloc `STYLE` de moins qu'avant, ou un bloc `REGION` de moins.
 
 Sans défaut établi, donnent `UNVERIFIED`, avec dans `reserves` la mention « à relire » :
@@ -290,17 +290,17 @@ Sans défaut établi, donnent `UNVERIFIED`, avec dans `reserves` la mention « �
 - un bloc `STYLE` ou `REGION` changé, ajouté ou déplacé, même si les deux écritures se valent ou si seule la scène annoncée est touchée ;
 - tout autre contenu changé : en-tête `WEBVTT`, bloc inconnu, sous-titre au minutage illisible, sous-titres collés sans ligne vide, format non lu comme ASS.
 
-Ne comptent pas : les fins de ligne, la marque d'ordre des octets, les lignes vides en plus entre deux blocs ou à la fin et, dans un fichier WebVTT, les notes, c'est-à-dire les blocs `NOTE` sans flèche `-->`.
+Ne comptent pas : les fins de ligne, la marque d'ordre des octets, les lignes vides en plus entre deux blocs ou à la fin et, dans un fichier WebVTT, les notes, c'est-à-dire les blocs `NOTE` sans flèche `-->`. Hors WebVTT, la valeur d'un numéro ne compte pas non plus : c'est la ligne faite seulement de chiffres, juste avant le minutage. Un SRT peut donc être renuméroté.
 
 Un sous-titre appartient à la scène annoncée s'il tient dans le créneau que la fiche donne au sous-titre de cette scène, à 2 ms près, sans être tout entier dans cette marge. Le minutage sans les heures, celui qu'écrit FFmpeg, est lu.
 
-Chaque message nomme le fichier et l'endroit, puis cite la première ligne qui diffère, ou le bloc entier s'il est perdu ou ajouté. Une espace insécable y est écrite `\xa0`. Un texte de plus de 80 caractères, ou qui contient `@`, `\` ou une barre oblique ailleurs que dans une balise fermante, n'est pas recopié : seul son nombre de caractères est donné.
+Chaque message nomme le fichier et l'endroit, puis cite la première ligne qui diffère, ou le bloc entier, sans son numéro de SRT, s'il est perdu ou ajouté. Une espace insécable y est écrite `\xa0`. Un texte de plus de 80 caractères, ou qui contient `@`, `\` ou une barre oblique ailleurs que dans une balise fermante, n'est pas recopié : seul son nombre de caractères est donné.
 
 Limites :
 
-- gardent un `PASS` : tout changement des sous-titres de la scène annoncée, même leur disparition ; dans un SRT, le numéro du sous-titre annoncé remplacé par un mot, que FFmpeg affiche avec le sous-titre précédent ; un bloc déplacé entre deux sous-titres annoncés qui commencent au même instant ; un style écrit dans la page ; un fichier que la fiche ne cite pas ; un défaut présent dans les deux films ;
-- donnent `FAIL` sur un fichier peut-être sain : des réglages dans un autre ordre ou écrits autrement, comme `20%` et `20.0%` ; un réglage par défaut ajouté ou retiré, comme `align:center` ; un minutage réécrit ; une espace en fin de ligne ; une ligne vide en tête d'un SRT ; deux blocs `STYLE` réunis en un seul ; dans un SRT, les numéros décalés parce que le sous-titre annoncé est coupé en deux ou retiré ; un sous-titre à cheval sur deux scènes, même annoncées toutes les deux ;
-- donnent `UNVERIFIED` sur un fichier sain, si le sous-titre annoncé change : des sous-titres séparés par des lignes faites d'espaces ; un sous-titre annoncé dont le texte contient `-->` ; une ligne vide en tête d'un fichier qui commence par ce sous-titre ; un bloc placé après lui, s'il change d'heure ou disparaît ;
+- gardent un `PASS` : tout changement des sous-titres de la scène annoncée, même leur disparition ; dans un SRT, le numéro du sous-titre annoncé remplacé par un mot, que FFmpeg affiche avec le sous-titre précédent, ou retiré, alors que FFmpeg perd une réplique faite de chiffres, comme « 2027 », écrite juste avant ; un bloc déplacé entre deux sous-titres annoncés qui commencent au même instant ; un style écrit dans la page ; un fichier que la fiche ne cite pas ; un défaut présent dans les deux films ;
+- donnent `FAIL` sur un fichier peut-être sain : des réglages dans un autre ordre ou écrits autrement, comme `20%` et `20.0%` ; un réglage par défaut ajouté ou retiré, comme `align:center` ; un minutage réécrit ; une espace en fin de ligne ; une ligne vide en tête d'un SRT ; deux blocs `STYLE` réunis en un seul ; un SRT renuméroté dont les numéros sont suivis d'une espace ; un sous-titre à cheval sur deux scènes, même annoncées toutes les deux ;
+- donnent `UNVERIFIED` sur un fichier sain, si le sous-titre annoncé change : des sous-titres séparés par des lignes faites d'espaces ; un sous-titre annoncé dont le texte contient `-->` ; une ligne vide en tête d'un fichier qui commence par ce sous-titre ; un bloc placé après lui, s'il change d'heure ou disparaît ; un SRT renuméroté, si le texte d'un autre sous-titre contient `-->` ;
 - l'outil compare des fichiers. Il ne dit ni ce qu'un lecteur vidéo affiche, ni si les sous-titres sont lisibles.
 
 `check_manifest.py` refuse toujours un sous-titre positionné (`repères différents de la fiche`) et `build_from_fiche.py` réécrit les sous-titres sans leur style : refaire la présentation après lui.
