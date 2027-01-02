@@ -255,7 +255,7 @@ python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json --
 
 Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 (`PASS`) si les rendus se valent, 1 (`FAIL`) s'il y a un défaut établi, 2 (`UNVERIFIED`) si rien n'est établi mais qu'une preuve manque.
 
-**Pistes du MP4** (issue 131). Les deux films doivent porter les mêmes pistes : même nombre, même nature, même langue, même rôle tel que ffprobe le lit, et un début à 0,08 s près. Une audiodescription perdue, ajoutée ou privée de son rôle donne `FAIL`, avec le nom de la piste. Chaque piste son est ensuite comparée à part, au seuil de -34 dBFS et à ses vrais instants, même quand le film n'en a qu'une. Pour un son stéréo, l'outil compare la somme des deux canaux, puis leur différence : deux canaux opposés s'annulent dans la somme seule.
+**Pistes du MP4** (issue 131). Les deux films doivent porter les mêmes pistes : même nombre, même nature, même langue, même rôle tel que ffprobe le lit, et un début à 0,08 s près. Ce début est compté depuis l'origine commune du fichier, que FFmpeg retire à l'ouverture. Une audiodescription perdue, ajoutée ou privée de son rôle donne `FAIL`, avec le nom de la piste. Chaque piste son est ensuite comparée à part, au seuil de -34 dBFS et à ses vrais instants, même quand le film n'en a qu'une. Seul son du film, avec ou sans sous-titres, elle peut être décalée de 0,08 s au plus ; à plusieurs, aucun décalage n'est admis. Pour un son stéréo, l'outil compare la somme des deux canaux, puis leur différence : deux canaux opposés s'annulent dans la somme seule.
 
 Sans défaut établi, le résultat est `UNVERIFIED`, avec sa raison dans `reserves`, dans les cas suivants :
 
@@ -263,21 +263,26 @@ Sans défaut établi, le résultat est `UNVERIFIED`, avec sa raison dans `reserv
 - une piste son a plus de deux canaux, ou son nombre de canaux a changé ;
 - une piste son ne dépasse pas -27,9 dBFS : l'outil pourrait ne pas voir qu'elle a baissé de moitié ;
 - des sous-titres, des données ou une seconde vidéo ont changé : rien ne les mesure ici ;
+- le film « avant » n'est pas à 30 images par seconde, ou ses images sont irrégulières : l'image n'est alors pas jugée, même si les deux films sont identiques ;
+- le titre d'un chapitre a changé ;
 - un autre réglage d'une piste a changé, comme son titre, sa rotation, ses proportions ou ses couleurs : un titre peut être seul à dire qu'elle est une audiodescription ;
-- dans une scène annoncée par `--changee`, une des pistes son d'un film qui en a plusieurs a changé, le son unique est devenu muet, ou une piste n'a pas pu être mesurée.
+- dans une scène annoncée par `--changee`, une des pistes son d'un film qui en a plusieurs a changé, le son unique est devenu muet pendant toute la scène, ou une piste n'a pas pu être mesurée.
 
 Le résultat est aussi `UNVERIFIED` si FFmpeg ou ffprobe manque ou ne répond pas à temps ; aucun rapport n'est alors écrit. Une fiche sans aucune scène est refusée.
 
-Plus de deux canaux, une piste trop faible, des sous-titres, des données ou une seconde vidéo sont acceptés si leurs paquets et leurs réglages sont identiques dans les deux films et se lisent sans faute. Une copie par FFmpeg peut perdre un titre ou réécrire l'en-tête des sous-titres : le résultat est alors `UNVERIFIED` même si le film est sain. Un réencodage qui change un réglage absent de la liste `REENCODAGE`, comme le format des pixels, le donne aussi. Des sous-titres en images, que FFmpeg ne convertit pas en texte, le donnent toujours.
+Plus de deux canaux, une piste trop faible, des sous-titres, des données ou une seconde vidéo sont acceptés si leurs paquets et leurs réglages sont identiques dans les deux films et se lisent sans faute. Une copie par FFmpeg peut perdre un titre ou réécrire l'en-tête des sous-titres : le résultat est alors `UNVERIFIED` même si le film est sain. Un réencodage qui change un réglage absent de la liste `REENCODAGE`, comme le format des pixels ou les réglages propres à l'AC-3, le donne aussi. Des sous-titres en images, que FFmpeg ne convertit pas en texte, le donnent toujours.
+
+Un film sain peut même donner `FAIL` : un film au son AAC, ou avec des sous-titres inclus, copié par FFmpeg avec toutes ses pistes décalées ensemble (`-avoid_negative_ts make_zero`, `-itsoffset`). L'image est alors dite différente dès la première scène, et le son AAC aussi. Refaire la copie avec `-map 0 -c copy`, sans décalage.
 
 Limites, ces défauts gardent un `PASS` :
 
 - dans une piste son, ce qui reste sous le seuil : une petite baisse de volume, une coupure d'une milliseconde, un passage plus faible que -34 dBFS ; et un trou de 9 ms dans les instants ;
 - un écart présent dans un seul des deux canaux, jusqu'à -28 dBFS : il compte pour moitié ;
 - ce qui dépasse 24 kHz : les sons sont comparés à 48 000 échantillons par seconde ;
-- dans un film à un seul son, un début décalé de 0,08 s au plus, et un son remplacé par un autre dans une scène annoncée par `--changee` ;
+- dans un film à un seul son, un début décalé de 0,08 s au plus ;
+- dans un film à un seul son, une scène annoncée par `--changee` dont la voix est remplacée par une autre, ou supprimée s'il reste un son au-dessus du seuil, même la fin de la phrase d'avant ;
 - la langue de la piste vidéo, l'ordre entre des pistes de natures différentes, un changement de codec, les étiquettes du fichier entier, et des proportions changées dans le seul flux H.264 ;
-- le titre d'un chapitre remplacé par un titre de même longueur : FFmpeg ne livre pas tous ces titres, et une piste de données n'est pas décodée ;
+- les réglages du MP4 que ffprobe ne montre pas : volume, groupe alternatif et certains indicateurs d'une piste, dans sa boîte `tkhd` ;
 - une audiodescription absente ou fausse dans les deux films : l'outil compare deux versions, il ne dit pas si une audiodescription est nécessaire, juste ou bien lue.
 
 La lecture des paquets, faite par `film_guard.py`, n'a pas de délai : si FFmpeg se bloque à cette étape, la commande ne rend pas la main.
