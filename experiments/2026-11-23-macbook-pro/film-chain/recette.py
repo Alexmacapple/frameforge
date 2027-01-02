@@ -324,10 +324,12 @@ def extrait_son(video, debut, duree, cible, *options):
     """Écrit en WAV le son d'un passage, calé sur l'horloge du film.
 
     Sans ce calage, un trou de la piste son, ou une piste qui commence tard, avance tout ce qui suit.
+    Tout trou de plus d'un millième de seconde est comblé ; sans `min_hard_comp`, FFmpeg en laisse
+    jusqu'à un dixième.
     """
     return ffmpeg(
         "-ss", str(debut), "-i", str(video), "-t", str(duree), "-vn", *options,
-        "-af", "aresample=async=1:first_pts=0", str(cible),
+        "-af", "aresample=async=1:first_pts=0:min_hard_comp=0.001", str(cible),
     )  # fmt: skip
 
 
@@ -347,16 +349,17 @@ def sans_repere(video):
                 timeout=60,
             )
         )  # fmt: skip
-        formats = lu["format"]["format_name"].split(",")
+        en_mp4 = "mp4" in lu["format"]["format_name"]
         depart = float(lu["format"]["start_time"])
         pistes = sum(piste["codec_type"] == "audio" for piste in lu["streams"])
     except (subprocess.SubprocessError, LookupError, TypeError, ValueError):
         return "la forme du fichier est illisible"
-    if "mp4" not in formats:
+    if not en_mp4:
         return "le fichier n'est pas un MP4"
     if pistes != 1:
         return f"le film a {pistes} pistes son"
-    if abs(depart) > 1 / IMAGES_PAR_SECONDE:
+    # Écrit à l'envers pour refuser aussi un départ qui n'est pas un nombre.
+    if not abs(depart) <= 1 / IMAGES_PAR_SECONDE:
         return "le film ne commence pas à zéro"
     return ""
 
@@ -381,6 +384,14 @@ def alerte(rang, scene, ecart, duree, obstacle, empreinte):
         "repere": f"impossible : {obstacle}" if obstacle else repere,
         "film_sha256": empreinte,
     }
+
+
+def annonces(alertes):
+    """Ce que le contrôle « parole » dit de ces alertes ; la réécoute le confronte à leur liste."""
+    return [
+        f"{a['scene']} : prévu « {a['prevu']} », entendu « {a['entendu']} »"
+        for a in alertes
+    ]
 
 
 def parole(fiche, film, moteur):
@@ -423,7 +434,7 @@ def parole(fiche, film, moteur):
     return [
         alerte(rang, scene, e, duree, obstacle, empreinte)
         for rang, (scene, duree, clip) in enumerate(
-            zip(fiche["scenes"], longueurs, rapport["clips"]), 1
+            zip(fiche["scenes"], longueurs, rapport["clips"], strict=True), 1
         )
         for e in clip["ecarts"]
         if e["niveau"] in controler_narration.A_ECOUTER
@@ -523,10 +534,7 @@ def recetter(film, rapport, moteur=None, images=None):
             if check_manifest.sha(video) != empreinte:
                 raise ValueError("film modifié pendant la recette")
             alertes_parole = lues
-            return [], [
-                f"{a['scene']} : prévu « {a['prevu']} », entendu « {a['entendu']} »"
-                for a in alertes_parole
-            ]
+            return [], annonces(alertes_parole)
 
         if moteur:
             mesurer("parole", lire_parole)

@@ -18,6 +18,7 @@ ce qui ne dit rien du film ; 1 refus ; 2 passage non mesuré ou non entendu, com
 import argparse
 import contextlib
 import json
+import math
 import re
 import subprocess
 import sys
@@ -38,9 +39,9 @@ DECISIONS = {
     "corriger": "demander une correction",
     "revoir": "à revoir",
 }
-MOTS = re.compile(r"[a-z ]*")
-REPERE = re.compile(
-    r"mesuré|estimé|impossible : (la forme du fichier est illisible|le fichier n'est pas un MP4"
+MOTS = re.compile(r"([a-z]+( [a-z]+)*)?")
+IMPOSSIBLE = re.compile(
+    r"impossible : (la forme du fichier est illisible|le fichier n'est pas un MP4"
     r"|le film a \d+ pistes son|le film ne commence pas à zéro|instant annoncé hors de l'extrait)"
 )
 
@@ -50,38 +51,42 @@ class NonVerifieError(ValueError):
 
 
 def est_mesure(valeur):
-    return is_number(valeur) and abs(valeur) < INSTANT_MAXIMAL
+    return is_number(valeur) and abs(valeur) < math.inf
 
 
-# Ce que la recette écrit pour une alerte, et rien d'autre ; l'empreinte du film s'y ajoute.
+# Ce que la recette écrit pour une alerte, champ par champ ; `lisible` compare les champs entre eux.
 FORME = {
-    "id": re.compile(r"phrase-\d+-mot-\d+").fullmatch,
+    "id": re.compile(r"phrase-[1-9][0-9]*-mot-[1-9][0-9]*").fullmatch,
     "statut": lambda valeur: valeur == "UNVERIFIED",
     "scene": str.strip,
     "prevu": MOTS.fullmatch,
     "entendu": MOTS.fullmatch,
     "niveau": lambda valeur: valeur in A_ECOUTER,
     "instant_extrait_s": est_mesure,
-    "instant_film_s": lambda valeur: (
-        valeur is None or (est_mesure(valeur) and valeur >= 0)
-    ),
-    "repere": REPERE.fullmatch,
+    "instant_film_s": lambda valeur: valeur is None or est_mesure(valeur),
+    "repere": str.strip,
 }
 
 
 def lisible(alerte, empreinte):
-    """Vrai si l'alerte a la forme que la recette écrit, pour ce fichier de film."""
+    """Vrai si l'alerte est de celles que la recette écrit pour ce fichier de film."""
     try:
-        return (
-            set(alerte) == {*FORME, "film_sha256"}
-            and alerte["film_sha256"] == empreinte
-            and all(juste(alerte[champ]) for champ, juste in FORME.items())
-            # Un repère impossible n'a pas d'instant, et lui seul.
-            and (alerte["instant_film_s"] is None)
-            == alerte["repere"].startswith("impossible")
-        )
+        if (
+            set(alerte) != {*FORME, "film_sha256"}
+            or alerte["film_sha256"] != empreinte
+            or not all(juste(alerte[champ]) for champ, juste in FORME.items())
+            or alerte["prevu"] == alerte["entendu"]
+        ):
+            return False
     except TypeError:
         return False
+    # La nature du repère suit de l'instant et du texte entendu.
+    if alerte["instant_film_s"] is None:
+        return IMPOSSIBLE.fullmatch(alerte["repere"]) is not None
+    nature = "mesuré" if alerte["entendu"] else "estimé"
+    return alerte["repere"] == nature and (
+        0 <= alerte["instant_extrait_s"] <= alerte["instant_film_s"] < INSTANT_MAXIMAL
+    )
 
 
 def en_une_ligne(texte):
@@ -99,7 +104,7 @@ def lire(chemin):
 
 
 def alertes_du_rapport(rapport, empreinte):
-    """Alertes d'un rapport écrit pour ce film, à leur rang ; None à la place d'une alerte illisible."""
+    """Alertes d'un rapport écrit pour ce film ; un rapport qui se contredit est refusé en entier."""
     lu = lire(rapport)
     if lu.get("film_sha256") != empreinte:
         raise ValueError(
@@ -110,51 +115,85 @@ def alertes_du_rapport(rapport, empreinte):
             "ce rapport ancien ne garde pas les repères. Repasser la recette avec --ecouter."
         )
     alertes, controles = lu["alertes_parole"], lu.get("controles")
-    parole = {}
-    for controle in controles if isinstance(controles, list) else ():
-        if isinstance(controle, dict) and controle.get("controle") == "parole":
-            parole = controle
-    # Une liste vide ne vaut « aucune alerte » que si la recette a bien écouté.
-    if not isinstance(alertes, list) or (
-        not alertes and parole.get("statut") != "PASS"
-    ):
-        detail = en_une_ligne(parole.get("detail") or "raison absente du rapport")
-        raise NonVerifieError(f"parole du film non mesurée : {detail}.")
-    return [alerte if lisible(alerte, empreinte) else None for alerte in alertes]
+    paroles = [
+        controle
+        for controle in (controles if isinstance(controles, list) else ())
+        if isinstance(controle, dict) and controle.get("controle") == "parole"
+    ]
+    if not isinstance(alertes, list):
+        detail = paroles[0].get("detail") if paroles else None
+        raison = en_une_ligne(detail or "raison absente du rapport")
+        raise NonVerifieError(f"parole du film non mesurée : {raison}.")
+    for numero, alerte in enumerate(alertes, 1):
+        if not lisible(alerte, empreinte):
+            raise NonVerifieError(
+                f"alerte {numero} illisible dans le rapport. Repasser la recette."
+            )
+    # Le contrôle se déduit des alertes : une liste tronquée, vidée ou jamais mesurée s'en écarte.
+    attendu = {
+        "controle": "parole",
+        "statut": "UNVERIFIED" if alertes else "PASS",
+        "detail": " ; ".join(recette.annonces(alertes)),
+    }
+    if paroles != [attendu]:
+        raise NonVerifieError(
+            "le contrôle « parole » du rapport et sa liste d'alertes ne disent pas la même chose."
+            " Repasser la recette."
+        )
+    if len({alerte["id"] for alerte in alertes}) < len(alertes):
+        raise NonVerifieError(
+            "deux alertes portent le même identifiant. Repasser la recette."
+        )
+    return alertes
 
 
 def lire_carnet(carnet, empreinte):
     """Décisions prises sur ce fichier de film ; refuse un carnet abîmé ou venu d'un autre film."""
     if not carnet.exists():
-        return {"film_sha256": empreinte, "alertes": []}
+        return {"film_sha256": empreinte, "position": None, "alertes": []}
     etat = lire(carnet)
     if is_sha(etat.get("film_sha256")) and etat["film_sha256"] != empreinte:
         raise ValueError(
             f"{carnet.name} porte les décisions d'un autre fichier de film. Rien n'est repris."
         )
-    if etat.get("film_sha256") != empreinte or not isinstance(
-        etat.get("alertes"), list
-    ):
-        raise ValueError(f"{carnet.name} est abîmé. Rien n'est repris ni écrit.")
+    if not carnet_lisible(etat, empreinte):
+        raise ValueError(
+            f"{carnet.name} est abîmé. Rien n'est repris ni écrit."
+            " Le renommer pour repartir d'un carnet neuf."
+        )
     return etat
 
 
-def suivi_lisible(suivi):
-    """Une décision connue, et jamais un accord donné sans écoute."""
+def carnet_lisible(etat, empreinte):
+    """Vrai si la commande a pu écrire ce carnet : une entrée par alerte, la place sur l'une d'elles."""
+    try:
+        alertes = [suivi["alerte"] for suivi in etat["alertes"]]
+        return (
+            set(etat) == {"film_sha256", "position", "alertes"}
+            and etat["film_sha256"] == empreinte
+            and all(suivi_lisible(suivi, empreinte) for suivi in etat["alertes"])
+            and all(alertes.count(alerte) == 1 for alerte in alertes)
+            and etat["position"] in [alerte["id"] for alerte in alertes]
+        )
+    except (KeyError, TypeError):
+        return False
+
+
+def suivi_lisible(suivi, empreinte):
+    """Une décision connue sur une alerte lisible ; ni accord sans écoute, ni écoute sans repère."""
     return (
-        isinstance(suivi, dict)
-        and set(suivi) == {"alerte", "ecoutee", "decision"}
+        set(suivi) == {"alerte", "ecoutee", "decision"}
+        and lisible(suivi["alerte"], empreinte)
         and isinstance(suivi["ecoutee"], bool)
         and suivi["decision"] in (None, *DECISIONS.values())
         and (suivi["ecoutee"] or suivi["decision"] != DECISIONS["accepter"])
+        and not (suivi["ecoutee"] and suivi["alerte"]["instant_film_s"] is None)
     )
 
 
 def suivi_de(etat, alerte):
     """Ce qui a été noté pour cette alerte, à condition que rien n'en ait changé."""
-    return next(
-        (s for s in etat["alertes"] if suivi_lisible(s) and s["alerte"] == alerte), None
-    )
+    return next((s for s in etat["alertes"] if s["alerte"] == alerte), None)
 
 
 def inscrire(carnet, empreinte, alerte, **faits):
@@ -171,17 +210,16 @@ def inscrire(carnet, empreinte, alerte, **faits):
 
 
 def decision_de(etat, alerte):
-    suivi = alerte and suivi_de(etat, alerte)
+    suivi = suivi_de(etat, alerte)
     return suivi and suivi["decision"]
 
 
 def a_reprendre(alertes, etat):
     """Numéro de la première alerte sans décision, depuis la dernière place, puis depuis le début."""
-    places = [alerte and alerte["id"] for alerte in alertes]
-    position = etat.get("position")
-    depart = places.index(position) if position in places else 0
+    places = [alerte["id"] for alerte in alertes]
+    depart = places.index(etat["position"]) if etat["position"] in places else 0
     for rang in (*range(depart, len(alertes)), *range(depart)):
-        if alertes[rang] and not decision_de(etat, alertes[rang]):
+        if not decision_de(etat, alertes[rang]):
             return rang + 1
     return None
 
@@ -195,8 +233,6 @@ def en_clair(instant):
 def decrire(numero, alertes, etat):
     """Une alerte en une ligne, à lire par un lecteur d'écran."""
     alerte = alertes[numero - 1]
-    if alerte is None:
-        return f"Alerte {numero}. Illisible dans le rapport, elle reste UNVERIFIED."
     if alerte["instant_film_s"] is None:
         lieu = f"repère {alerte['repere']}"
     elif alerte["repere"] == "estimé":
@@ -211,7 +247,7 @@ def decrire(numero, alertes, etat):
     memes = [
         rang
         for rang, autre in enumerate(alertes, 1)
-        if autre and alerte["prevu"] and autre["prevu"] == alerte["prevu"]
+        if alerte["prevu"] and autre["prevu"] == alerte["prevu"]
     ]
     if len(memes) > 1:
         morceaux.append(f"Occurrence {memes.index(numero) + 1} sur {len(memes)}.")
@@ -226,8 +262,6 @@ def bilan(alertes, etat):
     decisions = [decision_de(etat, alerte) for alerte in alertes]
     faites = sum(decision is not None for decision in decisions)
     phrases = [f"Alertes : {len(alertes)}. Avec une décision : {faites}."]
-    if illisibles := alertes.count(None):
-        phrases.append(f"Illisibles dans le rapport : {illisibles}.")
     if suivante := a_reprendre(alertes, etat):
         phrases.append(f"La revue reprend à l'alerte {suivante}.")
     else:
@@ -237,15 +271,14 @@ def bilan(alertes, etat):
 
 
 def non_repris(carnet, alertes, etat):
-    """Dit les décisions laissées de côté : autre film, écart qui a changé, entrée illisible."""
+    """Dit ce qui est laissé de côté : carnets d'un autre film, décisions et place sans objet ici."""
     carnets = carnet.parent.glob(f"reecoute-{'[0-9a-f]' * 16}.json")
     autres = sum(autre.name != carnet.name for autre in carnets)
-    illisibles = changees = 0
-    for suivi in etat["alertes"]:
-        if not (suivi_lisible(suivi) and lisible(suivi["alerte"], etat["film_sha256"])):
-            illisibles += 1
-        elif suivi["decision"] and suivi["alerte"] not in alertes:
-            changees += 1
+    changees = sum(
+        bool(suivi["decision"]) and suivi["alerte"] not in alertes
+        for suivi in etat["alertes"]
+    )
+    perdue = etat["position"] not in (None, *(alerte["id"] for alerte in alertes))
     return [
         f"{raison} : {nombre}."
         for raison, nombre in (
@@ -254,7 +287,10 @@ def non_repris(carnet, alertes, etat):
                 "Décisions sur un écart absent de ce rapport ou changé, non reprises",
                 changees,
             ),
-            ("Entrées illisibles du carnet, non reprises", illisibles),
+            (
+                "Place gardée sur une alerte absente de ce rapport, non reprise",
+                int(perdue),
+            ),
         )
         if nombre
     ]
@@ -290,12 +326,12 @@ def faire_entendre(video, empreinte, alerte, contexte):
 
 def en_secondes(texte):
     """Contexte demandé, écrit avec une virgule ou un point."""
-    if re.fullmatch(r"\d{1,6}([.,]\d{1,3})?", texte, re.ASCII):
+    if re.fullmatch(r"\d{1,6}([.,]\d+)?", texte):
         contexte = float(texte.replace(",", "."))
         if contexte >= CONTEXTE_MINIMAL:
             return contexte
     raise ValueError(
-        f"contexte refusé : un nombre de secondes, {CONTEXTE_MINIMAL} au moins, 3 décimales au plus."
+        f"contexte refusé : un nombre de secondes, de {CONTEXTE_MINIMAL} à 999 999."
     )
 
 
@@ -329,8 +365,6 @@ def revoir(options):
             f"numéro d'alerte inconnu, le rapport en compte {len(alertes)}."
         )
     alerte = alertes[numero - 1]
-    if alerte is None:
-        raise NonVerifieError(f"alerte {numero} illisible dans le rapport.")
     if options.commande == "ecouter":
         contexte = en_secondes(options.contexte)
         # La place est gardée avant la lecture : une interruption ne la perd pas.

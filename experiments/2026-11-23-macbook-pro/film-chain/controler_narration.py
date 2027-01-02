@@ -116,6 +116,8 @@ def comparer(prevus, entendus):
 
     def ajouter(i, j, k, m):
         instant = entendus[min(k, len(entendus) - 1)][1] if entendus else 0.0
+        if isinstance(instant, bool):
+            raise ValueError("instant_illisible")  # noqa: TRY004
         dits = [mot for mot, _ in entendus[k:m]]
         ecarts.append((i, j, prevus[i:j], dits, round(instant, 2)))
 
