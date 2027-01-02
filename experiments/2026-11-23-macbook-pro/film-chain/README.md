@@ -27,6 +27,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `test_guard_main.py` : verdict, code de sortie et reçu de rendu du garde, sans média.
 - `test_rendu_garde.py` : l'enveloppe de rendu ne dépose ni un film refusé par son contrôle, ni un film dont une source a changé pendant le rendu ; HyperFrames y est remplacé par une copie de fichier.
 - `test_corriger_narration.py` : pour les trois voix, une panne ne laisse rien derrière elle et une phrase changée se refait seule.
+- `prises.py` : autres prises d'une phrase inchangée d'un brouillon, à écouter, garder ou abandonner ; l'original reste en place jusqu'au choix (voir « Essayer d'autres prises d'une phrase inchangée »). `test_prises.py` : la demande, le choix, le retour à l'original et l'arrêt avant chaque écriture, avec de faux moteurs et sans lecture sonore.
 - `test_interruption.py` : l'arrêt d'un rendu ne laisse aucun processus en vie.
 - `test_review_findings.py` : un test par constat corrigé de la revue du 23 novembre, sur une copie du film de réservation.
 - `test_codex_findings.py` : un test par constat des deux revues indépendantes de Codex du 24 novembre (générateur qui écrasait une entrée ou la fiche, composition mal adressée, journal de capture absent ou vide, mutants illisibles).
@@ -197,9 +198,69 @@ Pour un brouillon dont une phrase, ou sa prononciation, a changé après la voix
 ```
 
 - Seules les phrases changées, ajoutées ou dont le son manque sont redites. Les autres sons ne bougent pas, y compris une prise remplacée à la main.
-- Les anciens sons remplacés et leur rapport vont dans `local/voix-remplacees/`, que Git ignore. Pour refaire une phrase inchangée, déplacer d'abord son WAV ailleurs.
+- Les anciens sons remplacés et leur rapport vont dans `local/voix-remplacees/`, que Git ignore. Une phrase inchangée se reprend autrement : voir la section suivante.
 - La durée de la phrase change : relancer ensuite `place_cues.py` et `build_from_fiche.py`, puis réécouter.
 - Refusé sans rien écrire : film déjà rendu ou approuvé, autre voix ou autre réglage que ceux du rapport, rien à corriger. Une panne remet les anciens sons.
+
+## Essayer d'autres prises d'une phrase inchangée
+
+Pour un brouillon dont la phrase est juste, mais mal dite. Relancer la commande de la voix avec `--prises` et l'identifiant de la scène, ou le nom du clip :
+
+```bash
+.venv-qwen/bin/python experiments/2026-11-23-macbook-pro/film-chain/synthesize_qwen.py CHEMIN_DU_FILM --voice alex --prises scene-2
+```
+
+Trois prises au plus ; `--nombre 1` ou `--nombre 2` en demande moins. Ensuite, depuis `film-chain` :
+
+```bash
+python3 prises.py CHEMIN_DU_FILM
+python3 prises.py CHEMIN_DU_FILM ecouter scene-2 1
+python3 prises.py CHEMIN_DU_FILM ecouter scene-2 1 --voisines
+python3 prises.py CHEMIN_DU_FILM garder scene-2 1
+python3 prises.py CHEMIN_DU_FILM garder scene-2 original
+python3 prises.py CHEMIN_DU_FILM clore scene-2
+```
+
+- **Sans commande** : chaque essai en cours, une ligne par son, avec sa durée, sa graine et le début de son empreinte ; puis le son qui est dans le film. Si la copie de ce son dans l'essai a disparu ou changé, la liste le dit au lieu de le nommer.
+- **`ecouter`** : joue une prise ou l'original, seul, ou entre la phrase d'avant et celle d'après avec `--voisines`. Les sons s'enchaînent sans la pause du film. Ne change rien.
+- **`garder`** : la seule commande qui change le film. Elle pose le son choisi et sa description dans le rapport de voix. Les fichiers remplacés vont dans `local/voix-remplacees/`. On peut passer d'une prise à l'autre et revenir à l'original tant que l'essai n'est pas clos.
+- **`clore`** : range l'essai dans `local/prises-closes/`, sans changer le film ni rien effacer. C'est aussi la façon d'abandonner. Un seul essai à la fois par phrase : le clore avant d'en demander un autre. Pour le rouvrir, remettre son dossier dans `local/prises/`.
+- **Sortie** : 0 commande faite, 1 refus, fichier illisible ou interruption, 2 commande mal écrite.
+
+Une prise a le même texte, la même prononciation, la même voix et les mêmes réglages que l'original. Seule change la graine, le nombre qui fixe le tirage au sort du moteur ; elle est tirée au hasard. Une prise identique à l'original ou à une autre est signalée, et la liste le dit quand elles le sont toutes.
+
+« Original » désigne le son en place au moment de la demande : après une prise gardée et un essai clos, c'est cette prise.
+
+Après `garder` :
+
+1. Relancer `place_cues.py` et `build_from_fiche.py` : ils refont les repères, les sous-titres, la transcription écrite et la composition avec la nouvelle durée.
+2. Lancer `check_manifest.py`. La capture filmée ne bouge pas : un geste ou un résultat sorti de son sous-titre donne `FAIL` au contrôle `gestures`. À l'auteur de choisir une autre prise ou de refaire la capture ; aucun outil ne tranche.
+3. Lancer `controler_narration.py`, pour les mots entendus.
+4. Si la fiche porte `voice_settings`, y écrire la graine de la prise gardée. Tant que ce n'est pas fait, la recette rend `FAIL`, `seed attendu 0, lu 251804` par exemple. Aucun outil n'écrit ce champ : c'est l'accord de l'auteur.
+5. Un MP4 déjà monté garde l'ancien son : le refaire.
+
+Refusé, sans rien changer au film : film rendu, relu, approuvé ou retiré d'après la fiche ; texte ou prononciation changés ; autre voix ou autre réglage que ceux du rapport ou de la fiche ; clip qui n'est pas celui que décrit le rapport, dont une prise humaine posée à la main ; cible inconnue ou qui désigne deux clips ; numéro de prise absent de l'essai ; prise modifiée depuis la demande ; fiche, rapport ou essai illisible, avec une clé écrite deux fois ou qui se contredit. Une prise abîmée n'empêche pas de garder les autres sons ni de revenir à l'original.
+
+Une panne du moteur ou un Ctrl-C pendant que la voix parle ne dépose aucune prise. Pendant `garder`, une erreur ou un Ctrl-C laisse l'ancien état ou le nouveau, entier. Un arrêt brutal (`kill -9`), ou un second Ctrl-C pendant la remise en place, peut laisser le nouveau clip avec l'ancien rapport : la liste dit alors « Aucun son sûr dans le film », `clore` refuse, et relancer `garder`, avec la prise ou avec `original`, remet d'accord le clip et le rapport. Il peut aussi laisser un dossier `local/.prises-…`, sans effet, à supprimer à la main.
+
+Ce que cet outil ne sait pas, ou laisse passer :
+
+- **Une vraie différence à l'oreille.** Deux empreintes différentes ne disent pas deux interprétations différentes. Aucun vrai moteur n'a été essayé : la diversité des prises reste `UNVERIFIED`. Protocole d'écoute : `research/prises-multiples-135-2027-01-01.md`.
+- **Ce qui a été entendu.** Code 0 d'`ecouter` veut dire que le lecteur de macOS a fini, pas que le son est sorti.
+- **Un essai récrit à la main avec des valeurs plausibles.** `"seed": 42` sur une prise d'`essai.json` est cru : rien, dans un son, ne dit sa graine.
+- **Une prise humaine décrite comme une synthèse.** Si son empreinte a été recopiée dans le rapport, sans `voice_settings` qui l'annonce dans la fiche, des prises sont acceptées. Elle reste l'original de l'essai et revient avec `garder CIBLE original`.
+- **Un film rendu que la fiche ne dit pas rendu.** `film.mp4` présent, mais `output_sha256` absent : c'est un brouillon, comme pour `--corriger`.
+- **`--corriger` après une prise gardée.** La phrase gardée ne bouge pas si une autre est corrigée. Corrigée à son tour, elle est redite avec la graine du film, et l'essai ouvert ne sert plus : le clore.
+- **Deux commandes en même temps** sur le même film, ou un clip remplacé pendant que `garder` écrit : non protégé.
+- **Une coupure de courant** : non essayée. Seul l'arrêt du processus l'a été.
+
+Ce qu'il refuse alors que le film est peut-être sain :
+
+- **Cible écrite autrement** : `VOICE2.WAV` ou `scene-2` suivi d'une espace ne sont pas reconnus.
+- **Clip avec ses propres réglages** dans le rapport, dans un film à plusieurs voix : une entrée avec `"voice": "am_adam"`.
+- **Une entrée illisible ailleurs dans le rapport** : `{"audio_ref": 3}` pour `voice1.wav` arrête aussi les prises de `voice2.wav`.
+- **Mesure illisible dans l'entrée de l'original** : `"duration_s": "\ud800"` dans le rapport est refusé seulement après que la voix a parlé. Rien n'est déposé.
+- **Phrase retirée de la fiche pendant un essai** : sa cible devient inconnue. L'essai reste dans `local/prises/`, sans être listé.
 
 ## Contrôler la narration
 
@@ -273,7 +334,7 @@ Ce que ce contrôle laisse passer :
 - **Marqueur de prise humaine écrit autrement.** Il est reconnu s'il contient « humain ». « prise au micro », accompagné de réglages de synthèse des deux côtés, donne `PASS`. À l'inverse, une voix de synthèse nommée « surhumain » reste `UNVERIFIED`.
 - **Mot simple mais privé.** Un prénom donné comme voix, ou le nom en un mot d'un réglage inconnu, est recopié dans le détail. Un chemin en deux parties donné comme modèle aussi : `"model": "dossier/prise.wav"`.
 - **Clé écrite deux fois** dans le même objet JSON, rapport ou entrée d'un clip : la dernière valeur compte. `{"audio_ref": "voice2.wav", "voice": "am_adam", "voice": "ff_siwis"}` se lit `ff_siwis`.
-- **Erreur avant la recette.** La synthèse ne lit pas `voice_settings` : elle ne refuse pas une autre voix.
+- **Erreur avant la recette.** La synthèse ne lit pas `voice_settings` : elle ne refuse pas une autre voix. Seule une demande de prises le lit.
 - **Timbre, débit entendu, intonation** : à écouter. Un nom de voix n'est pas un son.
 
 Ce que ce contrôle laisse `UNVERIFIED` alors que le film est sain, ou que l'écart se voit à l'œil :
