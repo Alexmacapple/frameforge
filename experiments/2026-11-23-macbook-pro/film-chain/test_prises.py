@@ -432,6 +432,9 @@ class AskTests(TakesCase):
                     # Même son, mais c'est bien la prise choisie que le rapport décrit ensuite.
                     self.done(film, "garder", REF, 2)
                     self.assertIn("Dans le film : prise 2.", self.done(film))
+                    # Un fichier abîmé n'est plus dit identique.
+                    (film / TRIAL / "prise-3.wav").write_bytes(b"autre")
+                    self.assertNotIn("identiques", self.done(film))
 
     def test_failure_or_interruption_leaves_no_take(self):
         for name in corriger.VOICES:

@@ -307,6 +307,28 @@ def present(path):
     return path.exists() or path.is_symlink()
 
 
+def draft_clips(film, fiche, settings):
+    """Entrées du rapport par clip, pour un brouillon dit avec ces réglages ; refuse tout autre film."""
+    state = fiche.get("film", {})
+    if state.get("output_sha256"):
+        raise ValueError("film_deja_rendu")
+    if state.get("approval", {}).get("status", "DRAFT") != "DRAFT":
+        raise ValueError("film_deja_approuve")
+    if not (film / REPORT).is_file():
+        raise ValueError("rapport_absent")
+    report = json.loads((film / REPORT).read_text("utf-8"))
+    made = {clip["audio_ref"]: clip for clip in report.pop("clips")}
+    for key in sorted({*report, *settings}):
+        if report.get(key) != settings.get(key):
+            raise ValueError(f"autre_voix_ou_reglage:{key}")
+    return made
+
+
+def still_says(film, clip, text):
+    """Vrai si ce clip dit la phrase de la fiche, avec la prononciation du lexique."""
+    return clip["text"] == text and clip.get("spoken", text) == spoken(film, text)
+
+
 def to_say(film, settings, redo=False):
     """Rend (texte, nom du clip) pour chaque phrase à dire, sans rien écrire.
 
@@ -319,25 +341,13 @@ def to_say(film, settings, redo=False):
             raise ValueError("rapport_deja_present")
         made = {}
     else:
-        state = fiche.get("film", {})
-        if state.get("output_sha256"):
-            raise ValueError("film_deja_rendu")
-        if state.get("approval", {}).get("status", "DRAFT") != "DRAFT":
-            raise ValueError("film_deja_approuve")
-        if not (film / REPORT).is_file():
-            raise ValueError("rapport_absent")
-        report = json.loads((film / REPORT).read_text("utf-8"))
-        made = {clip["audio_ref"]: clip for clip in report.pop("clips")}
-        for key in sorted({*report, *settings}):
-            if report.get(key) != settings.get(key):
-                raise ValueError(f"autre_voix_ou_reglage:{key}")
+        made = draft_clips(film, fiche, settings)
         todo = [
             (text, ref)
             for text, ref in todo
             if ref not in made
             or not (film / ref).is_file()
-            or made[ref]["text"] != text
-            or made[ref].get("spoken", text) != spoken(film, text)
+            or not still_says(film, made[ref], text)
         ]
         if not todo:
             raise ValueError("rien_a_corriger")
