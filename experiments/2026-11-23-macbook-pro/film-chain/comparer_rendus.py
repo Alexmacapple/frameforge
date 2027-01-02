@@ -411,10 +411,10 @@ def comparer(avant, apres, changees=()):
                 reserves.append(f"{nom} : à écouter, {' et '.join(changes)} différent")
             elif (
                 changes
-                # Avec puis sans son retard : la fin d'une scène ne cache pas le silence de la suivante.
+                # À sa place, puis calé sur le film d'avant : une voix voisine ne cache pas le silence.
                 and min(
                     presence(video_b, son_b, duree_a, bornes, recul)[rang]
-                    for recul in (0, son_b["debut"])
+                    for recul in (0, retard)
                 )
                 <= ECART_SON_DBFS
             ):
