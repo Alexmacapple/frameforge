@@ -11,6 +11,7 @@ import contextlib
 import hashlib
 import importlib
 import json
+import os
 import sys
 import unicodedata
 import unittest
@@ -184,17 +185,14 @@ class EcartTests(ReglagesCase):
                         } or HUMAIN
                         self.ecrire(film, fiche(demande, demande))
                         self.attend(film, "UNVERIFIED", f"non validés : {cle}")
-                        # Tu des deux côtés : voix, langue et débit restent exigés, et un
+                        # Tu des deux côtés : la synthèse l'écrit toujours, il reste exigé. Un
                         # moteur sans nom ne dispense pas du débit.
                         self.ecrire(film, reste, REPORT)
                         tu = "speed" if cle == "engine" else cle
-                        if tu in ("voice", "lang", "speed"):
-                            self.attend(film, "UNVERIFIED", f"ni annoncés : {tu}")
-                            attendu = nom != "kokoro" and cle != "engine"
-                            vu = "debit_voix" in self.juger(film)
-                            self.assertEqual(vu, attendu)
-                        else:
-                            self.attend(film, "PASS")
+                        self.attend(film, "UNVERIFIED", f"ni annoncés : {tu}")
+                        attendu = nom != "kokoro" and cle != "engine"
+                        vu = "debit_voix" in self.juger(film)
+                        self.assertEqual(vu, attendu)
                         self.ecrire(film, rapport, REPORT)
                         self.ecrire(film, fiche(VALIDES[nom], VALIDES[nom]))
                 self.attend(film, "PASS")
@@ -319,9 +317,7 @@ class PreuveAbsenteTests(ReglagesCase):
     def test_absent_or_malformed_report_is_unverified(self):
         with self.dit("kokoro") as (film, _):
             for contenu in (
-                "", "[]", "null", "3", '"clips"', "{}", '{"clips": null}',
-                '{"clips": 3}', '{"clips": ["clips"]}', '{"clips": [["a"]]}',
-                '{"clips": [{}]}',
+                "", "[]", "null", "3", '"clips"', "{}",
             ):  # fmt: skip
                 with self.subTest(contenu=contenu):
                     (film / REPORT).write_text(contenu)
@@ -330,7 +326,7 @@ class PreuveAbsenteTests(ReglagesCase):
             self.attend(film, "UNVERIFIED", "rapport de voix absent")
 
     def test_same_value_written_otherwise_is_neither_accepted_nor_refused(self):
-        voix = {"voice": "zoé", "lang": "f", "speed": 1}
+        voix = {"voice": "zoé", "lang": "f", "speed": 1, "seed": 0}
         with self.dit("kokoro", voix, voix) as (film, _):
             clips = self.lire(film)["clips"]
             for cle, lue in (
@@ -516,6 +512,481 @@ class TransmisTests(ReglagesCase):
                     self.assertEqual(recu, {cle: rapport[cle] for cle in recu})
                     lus = {"kokoro": {"voice", "speed"}, "libra": {"voice"}}
                     self.assertEqual(set(recu), {"lang", "seed", *lus.get(nom, ())})
+
+
+class RepriseTests(ReglagesCase):
+    """Constats de la première vérification de ce contrôle, et leurs voisins."""
+
+    ECART = 'scene-2 : voice attendu "ff_siwis", lu "am_adam"'
+
+    @staticmethod
+    def brut(film, contenu, nom=REPORT):
+        """Écrit en ASCII : un substitut isolé y tient, comme dans un fichier fait à la main."""
+        (film / nom).write_text(json.dumps(contenu))
+
+    def second(self, film, rapport, **change):
+        """Le second clip, et lui seul, annonce ces réglages."""
+        premier, second = rapport["clips"]
+        self.brut(film, {**rapport, "clips": [premier, {**second, **change}]})
+
+    def demander(self, film, *reglages):
+        self.brut(film, fiche(*reglages), "provenance-manifest.json")
+
+    def test_setting_the_synthesis_does_not_send_is_never_validated(self):
+        etrangers = {
+            "engine": "kokoro", "code_commit": "0" * 40, "model": "Autre/Modele",
+            "model_revision": "0" * 40, "voice_sha256": "0" * 64, "speed": 1.1,
+            "target_lufs": -23.0, "final_silence_s": 0.2, "style": "calme", "pace": 2,
+        }  # fmt: skip
+        for nom in corriger.VOICES:
+            valide = VALIDES[nom]
+            with self.dit(nom) as (film, _):
+                rapport = self.lire(film)
+                for cle in sorted(etrangers.keys() - valide.keys()):
+                    valeur = etrangers[cle]
+                    autre = f"{valeur}x" if isinstance(valeur, str) else valeur + 1
+                    with self.subTest(reglage=cle):
+                        self.demander(film, valide, {**valide, cle: valeur})
+                        for annonce, statut, extrait in (
+                            ({}, "UNVERIFIED", f"absents du rapport de voix : {cle}"),
+                            # Le débit fictif : demandé, puis ajouté à la main au rapport.
+                            (
+                                {cle: valeur},
+                                "UNVERIFIED",
+                                f"scene-2 : réglages inconnus de cette synthèse : {cle}",
+                            ),
+                            ({cle: autre}, "FAIL", f"scene-2 : {cle} attendu"),
+                            # Un nombre et un texte : peut-être la même valeur, mal écrite.
+                            (
+                                {cle: 5 if isinstance(valeur, str) else str(valeur)},
+                                "UNVERIFIED",
+                                f"scene-2 : {cle} attendu",
+                            ),
+                        ):
+                            self.second(film, rapport, **annonce)
+                            detail = self.attend(film, statut, extrait)
+                            self.assertNotIn("scene-1", detail)
+                            if cle == "speed":
+                                self.assertNotIn("debit_voix", self.juger(film))
+                        self.demander(film, valide, valide)
+                        self.attend(film, "UNVERIFIED", f"non validés : {cle}")
+                        # Annoncé pour tout le film, et non sur un clip.
+                        self.brut(film, {**rapport, cle: valeur})
+                        self.attend(
+                            film,
+                            "UNVERIFIED",
+                            f"scene-1 : réglages du rapport de voix non validés : {cle}",
+                            f"scene-2 : réglages du rapport de voix non validés : {cle}",
+                        )
+
+    def test_unknown_engine_validates_nothing(self):
+        for moteur in ("autre", "Libra-TTS", 3):
+            with self.subTest(moteur=moteur), self.dit("libra") as (film, _):
+                change = {"engine": moteur, "speed": 1.1}
+                demande = {**VALIDES["libra"], **change}
+                self.demander(film, demande, demande)
+                self.brut(film, {**self.lire(film), **change})
+                self.attend(film, "UNVERIFIED", "inconnus de cette synthèse : code_")
+                # Sans débit d'aucun côté, rien ne dit que ce moteur n'en reçoit pas.
+                demande = {**VALIDES["libra"], "engine": moteur}
+                self.demander(film, demande, demande)
+                rapport = self.lire(film)
+                del rapport["speed"]
+                self.brut(film, rapport)
+                self.attend(film, "UNVERIFIED", "inconnus de cette synthèse : code_")
+                self.assertNotIn("debit_voix", self.juger(film))
+
+    def test_clip_described_twice_is_seen_whatever_path_is_written(self):
+        with self.dit("kokoro") as (film, _):
+            (film / "voice2.wav").rename(film / "zoé.wav")
+            (film / "lien.wav").symlink_to("zoé.wav")
+            (film / "ici").symlink_to(film, target_is_directory=True)
+            demande = fiche(VALIDES["kokoro"], VALIDES["kokoro"])
+            demande["scenes"][1]["narration"]["audio_ref"] = "zoé.wav"
+            self.brut(film, demande, "provenance-manifest.json")
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+            second["audio_ref"] = "zoé.wav"
+            self.brut(film, rapport)
+            self.attend(film, "PASS")
+            for chemin in (
+                "zoé.wav", "./zoé.wav", ".//zoé.wav", "zoé.wav/", "a/../zoé.wav",
+                "ZOÉ.wav", unicodedata.normalize("NFD", "zoé.wav"), str(film / "zoé.wav"),
+                "lien.wav", "ici/zoé.wav", "ici/ici/../film/ZOÉ.WAV",
+            ):  # fmt: skip
+                double = {**second, "audio_ref": chemin, "voice": "am_adam"}
+                sans = {k: v for k, v in double.items() if k != "sha256"}
+                for clips in (
+                    [premier, second, double],
+                    [double, premier, second],
+                    [premier, second, sans],
+                ):
+                    with self.subTest(chemin=chemin, rang=clips.index(second)):
+                        self.brut(film, {**rapport, "clips": clips})
+                        detail = self.attend(
+                            film, "UNVERIFIED", "scene-2 : clip décrit 2 fois"
+                        )
+                        self.assertNotIn("scene-1", detail)
+                # Cité une seule fois, sous cette écriture : c'est bien ce clip.
+                with self.subTest(chemin=chemin, seul=True):
+                    seul = {**second, "audio_ref": chemin}
+                    self.brut(film, {**rapport, "clips": [premier, seul]})
+                    self.attend(film, "PASS")
+
+    def test_same_sound_with_other_settings_elsewhere_is_unverified(self):
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+            for chemin in (
+                "copie.wav",
+                "voice2.wav ",
+                "voice2%2Ewav",
+                "/ailleurs/v.wav",
+            ):
+                double = {**second, "audio_ref": chemin, "voice": "am_adam"}
+                with self.subTest(chemin=chemin):
+                    self.brut(film, {**rapport, "clips": [premier, second, double]})
+                    detail = self.attend(
+                        film, "UNVERIFIED", "scene-2 : même empreinte, autres réglages"
+                    )
+                    self.assertNotIn("scene-1", detail)
+            # L'écart prouvé sur le clip lui-même reste un échec.
+            clips = [premier, {**second, "voice": "am_adam"}, {**double, "voice": "x"}]
+            self.brut(film, {**rapport, "clips": clips})
+            self.attend(film, "FAIL", self.ECART, "scene-2 : même empreinte")
+            # Témoins : une scène retirée de la fiche, puis deux phrases au même son.
+            ancienne = {**double, "audio_ref": "voice3.wav", "sha256": "0" * 64}
+            self.brut(film, {**rapport, "clips": [premier, second, ancienne]})
+            self.attend(film, "PASS")
+            (film / "voice2.wav").write_bytes((film / "voice1.wav").read_bytes())
+            self.second(film, rapport, sha256=premier["sha256"], voice="ff_siwis")
+            self.attend(film, "PASS")
+
+    def test_malformed_entry_never_hides_a_proven_gap(self):
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+            faux = {**second, "voice": "am_adam"}
+            sans_nom = {k: v for k, v in premier.items() if k != "audio_ref"}
+            entrees = [None, 3, True, "voice1.wav", [], ["audio_ref"], {}, sans_nom]
+            noms = (
+                None,
+                3,
+                [],
+                {"audio_ref": "voice1.wav"},
+                "",
+                "  ",
+                "a\0b",
+                "\ud800",
+            )
+            entrees += [{**premier, "audio_ref": nom} for nom in noms]
+            for entree in entrees:
+                with self.subTest(entree=entree):
+                    self.brut(film, {**rapport, "clips": [entree, faux]})
+                    illisible = "entrées illisibles du rapport de voix : "
+                    absent = "scene-1 : clip absent du rapport de voix"
+                    self.attend(film, "FAIL", self.ECART, illisible + "1", absent)
+                    self.brut(film, {**rapport, "clips": [entree, second]})
+                    detail = self.attend(film, "UNVERIFIED", illisible + "1", absent)
+                    self.assertNotIn("scene-2", detail)
+                    # En trop : les deux scènes sont décrites, le rapport reste abîmé.
+                    clips = [premier, entree, second, entree]
+                    self.brut(film, {**rapport, "clips": clips})
+                    self.assertEqual(
+                        self.attend(film, "UNVERIFIED"), illisible + "2, 4"
+                    )
+            for liste in (None, 3, True, "voice1.wav", {}, premier):
+                with self.subTest(liste=liste):
+                    self.brut(film, {**rapport, "clips": liste})
+                    self.attend(
+                        film,
+                        "UNVERIFIED",
+                        "liste des clips du rapport de voix illisible",
+                        "scene-1 : clip absent du rapport de voix",
+                    )
+            # Une valeur ou une empreinte abîmée sur la première scène seulement.
+            for abime in (
+                {"sha256": None},
+                {"sha256": [premier["sha256"]]},
+                {"engine": []},
+                {"engine": {"nom": "libra-tts"}},
+                {"voice": None},
+            ):
+                with self.subTest(abime=abime):
+                    clips = [{**premier, **abime}, faux]
+                    self.brut(film, {**rapport, "clips": clips})
+                    self.attend(film, "FAIL", self.ECART, "scene-1 : ")
+            # Un clip que le disque refuse de lire.
+            self.brut(film, {**rapport, "clips": [premier, faux]})
+            for geste in ("is_file", "read_bytes"):
+                vrai = getattr(Path, geste)
+
+                def refuser(chemin, vrai=vrai):
+                    if chemin.name == "voice1.wav":
+                        raise PermissionError(13, "Permission denied", str(chemin))
+                    return vrai(chemin)
+
+                with self.subTest(geste=geste), mock.patch.object(Path, geste, refuser):
+                    self.attend(film, "FAIL", self.ECART, "scene-1 : clip illisible")
+
+    def test_value_that_says_nothing_is_not_a_certain_gap(self):
+        infini = float("inf")
+        douteuses = {
+            "voice": [
+                "", "   ", "\t\n", "\u00a0", "\u200b", "-", "\ud800", "ff_siwis\u200b",
+                "am_adam\ud800", None, [], ["am_adam"], {}, True, 3,
+            ],
+            "lang": ["", "   ", None, 1],
+            "speed": [
+                None, [], [1.3], {}, True, "", "1.3", infini, -infini, float("nan"),
+            ],
+            "seed": ["", "0", None, False, infini],
+        }  # fmt: skip
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            for cle, valeurs in douteuses.items():
+                for valeur in valeurs:
+                    with self.subTest(cle=cle, valeur=valeur):
+                        self.second(film, rapport, **{cle: valeur})
+                        detail = self.attend(
+                            film, "UNVERIFIED", f"scene-2 : {cle} attendu", "autrement"
+                        )
+                        self.assertNotIn("scene-1", detail)
+            # Un autre mot reste un écart, même suivi d'un blanc.
+            for valeur in (" am_adam", "am_adam\n", "am_adam\u00a0"):
+                with self.subTest(autre_mot=valeur):
+                    self.second(film, rapport, voice=valeur)
+                    self.attend(film, "FAIL", "scene-2 : voice attendu")
+            # Deux nombres différents, même démesurés, sont un écart ; le détail reste court.
+            self.second(film, rapport, speed=10**400)
+            detail = self.attend(film, "FAIL", "scene-2 : speed attendu 1.2, lu une")
+            self.assertLess(len(detail), 100)
+        with self.dit("qwen") as (film, _):
+            self.second(film, self.lire(film), voice_sha256="")
+            self.attend(film, "UNVERIFIED", "scene-2 : voice_sha256 attendu")
+
+    def test_same_value_of_the_wrong_nature_on_both_sides_is_unverified(self):
+        # Écrites à l'identique : elles ne prouvent rien de plus que d'un seul côté.
+        fausses = {
+            "voice": [3, "-", "ff_siwis\u200b", "ff_siwis\ud800"],
+            "lang": [1],
+            "speed": ["1.2", float("inf"), float("nan")],
+            "seed": ["20261123"],
+        }
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            for cle, valeurs in fausses.items():
+                for valeur in valeurs:
+                    with self.subTest(cle=cle, valeur=valeur):
+                        demande = {**VALIDES["kokoro"], cle: valeur}
+                        self.demander(film, VALIDES["kokoro"], demande)
+                        self.second(film, rapport, **{cle: valeur})
+                        self.attend(film, "UNVERIFIED", f"scene-2 : {cle} attendu")
+                        # Dans la fiche seule : l'auteur n'a rien demandé de lisible.
+                        self.second(film, rapport)
+                        self.attend(film, "UNVERIFIED", f"scene-2 : {cle} attendu")
+            # Deux textes différents là où un nombre est attendu : 1.2 et 1.20 sont égaux.
+            demande = {**VALIDES["kokoro"], "speed": "1.2"}
+            self.demander(film, VALIDES["kokoro"], demande)
+            self.second(film, rapport, speed="1.20")
+            self.attend(film, "UNVERIFIED", "scene-2 : speed attendu", "autrement")
+
+    def test_human_recording_with_synthesis_settings_is_unverified(self):
+        for nom in corriger.VOICES:
+            with self.dit(nom) as (film, _):
+                rapport = self.lire(film)
+                for voix in (HUMAIN["voice"], "Enregistrement Humain", "voix humaine"):
+                    with self.subTest(marqueur=voix):
+                        demande = {**VALIDES[nom], "voice": voix}
+                        self.demander(film, VALIDES[nom], demande)
+                        self.second(film, rapport, voice=voix)
+                        detail = self.attend(
+                            film, "UNVERIFIED", "scene-2 : prise humaine non prouvée"
+                        )
+                        self.assertNotIn("scene-1", detail)
+
+    def test_broken_unicode_never_prevents_the_report(self):
+        casse = "\ud800"
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            for change, extrait in (
+                ({"voice": casse}, "scene-2 : voice attendu"),
+                ({"voice": [casse]}, "scene-2 : voice attendu"),
+                ({casse: 1}, "scene-2 : réglages du rapport de voix non validés"),
+                (
+                    {"engine": casse},
+                    "scene-2 : réglages du rapport de voix non validés",
+                ),
+                ({"audio_ref": casse}, "scene-2 : clip absent du rapport de voix"),
+                ({"sha256": casse}, "scene-2 : le clip présent n'est pas"),
+            ):
+                with self.subTest(change=change):
+                    self.second(film, rapport, **change)
+                    self.attend(film, "UNVERIFIED", extrait)
+                    ecrit = self.lire(film.parent, "recette.json")
+                    self.assertEqual(ecrit["controles"][3]["controle"], "reglages_voix")
+                    self.assertIn(extrait, ecrit["controles"][3]["detail"])
+            # Le même réglage au nom illisible, des deux côtés ; puis un nom de scène illisible.
+            self.demander(film, VALIDES["kokoro"], {**VALIDES["kokoro"], casse: 1})
+            self.second(film, rapport, **{casse: 1})
+            self.attend(film, "UNVERIFIED", "scene-2 : réglages inconnus de cette")
+            demande = fiche(None, VALIDES["kokoro"])
+            demande["scenes"][0]["scene_id"] = casse
+            self.brut(film, demande, "provenance-manifest.json")
+            self.brut(film, rapport)
+            self.attend(film, "UNVERIFIED", "aucune voix validée dans la fiche : ")
+
+    def test_unexpected_value_is_named_without_being_copied(self):
+        prives = (
+            {"ref_text": "PRIVE fictif", "path": "/dossier/PRIVE/voix.wav"},
+            ["PRIVE"],
+            "/dossier/PRIVE/voix.wav",
+            "~/PRIVE.wav",
+            "dossier/PRIVE/voix.wav",
+            "dossier/PRIVE.wav",
+            "C:\\PRIVE",
+            "file:PRIVE",
+            "Une phrase PRIVE de référence.",
+            "PRIVE@exemple",
+            "PRIVE" * 4000,
+        )
+        with self.dit("qwen") as (film, _):
+            valide, rapport = VALIDES["qwen"], self.lire(film)
+            for prive in prives:
+                statut = "FAIL" if isinstance(prive, str) else "UNVERIFIED"
+                for cle in ("voice", "lang", "voice_sha256", "ref_text"):
+                    with self.subTest(prive=str(prive)[:30], cle=cle):
+                        demande = {"ref_text": "public", **valide}
+                        self.demander(film, valide, demande)
+                        self.second(film, rapport, **{cle: prive})
+                        detail = self.attend(film, statut, f"scene-2 : {cle} attendu")
+                        self.assertIn("valeur non recopiée", detail)
+                        self.assertNotIn("PRIVE", json.dumps(self.juger(film)))
+            self.demander(film, valide, valide)
+            for prive in prives[2:]:
+                with self.subTest(nom_de_reglage=prive[:30]):
+                    self.second(film, rapport, **{prive: 1})
+                    self.attend(film, "UNVERIFIED", "non validés : un nom non recopié")
+                    self.assertNotIn("PRIVE", json.dumps(self.juger(film)))
+            # La valeur d'un réglage inconnu n'est jamais recopiée, même en un mot.
+            self.demander(film, valide, {**valide, "ref_text": "PRIVE"})
+            self.second(film, rapport, ref_text="PRIVE2")
+            self.attend(film, "FAIL", "scene-2 : ref_text attendu une valeur non")
+            self.assertNotIn("PRIVE", json.dumps(self.juger(film)))
+            # Un modèle s'écrit en deux parties ; un chemin n'en est pas un.
+            self.demander(film, valide, valide)
+            self.second(film, rapport, model="Autre/Modele")
+            self.attend(film, "FAIL", 'lu "Autre/Modele"')
+            self.second(film, rapport, model="dossier/PRIVE/modele")
+            self.attend(film, "FAIL", "model attendu", "lu une valeur non recopiée")
+            self.assertNotIn("PRIVE", json.dumps(self.juger(film)))
+
+    def test_model_and_revision_missing_on_both_sides_are_unverified(self):
+        for nom in ("libra", "qwen"):
+            with self.dit(nom) as (film, _):
+                tus = ("model", "model_revision")
+                demande = {k: v for k, v in VALIDES[nom].items() if k not in tus}
+                self.demander(film, demande, demande)
+                rapport = self.lire(film)
+                self.brut(film, {k: v for k, v in rapport.items() if k not in tus})
+                self.attend(
+                    film,
+                    "UNVERIFIED",
+                    "scene-1 : réglages ni validés ni annoncés : model, model_revision",
+                    "scene-2 : réglages ni validés ni annoncés : model, model_revision",
+                )
+
+    def test_speed_has_no_tolerance(self):
+        with self.dit("kokoro") as (film, _):
+            texte = (film / REPORT).read_text()
+            for lu in ("1.200001", "1.20000000000001", "1.2000000000000002", "1.19999"):
+                with self.subTest(lu=lu):
+                    (film / REPORT).write_text(texte.replace(": 1.2,", f": {lu},"))
+                    self.attend(film, "FAIL", f"scene-1 : speed attendu 1.2, lu {lu}")
+            # Limite écrite : au-delà de 15 chiffres, deux décimaux peuvent se lire pareil.
+            for lu in ("1.20000000000000001", "1.20", "12e-1"):
+                with self.subTest(lu=lu):
+                    (film / REPORT).write_text(texte.replace(": 1.2,", f": {lu},"))
+                    self.assertIn(lu, (film / REPORT).read_text())
+                    self.attend(film, "PASS")
+
+    def test_other_apostrophe_is_neither_accepted_nor_refused(self):
+        droite, courbe = (
+            {**VALIDES["kokoro"], "voice": voix} for voix in ("d'où", "d’où")
+        )
+        with self.dit("kokoro", droite, courbe) as (film, _):
+            rapport = self.lire(film)
+            for lu, scene_ok, autre in (("d'où", 1, 2), ("d’où", 2, 1)):
+                with self.subTest(lu=lu):
+                    self.brut(film, {**rapport, "voice": lu})
+                    detail = self.attend(
+                        film,
+                        "UNVERIFIED",
+                        f"scene-{autre} : voice attendu",
+                        "autrement",
+                    )
+                    self.assertNotIn(f"scene-{scene_ok}", detail)
+
+    def test_sound_films_with_unusual_names_or_engines_pass(self):
+        kokoro, libra = VALIDES["kokoro"], VALIDES["libra"]
+        with self.dit("kokoro", kokoro, libra) as (film, _):
+            # Deux moteurs dans un film : chaque clip porte ses réglages.
+            premier, second = self.lire(film)["clips"]
+            clips = [{**premier, **kokoro}, {**second, **libra}]
+            self.brut(film, {"clips": clips})
+            self.attend(film, "PASS")
+            self.assertNotIn("debit_voix", self.juger(film))
+            # Le clip est un lien vers un autre dossier, sous un nom inhabituel.
+            nom = "l’été %d {2}.wav"
+            (film / "voice2.wav").rename(film.parent / "son.wav")
+            (film / nom).symlink_to(film.parent / "son.wav")
+            demande = fiche(kokoro, libra)
+            demande["scenes"][1]["narration"]["audio_ref"] = nom
+            self.brut(film, demande, "provenance-manifest.json")
+            clips[1]["audio_ref"] = nom
+            self.brut(film, {"clips": clips})
+            self.attend(film, "PASS")
+            # Une voix enregistrée porte le nom que l'auteur a donné à son dossier.
+            voix = {"voice": "Voix d’essai (n° 2)"}
+            demande["scenes"][0]["narration"]["voice_settings"].update(voix)
+            self.brut(film, demande, "provenance-manifest.json")
+            clips[0].update(voix)
+            self.brut(film, {"clips": clips})
+            self.attend(film, "PASS")
+
+    def test_limits_that_still_pass_or_stay_unverified(self):
+        """Écrites dans le README et le rapport."""
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+            # La vraisemblance n'est pas jugée : débit nul et voix inventée, des deux côtés.
+            invente = {**VALIDES["kokoro"], "voice": "inexistante", "speed": 0}
+            self.demander(film, VALIDES["kokoro"], invente)
+            self.second(film, rapport, voice="inexistante", speed=0)
+            self.attend(film, "PASS")
+            self.demander(film, VALIDES["kokoro"], VALIDES["kokoro"])
+            # Une entrée sous un autre nom, sans l'empreinte du clip, n'est pas rapprochée de lui.
+            os.link(film / "voice2.wav", film / "copie.wav")
+            autre = {"audio_ref": "copie.wav", "voice": "am_adam"}
+            self.brut(film, {**rapport, "clips": [premier, second, autre]})
+            self.attend(film, "PASS")
+            # Un clip décrit deux fois n'est pas comparé, même si les deux descriptions s'écartent.
+            faux = {**second, "voice": "am_adam"}
+            self.brut(film, {**rapport, "clips": [premier, faux, faux]})
+            self.attend(film, "UNVERIFIED", "scene-2 : clip décrit 2 fois")
+            # Un mot simple est recopié, quel que soit son sens.
+            self.second(film, rapport, voice="prenom_fictif")
+            self.attend(film, "FAIL", 'lu "prenom_fictif"')
+            # Une voix de synthèse dont le nom contient « humain » passe pour une prise humaine.
+            demande = {**VALIDES["kokoro"], "voice": "surhumain"}
+            self.demander(film, VALIDES["kokoro"], demande)
+            self.second(film, rapport, voice="surhumain")
+            self.attend(film, "UNVERIFIED", "scene-2 : prise humaine non prouvée")
+            # Un marqueur qui ne le contient pas passe pour une voix de synthèse.
+            demande = {**VALIDES["kokoro"], "voice": "prise au micro"}
+            self.demander(film, VALIDES["kokoro"], demande)
+            self.second(film, rapport, voice="prise au micro")
+            self.attend(film, "PASS")
 
 
 if __name__ == "__main__":
