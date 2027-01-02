@@ -65,6 +65,34 @@ def witness(target, picture=MOVING, voices=BOTH_VOICES, sound=True):
     return target
 
 
+def second_track(root, kind, target):
+    """Un témoin sain et une piste de trop ; la seconde image est celle qu'un lecteur joue."""
+    (root / "one.srt").write_text("1\n00:00:00,500 --> 00:00:01,500\nUn.\n")
+    inputs, options = {
+        "video": (
+            ["-f", "lavfi", "-i", MOVING.replace("testsrc2", "testsrc")],
+            [
+                "-c:v:1",
+                "libx264",
+                "-disposition:v:0",
+                "0",
+                "-disposition:v:1",
+                "default",
+            ],
+        ),
+        "audio": (["-f", "lavfi", "-i", "sine=660:d=4"], ["-c:a:1", "aac"]),
+        "subtitle": (["-i", str(root / "one.srt")], ["-c:s", "mov_text"]),
+    }[kind]
+    source = str(witness(root / f"single-{kind}.mp4"))
+    command = ["ffmpeg", "-v", "error", "-y", "-i", source, *inputs, "-map", "0:v"]
+    if kind == "video":
+        command += ["-map", "1:v", "-map", "0:a"]
+    else:
+        command += ["-map", "0:a", "-map", "1"]
+    subprocess.run([*command, "-c", "copy", *options, str(target)], check=True)
+    return target
+
+
 def averages(draft):
     """Ce que le contrôle de moyenne voit : cadence moyenne, nombre d'images et durée."""
     data = json.loads(
@@ -223,6 +251,16 @@ class RealWitness(unittest.TestCase):
         )
         self.assertEqual(content.run(self.root, target), ["temoin_illisible"])
 
+    def test_second_track_of_any_kind_is_refused(self):
+        # Le contrôle ne lit qu'une image et qu'un son : un lecteur peut en jouer d'autres.
+        for kind in ("video", "audio", "subtitle"):
+            with self.subTest(kind=kind):
+                target = self.root / f"{kind}.mp4"
+                second_track(self.root, kind, target)
+                reasons = " ".join(content.run(self.root, target))
+                self.assertIn("pistes_en_trop", reasons)
+                self.assertIn(kind, reasons)
+
     def test_file_that_is_not_a_film_is_refused(self):
         (self.root / "draft.mp4").write_text("pas un film")
         self.assertEqual(
@@ -281,6 +319,16 @@ class WitnessReference(unittest.TestCase):
         self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
         self.assertIn("voix_absente:2", done.stdout)
         self.assertFalse((root / "output-reference.json").exists())
+
+    def test_witness_with_a_second_track_never_becomes_the_reference(self):
+        for kind in ("video", "audio", "subtitle"):
+            with self.subTest(kind=kind), tempfile.TemporaryDirectory() as tmp:
+                root = film(Path(tmp))
+                draft = second_track(root, kind, root / "draft.mp4")
+                done = self.write_reference(root, draft)
+                self.assertEqual(done.returncode, 2, done.stdout + done.stderr)
+                self.assertIn("pistes_en_trop", done.stdout)
+                self.assertFalse((root / "output-reference.json").exists())
 
     def test_irregular_witness_never_becomes_the_reference(self):
         done, root = self.reference(picture=IRREGULAR)

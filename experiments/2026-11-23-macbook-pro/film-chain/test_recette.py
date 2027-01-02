@@ -466,6 +466,25 @@ class RecetteTests(unittest.TestCase):
         self.refuse("voix")
         self.refuse("image")
 
+    def test_film_with_a_second_track_fails(self):
+        # Seconde image jouée par défaut, ou second son : la recette n'en juge qu'un.
+        film, sain = self.film / "film.mp4", self.film / "sain.mp4"
+        film.rename(sain)
+        autre = "testsrc=size=640x360:rate=30:duration=4"
+        for entree, options in (
+            (autre, ("-map", "0:v", "-map", "1:v", "-map", "0:a", "-c", "copy",
+                    "-c:v:1", "libx264", "-disposition:v:0", "0",
+                    "-disposition:v:1", "default")),
+            ("sine=660:d=4", ("-map", "0", "-map", "1", "-c:v", "copy", "-c:a", "aac",
+                              "-disposition:a:1", "descriptions")),
+        ):  # fmt: skip
+            with self.subTest(entree=entree):
+                ffmpeg(
+                    "-i", str(sain), "-f", "lavfi", "-i", entree, *options, str(film)
+                )
+                self.refuse("voix", "pistes_en_trop")
+                self.refuse("image", "pistes_en_trop")
+
     def test_unheard_narration_is_unverified(self):
         controle = self.lancer()[1]["parole"]
         self.assertEqual(controle["statut"], "UNVERIFIED")
