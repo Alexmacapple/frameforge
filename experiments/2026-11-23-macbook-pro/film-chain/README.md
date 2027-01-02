@@ -246,8 +246,8 @@ Refusé, sans rien changer au film :
 - **La voix** : autre voix ou autre réglage que ceux du rapport ou de la fiche, prise humaine annoncée par la fiche comprise. Le refus vaut aussi quand le clip manque.
 - **Le clip en place** : ce n'est pas le son que décrit le rapport, ou aucun son intact de l'essai. Une prise humaine posée à la main est dans ce cas. Pour reprendre l'essai, sortir ce fichier du film, puis relancer `garder`.
 - **Les liens** : un clip du film, même d'une autre phrase, qui est un lien, ou deux phrases qui ont le même fichier.
-- **Le son choisi** : numéro absent de l'essai, fichier modifié depuis la demande, sans piste audio lisible, ou dont la durée s'écarte de plus de 20 ms de celle qui est annoncée.
-- **Les descriptions** : fiche, rapport ou essai illisible, avec une clé écrite deux fois ou qui se contredit ; graine hors de 1 à 999 999 ou répétée dans l'essai ; mesure impossible, comme une durée négative.
+- **Le son choisi** : numéro absent de l'essai, fichier modifié depuis la demande, sans piste audio lisible ou dont la piste ne donne aucun échantillon, ou dont la durée s'écarte de plus de 20 ms de celle qui est annoncée.
+- **Les descriptions** : fiche, rapport ou essai illisible, avec une clé écrite deux fois ou qui se contredit ; essai dont les sons désignent un autre clip ; texte ou prononciation nuls ; graine hors de 1 à 999 999 ou répétée dans l'essai ; mesure impossible, comme une durée négative.
 
 Ces contrôles d'un son et de sa description sont faits avant de déposer l'essai, puis à chaque ouverture. Une prise abîmée n'empêche pas de garder les autres sons ni de revenir à l'original, sauf si c'est elle qui est dans le film : la sortir d'abord.
 
@@ -268,9 +268,13 @@ Ce que cet outil ne sait pas, ou laisse passer :
 - **Une prise humaine décrite comme une synthèse.** Si son empreinte a été recopiée dans le rapport, sans `voice_settings` qui l'annonce dans la fiche, des prises sont acceptées. Elle reste l'original de l'essai et revient avec `garder CIBLE original`.
 - **Un film rendu que la fiche ne dit pas rendu.** `film.mp4` présent, mais `output_sha256` absent : c'est un brouillon, comme pour `--corriger`.
 - **`--corriger` après une prise gardée.** La phrase gardée ne bouge pas si une autre est corrigée. Corrigée à son tour, elle est redite avec la graine du film, et l'essai ouvert ne sert plus : le clore.
-- **Une graine déjà employée dans un essai clos.** Le tirage ne relit pas `local/prises-closes/` : une graine de 1 à 999 999 peut ressortir, et redonner la même prise.
+- **Une graine déjà employée dans un essai clos.** Le tirage ne relit pas `local/prises-closes/` : une graine de 1 à 999 999 peut ressortir, et redonner la même prise. Si cette graine est celle de la prise devenue l'original, la nouvelle demande est refusée en entier, après le calcul des voix : `essai.json de voice2.wav se contredit`. Rien n'est déposé ni changé ; il suffit de redemander.
 - **Un mot écrit deux fois dans `prononciation.json`.** `{"SIRET": "a", "SIRET": "b"}` est accepté et la dernière prononciation l'emporte, comme pour `--corriger`.
-- **Un fichier qui entre dans le film pendant une commande.** Pendant que la voix parle, l'essai est déposé quand même ; aucun choix ne touche ensuite au nouveau fichier. Pendant que `garder` écrit : non protégé.
+- **Un fichier qui entre dans le film pendant une commande.** Pendant que la voix parle, l'essai est déposé quand même ; aucun choix ne touche ensuite au nouveau fichier. Pendant que `garder` écrit : non protégé, il peut être écrasé sans copie.
+- **Un fichier plus long que son audio.** Une vidéo d'une seconde qui ne contient qu'un dixième de seconde de son passe pour une prise d'une seconde : la durée lue est celle du fichier.
+- **Un accord cité avec un statut de brouillon.** `"approval": {"ref": "accord.md", "status": "DRAFT"}` est un brouillon : les prises sont acceptées.
+- **Deux `--nombre` dans une commande.** `--nombre 1 --nombre 3` demande trois prises : le dernier l'emporte.
+- **La dernière phrase retirée de la fiche.** Sans aucune phrase, la liste répond `Refus : aucune_phrase` et n'annonce pas l'essai orphelin, qui reste dans `local/prises/`.
 - **Deux commandes en même temps** sur le même film : non protégé.
 - **Une coupure de courant** : non essayée. Seul l'arrêt du processus l'a été.
 
