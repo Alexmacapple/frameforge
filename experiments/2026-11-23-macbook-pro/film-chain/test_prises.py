@@ -1002,6 +1002,10 @@ class ChoiceTests(TakesCase):
             "durée absente": drop(3, "duration_s"),
             "durée en texte": sounds(3, duration_s="1.0"),
             "durée vraie": sounds(3, duration_s=True),
+            "durée nulle": sounds(3, duration_s=0),
+            "durée sans valeur": sounds(3, duration_s=float("nan")),
+            "durée infinie": sounds(3, duration_s=float("inf")),
+            "durée démesurée": sounds(3, duration_s=10**400),
         }
 
         def raw(old, new):
@@ -1069,15 +1073,81 @@ class ChoiceTests(TakesCase):
             text = self.done(film)
             self.assertIn("Prise 2 : fichier absent ou modifié", text)
             self.assertIn("Prise 3 : fichier absent ou modifié", text)
-            self.refused(film, "garder", REF, 2, reason="prise-2.wav a été modifié")
+            self.refused(film, "garder", REF, 2, reason="prise-2.wav n'est plus le son")
             self.refused(film, "garder", REF, 3, reason="prise-3.wav")
-            self.refused(film, "ecouter", REF, 2, reason="modifié depuis la demande")
+            self.refused(
+                film, "ecouter", REF, 2, reason="prise-2.wav n'est plus le son"
+            )
             self.done(film, "garder", REF, 1)
             (folder / "original.wav").write_bytes(b"autre")
-            self.refused(film, "garder", REF, "original", reason="original.wav a été")
+            self.refused(
+                film, "garder", REF, "original", reason="original.wav n'est plus"
+            )
             # L'original reste dans les sons remplacés, avec son rapport.
             (aside,) = (film / "local" / "voix-remplacees").iterdir()
             self.assertEqual((aside / REF).read_bytes(), before[REF])
+
+    def test_sound_is_never_given_the_name_of_another(self):
+        # Prise 1 dans le film ; chaque changement décale les entrées par rapport aux fichiers.
+        with self.trio() as (film, run):
+            original = (film / REF).read_bytes()
+            self.ask(run, Takes())
+            self.done(film, "garder", REF, 1)
+            model = film.parent / "modele-de-film"
+            shutil.copytree(film, model)
+            for case, change, back in (
+                ("original retiré", lambda s: s.pop(0), False),
+                (
+                    "prise 1 citée deux fois",
+                    lambda s: s.insert(2, s.pop(3) and s[1]),
+                    True,
+                ),
+                (
+                    "original cité deux fois",
+                    lambda s: s.insert(0, s.pop(3) and s[0]),
+                    False,
+                ),
+                ("prises échangées", lambda s: s.insert(1, s.pop(2)), True),
+                (
+                    "original à la fin",
+                    lambda s: s.append({**s.pop(0), "seed": 1}),
+                    False,
+                ),
+            ):
+                with self.subTest(entrees=case):
+                    shutil.rmtree(film)
+                    shutil.copytree(model, film)
+                    self.trial(film, lambda t, change=change: change(t["sounds"]))
+                    for line in self.order(film)[1].splitlines():
+                        if (
+                            line.startswith("Dans le film : ")
+                            and "impossible" not in line
+                        ):
+                            self.assertEqual(line, "Dans le film : prise 1.")
+                    if back:
+                        self.done(film, "garder", REF, "original")
+                        self.assertEqual((film / REF).read_bytes(), original)
+                    else:
+                        self.refused(film, "garder", REF, "original")
+            # La copie de la prise en place a disparu : l'original revient quand même.
+            shutil.rmtree(film)
+            shutil.copytree(model, film)
+            (film / TRIAL / "prise-1.wav").unlink()
+            self.assertIn("impossible à nommer, prise-1.wav", self.done(film))
+            self.refused(film, "garder", REF, 1, reason="prise-1.wav")
+            self.done(film, "garder", REF, "original")
+            self.assertEqual((film / REF).read_bytes(), original)
+
+    def test_slot_without_sense_does_not_turn_a_choice_into_a_failure(self):
+        with self.trio() as (film, run):
+            self.ask(run, Takes())
+            fiche = self.lire(film, FICHE)
+            for rank, slot in enumerate((10**400, float("nan"), "x", None, 0, True)):
+                with self.subTest(creneau=str(slot)[:8]):
+                    fiche["scenes"][1]["narration"]["duration_s"] = slot
+                    self.ecrire(film, fiche)
+                    text = self.done(film, "garder", REF, 1 + rank % 2)
+                    self.assertNotIn("créneau", text)
 
     def test_take_that_lies_about_its_length_is_refused(self):
         with self.trio() as (film, run):
@@ -1085,8 +1155,6 @@ class ChoiceTests(TakesCase):
             for told, kept in (
                 (1.321, False),
                 (1.279, False),
-                (float("nan"), False),
-                (float("inf"), False),
                 (1.319, True),
             ):
                 with self.subTest(duree=told):
