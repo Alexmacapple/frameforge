@@ -469,7 +469,7 @@ def recetter(film, rapport, moteur=None, images=None):
     controles = []
 
     def noter(controle, statut, detail=""):
-        # Un substitut Unicode isolé empêcherait d'écrire le rapport.
+        # Un substitut Unicode isolé empêcherait d'afficher le contrôle.
         detail = detail.encode("utf-8", "backslashreplace").decode("utf-8")
         controles.append({"controle": controle, "statut": statut, "detail": detail})
 

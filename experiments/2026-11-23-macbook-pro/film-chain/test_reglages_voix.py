@@ -12,6 +12,7 @@ import hashlib
 import importlib
 import json
 import os
+import subprocess
 import sys
 import unicodedata
 import unittest
@@ -1247,6 +1248,17 @@ class RepriseTests(ReglagesCase):
             self.brut(film, demande, "provenance-manifest.json")
             self.brut(film, rapport)
             self.attend(film, "UNVERIFIED", "aucune voix validée dans la fiche : ")
+            # La commande affiche aussi ce nom : un terminal UTF-8 refuserait le caractère brut.
+            affiche = subprocess.run(
+                [sys.executable, "-B", CHAIN / "recette.py", film]
+                + ["--rapport", film.parent / "affiche.json"],
+                env={**os.environ, "PYTHONIOENCODING": "utf-8:strict"},
+                capture_output=True,
+                encoding="utf-8",
+                check=False,
+            )
+            self.assertNotIn("Traceback", affiche.stderr)
+            self.assertIn("aucune voix validée dans la fiche : \\ud800", affiche.stdout)
             # Nom du clip et nom du film : la recette écrit son rapport, et il se relit.
             demande = fiche(VALIDES["kokoro"], VALIDES["kokoro"])
             demande["scenes"][0]["narration"]["audio_ref"] = casse
