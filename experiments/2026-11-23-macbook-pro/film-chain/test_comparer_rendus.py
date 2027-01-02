@@ -313,6 +313,22 @@ class PistesTests(unittest.TestCase):
         meme_longueur = self.variante("il", *options, depuis=self.principal)
         self.doute(meme_longueur, "chapitres « ['Il'] » au lieu de « ['Un'] »")
 
+    def test_each_chapter_title_is_read(self):
+        def chapitres(titres):
+            source = self.racine / f"{titres}.txt"
+            source.write_text(";FFMETADATA1\n" + "".join(
+                f"[CHAPTER]\nTIMEBASE=1/10\nSTART={8 * n}\nEND={8 * n + 8}\ntitle={t}\n"
+                for n, t in enumerate(titres)
+            ))  # fmt: skip
+            options = ("-i", str(source), "-map_chapters", "1", "-c", "copy")
+            return self.variante(titres, *options, depuis=self.principal)
+
+        self.avant = chapitres("ABCDE")
+        for titres in ("AZCDE", "ABCDZ"):
+            with self.subTest(titres=titres):
+                lus = f"chapitres « {list(titres)} » au lieu de « {list('ABCDE')} »"
+                self.doute(chapitres(titres), lus)
+
     # Inventaire : nombre, ordre, langue, rôle et début.
 
     def test_lost_description_track_is_refused(self):
@@ -926,27 +942,68 @@ class PistesTests(unittest.TestCase):
 
         entier = seul("continu", self.DESCRIPTION)
         coupe = seul("coupe", self.DESCRIPTION + r"*lt(t\,2)")
-        for retards in ((0, 0), (0, 0.06), (0.06, 0), (0.06, 0.06)):
+        muet = "scene-2 : à écouter, son devenu muet"
+
+        def retarde(*retards):
+            return (
+                self.decale(f"{f.name}-{retards}", str(r), "0:v", "1:a", depuis=f)
+                for f, r in zip((entier, coupe), retards)
+            )
+
+        for retards in ((0, 0), (0, 0.01), (0, 0.06), (0, 0.08), (0.06, 0)):
             with self.subTest(retards=retards):
-                self.avant, apres = (
-                    self.decale(f"{f.name}-{retards}", str(r), "0:v", "1:a", depuis=f)
-                    for f, r in zip((entier, coupe), retards)
-                )
-                muet = "scene-2 : à écouter, son devenu muet"
+                self.avant, apres = retarde(*retards)
                 self.doute(apres, muet, changees=["scene-2"])
+                self.refuse(apres, "scene-2 : son différent")
+        # Limite écrite : dans le film d'avant aussi, la note de la scène 1 déborde sur la scène 2.
+        self.avant, apres = retarde(0.06, 0.06)
+        self.accepte(apres, ["scene-2"])
+
+    def note(self, debut, fin, frequence):
+        return rf"0.3*sin(2*PI*{frequence}*t)*gte(t\,{debut})*lt(t\,{fin})"
+
+    def pose(self, nom, retard, *notes):
+        """Un film à un seul son, fait de notes, qui commence `retard` secondes après l'image."""
+        son = "+".join(notes)
+        son = self.seul_son(self.decrit(nom, son, "-c:a:1", "alac", duree=3.4))
+        return self.decale(f"{nom}-pose", str(retard), "0:v", "1:a", depuis=son)
+
+    def test_sound_removed_between_two_voices_is_to_be_heard(self):
+        # Dans le film d'avant, les deux voix voisines touchent les bornes de la scène du milieu.
+        voisines = self.note(0.5, 1.44, 410), self.note(2.44, 3.2, 680)
+        une, deux = json.loads(
+            (self.principal / "provenance-manifest.json").read_text()
+        )["scenes"]  # fmt: skip
+        instants = {**deux["narration"], "start_s": 1.5}
+        scenes = [une, {**deux, "scene_id": "milieu", "narration": instants}, deux]
+        entier = self.pose("entier", 0.06, *voisines, self.note(1.6, 2.2, 520))
+        self.avant = self.fiche("trois-scenes", entier, scenes=scenes)
+        for retard in (0, 0.03, 0.06, 0.12, 0.14):
+            with self.subTest(retard=retard):
+                coupe = self.pose(f"coupe-{retard}", retard, *voisines)
+                coupe = self.fiche(f"fiche-{retard}", coupe, scenes=scenes)
+                muet = "milieu : à écouter, son devenu muet"
+                self.doute(coupe, muet, changees=["milieu"])
+                self.refuse(coupe, "milieu : son différent")
+
+    def test_replaced_sound_is_heard_where_it_starts(self):
+        # La voix suit de près le début de la scène 2 : reculée avec sa piste, elle en sortirait.
+        for retard in (0.06, 0.2, 0.5):
+            with self.subTest(retard=retard):
+                instants = round(2.51 - retard, 2), 2.5
+                self.avant = self.pose(
+                    f"voix-{retard}", retard, self.note(*instants, 660)
+                )
+                autre = self.pose(f"autre-{retard}", retard, self.note(*instants, 880))
+                self.accepte(autre, ["scene-2"])
+                self.refuse(autre, "scene-2 : son différent")
 
     def test_silence_is_judged_at_the_instants_of_the_film_too(self):
         # Pistes posées à 0,5 s : ce retard retiré, la voix de la scène 2 entrerait dans la scène 1.
-        seconde = r"0.3*sin(2*PI*660*t)*between(t\,2.2\,2.9)"
-        premiere = r"0.3*sin(2*PI*660*t)*between(t\,0.3\,0.9)"
-
-        def pose(nom, son):
-            film = self.seul_son(self.decrit(nom, son, "-c:a:1", "alac", duree=3.4))
-            return self.decale(f"{nom}-pose", "0.5", "0:v", "1:a", depuis=film)
-
-        self.avant = pose("deux-voix", f"{premiere}+{seconde}")
+        premiere, seconde = self.note(0.3, 0.9, 660), self.note(2.2, 2.9, 660)
+        self.avant = self.pose("deux-voix", 0.5, premiere, seconde)
         muet = "scene-1 : à écouter, son devenu muet"
-        self.doute(pose("une-voix", seconde), muet, changees=["scene-1"])
+        self.doute(self.pose("une-voix", 0.5, seconde), muet, changees=["scene-1"])
 
     def test_start_tolerance_ignores_the_subtitles(self):
         sous_titres = self.racine / "sous-titres.srt"
