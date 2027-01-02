@@ -75,8 +75,6 @@ FIELDS = {
 # Minutes et secondes de 00 à 59, millièmes sur trois chiffres : « 00:00:60,000 » est illisible.
 CLOCK = r"([0-9]{2,}):([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
 CUE_TIME = re.compile(f"{CLOCK} --> {CLOCK}")
-# Ce qui précède un minutage collé, sans ligne vide : un autre minutage, ou deux lignes.
-GLUED = r"(\n[^\n]*-->[^\n]*|\n[^\n]+\n[^\n]+)(?=\n[ \t]*[0-9]+:[0-9:.,]+[ \t]*-->)"
 AUDIO = re.compile(
     r'<audio[^>]*\ssrc="([^"]+)"[^>]*data-start="([\d.]+)"[^>]*data-duration="([\d.]+)"'
 )
@@ -104,15 +102,13 @@ def cues(text, whole=False):
     Le texte reprend toutes les lignes du repère : une ligne ajoutée sous la phrase se voit.
     Une ligne de minutage illisible donne un repère sans temps, qui ne peut égaler aucune scène.
 
-    Avec `whole`, tous les blocs sont rendus, découpés comme le fait WebVTT. Chacun porte en plus
-    ses lignes d'avant le minutage, le minutage écrit, et ce qui n'a pas été lu : les réglages, ou
-    la ligne entière si elle est illisible. Un bloc sans minutage a None pour temps.
+    Avec `whole`, tous les blocs sont rendus, séparés par de vraies lignes vides. Chacun porte en
+    plus ses lignes d'avant le minutage, le minutage écrit, et ce qui n'a pas été lu : les réglages,
+    ou la ligne entière si elle est illisible. Un bloc sans minutage a None pour temps.
     """
     out = []
     blank, gap = None, r"\n[ \t]*\n"
     if whole:
-        # Un minutage ouvre un bloc, même sans ligne vide ; une seule ligne au-dessus le nomme.
-        text = re.sub(GLUED, r"\1\n", "\n" + text)
         blank, gap = " \t\n", r"\n\n+"
     for block in re.split(gap, text.strip(blank)):
         written = block.split("\n") if whole else block.splitlines()

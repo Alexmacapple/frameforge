@@ -203,23 +203,20 @@ class TextFileTests(FilmCopy):
         a, b = "00:00:01.000 --> 00:00:02.000", "00:00:03.000 --> 00:00:04.000"
         court = "00:05.000 --> 00:06.000"
         texte = (
-            f"WEBVTT\n\n STYLE \nx\n{a} line:20%\nUn.\n \n2\n{b}\t\n\u00a0Deux.\u2028 \n"
-            f"{a}x\n{b}\nid\n\nnom\n{court} size:5%\n3 --> 4\n"
+            f"WEBVTT\n\n STYLE \nx\n\n{a} line:20%\nUn.\n \n2\n{b}\n\n2\n{b}\t\n\u00a0Deux.\u2028 \n"
+            f"\n{a}x\n\n\nnom\n{court} size:5%\n3 --> 4\n"
         )
         self.assertEqual(
             m.cues(texte, whole=True),
             [
                 (None, None, "", ["WEBVTT"], "", ""),
                 (None, None, "", [" STYLE ", "x"], "", ""),
-                (1.0, 2.0, "Un.\n\n2", [], a, " line:20%"),
-                (3.0, 4.0, "\u00a0Deux.\u2028", [], b, ""),
+                (1.0, 2.0, f"Un.\n\n2\n{b}", [], a, " line:20%"),
+                (3.0, 4.0, "\u00a0Deux.\u2028", ["2"], b, ""),
                 (-1.0, -1.0, "", [], "", f"{a}x"),
-                (3.0, 4.0, "id", [], b, ""),
                 (-1.0, -1.0, "3 --> 4", ["nom"], "", f"nom\n{court} size:5%"),
             ],
         )
-        debut = m.cues(f"un\ndeux\n{a}\nTrois.", whole=True)
-        self.assertEqual([lignes for *_, lignes, _, _ in debut], [["un", "deux"], []])
 
 
 class CompositionTests(FilmCopy):

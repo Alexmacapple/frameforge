@@ -286,13 +286,14 @@ Avec `--changee`, donnent `FAIL` :
 - une règle de style perdue, ajoutée ou changée, si elle vise à coup sûr un de ces sous-titres : par exemple `::cue`, ou la classe ou la voix qu'il porte ;
 - un style qui cesse d'agir parce qu'il est passé après un sous-titre, dans une note ou dans l'en-tête ;
 - une région changée, si un de ces sous-titres la cite ; un identifiant changé, si un style le vise ;
-- la première ligne `WEBVTT` perdue.
+- la première ligne `WEBVTT` perdue ;
+- dans un SRT, la ligne vide perdue entre deux sous-titres : le second passe dans le texte du premier.
 
 Sans défaut établi, donnent `UNVERIFIED`, avec leur raison dans `reserves` :
 
 - une valeur peut-être écrite autrement : `yellow` et `#ffff00`, `20%` et `20.0%`, `background` et `background-color`, des règles regroupées ou dans un autre ordre ;
 - un style ou une région dont rien ne dit quel sous-titre il touche, même ajouté pour la seule scène annoncée ;
-- un réglage, un bloc, un en-tête ou une feuille de style que l'outil ne sait pas lire, s'il change : `@media`, coordonnées `X1:` d'un SRT, minutage sans les heures ;
+- un réglage, un bloc, un en-tête ou une feuille de style que l'outil ne sait pas lire, s'il change : `@media`, coordonnées `X1:` d'un SRT, minutage sans les heures, sous-titre collé après celui de la scène annoncée dans un SRT ;
 - un fichier d'un autre format, comme ASS, s'il change, même dans la scène annoncée.
 
 Ne comptent pas : l'ordre des réglages, les espaces et commentaires isolés d'une feuille de style, les notes, le titre du fichier, les lignes vides en plus, un identifiant qu'aucun style ne vise.
@@ -300,7 +301,7 @@ Ne comptent pas : l'ordre des réglages, les espaces et commentaires isolés d'u
 Limites :
 
 - gardent un `PASS` : des espaces ordinaires en début ou en fin de ligne de texte ; un identifiant visé seulement par une page web ; un style écrit dans la page ; un fichier que la fiche ne cite pas ; un défaut présent dans les deux films ;
-- donnent `FAIL` sur un fichier peut-être sain : un réglage par défaut écrit ou retiré, comme `align:center` ; une région renommée partout ; une couleur remplacée par son synonyme, comme `aqua` et `cyan` ; une propriété sans effet visible ; un minutage réécrit sans les heures ou avec d'autres espaces ;
+- donnent `FAIL` sur un fichier peut-être sain : un réglage par défaut écrit ou retiré, comme `align:center` ; une région renommée partout ; une couleur remplacée par son synonyme, comme `aqua` et `cyan` ; une propriété sans effet visible ; un minutage réécrit sans les heures, avec d'autres espaces, ou avec un point au lieu d'une virgule dans un SRT ; une espace insécable en début ou en fin de ligne ;
 - l'outil compare des fichiers. Il ne dit ni ce qu'un lecteur vidéo affiche, ni si les sous-titres sont lisibles.
 
 `check_manifest.py` refuse toujours un sous-titre positionné (`repères différents de la fiche`) et `build_from_fiche.py` réécrit les sous-titres sans leur style : refaire la présentation après lui.

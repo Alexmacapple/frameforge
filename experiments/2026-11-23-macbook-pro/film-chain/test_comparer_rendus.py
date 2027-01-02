@@ -1025,6 +1025,25 @@ class SousTitresTests(unittest.TestCase):
             with self.subTest(bloc=bloc):
                 self.doute(f"{bloc}\n\n{srt()}", srt(), "ligne non interprétée", **nom)
 
+    def test_srt_subtitle_glued_to_the_announced_one_is_not_lost(self):
+        # Dans un SRT, seule une ligne vide sépare : sans elle, le troisième disparaît.
+        sain = (
+            f"1\n{self.UN}\nUn.\n\n2\n{self.DEUX}\nDeux.\n\n"
+            "3\n00:00:03.800 --> 00:00:03.900\nTrois.\n"
+        ).replace(".", ",")
+        colle = sain.replace("Deux,\n\n", "Deux,\n")
+        nom = {"nom": "captions.srt"}
+        perdu = "sous-titre à 3.800 s, texte : attendu Trois,, lu rien"
+        self.refuse(sain, colle, perdu, **nom)
+        self.refuse(colle, sain, **nom)
+        self.accepte(colle, colle, **nom)
+        for cherche, remplace in (("Trois", "Quatre"), ("3,800", "3,850")):
+            with self.subTest(cherche=cherche):
+                self.doute(colle, colle.replace(cherche, remplace), **nom)
+        # Une flèche dans le texte n'est pas un minutage.
+        fleche = sain.replace("Deux,", "Menu --> Fichier")
+        self.accepte(fleche, sain, **nom)
+
     # Sans scène annoncée, le texte brut des fichiers est comparé, comme avant.
 
     def test_without_announced_scene_the_raw_text_is_compared(self):
@@ -1304,6 +1323,15 @@ class SousTitresTests(unittest.TestCase):
                         self.refuse(
                             colle, colle.replace(cherche, remplace), cherche[:-1]
                         )
+        # Deux minutages à la suite, sans identifiant.
+        suite = f"WEBVTT\n\n{self.UN}\n{self.DEUX}\nDeux.\n"
+        self.accepte(suite, suite.replace("Deux.", "Autre."))
+        # « 3 --> 4 » n'est pas un minutage : il reste dans la scène annoncée.
+        self.accepte(self.vtt(deux="Deux.\nbis\n3 --> 4"), self.vtt())
+        entete = f"WEBVTT\nKind: captions\n\n{self.UN}\nUn.\n"
+        self.aller_retour(
+            self.accepte, entete, entete.replace("captions\n\n", "captions\n")
+        )
         # Une ligne faite d'espaces ne sépare rien : le numéro qui suit s'affiche.
         espaces = self.vtt().replace("Un.\n\n", "Un.\n \n")
         self.aller_retour(self.refuse, self.vtt(), espaces, "à 0.500 s, texte")
@@ -1404,6 +1432,7 @@ class SousTitresTests(unittest.TestCase):
                 self.vtt(),
             ),
             ("réglage par défaut", self.vtt(place="size:100%"), self.vtt()),
+            ("espace insécable", self.vtt(un="\u00a0Un."), self.vtt()),
             (
                 "minutage sans les heures",
                 self.vtt(),
@@ -1417,6 +1446,9 @@ class SousTitresTests(unittest.TestCase):
         ):
             with self.subTest(cas=cas):
                 self.aller_retour(self.refuse, avant, apres)
+        virgule = self.vtt().removeprefix("WEBVTT\n\n").replace(".", ",")
+        point = virgule.replace("0,500", "0.500")
+        self.aller_retour(self.refuse, virgule, point, "temps", nom="captions.srt")
 
 
 if __name__ == "__main__":

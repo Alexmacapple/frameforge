@@ -300,6 +300,8 @@ REGLAGES_REGION = {
     "scroll": "up",
 }
 NON_LU = "mots non interprétés"
+# Ce qui précède un minutage collé, sans ligne vide : un autre minutage, ou deux lignes.
+COLLE = r"(\n[^\n]*-->[^\n]*|\n[^\n]+\n[^\n]+)(?=\n[ \t]*[0-9]+:[0-9:.,]+[ \t]*-->)"
 MOTS = r"[\w-]+"
 NOMBRE = r"[0-9]+(?:\.[0-9]+)?|\.[0-9]+"
 # Deux valeurs de style différentes, écrites de la même de ces façons, n'ont pas le même sens.
@@ -346,7 +348,10 @@ def lire_sous_titres(contenu, fenetres):
     """Tout ce qu'un fichier de sous-titres porte, sauf les sous-titres des scènes annoncées."""
     contenu = contenu.removeprefix("\ufeff")
     webvtt = re.match(r"WEBVTT(?![^ \t\n])", contenu) is not None
-    if not webvtt:
+    if webvtt:
+        # Un minutage ouvre un sous-titre, même sans ligne vide ; une seule ligne au-dessus le nomme.
+        contenu = re.sub(COLLE, r"\1\n", "\n" + contenu)
+    else:
         contenu = re.sub(r"(?m)^[ \t]+$", "", contenu)
     lu = {"webvtt": webvtt, "reperes": [], "styles": [], "regions": {}, "autres": []}
     # Un style ou une région n'agit que dans un fichier WebVTT, avant le premier sous-titre.
@@ -359,6 +364,8 @@ def lire_sous_titres(contenu, fenetres):
             if not any(a - 0.002 <= debut <= fin <= b + 0.002 for a, b in fenetres):
                 faits = {"temps": temps, "texte": dit, **reglages(suite)}
                 lu["reperes"].append((debut, fin, "".join(lignes), faits))
+            elif re.search(r"[0-9]:[0-9.,]+[ \t]*-->", dit):
+                lu["autres"] += ["sous-titres collés", *dit.split("\n")]
             continue
         titre, corps = lignes[0].rstrip(" \t"), "\n".join(lignes[1:])
         if webvtt and rang == 0:
