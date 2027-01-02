@@ -200,12 +200,12 @@ class PistesTests(unittest.TestCase):
     """Films à plusieurs pistes : aucune ne disparaît ni ne change sans être vue (issue 131).
 
     Les sons sont des notes : elles identifient les pistes, sans juger une audiodescription.
-    Tolérances fixées avant la correction :
+    Tolérances :
     - son : le seuil du comparateur, -34 dBFS par dixième de seconde ; les notes sont à -13 dBFS ;
     - début d'une piste : 0,08 s, l'écart déjà admis pour la durée du film ;
     - instants à l'intérieur d'une piste secondaire : 0,01 s, la moitié d'une trame AAC ;
-    - piste jugeable : plus de -28 dBFS, soit 6 dB au-dessus du seuil, pour qu'une piste baissée
-      de moitié soit toujours vue.
+    - piste jugeable : plus de -27,9 dBFS, soit 6,1 dB au-dessus du seuil, pour qu'une piste
+      baissée de moitié soit toujours vue.
     """
 
     film = ComparerTests.film
@@ -308,9 +308,10 @@ class PistesTests(unittest.TestCase):
         chapitres.write_text(chapitres.read_text().replace("title=Un", "title=Deux"))
         autre = self.variante("autre-titre", *options, depuis=self.principal)
         self.doute(autre, "données 1 (", "contenu changé")
-        # Limite écrite : FFmpeg ne livre pas tous les titres ; à longueur égale, l'un peut changer.
+        # À longueur égale, les paquets ne disent rien du premier titre : ffprobe, si.
         chapitres.write_text(chapitres.read_text().replace("title=Deux", "title=Il"))
-        self.accepte(self.variante("titre-aussi-long", *options, depuis=self.principal))
+        meme_longueur = self.variante("il", *options, depuis=self.principal)
+        self.doute(meme_longueur, "chapitres « ['Il'] » au lieu de « ['Un'] »")
 
     # Inventaire : nombre, ordre, langue, rôle et début.
 
@@ -504,7 +505,7 @@ class PistesTests(unittest.TestCase):
         def note(force):
             return self.decrit(force, self.DESCRIPTION.replace("0.3", force))
 
-        # Notes de -29 dBFS puis de -26,7 dBFS, de part et d'autre de -28, baissées de moitié.
+        # Notes de -29 dBFS puis de -26,7 dBFS, de part et d'autre de -27,9, baissées de moitié.
         self.avant = note("0.05")
         self.doute(note("0.025"), "son 2 (", "trop faible")
         self.accepte(self.variante("copie", "-map", "0", "-c", "copy"))
@@ -888,6 +889,122 @@ class PistesTests(unittest.TestCase):
         self.refuse(films["281"], "son 1 (", "début à 0.281 s au lieu de 0.200 s")
         self.avant = films["280"]
         self.accepte(films["200"])
+
+    # Retouche après la seconde vérification : origine commune, cadence, durée seule.
+
+    def decale(self, nom, secondes, *pistes, depuis):
+        """Copie, paquet pour paquet, des pistes retardées ; `0:v` reprend l'image sans retard."""
+        return self.variante(
+            nom, "-itsoffset", secondes, "-i", str(depuis / "film.mp4"),
+            *(x for piste in pistes for x in ("-map", piste)), "-c", "copy",
+            depuis=depuis,
+        )  # fmt: skip
+
+    def test_picture_and_sound_shifted_together_are_accepted(self):
+        deux_alac = ("-map", "0", "-c:v", "copy", "-c:a", "alac")
+        deux = self.variante("deux-alac", *deux_alac)
+        for film in (self.seul_son(deux), deux):
+            self.avant = film
+            remis = ("-map", "0", "-c", "copy", "-avoid_negative_ts", "make_zero")
+            self.accepte(self.variante(f"{film.name}-remis-a-zero", *remis))
+            for secondes in ("0.05", "0.5"):
+                nom = f"{film.name}-{secondes}"
+                with self.subTest(nom=nom):
+                    ensemble = self.decale(nom, secondes, "1", depuis=film)
+                    self.accepte(ensemble)
+                    self.avant = ensemble
+                    self.accepte(film)
+                    self.avant = film
+
+    def test_sound_removed_from_a_late_track_is_to_be_heard(self):
+        # Une note tenue jusqu'au début de la scène 2, puis la voix, présente ou supprimée.
+        tenue = r"0.4*sin(2*PI*547*t)*between(t\,1.8\,2.4999)"
+
+        def seul(nom, voix):
+            son = f"{tenue}+{voix}"
+            return self.seul_son(self.decrit(nom, son, "-c:a:1", "alac", duree=3.8))
+
+        entier = seul("continu", self.DESCRIPTION)
+        coupe = seul("coupe", self.DESCRIPTION + r"*lt(t\,2)")
+        for retards in ((0, 0), (0, 0.06), (0.06, 0), (0.06, 0.06)):
+            with self.subTest(retards=retards):
+                self.avant, apres = (
+                    self.decale(f"{f.name}-{retards}", str(r), "0:v", "1:a", depuis=f)
+                    for f, r in zip((entier, coupe), retards)
+                )
+                muet = "scene-2 : à écouter, son devenu muet"
+                self.doute(apres, muet, changees=["scene-2"])
+
+    def test_silence_is_judged_at_the_instants_of_the_film_too(self):
+        # Pistes posées à 0,5 s : ce retard retiré, la voix de la scène 2 entrerait dans la scène 1.
+        seconde = r"0.3*sin(2*PI*660*t)*between(t\,2.2\,2.9)"
+        premiere = r"0.3*sin(2*PI*660*t)*between(t\,0.3\,0.9)"
+
+        def pose(nom, son):
+            film = self.seul_son(self.decrit(nom, son, "-c:a:1", "alac", duree=3.4))
+            return self.decale(f"{nom}-pose", "0.5", "0:v", "1:a", depuis=film)
+
+        self.avant = pose("deux-voix", f"{premiere}+{seconde}")
+        muet = "scene-1 : à écouter, son devenu muet"
+        self.doute(pose("une-voix", seconde), muet, changees=["scene-1"])
+
+    def test_start_tolerance_ignores_the_subtitles(self):
+        sous_titres = self.racine / "sous-titres.srt"
+        sous_titres.write_text("1\n00:00:00,000 --> 00:00:01,000\nUn.\n")
+
+        def sous_titre(film):
+            return self.variante(
+                f"{film.name}-st", "-i", str(sous_titres), "-map", "0", "-map", "1",
+                "-c", "copy", "-c:s", "mov_text", depuis=film,
+            )  # fmt: skip
+
+        seul = self.seul_son(self.decrit("alac", self.DESCRIPTION, "-c:a:1", "alac"))
+        tardif = self.decale("tardif", "0.05", "0:v", "1:a", depuis=seul)
+        self.avant = sous_titre(seul)
+        self.accepte(sous_titre(tardif))
+
+    def test_two_sounds_late_together_are_refused(self):
+        # Ils restent ensemble, mais s'écartent tous deux de l'image : rien n'est compensé.
+        deux_alac = ("-map", "0", "-c:v", "copy", "-c:a", "alac")
+        self.avant = alac = self.variante("deux-alac", *deux_alac)
+        tardifs = self.decale("tardifs", "0.05", "0:v", "1:a", depuis=alac)
+        self.refuse(tardifs, "scene-1 : son 1 (", "scene-1 : son 2 (")
+
+    def test_other_frame_rates_are_unverified(self):
+        blanc = "drawbox=color=white:t=fill:enable='gte(t,3)'"
+        for cadence in ("10", "25", "30000/1001", "60"):
+            with self.subTest(cadence=cadence):
+                nom = f"image-{cadence.replace('/', '-')}"
+                image = self.IMAGE.replace("rate=30", f"rate={cadence}")
+                self.avant = self.film(nom, image, self.VOIX)
+                attendu = "vidéo 1 (", "images par seconde, mesure prévue pour 30"
+                fin = self.variante(f"{nom}-fin", "-vf", blanc, "-c:a", "copy")
+                self.doute(fin, *attendu)
+                self.doute(fin, *attendu, "non mesuré", changees=["scene-2"])
+                # Un défaut établi sans l'image le reste.
+                muet = self.variante(f"{nom}-muet", "-c:v", "copy", "-af", "volume=0")
+                self.refuse(muet, "scene-1 : son différent")
+
+    def test_uneven_pictures_are_unverified(self):
+        # Une image sur deux en retard, puis des images retirées : une seule des deux cadences le dit.
+        for nom, instants, lues in (
+            ("boiteuse", "settb=1/60,setpts='2*N+mod(N,2)*lt(N,100)'", "30/1 et 60/1"),
+            ("trouee", "select='not(between(n,90,99))'", "30/1 et 55/2"),
+        ):
+            with self.subTest(nom=nom):
+                options = ("-fps_mode", "passthrough", "-enc_time_base", "1/60")
+                film = self.variante(
+                    nom, "-vf", instants, *options, "-c:a", "copy", depuis=self.principal
+                )  # fmt: skip
+                self.avant = film
+                self.doute(film, f"{lues} images par seconde, mesure prévue pour 30")
+
+    def test_duration_alone_is_compared(self):
+        self.accepte(self.decrit("4.080", self.DESCRIPTION, duree=4.08))
+        # Un silence de plus : mêmes images, mêmes sons, seule la durée le dit.
+        plus_long = self.decrit("4.081", self.DESCRIPTION, duree=4.081)
+        duree = "durée : 4.000 s et 120 images, puis 4.081 s et 120 images"
+        self.assertEqual(self.refuse(plus_long), duree)
 
     def test_halved_track_is_seen_above_the_written_margin(self):
         def carre(amplitude):
