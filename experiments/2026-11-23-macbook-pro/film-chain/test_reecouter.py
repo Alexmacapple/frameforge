@@ -342,7 +342,6 @@ class ReperesDesAlertes(FilmDEssai):
             ("trois trous", TROIS_TROUS),
             ("trou de 0,085 s", "noise=drop='between(pts*tb,12.3,12.38)'"),
             ("une trame perdue", "noise=drop='between(pts*tb,12.3,12.32)'"),
-            ("petits trous", "noise=drop='between(mod(n,20),0,2)'"),
         ):
             with self.subTest(nom):
                 self.heure_du_mot = 13.25
@@ -357,6 +356,34 @@ class ReperesDesAlertes(FilmDEssai):
                        "-map", "1:a", "-c", "copy", "-t", DUREE, self.video)  # fmt: skip
                 (alerte,) = self.alertes()
                 self.assertAlmostEqual(alerte["instant_film_s"], 13.25, delta=CALAGE)
+
+    def test_every_intact_sound_stays_at_its_place(self):
+        # Vingt millisecondes de son intact se retrouvent à l'échantillon près dans le film sain.
+        sain, extrait = self.film.parent / "sain.wav", self.film.parent / "extrait.wav"
+        ffmpeg("-i", self.source, "-vn", "-ac", "1", sain)
+        with wave.open(str(sain)) as son:
+            reference = son.readframes(son.getnframes())
+        for nom, filtre in (
+            ("trois trous", TROIS_TROUS),
+            ("trois trames sur vingt", "noise=drop='between(mod(n,20),0,2)'"),
+            ("une trame sur dix", "noise=drop='not(mod(n,10))'"),
+            ("une trame sur cinq, au hasard", "noise=drop='lt(random(1),0.2)'"),
+        ):
+            ffmpeg("-i", self.source, "-c", "copy", "-bsf:a", filtre, self.video)
+            for debut, duree in ((12, 3), (8.25, 7.75)):
+                extrait.unlink(missing_ok=True)
+                recette.extrait_son(self.video, debut, duree, extrait, "-ac", "1")
+                with wave.open(str(extrait)) as son:
+                    entendu = son.readframes(son.getnframes())
+                decalages = []
+                for place in range(0, len(entendu) - 1920, 960):
+                    bloc = entendu[place : place + 1920]
+                    trouve = reference.find(bloc) if any(bloc) else -1
+                    if trouve >= 0:
+                        decalages.append(trouve // 2 - place // 2 - debut * 48000)
+                with self.subTest(nom, debut=debut):
+                    self.assertGreater(len(decalages), 50)
+                    self.assertEqual(set(decalages), {0})
 
     def test_other_shapes_of_mp4_keep_the_place(self):
         for nom, options in (
@@ -1177,11 +1204,11 @@ Alerte 3. Scène arrivee, à 13,25 s du film. Niveau confirme. Prévu : marie. E
         self.refuse(0, "Aucune alerte", "ecouter")
         # Ni une valeur vide d'une autre forme, ni une liste vide que rien n'appuie.
         rapport = json.loads(self.rapport.read_text("utf-8"))
+        for vide in ({}, "", 0, False):
+            with self.subTest(vide=vide):
+                self.rapport.write_text(json.dumps({**rapport, "alertes_parole": vide}))
+                self.refuse(2, "UNVERIFIED : parole du film non mesurée")
         for change in (
-            {"alertes_parole": {}},
-            {"alertes_parole": ""},
-            {"alertes_parole": 0},
-            {"alertes_parole": False},
             {"controles": []},
             {"controles": None},
             {"controles": ["x", {"controle": "voix", "statut": "PASS"}]},
