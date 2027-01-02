@@ -323,6 +323,9 @@ class ReperesDesAlertes(FilmDEssai):
             (2.8851, 14.89),
             (-0.01, None),
             (2.9, None),
+            # Le moteur se trompe de très loin : l'alerte reste, et le rapport se relit.
+            (1_000_000, None),
+            (1e300, None),
         ):
             with self.subTest(instant=instant):
                 self.entendu[3] = dit("Sylvie arrive maintenant", instant, 3, 3)
@@ -1049,7 +1052,8 @@ Alerte 3. Scène arrivee, à 13,25 s du film. Niveau confirme. Prévu : marie. E
         abimees = ["x", None, 3, {**bonne, "note": 1}]
         abimees += [{k: v for k, v in bonne.items() if k != cle} for cle in bonne]
         for cle, valeurs in (
-            ("id", (3, "phrase-2", "phrase-2-mot-2 privé")),
+            # « 02 » désignerait la même phrase sous un autre identifiant.
+            ("id", (3, "phrase-2", "phrase-2-mot-2 privé", "phrase-02-mot-2", "phrase-2-mot-02")),
             ("statut", ("PASS",)),
             ("scene", ("  ", "", 3)),
             ("prevu", ("/ailleurs/privé", 3, " ", "fenetre")),
@@ -1063,6 +1067,13 @@ Alerte 3. Scène arrivee, à 13,25 s du film. Niveau confirme. Prévu : marie. E
             ("film_sha256", ("0" * 64, None)),
         ):  # fmt: skip
             abimees += [{**bonne, cle: valeur} for valeur in valeurs]
+        sans_lieu = {
+            **bonne,
+            "instant_film_s": None,
+            "repere": "impossible : le film a 2 pistes son",
+        }
+        for instant in (float("nan"), float("inf"), True, None):
+            abimees.append({**sans_lieu, "instant_extrait_s": instant})
         for abimee in abimees:
             with self.subTest(abimee=abimee):
                 alertes = [premiere, abimee, derniere]
