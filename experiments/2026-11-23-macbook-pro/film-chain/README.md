@@ -221,13 +221,13 @@ python3 prises.py CHEMIN_DU_FILM garder scene-2 original
 python3 prises.py CHEMIN_DU_FILM clore scene-2
 ```
 
-- **Sans commande** : chaque essai en cours, une ligne par son, avec sa durée, sa graine et le début de son empreinte ; puis le son qui est dans le film. Si la copie de ce son dans l'essai a disparu ou changé, la liste le dit au lieu de le nommer.
+- **Sans commande** : chaque essai en cours, une ligne par son, avec sa durée, sa graine et le début de son empreinte ; puis le son qui est dans le film. Si ce son ne correspond à aucun fichier intact de l'essai, la liste dit qu'aucun choix n'est possible. Un essai dont la phrase a quitté la fiche est annoncé comme orphelin, avec son dossier.
 - **`ecouter`** : joue une prise ou l'original, seul, ou entre la phrase d'avant et celle d'après avec `--voisines`. Les sons s'enchaînent sans la pause du film. Ne change rien.
 - **`garder`** : la seule commande qui change le film. Elle pose le son choisi et sa description dans le rapport de voix. Les fichiers remplacés vont dans `local/voix-remplacees/`. On peut passer d'une prise à l'autre et revenir à l'original tant que l'essai n'est pas clos.
-- **`clore`** : range l'essai dans `local/prises-closes/`, sans changer le film ni rien effacer. C'est aussi la façon d'abandonner. Un seul essai à la fois par phrase : le clore avant d'en demander un autre. Pour le rouvrir, remettre son dossier dans `local/prises/`.
+- **`clore`** : range l'essai dans `local/prises-closes/`, sans changer le film ni rien effacer. C'est aussi la façon d'abandonner. Refusé si le clip et le rapport de voix ne s'accordent pas, sauf quand le clip est un son étranger à un essai lisible, comme une prise humaine. Un seul essai à la fois par phrase : le clore avant d'en demander un autre. Pour le rouvrir, remettre son dossier dans `local/prises/`.
 - **Sortie** : 0 commande faite, 1 refus, fichier illisible ou interruption, 2 commande mal écrite.
 
-Une prise a le même texte, la même prononciation, la même voix et les mêmes réglages que l'original. Seule change la graine, le nombre qui fixe le tirage au sort du moteur ; elle est tirée au hasard. Une prise identique à l'original ou à une autre est signalée, et la liste le dit quand elles le sont toutes.
+Une prise a le même texte, la même prononciation, la même voix et les mêmes réglages que l'original. Seule change la graine, le nombre qui fixe le tirage au sort du moteur ; elle est tirée au hasard, et jamais deux fois dans un même essai. Une prise qui a exactement les échantillons de l'original ou d'une autre prise est signalée, même si les deux fichiers diffèrent, par un commentaire par exemple. La liste le dit quand elles le sont toutes.
 
 « Original » désigne le son en place au moment de la demande : après une prise gardée et un essai clos, c'est cette prise.
 
@@ -239,9 +239,26 @@ Après `garder` :
 4. Si la fiche porte `voice_settings`, y écrire la graine de la prise gardée. Tant que ce n'est pas fait, la recette rend `FAIL`, `seed attendu 0, lu 251804` par exemple. Aucun outil n'écrit ce champ : c'est l'accord de l'auteur.
 5. Un MP4 déjà monté garde l'ancien son : le refaire.
 
-Refusé, sans rien changer au film : film rendu, relu, approuvé ou retiré d'après la fiche ; texte ou prononciation changés ; autre voix ou autre réglage que ceux du rapport ou de la fiche ; clip qui n'est pas celui que décrit le rapport, dont une prise humaine posée à la main ; cible inconnue ou qui désigne deux clips ; numéro de prise absent de l'essai ; prise modifiée depuis la demande ; fiche, rapport ou essai illisible, avec une clé écrite deux fois ou qui se contredit. Une prise abîmée n'empêche pas de garder les autres sons ni de revenir à l'original.
+Refusé, sans rien changer au film :
 
-Une panne du moteur ou un Ctrl-C pendant que la voix parle ne dépose aucune prise. Pendant `garder`, une erreur ou un Ctrl-C laisse l'ancien état ou le nouveau, entier. Un arrêt brutal (`kill -9`), ou un second Ctrl-C pendant la remise en place, peut laisser le nouveau clip avec l'ancien rapport : la liste dit alors « Aucun son sûr dans le film », `clore` refuse, et relancer `garder`, avec la prise ou avec `original`, remet d'accord le clip et le rapport. Il peut aussi laisser un dossier `local/.prises-…`, sans effet, à supprimer à la main.
+- **Le film** : rendu, relu, approuvé ou retiré d'après la fiche ; fiche qui cite un document d'accord sans donner de statut.
+- **La phrase** : texte ou prononciation changés ; cible inconnue, qui désigne deux clips, ou donnée deux fois.
+- **La voix** : autre voix ou autre réglage que ceux du rapport ou de la fiche, prise humaine annoncée par la fiche comprise. Le refus vaut aussi quand le clip manque.
+- **Le clip en place** : ce n'est pas le son que décrit le rapport, ou aucun son intact de l'essai. Une prise humaine posée à la main est dans ce cas. Pour reprendre l'essai, sortir ce fichier du film, puis relancer `garder`.
+- **Les liens** : un clip du film, même d'une autre phrase, qui est un lien, ou deux phrases qui ont le même fichier.
+- **Le son choisi** : numéro absent de l'essai, fichier modifié depuis la demande, sans piste audio lisible, ou dont la durée s'écarte de plus de 20 ms de celle qui est annoncée.
+- **Les descriptions** : fiche, rapport ou essai illisible, avec une clé écrite deux fois ou qui se contredit ; graine hors de 1 à 999 999 ou répétée dans l'essai ; mesure impossible, comme une durée négative.
+
+Ces contrôles d'un son et de sa description sont faits avant de déposer l'essai, puis à chaque ouverture. Une prise abîmée n'empêche pas de garder les autres sons ni de revenir à l'original, sauf si c'est elle qui est dans le film : la sortir d'abord.
+
+Une panne du moteur ou un Ctrl-C pendant que la voix parle ne dépose aucune prise. Pendant `garder`, une erreur ou un Ctrl-C remet l'ancien état, ou laisse le nouveau s'il est déjà entier.
+
+Trois cas peuvent laisser le nouveau clip avec l'ancien rapport : un arrêt brutal (`kill -9`), un second Ctrl-C pendant la remise en place, et une panne de disque qui dure, car elle empêche aussi de remettre l'ancien clip. La liste dit alors « Aucun son sûr dans le film » et `clore` refuse, même si l'essai est devenu illisible.
+
+- Relancer `garder`, avec la prise ou avec `original`, remet d'accord le clip et le rapport.
+- Si `garder` refuse, parce que l'essai est illisible ou la fiche changée : recopier sur le clip le son que décrit le rapport, pris dans `local/voix-remplacees/` ou dans le dossier de l'essai, puis `clore`.
+
+Un arrêt brutal peut aussi laisser un dossier `local/.prises-…`, sans effet, à supprimer à la main.
 
 Ce que cet outil ne sait pas, ou laisse passer :
 
@@ -251,7 +268,10 @@ Ce que cet outil ne sait pas, ou laisse passer :
 - **Une prise humaine décrite comme une synthèse.** Si son empreinte a été recopiée dans le rapport, sans `voice_settings` qui l'annonce dans la fiche, des prises sont acceptées. Elle reste l'original de l'essai et revient avec `garder CIBLE original`.
 - **Un film rendu que la fiche ne dit pas rendu.** `film.mp4` présent, mais `output_sha256` absent : c'est un brouillon, comme pour `--corriger`.
 - **`--corriger` après une prise gardée.** La phrase gardée ne bouge pas si une autre est corrigée. Corrigée à son tour, elle est redite avec la graine du film, et l'essai ouvert ne sert plus : le clore.
-- **Deux commandes en même temps** sur le même film, ou un clip remplacé pendant que `garder` écrit : non protégé.
+- **Une graine déjà employée dans un essai clos.** Le tirage ne relit pas `local/prises-closes/` : une graine de 1 à 999 999 peut ressortir, et redonner la même prise.
+- **Un mot écrit deux fois dans `prononciation.json`.** `{"SIRET": "a", "SIRET": "b"}` est accepté et la dernière prononciation l'emporte, comme pour `--corriger`.
+- **Un fichier qui entre dans le film pendant une commande.** Pendant que la voix parle, l'essai est déposé quand même ; aucun choix ne touche ensuite au nouveau fichier. Pendant que `garder` écrit : non protégé.
+- **Deux commandes en même temps** sur le même film : non protégé.
 - **Une coupure de courant** : non essayée. Seul l'arrêt du processus l'a été.
 
 Ce qu'il refuse alors que le film est peut-être sain :
@@ -259,8 +279,10 @@ Ce qu'il refuse alors que le film est peut-être sain :
 - **Cible écrite autrement** : `VOICE2.WAV` ou `scene-2` suivi d'une espace ne sont pas reconnus.
 - **Clip avec ses propres réglages** dans le rapport, dans un film à plusieurs voix : une entrée avec `"voice": "am_adam"`.
 - **Une entrée illisible ailleurs dans le rapport** : `{"audio_ref": 3}` pour `voice1.wav` arrête aussi les prises de `voice2.wav`.
-- **Mesure illisible dans l'entrée de l'original** : `"duration_s": "\ud800"` dans le rapport est refusé seulement après que la voix a parlé. Rien n'est déposé.
-- **Phrase retirée de la fiche pendant un essai** : sa cible devient inconnue. L'essai reste dans `local/prises/`, sans être listé.
+- **Original mal décrit** : `"duration_s": 9` pour un son d'une seconde, ou `"lufs": null`. Refusé avant que la voix parle ; refaire la voix ou corriger le rapport.
+- **Réglage écrit autrement dans la fiche** : `"voice": "FF_Siwis"` pour `ff_siwis`, que la recette laisse `UNVERIFIED`, ou un réglage que le rapport de voix ne donne pas.
+- **Clip rangé hors du film et cité par un lien** : même si rien d'autre ne l'utilise.
+- **Phrase retirée de la fiche pendant un essai** : sa cible devient inconnue, donc `clore` refuse. Remettre la phrase, ou ranger à la main le dossier que la liste annonce.
 
 ## Contrôler la narration
 

@@ -1,6 +1,6 @@
 # Plusieurs prises d'une phrase inchangée
 
-Travail sur l'[issue nº 135](https://github.com/Alexmacapple/frameforge/issues/135), parti de la révision `20f24f8`. Tests rouges `d049ade` et `2ed3d2c`, code vert `369cc8e`. Ce rapport décrit `369cc8e`.
+Travail sur l'[issue nº 135](https://github.com/Alexmacapple/frameforge/issues/135), parti de la révision `20f24f8`. Premier tour : tests rouges `d049ade` et `2ed3d2c`, code `369cc8e`. Une vérification indépendante l'a refusé : des entrées abîmées passaient encore. Second tour : tests rouges `ddb6853`, code `9bde0fe`. Ce rapport décrit `9bde0fe` ; les défauts du premier tour sont dans « Reprise après vérification ».
 
 Trois sortes d'affirmations sont séparées : les faits observés, avec leur commande ou leur test ; les déductions, annoncées comme telles ; ce qui reste `UNVERIFIED`.
 
@@ -19,7 +19,7 @@ phrase inchangée, --corriger : rien_a_corriger
 prises.py : absent
 ```
 
-À `369cc8e`, le même script, avec un faux moteur qui rend toujours le même son :
+À `9bde0fe`, le même script, avec un faux moteur qui rend toujours le même son :
 
 ```text
 phrase inchangée, --corriger : rien_a_corriger
@@ -31,7 +31,7 @@ Toutes les prises sont identiques à l'original : ces graines n'ont rien changé
 Dans le film : original.
 ```
 
-Les graines sont tirées au hasard : elles changent à chaque passage. `--corriger` répond comme avant.
+Les graines sont tirées au hasard, de 1 à 999 999 : elles changent d'un passage à l'autre, sans que rien n'interdise d'en retomber sur une. `--corriger` répond comme avant.
 
 ## Parcours
 
@@ -47,9 +47,10 @@ Le mode d'emploi est dans le README de `film-chain`, section « Essayer d'autres
 ## Choix faits
 
 - **Ce qui change d'une prise à l'autre : la graine, et rien d'autre.** C'est le seul réglage commun aux trois voix qui ne change ni la voix ni le débit demandés. Aucun réglage d'intonation n'est promis.
-- **Graine tirée au hasard, notée dans l'entrée du clip.** Un nouvel essai tire d'autres graines. Le contrôle des réglages de l'issue nº 134 la lit déjà à cet endroit.
+- **Graine tirée au hasard, notée dans l'entrée du clip.** Un essai ne contient jamais deux fois la même, celle d'une prise gardée devenue l'original comprise. Un nouvel essai tire de nouveau, sans exclure les graines des essais clos. Le contrôle des réglages de l'issue nº 134 la lit déjà à cet endroit.
 - **Prises hors du rapport de voix**, dans `local/prises/`, que Git ignore (`.gitignore`, ligne 24). Dans le rapport, une entrée en trop rendrait le film `UNVERIFIED`.
-- **Aucun état « choisi » enregistré.** Le son en place se déduit de l'empreinte du clip et du rapport : il ne peut pas contredire le film.
+- **Aucun état « choisi » enregistré.** Le son en place se déduit du clip, du rapport et des fichiers intacts de l'essai. Il n'est nommé que si les trois s'accordent ; sinon la liste dit qu'aucun son n'est sûr ou qu'aucun choix n'est possible.
+- **Une seule définition de ce qu'est un essai**, dans `valid` et `heard`, appliquée avant le dépôt puis à chaque ouverture : description possible, graines différentes, empreinte, piste audio décodée par FFmpeg, durée à 20 ms près en millisecondes entières. Ce qui se contredit est refusé en bloc, sans chercher quelle moitié est juste.
 - **Dépôt existant.** `garder` passe par `replace_files`, qui met déjà de côté les anciens fichiers dans `local/voix-remplacees/`.
 - **Contrôles de `--corriger` extraits, pas recopiés**, dans `draft_clips` et `still_says`.
 - **Rien n'est effacé.** Les prises abandonnées vont dans `local/prises-closes/`, à vider à la main.
@@ -58,33 +59,49 @@ Le mode d'emploi est dans le README de `film-chain`, section « Essayer d'autres
 
 Faux moteurs, sur un brouillon de trois phrases d'une seconde. Les tests sont dans `test_prises.py`.
 
-**Avant, à `20f24f8`** : aucune de ces situations ne peut se présenter. Sur un brouillon, une phrase inchangée répond `rien_a_corriger`, et aucune commande ne permet de demander, d'écouter ou de garder une prise. Les 43 tests y échouent.
+**Avant, à `20f24f8`** : aucune de ces situations ne peut se présenter. Sur un brouillon, une phrase inchangée répond `rien_a_corriger`, et aucune commande ne permet de demander, d'écouter ou de garder une prise. Les 43 tests du premier tour échouent à `2ed3d2c`, sur l'absence du parcours : ce rouge ne reproduit pas chaque défaut un par un. Celui de `ddb6853` le fait.
 
 **Après** :
 
-| Situation | Résultat à `369cc8e` | Test |
+| Situation | Résultat à `9bde0fe` | Test |
 | --- | --- | --- |
 | Phrase inchangée, trois voix | Trois prises, film intact, trois graines différentes | `test_unchanged_sentence_gets_three_takes_and_keeps_its_sound` |
-| Prise plus courte ou plus longue | Acceptée ; écart avec le créneau de la fiche annoncé | `test_chosen_take_replaces_only_its_clip` |
+| Prise plus longue que le créneau | Acceptée ; écart annoncé | `test_chosen_take_replaces_only_its_clip` |
+| Prise plus courte que le créneau | Acceptée ; écart annoncé | `test_take_that_lies_about_its_length_is_not_deposited` |
 | Prise identique à l'original ou à une autre | Signalée sur sa ligne | `test_identical_takes_are_named` |
-| Toutes identiques | Dit que ces graines n'ont rien changé | même test |
+| Mêmes échantillons dans un autre fichier | Signalée de même ; l'empreinte du fichier reste celle du rapport | `test_same_samples_in_another_file_are_the_same_sound` |
+| Toutes identiques | Dit que ces graines n'ont rien changé | les deux mêmes tests |
 | Cible par scène ou par clip | Même phrase | `test_target_is_a_scene_or_a_clip_written_exactly` |
 | Cible ambiguë ou inconnue | Refus avant la voix, avec la liste des choix | `test_ambiguous_target_is_refused_before_any_sound` |
 | Plus de trois prises | Refus, code 2 au clavier | `test_more_than_three_takes_are_refused` |
-| Panne, Ctrl-C, son absent ou illisible | Rien n'est déposé | `test_failure_or_interruption_leaves_no_take` |
+| Panne ou Ctrl-C pendant que la voix parle | Rien n'est déposé | `test_failure_or_interruption_leaves_no_take` |
+| Son absent, illisible, ou vidéo sans piste audio | Rien n'est déposé | `test_take_without_a_readable_sound_is_refused` |
+| Durée annoncée nulle, `NaN`, infinie, ou à 21 ms du fichier | Rien n'est déposé ; à 20 ms, dans les deux sens, la prise est acceptée | `test_take_that_lies_about_its_length_is_not_deposited` |
+| Original mal décrit par le rapport | Refus avant la voix | `test_original_that_contradicts_its_description_gives_no_take` |
 | Deuxième demande pendant un essai | Refus ; une autre phrase reste possible | `test_second_request_waits_for_the_first_to_be_closed` |
-| Essai arrivé, ou clip remplacé, pendant que la voix parle | Refus, rien d'écrasé | `test_film_changed_while_the_voice_speaks_is_left_alone` |
-| Choix d'une prise | Seuls le clip et son entrée changent ; anciens mis de côté | `test_chosen_take_replaces_only_its_clip` |
+| Clip remplacé pendant le chargement du moteur, ou essai arrivé pendant que la voix parle | Refus, rien d'écrasé | `test_film_changed_while_the_voice_speaks_is_left_alone` |
+| Clip remplacé pendant que la voix parle | Essai déposé ; aucun choix ne touche au nouveau clip | même test |
+| Choix d'une prise, clips sans lien entre eux | Seuls le clip et son entrée changent ; anciens mis de côté | `test_chosen_take_replaces_only_its_clip` |
 | Prise 1, puis 3, puis 2, puis original | Film identique à l'octet au départ | `test_original_comes_back_to_the_byte` |
+| De même, rapport de voix remis en forme par un autre outil | Clip identique à l'octet ; rapport de même contenu, mais réécrit dans notre mise en forme | `test_unusual_clip_name_goes_through_the_whole_path` |
 | Numéro de prise absent, ou choix oublié | Refus | `test_choice_is_always_explicit_and_exists` |
 | Film rendu, relu, approuvé ou retiré | Refus à la demande et au choix | `test_wrong_state_between_the_request_and_the_choice_is_refused` |
+| Fiche qui cite un accord sans statut | Refus à la demande et au choix ; `--corriger` inchangé | même test, et `test_agreement_without_a_status_does_not_stop_a_correction` |
 | Prise humaine posée à la main ou annoncée par la fiche | Refus à la demande et au choix | même test |
 | Texte, lexique ou voix changés entre la demande et le choix | Refus | même test |
+| Voix humaine ou autre réglage annoncés par la fiche, clip absent ou remplacé par une autre prise | Refus au choix | même test |
+| Clip visé ou voisin qui est un lien, ou même fichier pour deux phrases | Refus à la demande et au choix | même test |
 | Clé écrite deux fois, clip décrit deux fois, fiche tronquée | Refus | même test |
-| `essai.json` incomplet ou contradictoire, 35 cas | Refus en bloc ; `clore` reste possible | `test_contradictory_trial_is_refused_as_a_whole` |
+| `essai.json` incomplet ou contradictoire, 50 cas | Refus en bloc ; `clore` reste possible | `test_contradictory_trial_is_refused_as_a_whole` |
 | Entrées d'`essai.json` retirées, doublées ou échangées | Aucun son ne prend le nom d'un autre | `test_sound_is_never_given_the_name_of_another` |
-| Fichier d'une prise abîmé | Elle seule est refusée ; l'original revient | `test_take_changed_on_the_disk_is_refused_alone` |
+| Fichier d'une prise abîmé, autre son dans le film | Elle seule est refusée ; l'original revient | `test_take_changed_on_the_disk_is_refused_alone` |
+| Fichier abîmé ou absent pour la prise qui est dans le film | Tout choix refusé jusqu'à ce que l'auteur la sorte du film ; ensuite l'original revient | `test_sound_is_never_given_the_name_of_another` |
+| Prise humaine dont l'empreinte n'est recopiée que dans `essai.json` | Protégée | `test_unknown_sound_described_by_a_changed_trial_is_protected` |
+| Son changé pendant sa copie | Refus, film inchangé | `test_sound_changed_while_it_is_copied_is_never_deposited` |
 | Abandon | Film inchangé, essai rangé entier | `test_closing_changes_nothing_in_the_film_and_erases_nothing` |
+| `clore` avec un essai illisible | Accepté si le clip est celui du rapport ; sinon refus, avec la réparation | `test_unreadable_trial_closes_only_if_the_clip_is_the_reported_one` |
+| Phrase retirée de la fiche pendant un essai | Essai annoncé comme orphelin, avec son dossier | `test_trial_of_a_sentence_that_left_the_fiche_is_told` |
+| Deux `--prises` dans une commande | Refus, code 2 | `test_command_line_of_each_voice_asks_for_takes` |
 | `--corriger` sur une autre phrase | La prise gardée et sa graine restent | `test_correction_and_kept_take_live_together` |
 | Terminal sans accents | La commande faite rend 0 | `test_terminal_without_accents_does_not_turn_a_choice_into_a_failure` |
 
@@ -92,17 +109,26 @@ Faux moteurs, sur un brouillon de trois phrases d'une seconde. Les tests sont da
 
 Les tests arrêtent la commande avant chacune de ses écritures, telles que Python les annonce à ses crochets d'audit : ouverture en écriture, création, lien, renommage, suppression, lancement d'un programme. Aucun point n'est choisi à la main. L'écriture faite par un programme lancé, FFmpeg par exemple, n'est pas découpée.
 
-Comptes relevés à `369cc8e` avec ces mêmes crochets :
+Comptes relevés à `9bde0fe` avec ces mêmes crochets, par les scripts de la vérification indépendante : 114 arrêts, un seul par passage. Il y a plus de points qu'au premier tour, car chaque son est maintenant décodé par FFmpeg.
 
 | Commande | Arrêt | Points | États trouvés |
 | --- | --- | --- | --- |
-| Demande de deux prises | Processus tué | 15 | Film inchangé à chaque fois ; essai absent 11 fois, entier 4 fois |
-| `garder` | Processus tué | 11 | Ancien état 8 fois, inachevé 2 fois, nouvel état 1 fois |
-| `garder` | Erreur de disque | 11 | Ancien état 9 fois avec code 1 ; choix fait 2 fois avec code 0 |
-| `garder` | Ctrl-C | 11 | Ancien état 10 fois, nouvel état 1 fois ; code 1 |
-| `clore` | Processus tué | 3 | Film et essai inchangés |
+| Demande de deux prises | Processus tué | 23 | Film inchangé à chaque fois ; essai absent 16 fois, entier 7 fois |
+| Demande de deux prises | Ctrl-C | 23 | Les mêmes, code 1 |
+| Demande de deux prises | Erreur de disque | 23 | Film inchangé ; essai absent 15 fois, entier 8 fois, dont 2 avec code 0 |
+| `garder` | Processus tué | 12 | Ancien état 9 fois, inachevé 2 fois, nouvel état 1 fois |
+| `garder` | Ctrl-C | 12 | Ancien état 11 fois, nouvel état 1 fois ; code 1 |
+| `garder` | Erreur de disque | 12 | Ancien état 10 fois avec code 1 ; choix fait 2 fois avec code 0 |
+| `clore` | Les trois | 3 | Film inchangé ; essai entier, rangé une fois avec code 0 après une erreur de disque |
 
-**État inachevé** : le nouveau clip est posé, le rapport décrit encore l'ancien. La recette le voit (« clip remplacé depuis la voix »), la liste dit « Aucun son sûr dans le film », `clore` refuse. Relancer `garder` avec la prise l'achève, avec `original` l'annule : les deux sont éprouvés. L'original est dans l'essai à chaque point.
+**État inachevé** : le nouveau clip est posé, le rapport décrit encore l'ancien. La recette le voit (« clip remplacé depuis la voix »), la liste dit « Aucun son sûr dans le film ». `clore` refuse, même si l'essai est devenu illisible, si la fiche est approuvée entre-temps ou si le clip manque. L'original est dans l'essai à chaque point.
+
+Deux sorties, éprouvées toutes les deux :
+
+- relancer `garder`, avec la prise pour achever, avec `original` pour annuler ;
+- si `garder` refuse, recopier sur le clip le son que décrit le rapport, puis `clore`.
+
+**Erreur de disque qui dure** : si elle touche aussi la remise en place, `garder` rend 1 et laisse ce même état inachevé. Essayé dans `test_disk_failure_that_lasts_is_told_and_repaired_by_a_new_choice` ; la même réparation suffit quand le disque répond de nouveau.
 
 ## Après le choix
 
@@ -117,6 +143,31 @@ Si la fiche porte `voice_settings`, la recette rend `FAIL` sur la graine, `seed 
 
 La transcription réelle par `controler_narration.py` n'a pas été lancée sur une prise : elle demande un moteur d'écoute.
 
+## Reprise après vérification
+
+Chaque défaut ci-dessous a été reproduit sur `369cc8e` par la vérification indépendante. Il a son test, rouge à `ddb6853` et vert à `9bde0fe`.
+
+| Entrée abîmée | À `369cc8e` | À `9bde0fe` |
+| --- | --- | --- |
+| `"spoken": null` sur une prise | Gardée, puis retour à l'original refusé | Refus en bloc |
+| Graine `-7`, `1000000`, ou égale à une autre de l'essai | Gardée ; la liste pouvait nommer une autre prise | Refus en bloc |
+| Moteur qui annonce `NaN` ou 1,8 s pour 0,8 s | Essai déposé, puis illisible ou refusé au choix | Rien n'est déposé |
+| Écart d'exactement 20 ms | Refusé ou accepté selon le sens | Accepté dans les deux sens |
+| Vidéo sans piste audio, nommée `prise-1.wav` | Gardée | Refusée à la demande et à l'ouverture |
+| Original décrit avec `"seed": false`, `"duration_s": -17` | Ces valeurs revenaient dans le rapport | Refus avant la voix, ou en bloc à l'ouverture |
+| `voice1.wav`, lien vers `voice2.wav` | Le voisin changeait avec la prise | Refus |
+| Voix humaine, `am_adam` ou débit 1,9 dans la fiche, clip mis de côté | Gardée | Refus |
+| Prise humaine dont l'empreinte est recopiée sur une prise d'`essai.json` | Remplacée, ancien fichier mis de côté | Protégée |
+| Choix interrompu, puis `essai.json` tronqué | `clore` rangeait l'essai, clip et rapport en désaccord | `clore` refuse et dit comment réparer |
+| Accord cité sans statut | Accepté comme brouillon | Refus |
+| Même son, commentaire différent dans le fichier | Présenté comme une autre prise | « Même son que » |
+| `--prises scene-1 --prises scene-2` | La dernière cible l'emportait | Refus, code 2 |
+| Phrase retirée de la fiche | Essai absent de la liste | Essai annoncé comme orphelin |
+
+Une conséquence est plus stricte qu'avant : si le fichier de la prise en place est abîmé dans l'essai, il faut la sortir du film pour pouvoir revenir à l'original. Ce son est peut-être le dernier exemplaire.
+
+`prises.py` passe de 469 à 528 lignes.
+
 ## Limites
 
 Ce que l'outil laisse passer :
@@ -126,7 +177,11 @@ Ce que l'outil laisse passer :
 - **Prise humaine décrite comme une synthèse.** Son empreinte recopiée dans le rapport, sans `voice_settings` qui l'annonce dans la fiche : les prises sont acceptées. Elle reste l'original de l'essai.
 - **Film rendu que la fiche ne dit pas rendu.** `film.mp4` présent, `output_sha256` absent : c'est un brouillon, comme pour `--corriger`.
 - **`--corriger` sur la phrase gardée.** Si son texte change, elle est redite avec la graine du film, et non celle de la prise. L'essai ouvert est alors à clore.
-- **Deux commandes en même temps**, ou un clip remplacé pendant que `garder` écrit : non protégé. Seul un essai déposé entre-temps sur la même phrase est éprouvé, et il n'est pas écrasé.
+- **Graine déjà employée dans un essai clos** : le tirage ne relit pas `local/prises-closes/`. Une graine gardée dans un essai clos peut ressortir, et redonner la même prise si le moteur rend toujours le même son pour une graine.
+- **Mot écrit deux fois dans `prononciation.json`** : `{"SIRET": "a", "SIRET": "b"}`, la dernière valeur l'emporte sans refus. C'est la lecture commune à `--corriger`, non modifiée ici.
+- **Fichier qui entre dans le film pendant une commande** : pendant que la voix parle, l'essai est déposé, puis tout choix est refusé. Pendant que `garder` écrit, entre son contrôle et le dépôt : non protégé. Le fichier remplacé irait dans `local/voix-remplacees/`, déduction de lecture.
+- **Deux commandes en même temps** : non protégé. Seul un essai déposé entre-temps sur la même phrase est éprouvé, et il n'est pas écrasé.
+- **Erreur de disque qui dure** pendant la remise en place : état inachevé, décrit plus haut.
 - **Second Ctrl-C** pendant la remise en place : vaut un arrêt brutal. Déduit du code, non essayé.
 - **Coupure de courant** : non essayée.
 - **`ecouter` rend 0** quand `afplay` a fini, pas quand un son est sorti.
@@ -137,8 +192,10 @@ Ce que l'outil refuse alors que le film est peut-être sain :
 - **Cible écrite autrement** : `VOICE2.WAV`, ou `scene-2` suivi d'une espace.
 - **Clip avec ses propres réglages** dans le rapport, autres que la graine : `"voice": "am_adam"` sur une entrée.
 - **Entrée illisible ailleurs dans le rapport** : `{"audio_ref": 3}` pour `voice1.wav` arrête aussi `voice2.wav`.
-- **Mesure illisible dans l'entrée de l'original** : `"duration_s": "\ud800"` est refusé après que la voix a parlé. Rien n'est déposé.
-- **Phrase retirée de la fiche** pendant un essai : cible inconnue, essai non listé. Ses fichiers restent dans `local/prises/`.
+- **Original mal décrit** : `"duration_s": 9` pour un son d'une seconde, ou `"lufs": null`. Refusé avant la voix. Aucun des 495 clips présents dans la copie principale du dépôt n'est dans ce cas : durée annoncée et durée lue y sont égales au millième.
+- **Réglage écrit autrement dans la fiche** : `"voice": "FF_Siwis"` pour `ff_siwis`, ou réglage validé que le rapport ne donne pas. La recette rend `UNVERIFIED` ; les prises refusent.
+- **Clip cité par un lien**, même si aucune autre phrase ne l'utilise.
+- **Phrase retirée de la fiche** pendant un essai : cible inconnue, donc ni `garder` ni `clore`. La liste annonce l'essai orphelin et les deux gestes possibles.
 
 ## Ce qui reste UNVERIFIED
 
@@ -227,17 +284,22 @@ python3 -B -m unittest test_prises
 - Rouge `d049ade` : 41 tests, `FAILED (failures=59)`, aucune erreur.
 - Rouge `2ed3d2c` : 43 tests, `FAILED (failures=61)`, aucune erreur. Les 43 tests échouent ; les échecs sont comptés par sous-cas.
 - Vert `369cc8e` : 43 tests, `OK`.
+- Reprise, rouge `ddb6853` : 53 tests, `FAILED (failures=70)`, aucune erreur. Quinze tests échouent. Les autres tiennent des contrôles déjà présents, ou des limites.
+- Reprise, vert `9bde0fe` : 53 tests, `OK`.
 
-Le second commit de tests vient d'un essai sur le code avant son dépôt. Des fichiers abîmés au hasard avaient montré deux défauts : une prise prenait le nom de l'original quand une entrée d'`essai.json` disparaissait, et un créneau démesuré dans la fiche faisait échouer `garder` après le remplacement.
+Le second commit de tests du premier tour vient d'un essai sur le code avant son dépôt. Des fichiers abîmés au hasard avaient montré deux défauts : une prise prenait le nom de l'original quand une entrée d'`essai.json` disparaissait, et un créneau démesuré dans la fiche faisait échouer `garder` après le remplacement.
 
-Suite complète à `369cc8e`, sans les deux classes `RealSynthesisTests`, avec le script de la section « Relevés » du [rapport de l'issue nº 134](voix-reglages-134-2027-01-01.md)  : 629 tests, `OK (skipped=19)`. Référence à `20f24f8` : 586 tests, aucun échec, 19 sautés.
+Suite complète à `9bde0fe`, sans les deux classes `RealSynthesisTests`, avec le script de la section « Relevés » du [rapport de l'issue nº 134](voix-reglages-134-2027-01-01.md) : 639 tests, `OK (skipped=19)`. Pour comparaison, `369cc8e` : 629 tests, `OK (skipped=19)` ; `20f24f8` : 586 tests, aucun échec, 19 sautés.
 
-Contrôles retirés un à un à `369cc8e`, le module modifié étant chargé en mémoire à la place du vrai :
+Contrôles retirés un à un à `9bde0fe`, le module modifié étant chargé en mémoire à la place du vrai :
 
-- les 60 mutations déclarées pour `prises.py` et les 3 des graines dans les voix : un test échoue à chaque fois. Au premier passage, trois avaient survécu et une avait bloqué les tests ; les tests ont été complétés ;
-- 25 retraits écrits à la main sur des lignes que la déclaration ne couvre pas : un test échoue à chaque fois. Un vingt-sixième avait survécu : c'était un contrôle fait deux fois, le second a été retiré du code.
+- les 83 mutations déclarées pour `prises.py` : un test échoue à chaque fois, par une assertion. À `369cc8e`, quatre des 63 mutations déclarées alors ne se voyaient que par une trace Python ;
+- 15 retraits écrits à la main, même résultat. Ils comprennent la plage de graines. Les quatre autres retraits qui survivaient à la vérification sont maintenant déclarés : tirage avec remise, copie non contrôlée, dossier d'essai derrière un lien, durée non contrôlée ;
+- au premier passage de la reprise, cinq retraits avaient survécu. Les tests ont été complétés pour quatre d'entre eux. Le cinquième était un contrôle déjà fait ailleurs : il a été retiré du code.
 
-Fichiers abîmés au hasard : 2 800 tirages sur `essai.json`, le rapport ou la fiche, avec cinq commandes chacun, puis 2 100 demandes de prise. Aucune trace Python, aucun fichier changé après un refus, aucun son mal nommé. Une demande a été refusée après que la voix a parlé, le cas `\ud800` des limites. Ces relevés ne sont pas rejouables depuis le dépôt et ne garantissent pas chaque branche.
+Les trois mutations de la graine dans les voix, vues à `369cc8e`, n'ont pas été rejouées : ce code n'a pas changé.
+
+Fichiers abîmés au hasard à `9bde0fe` : 660 tirages sur `essai.json`, le rapport ou la fiche, soit 181 demandes et 1 916 commandes. Aucune trace Python, aucun fichier changé après un refus, aucun faux original, aucune autre phrase touchée. Ni ce relevé ni les retraits à la main ne sont rejouables depuis le dépôt. Ils ne garantissent pas chaque branche : au premier tour, un relevé semblable n'avait pas vu les défauts ci-dessus.
 
 ## Annexe : essai de l'issue
 
