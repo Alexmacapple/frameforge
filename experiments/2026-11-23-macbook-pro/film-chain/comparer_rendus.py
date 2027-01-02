@@ -8,8 +8,9 @@ nommée par `--changee` peut différer, et son image ou son son doit différer :
 est l'ancien. Les textes des autres scènes restent comparés. Une scène va du début de sa phrase au début de la suivante ; la première commence avec le film.
 
 Sans `--changee`, un fichier de sous-titres doit garder le même texte, fins de ligne à part. Avec
-`--changee`, les sous-titres des autres scènes doivent garder texte, balises, temps, place, styles et
-régions. Un style écrit autrement, ou dont rien ne dit qui il vise, donne `UNVERIFIED` (issue 132).
+`--changee`, les sous-titres de ces scènes sont mis à part et le reste est comparé tel qu'il est écrit,
+sans chercher quel style vise quel sous-titre : ce qui change hors des sous-titres est à relire
+(`UNVERIFIED`), sauf un bloc `STYLE` ou `REGION` de moins, qui est une perte (issue 132).
 
 Tolérances mesurées le 26 décembre 2026 sur le film de réservation. Chaque image est réduite à
 96 × 54 cases ; l'écart est celui de la pire case et de la pire couleur, sur 255. Même Mac : 0. Deux
@@ -63,6 +64,7 @@ NATURES = {
     "subtitle": "sous-titres",
     "data": "données",
 }
+PRESENTATION = ("STYLE", "REGION")
 
 
 def ffmpeg(*arguments):
@@ -277,220 +279,63 @@ def hors_scenes(film, fiche, nom, changees):
             if scene["narration"]["text"] in lignes:
                 lignes.remove(scene["narration"]["text"])
         return lignes
-    fenetres = [(s["caption"]["start_s"], s["caption"]["end_s"]) for s in scenes]
+    fenetres = [
+        [round(s["caption"][borne] * 1000) for borne in ("start_s", "end_s")]
+        for s in scenes
+    ]
     return lire_sous_titres(contenu, fenetres)
 
 
-# Réglages que WebVTT définit, et leurs valeurs possibles. Le reste n'est pas interprété.
-POURCENT = r"(?:100(?:\.0+)?|[0-9]{1,2}(?:\.[0-9]+)?)%"
-REGLAGES = {
-    "vertical": "rl|lr",
-    "line": rf"(?:-?[0-9]+|{POURCENT})(?:,(?:start|center|end))?",
-    "position": rf"{POURCENT}(?:,(?:line-left|center|line-right))?",
-    "size": POURCENT,
-    "align": "start|center|end|left|right",
-    "region": ".+",
-}
-REGLAGES_REGION = {
-    "id": ".+",
-    "width": POURCENT,
-    "lines": "[0-9]+",
-    "regionanchor": f"{POURCENT},{POURCENT}",
-    "viewportanchor": f"{POURCENT},{POURCENT}",
-    "scroll": "up",
-}
-NON_LU = "mots non interprétés"
-# Ce qui précède un minutage collé, sans ligne vide : un autre minutage, ou deux lignes.
-COLLE = r"(\n[^\n]*-->[^\n]*|\n[^\n]+\n[^\n]+)(?=\n[ \t]*[0-9]+:[0-9:.,]+[ \t]*-->)"
-# Mots d'un sélecteur, d'une balise ou d'une valeur : « .nom » est une classe, « #nom » un identifiant.
-MOTS = r"[.#]?[\w-]+"
-NOMBRE = r"[0-9]+(?:\.[0-9]+)?|\.[0-9]+"
-# Deux valeurs de style différentes, écrites de la même de ces façons, n'ont pas le même sens.
-ECRITURES = ("[a-z-]+", "#[0-9a-f]{3}", "#[0-9a-f]{6}")
-
-
-def reglages(texte, definis=REGLAGES):
-    """Réglages WebVTT par nom ; le dernier compte. Les mots non interprétés restent ensemble."""
-    lus, autres = {}, []
-    for mot in re.findall(r"\n|[^ \t\n]+", texte):
-        nom, _, valeur = mot.partition(":")
-        if re.fullmatch(definis.get(nom, "(?!)"), valeur):
-            lus[nom] = valeur
-        else:
-            autres.append(mot)
-    return {**lus, NON_LU: " ".join(autres)}
-
-
-def net(texte):
-    """Texte d'une feuille de style sans ses espaces inutiles ; avec des guillemets, tous comptent."""
-    texte = texte.strip(" \t\n")
-    if re.search("[\"']", texte):
-        return texte
-    return re.sub(" ?, ?", ", ", re.sub(r"[ \t\n]+", " ", texte))
-
-
-def regles(feuille):
-    """Déclarations d'une feuille de style : ((sélecteur, propriété), valeur), dans l'ordre."""
-    # Un commentaire collé à un mot de chaque côté reste : l'ôter pourrait réunir deux mots.
-    seul = r"(?<![^ \t\n;{}])/\*.*?\*/|/\*.*?\*/(?![^ \t\n;{}])"
-    feuille = re.sub(seul, "", feuille, flags=re.DOTALL)
-    regle = r"([^{}]*)\{([^{}]*)\}"
-    if net(re.sub(regle, "", feuille)):
-        return [((net(feuille), "feuille non interprétée"), net(feuille))]
-    return [
-        ((net(selecteur), net(propriete)), net(valeur))
-        for selecteur, corps in re.findall(regle, feuille)
-        for propriete, _, valeur in (d.partition(":") for d in corps.split(";"))
-        if net(propriete)
-    ]
-
-
 def lire_sous_titres(contenu, fenetres):
-    """Tout ce qu'un fichier de sous-titres porte, sauf les sous-titres des scènes annoncées."""
+    """Blocs d'un fichier de sous-titres, tels qu'ils sont écrits : (nature, endroit, bloc).
+
+    N'y figurent ni les sous-titres des scènes annoncées, ni les notes d'un fichier WebVTT.
+    """
     contenu = contenu.removeprefix("\ufeff")
-    webvtt = re.match(r"WEBVTT(?![^ \t\n])", contenu) is not None
-    if webvtt:
-        # Un minutage ouvre un sous-titre, même sans ligne vide ; une seule ligne au-dessus le nomme.
-        contenu = re.sub(COLLE, r"\1\n", "\n" + contenu)
-    else:
-        contenu = re.sub(r"(?m)^[ \t]+$", "", contenu)
-    lu = {"webvtt": webvtt, "reperes": [], "styles": [], "regions": {}, "autres": []}
-    # Un style ou une région n'agit que dans un fichier WebVTT, avant le premier sous-titre.
-    actif = webvtt
-    for rang, (debut, fin, dit, lignes, temps, suite) in enumerate(
-        cues(contenu, whole=True)
-    ):
-        if debut is not None:
-            actif = actif and not re.search(r"[0-9]:[0-9.]+[ \t]*-->", temps + suite)
-            if not any(a - 0.002 <= debut <= fin <= b + 0.002 for a, b in fenetres):
-                faits = {"temps": temps, "texte": dit, **reglages(suite)}
-                lu["reperes"].append((debut, fin, "".join(lignes), faits))
-            elif re.search(r"[0-9]:[0-9.,]+[ \t]*-->", dit):
-                lu["autres"] += ["sous-titres collés", *dit.split("\n")]
-            continue
-        titre, corps = lignes[0].rstrip(" \t"), "\n".join(lignes[1:])
-        if webvtt and rang == 0:
-            lu["autres"] += lignes[1:] and ["en-tête", *lignes[1:]]
-        elif actif and titre == "STYLE":
-            lu["styles"] += regles(corps)
-        elif actif and titre == "REGION":
-            region = reglages(" ".join(lignes[1:]), REGLAGES_REGION)
-            lu["regions"][region.get("id", "")] = region
-        elif not (webvtt and re.match(r"NOTE(?![^ \t])", titre)):
-            lu["autres"] += ["bloc", *lignes]
-    return lu
+    webvtt, place, blocs = contenu.startswith("WEBVTT"), "avant tout sous-titre", []
+    for debut, fin, bloc in cues(contenu, whole=True):
+        mot = re.match(r"[^ \t\n]*", bloc)[0]
+        if debut >= 0:
+            # Même mis à part, un sous-titre situe les blocs qui le suivent.
+            place = f"après le sous-titre à {debut:.3f} s"
+            d, f = round(debut * 1000), round(fin * 1000)
+            # 2 ms de marge, sans prendre un sous-titre qui finit ou commence à la borne.
+            if not any(a - 2 <= d < b and a < f <= b + 2 for a, b in fenetres):
+                blocs.append(("sous-titre", f"sous-titre à {debut:.3f} s", bloc))
+        elif not webvtt or mot != "NOTE" or "-->" in bloc:
+            nature = mot if mot in PRESENTATION else "autre contenu"
+            blocs.append((nature, f"{nature} {place}", bloc))
+    return blocs
 
 
 def montrer(valeur):
-    """Valeur citée dans un message, sauf longue, ou proche d'un chemin ou d'une adresse."""
-    if re.fullmatch(r"(?:[^/\\@]|</){1,80}", valeur):
-        return valeur
-    return f"{len(valeur)} caractères non recopiés" if valeur else "rien"
+    """Valeur citée dans un message, sauf longue, ou qui peut porter un chemin ou une adresse."""
+    if len(valeur) > 80 or re.search(r"(?<!<)/|[\\@]", valeur):
+        return f"{len(valeur)} caractères non recopiés"
+    return repr(valeur) if valeur else "rien"
 
 
-def forme(valeur):
-    """Écriture d'une valeur, chaque nombre remplacé par zéro, puis ses nombres."""
-    nombres = [float(n) for n in re.findall(NOMBRE, valeur)]
-    return re.sub(NOMBRE, "0", valeur), nombres
-
-
-def autre_sens(a, b):
-    """Vrai si deux valeurs de style écrites de la même façon diffèrent par un mot ou un nombre."""
-    a, b = a.lower(), b.lower()
-    if any(re.fullmatch(e, a) and re.fullmatch(e, b) for e in ECRITURES):
-        return a != b
-    (ecriture_a, nombres_a), (ecriture_b, nombres_b) = forme(a), forme(b)
-    return "#" not in a and ecriture_a == ecriture_b and nombres_a != nombres_b
-
-
-def style_change(cle, styles_a, styles_b, vises):
-    """Vrai si cette déclaration a changé à coup sûr, et vise un des sous-titres comparés."""
-    if cle in styles_a and cle in styles_b:
-        change = autre_sens(styles_a[cle], styles_b[cle])
-    else:
-        # Perdue ou ajoutée ; peut-être écrite autrement dans ce que l'autre feuille est seule à dire.
-        ici, ailleurs = (
-            (styles_a, styles_b) if cle in styles_a else (styles_b, styles_a)
-        )
-        mots = set(re.findall(MOTS, ici[cle]))
-        seuls = [set(re.findall(MOTS, v)) for c, v in ailleurs.items() if c not in ici]
-        change = not any(
-            autres and (mots <= autres or autres <= mots) for autres in seuls
-        )
-    cibles = [set(re.findall(MOTS, partie)) for partie in cle[0].split(",")]
-    return change and any(cible and cible <= mots for cible in cibles for mots in vises)
-
-
-def ecarts_sous_titres(nom, a, b):
-    """Différences établies entre deux lectures, puis celles dont le sens reste à juger."""
-    ecarts, reserves = [], []
-
-    def noter(ou, attendu, lu, doute=""):
-        message = f"{nom}, {ou} : attendu {montrer(attendu)}, lu {montrer(lu)}"
-        if doute:
-            reserves.append(f"{message} ({doute})")
-        else:
-            ecarts.append(message)
-
-    def confronter(ou, x, y, doute=""):
-        for cle in {**x, **y}:
-            attendu, lu = x.get(cle, ""), y.get(cle, "")
-            if attendu == lu:
-                continue
-            raison = doute
-            if cle == NON_LU:
-                raison = "effet inconnu"
-            elif cle != "texte" and forme(attendu) == forme(lu):
-                raison = "peut-être la même valeur"
-            noter(f"{ou}, {cle}", attendu, lu, raison)
-
-    if a["webvtt"] != b["webvtt"]:
-        noter("en-tête WEBVTT", *("présent" if f["webvtt"] else "" for f in (a, b)))
-    styles_a, styles_b = dict(a["styles"]), dict(b["styles"])
-    selecteurs = " ".join(selecteur for selecteur, _ in {**styles_a, **styles_b})
-    vises, citees = [], set()
-    temps_a, temps_b = ([repere[:2] for repere in f["reperes"]] for f in (a, b))
-    suite = SequenceMatcher(None, temps_a, temps_b).get_opcodes()
-    for _, i, j, k, l in suite:
-        paires = zip_longest(a["reperes"][i:j], b["reperes"][k:l])
-        for x, y in paires:
-            debut, *_ = x or y
-            _, _, ident_a, faits_a = x or (None, None, "", {})
-            _, _, ident_b, faits_b = y or (None, None, "", {})
-            ou = f"sous-titre à {debut:.3f} s" if debut >= 0 else "minutage illisible"
-            confronter(ou, faits_a, faits_b)
-            if ident_a != ident_b and "#" in selecteurs:
-                nomme = any(
-                    n and re.search(rf"#{re.escape(n)}(?![\w-])", selecteurs)
-                    for n in (ident_a, ident_b)
-                )
-                doute = "" if nomme else "un style vise un identifiant"
-                noter(f"{ou}, identifiant", ident_a, ident_b, doute)
-            balises = re.findall("<([^<>]*)>", faits_a.get("texte", ""))
-            portes = re.findall(MOTS, " ".join(balises))
-            vises.append({"cue", "voice", f"#{ident_a}", *portes})
-            citees.add(faits_a.get("region"))
-    for cle in {**styles_a, **styles_b}:
-        attendu, lu = styles_a.get(cle), styles_b.get(cle)
-        if attendu != lu:
-            etabli = style_change(cle, styles_a, styles_b, vises)
-            doute = "" if etabli else "équivalence ou sous-titres visés non établis"
-            ou = f"STYLE {montrer(cle[0])}, {montrer(cle[1])}"
-            noter(ou, attendu or "", lu or "", doute)
-    if styles_a == styles_b and a["styles"] != b["styles"]:
-        reserves.append(f"{nom}, STYLE : mêmes valeurs, ordre ou répétition différents")
-    for region in {**a["regions"], **b["regions"]}:
-        confronter(
-            f"REGION {montrer(region)}",
-            a["regions"].get(region, {}),
-            b["regions"].get(region, {}),
-            "" if region in citees else "aucun sous-titre comparé ne la cite",
-        )
-    for attendu, lu in zip_longest(a["autres"], b["autres"], fillvalue=""):
-        if attendu != lu:
-            noter("ligne non interprétée", attendu, lu, "effet inconnu")
-            break
-    return ecarts, reserves
+def ecarts_sous_titres(nom, avant, apres):
+    """Différences établies entre deux lectures, puis celles qu'une personne doit relire."""
+    etablis, doutes, absent = [], [], ("", "")
+    for nature in ("sous-titre", *PRESENTATION, "autre contenu"):
+        a, b = ([lu[1:] for lu in blocs if lu[0] == nature] for blocs in (avant, apres))
+        perdu = nature in PRESENTATION and len(a) > len(b)
+        messages = etablis if nature == "sous-titre" or perdu else doutes
+        for _, i, j, k, l in SequenceMatcher(None, a, b).get_opcodes():
+            for (ici, x), (la, y) in zip_longest(a[i:j], b[k:l], fillvalue=absent):
+                lignes = [(x, y)]
+                if x and y:
+                    lignes = zip_longest(x.split("\n"), y.split("\n"), fillvalue="")
+                # La première ligne qui diffère ; si aucune ne diffère, l'endroit.
+                attendu, lu = next((p for p in lignes if p[0] != p[1]), (ici, la))
+                if attendu != lu:
+                    message = f"attendu {montrer(attendu)}, lu {montrer(lu)}"
+                    messages.append(f"{nom}, {ici or la} : {message}")
+    if avant != apres and not etablis and not doutes:
+        doutes.append(f"{nom} : mêmes blocs, dans un autre ordre")
+    relire = "à relire : l'outil ne sait pas ce que cela change"
+    return etablis, [f"{doute} ; {relire}" for doute in doutes]
 
 
 def comparer(avant, apres, changees=()):
@@ -573,7 +418,7 @@ def comparer(avant, apres, changees=()):
         for nom in textes_a:
             a = hors_scenes(avant, fiche_a, nom, changees)
             b = hors_scenes(apres, fiche_b, nom, changees)
-            if isinstance(a, dict):
+            if changees and nom != textes_a[0]:
                 etablis, doutes = ecarts_sous_titres(nom, a, b)
                 ecarts, reserves = ecarts + etablis, reserves + doutes
             elif a != b:
