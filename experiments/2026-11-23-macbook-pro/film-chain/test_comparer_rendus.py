@@ -649,7 +649,7 @@ class SousTitresTests(unittest.TestCase):
       STYLE, ou moins de blocs REGION, qu'avant ;
     - UNVERIFIED : tout autre écart ; l'outil ne sait pas ce qu'il change, une personne doit relire ;
     - aucune différence : fins de ligne, marque d'ordre des octets, notes d'un fichier WebVTT, lignes
-      vides en plus entre deux blocs ou à la fin.
+      vides en plus entre deux blocs ou à la fin, valeur du numéro d'un sous-titre hors WebVTT.
     La seule tolérance, 2 ms aux bornes de la scène annoncée, existait avant cette issue.
     """
 
@@ -925,9 +925,85 @@ class SousTitresTests(unittest.TestCase):
                     self.vtt(*blocs, ids="bz").replace("\n\nb\n", "\n\n"),
                 ),
             )
+
+    def numeros(self, *numeros, un="Un.", annonces=(("2,500", "3,700"),)):
+        """SRT d'un sous-titre avant la scène annoncée, de ceux de cette scène et d'un après."""
+        temps = (("0,500", "1,700"), *annonces, ("3,800", "3,900"))
+        textes = (un, *("Deux." for _ in annonces), "Trois.")
+        return "\n".join(
+            f"{numero}00:00:0{debut} --> 00:00:0{fin}\n{texte}\n"
+            for numero, (debut, fin), texte in zip(numeros, temps, textes, strict=True)
+        )
+
+    def test_counter_of_an_srt_does_not_count(self):
+        srt = self.numeros("1\n", "2\n", "3\n")
+        moities = (("2,500", "3,000"), ("3,000", "3,700"))
+        self.cas(
+            self.accepte,
+            # Au retour : deux sous-titres réunis, puis un sous-titre ajouté.
+            ("coupé", srt, self.numeros("1\n", "2\n", "3\n", "4\n", annonces=moities)),
+            ("retiré", srt, self.numeros("1\n", "2\n", annonces=())),
+            ("numéros gardés", srt, self.numeros("1\n", "3\n", annonces=())),
+            ("départ à zéro", srt, self.numeros("0\n", "1\n", "2\n")),
+            ("dizaine", srt, self.numeros("10\n", "11\n", "12\n")),
+            nom="captions.srt",
+        )
+
+    def test_neighbours_of_an_srt_counter_still_count(self):
+        srt = self.numeros("1\n", "2\n", "3\n")
         self.cas(
             self.refuse,
-            ("numéro", self.srt(), self.srt(ids="32")),
+            # Une réplique faite seulement de chiffres est un texte.
+            *(
+                (
+                    f"réplique, puis {un!r}",
+                    self.numeros("1\n", "2\n", "3\n", un="2027"),
+                    self.numeros("1\n", "2\n", "3\n", un=un),
+                )
+                for un in ("2028", "", "2027\n3")
+            ),
+            (
+                "perdu, puis renuméroté",
+                srt,
+                self.numeros("?", "1\n", "2\n").split("\n\n", 1)[1],
+            ),
+            ("texte et numéro", srt, self.numeros("7\n", "8\n", "9\n", un="Zéro.")),
+            # Une ligne qui n'est pas faite seulement de chiffres compte telle qu'elle est écrite.
+            *(
+                (
+                    f"{un!r}, puis {autre!r}",
+                    self.numeros(un, "2\n", "3\n"),
+                    self.numeros(autre, "2\n", "3\n"),
+                )
+                for un, autre in (
+                    ("1\n", ""),
+                    ("1\n", "1 \n"),
+                    ("1 \n", "2 \n"),
+                    ("1\n", " 1\n"),
+                    ("1\n", "b\n"),
+                    ("b\n", "c\n"),
+                    ("1\n", "-1\n"),
+                    ("1\n", "\u0661\n"),
+                )
+            ),
+            nom="captions.srt",
+        )
+        # L'identifiant d'un WebVTT compte, et l'en-tête perdu d'un seul côté reste à relire.
+        entete = "WEBVTT\n\n"
+        self.cas(self.refuse, ("WebVTT", self.vtt(), self.vtt(ids="32")))
+        self.cas(self.doute, ("en-tête", self.vtt(), self.vtt().removeprefix(entete)))
+        # Le numéro d'un bloc illisible n'est pas, à coup sûr, un compteur.
+        illisible = srt + "\n4\n0:00:03,950 --> x\nQuatre.\n"
+        self.doute(illisible, illisible.replace("\n4\n", "\n5\n"), nom="captions.srt")
+        # Sans scène annoncée, le texte entier est comparé.
+        autre = self.numeros("1\n", "2\n", "4\n")
+        self.refuse(srt, autre, "contenu différent", nom="captions.srt", changees=())
+        # Si le numéro manque, FFmpeg perd une réplique « 2027 » écrite juste avant.
+        self.refuse(
+            srt,
+            self.numeros("1\n", "2\n", ""),
+            "captions.srt, sous-titre à 3.800 s : attendu 'sous-titre à 3.800 s', "
+            "lu 'sous-titre à 3.800 s, sans numéro'",
             nom="captions.srt",
         )
 
@@ -1344,13 +1420,6 @@ class SousTitresTests(unittest.TestCase):
         # Garde son PASS : dans un SRT, le numéro du sous-titre annoncé remplacé par un mot, que
         # FFmpeg affiche avec le sous-titre précédent.
         self.accepte(self.srt(), self.srt(ids="1b"), nom="captions.srt")
-        # Sain, mais refusé : SRT renuméroté après un sous-titre annoncé coupé en deux.
-        srt = self.srt() + self.TROIS
-        coupe = "2\n00:00:02,500 --> 00:00:03,000\nDe\n\n3\n00:00:03,000 -->"
-        coupe = srt.replace("2\n00:00:02,500 -->", coupe)
-        self.accepte(srt, coupe, nom="captions.srt")
-        renumerote = coupe.replace("\n3\n00:00:03.8", "\n4\n00:00:03.8")
-        self.refuse(srt, renumerote, "attendu '3', lu '4'", nom="captions.srt")
         # Sain, mais refusé : un sous-titre à cheval sur deux scènes, toutes deux annoncées.
         cheval = self.vtt() + "\n00:00:01.500 --> 00:00:02.600\nEntre.\n"
         self.refuse(
