@@ -307,12 +307,14 @@ class PreuveAbsenteTests(ReglagesCase):
         with self.dit("kokoro") as (film, _):
             rapport = self.lire(film)
             premier = rapport["clips"][0]
-            double = {**premier, "voice": "am_adam"}
-            for clips in ([premier, double], [double, premier]):
+            double = {**premier, "voice": "am_adam", "text": "Autre."}
+            for clips, lu in (([premier, double], "FAIL"), ([double, premier], "PASS")):
                 self.ecrire(
                     film, {**rapport, "clips": [*clips, rapport["clips"][1]]}, REPORT
                 )
                 self.attend(film, "UNVERIFIED", "scene-1 : clip décrit 2 fois")
+                # `synthese` garde sa règle : la dernière description compte.
+                self.assertEqual(self.juger(film)["synthese"][0], lu)
 
     def test_absent_or_malformed_report_is_unverified(self):
         with self.dit("kokoro") as (film, _):
@@ -436,6 +438,17 @@ class LimiteTests(ReglagesCase):
     def test_setting_written_twice_in_the_report_counts_for_its_last_value(self):
         with self.dit("kokoro") as (film, _):
             texte = (film / REPORT).read_text()
+            # Sur l'entrée du second clip, seule description de ce clip.
+            avant, apres = texte.split('"audio_ref": "voice2.wav",')
+            for voix, statut in (
+                (("am_adam", "ff_siwis"), "PASS"),
+                (("ff_siwis", "am_adam"), "FAIL"),
+            ):
+                double = "".join(f'"voice": "{v}",' for v in voix)
+                (film / REPORT).write_text(
+                    f'{avant}"audio_ref": "voice2.wav",{double}{apres}'
+                )
+                self.attend(film, statut)
             for rapport, statut in (
                 (texte.replace("{", '{"voice": "am_adam",', 1), "PASS"),
                 (texte.rstrip().removesuffix("}") + ', "voice": "am_adam"}', "FAIL"),
@@ -515,9 +528,10 @@ class TransmisTests(ReglagesCase):
 
 
 class RepriseTests(ReglagesCase):
-    """Constats de la première vérification de ce contrôle, et leurs voisins."""
+    """Constats des vérifications de ce contrôle, et leurs voisins."""
 
     ECART = 'scene-2 : voice attendu "ff_siwis", lu "am_adam"'
+    EN_TROP = "entrées du rapport de voix que la fiche ne cite pas : "
 
     @staticmethod
     def brut(film, contenu, nom=REPORT):
@@ -670,6 +684,283 @@ class RepriseTests(ReglagesCase):
             os.link(film / "voice1.wav", film / "voice2.wav")
             self.attend(film, "PASS")
 
+    def en_trop(self, film, rapport, entree, *extraits):
+        """Ajoutée au rapport : nommée par son rang, sans cacher ni créer d'écart sur les scènes."""
+        premier, second = rapport["clips"]
+        self.brut(film, {**rapport, "clips": [premier, second, entree]})
+        self.assertEqual(self.attend(film, "UNVERIFIED"), self.EN_TROP + "3")
+        self.brut(film, {**rapport, "clips": [entree, premier, second, entree]})
+        self.assertEqual(self.attend(film, "UNVERIFIED"), self.EN_TROP + "1, 4")
+        faux = {**second, "voice": "am_adam"}
+        self.brut(film, {**rapport, "clips": [premier, entree, faux]})
+        detail = self.attend(film, "FAIL", 'lu "am_adam"', self.EN_TROP + "2")
+        self.assertNotIn("scene-1", detail)
+
+    def test_copy_of_a_clip_described_with_another_voice_is_unverified(self):
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            second = rapport["clips"][1]
+            (film / "copie.wav").write_bytes((film / "voice2.wav").read_bytes())
+            son = second["sha256"]
+            for empreinte in (son, son.upper(), son + " ", " " + son, "0" * 64, None):
+                copie = {**second, "audio_ref": "copie.wav", "voice": "am_adam"}
+                with self.subTest(empreinte=empreinte):
+                    self.en_trop(film, rapport, {**copie, "sha256": empreinte})
+            with self.subTest(empreinte="absente"):
+                autre = {"audio_ref": "copie.wav", "voice": "am_adam"}
+                self.en_trop(film, rapport, autre)
+            # Les mêmes réglages que le clip cité : l'entrée reste de trop.
+            with self.subTest(voix="la même"):
+                self.en_trop(film, rapport, {**second, "audio_ref": "copie.wav"})
+
+    def test_hard_link_described_with_a_boolean_is_unverified(self):
+        for nom, cle, valide, lus in (
+            ("kokoro", "speed", 1, (True, False, "1", 1.0, 1.3)),
+            ("qwen", "seed", 0, (False, True, "0", 0.0, 3)),
+        ):
+            voulu = {**VALIDES[nom], cle: valide}
+            with self.dit(nom) as (film, _):
+                self.demander(film, voulu, voulu)
+                rapport = {**self.lire(film), cle: valide}
+                second = rapport["clips"][1]
+                os.link(film / "voice2.wav", film / "jumeau.wav")
+                for lu in lus:
+                    for entree in (
+                        {"audio_ref": "jumeau.wav", cle: lu},
+                        {**second, "audio_ref": "jumeau.wav", cle: lu},
+                    ):
+                        with self.subTest(lu=lu, champs=len(entree)):
+                            self.en_trop(film, rapport, entree)
+
+    def test_files_with_almost_the_same_name_stay_distinct(self):
+        droite, courbe = "l'été.wav", "l’été.wav"
+        kokoro, autre = VALIDES["kokoro"], {**VALIDES["kokoro"], "voice": "am_adam"}
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+            (film / "voice2.wav").rename(film / droite)
+            (film / courbe).write_bytes((film / "voice1.wav").read_bytes())
+            self.assertFalse((film / droite).samefile(film / courbe))
+            voisin = {**premier, "audio_ref": courbe}
+            rapport["clips"][1] = second = {**second, "audio_ref": droite}
+            demande = fiche(kokoro, kokoro)
+            demande["scenes"][1]["narration"]["audio_ref"] = droite
+            self.brut(film, demande, "provenance-manifest.json")
+            # Décrire aussi le voisin ne cache pas la mauvaise voix du clip cité.
+            clips = [premier, {**second, "voice": "am_adam"}, voisin]
+            self.brut(film, {**rapport, "clips": clips})
+            self.attend(film, "FAIL", self.ECART)
+            self.en_trop(film, rapport, voisin)
+            # Le seul voisin décrit, avec l'empreinte du clip cité : ce n'est pas lui.
+            seul = {**second, "audio_ref": courbe}
+            self.brut(film, {**rapport, "clips": [premier, seul]})
+            self.attend(film, "UNVERIFIED", "scene-2 : clip absent", self.EN_TROP + "2")
+            # Les deux fichiers cités, chacun avec sa voix : film sain, puis deux écarts nommés.
+            demande = fiche(autre, kokoro)
+            for rang, ref in enumerate((courbe, droite)):
+                demande["scenes"][rang]["narration"]["audio_ref"] = ref
+            self.brut(film, demande, "provenance-manifest.json")
+            clips = [{**voisin, "voice": "am_adam"}, second]
+            self.brut(film, {**rapport, "clips": clips})
+            self.attend(film, "PASS")
+            clips = [voisin, {**second, "voice": "am_adam"}]
+            self.brut(film, {**rapport, "clips": clips})
+            self.attend(film, "FAIL", "scene-1 : voice attendu", self.ECART)
+
+    def test_incomplete_entry_never_hides_its_own_gap(self):
+        """Contrôle `synthese` : chaque champ présent est comparé, chaque champ absent est nommé."""
+        texte, dit, son = (
+            f"voice2.wav : {ecart} depuis la voix"
+            for ecart in ("texte changé", "prononciation changée", "clip remplacé")
+        )
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+
+            def juge(absents, ecart, **change):
+                entree = {**second, **change}
+                entree = {k: v for k, v in entree.items() if k not in absents}
+                self.brut(film, {**rapport, "clips": [premier, entree]})
+                manque = "voice2.wav : entrée incomplète dans le rapport de voix, sans "
+                manques = [manque + ", ".join(absents)] if absents else []
+                with self.subTest(absents=absents, change=change):
+                    self.assertEqual(
+                        self.juger(film)["synthese"],
+                        (
+                            "FAIL" if ecart else "UNVERIFIED",
+                            " ; ".join([*([ecart] if ecart else []), *manques]),
+                        ),
+                    )
+
+            for valeur in ("Autre.", None):
+                juge(["sha256"], texte, text=valeur)
+                juge(["sha256"], dit, spoken=valeur)
+                juge(["text"], dit, spoken=valeur)
+                juge(["sha256", "text"], dit, spoken=valeur)
+                juge(["text"], son, sha256=valeur)
+            for absents in (["sha256"], ["text"], ["sha256", "text"]):
+                juge(absents, None)
+            # Le lexique change après la voix : sans texte ni prononciation, l'entrée n'en dit rien.
+            (film / "prononciation.json").write_text('{"cochée": "co-chée"}')
+            juge(["sha256"], dit)
+            juge(["text"], None)
+            juge(["text"], None, spoken="L'option vidéoprojecteur est co-chée.")
+            (film / "prononciation.json").unlink()
+            # Clip que le disque refuse de lire : le texte changé reste un échec.
+            change = {**second, "text": "Autre."}
+            self.brut(film, {**rapport, "clips": [premier, change]})
+            for geste in ("is_file", "read_bytes"):
+                vrai = getattr(Path, geste)
+
+                def refuser(chemin, vrai=vrai):
+                    if chemin.name == "voice2.wav":
+                        raise PermissionError(13, "Permission denied", str(chemin))
+                    return vrai(chemin)
+
+                with self.subTest(geste=geste), mock.patch.object(Path, geste, refuser):
+                    self.assertEqual(
+                        self.juger(film)["synthese"],
+                        ("FAIL", texte + " ; voice2.wav : clip illisible en local"),
+                    )
+            # Clip absent : il n'y a plus rien à comparer, comme avant ce correctif.
+            (film / "voice2.wav").unlink()
+            self.assertEqual(
+                self.juger(film)["synthese"],
+                ("UNVERIFIED", "voice2.wav : clip absent en local"),
+            )
+
+    def test_entry_name_that_names_no_file_is_unverified(self):
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            for nom in ("\ud800", "\udc80", "\udcff", "a\udcffb.wav", "", "  ", "a\0b"):
+                with self.subTest(nom=nom):
+                    self.en_trop(film, rapport, {"audio_ref": nom})
+                    self.en_trop(
+                        film, rapport, {**rapport["clips"][1], "audio_ref": nom}
+                    )
+
+    def test_clip_is_described_under_the_exact_name_the_film_cites(self):
+        """Aucune écriture n'est rapprochée d'une autre, même si elle mène au même fichier."""
+        with self.dit("kokoro") as (film, _):
+            (film / "voice2.wav").rename(film / "zoé.wav")
+            (film / "lien.wav").symlink_to("zoé.wav")
+            demande = fiche(VALIDES["kokoro"], VALIDES["kokoro"])
+            demande["scenes"][1]["narration"]["audio_ref"] = "zoé.wav"
+            self.brut(film, demande, "provenance-manifest.json")
+            rapport = self.lire(film)
+            premier, second = rapport["clips"]
+            second["audio_ref"] = "zoé.wav"
+            self.brut(film, rapport)
+            self.attend(film, "PASS")
+            for chemin in (
+                "./zoé.wav", "zoé.wav/", "a/../zoé.wav", "ZOÉ.wav", "zoé.wav ", "lien.wav",
+                unicodedata.normalize("NFD", "zoé.wav"), str(film / "zoé.wav"),
+                "/ailleurs/v.wav",
+            ):  # fmt: skip
+                with self.subTest(chemin=chemin):
+                    alias = {**second, "audio_ref": chemin}
+                    self.en_trop(film, rapport, {**alias, "voice": "am_adam"})
+                    self.en_trop(film, rapport, alias)
+                    self.brut(film, {**rapport, "clips": [premier, alias]})
+                    detail = self.attend(film, "UNVERIFIED", self.EN_TROP + "2")
+                    self.assertIn("scene-2 : clip absent du rapport de voix", detail)
+
+    def test_sentence_removed_after_the_voice_leaves_an_entry_to_remove(self):
+        """Film sain rendu UNVERIFIED, écrit dans le README, avec les deux façons d'en sortir."""
+        with self.dit("kokoro") as (film, run):
+            demande, rapport = fiche(VALIDES["kokoro"]), self.lire(film)
+            self.brut(film, demande, "provenance-manifest.json")
+            self.assertEqual(self.attend(film, "UNVERIFIED"), self.EN_TROP + "2")
+            self.assertEqual(self.juger(film)["synthese"][0], "PASS")
+            with self.assertRaisesRegex(ValueError, "rien_a_corriger"):
+                run(corriger.Voice(), redo=True)
+            self.brut(film, {**rapport, "clips": rapport["clips"][:1]})
+            self.attend(film, "PASS")
+            # Une autre phrase à refaire : la correction récrit un rapport sans l'entrée en trop.
+            self.brut(film, rapport)
+            self.rewrite(film, 0, "Une autre phrase.")
+            self.assertEqual(len(run(corriger.Voice(), redo=True)["clips"]), 1)
+            self.attend(film, "PASS")
+
+    def test_same_sound_cannot_have_two_validated_voices(self):
+        kokoro, autre = VALIDES["kokoro"], {**VALIDES["kokoro"], "voice": "am_adam"}
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            premier = rapport["clips"][0]
+            (film / "voice2.wav").unlink()
+
+            def decrire(nom, *voix):
+                demande = fiche(kokoro, voix[0])
+                demande["scenes"][1]["narration"]["audio_ref"] = nom
+                self.brut(film, demande, "provenance-manifest.json")
+                son = {**premier, "audio_ref": nom, "voice": voix[1]["voice"]}
+                self.brut(film, {**rapport, "clips": [premier, son]})
+
+            copies = {
+                "copie.wav": lambda chemin: chemin.write_bytes(
+                    (film / "voice1.wav").read_bytes()
+                ),
+                "dur.wav": lambda chemin: os.link(film / "voice1.wav", chemin),
+                "lien.wav": lambda chemin: chemin.symlink_to("voice1.wav"),
+                "./voice1.wav": lambda chemin: None,
+            }
+            for nom, poser in copies.items():
+                with self.subTest(nom=nom):
+                    poser(film / nom)
+                    # Chaque entrée est conforme à sa phrase ; l'une des deux voix est fausse.
+                    decrire(nom, autre, autre)
+                    meme = "scene-2 : même empreinte, autres réglages que scene-1"
+                    self.assertEqual(self.attend(film, "UNVERIFIED"), meme)
+                    decrire(nom, kokoro, autre)
+                    self.attend(film, "FAIL", self.ECART, meme)
+                    decrire(nom, kokoro, kokoro)
+                    self.attend(film, "PASS")
+            # Le même nom cité deux fois : une seule description, comparée à chaque phrase.
+            demande = fiche(kokoro, kokoro)
+            demande["scenes"][1]["narration"]["audio_ref"] = "voice1.wav"
+            self.brut(film, demande, "provenance-manifest.json")
+            self.brut(film, {**rapport, "clips": [premier]})
+            self.attend(film, "PASS")
+            demande["scenes"][1]["narration"]["voice_settings"] = autre
+            self.brut(film, demande, "provenance-manifest.json")
+            detail = self.attend(film, "FAIL", 'scene-2 : voice attendu "am_adam", lu')
+            self.assertNotIn("scene-1", detail)
+
+    def test_private_setting_name_common_to_both_documents_is_not_copied(self):
+        cle = "dossier/PRIVE.wav"
+        with self.dit("kokoro") as (film, _):
+            rapport = self.lire(film)
+            self.demander(film, VALIDES["kokoro"], {**VALIDES["kokoro"], cle: "a"})
+            for lu, statut in (
+                ("b", "FAIL"),
+                (None, "UNVERIFIED"),
+                ("a", "UNVERIFIED"),
+            ):
+                with self.subTest(lu=lu):
+                    self.second(film, rapport, **{cle: lu})
+                    extrait = "un nom non recopié"
+                    if lu != "a":
+                        extrait = f"scene-2 : {extrait} attendu une valeur non recopiée"
+                    self.attend(film, statut, extrait)
+                    self.assertNotIn("PRIVE", json.dumps(self.juger(film)))
+
+    def test_speed_without_object_says_nothing_of_the_voice(self):
+        for nom in ("libra", "qwen"):
+            graine = {"seed": 0}
+            with self.dit(nom, graine, graine) as (film, _):
+                # Aucune voix validée : le débit est sans objet, les réglages restent à prouver.
+                self.attend(film, "UNVERIFIED", "scene-1 : réglages du rapport de voix")
+                self.assertEqual(self.juger(film)["debit_voix"][0], "NOT_APPLICABLE")
+                # Un débit écrit sur une entrée en trop ne concerne aucune phrase de la fiche.
+                rapport = self.lire(film)
+                autre = {"audio_ref": "voice3.wav", "speed": 1.3}
+                clips = [*rapport["clips"], autre]
+                self.brut(film, {**rapport, "clips": clips})
+                self.attend(film, "UNVERIFIED", self.EN_TROP + "3")
+                self.assertEqual(self.juger(film)["debit_voix"][0], "NOT_APPLICABLE")
+                self.demander(film, graine, None)
+                self.assertNotIn("debit_voix", self.juger(film))
+
     def test_malformed_entry_never_hides_a_proven_gap(self):
         with self.dit("kokoro") as (film, _):
             rapport = self.lire(film)
@@ -677,16 +968,7 @@ class RepriseTests(ReglagesCase):
             faux = {**second, "voice": "am_adam"}
             sans_nom = {k: v for k, v in premier.items() if k != "audio_ref"}
             entrees = [None, 3, True, "voice1.wav", [], ["audio_ref"], {}, sans_nom]
-            noms = (
-                None,
-                3,
-                [],
-                {"audio_ref": "voice1.wav"},
-                "",
-                "  ",
-                "a\0b",
-                "\ud800",
-            )
+            noms = (None, 3, [], {"audio_ref": "voice1.wav"})
             entrees += [{**premier, "audio_ref": nom} for nom in noms]
             for entree in entrees:
                 with self.subTest(entree=entree):
@@ -991,6 +1273,9 @@ class RepriseTests(ReglagesCase):
             self.second(film, rapport, model="dossier/PRIVE/modele")
             self.attend(film, "FAIL", "model attendu", "lu une valeur non recopiée")
             self.assertNotIn("PRIVE", json.dumps(self.juger(film)))
+            # Limite écrite : un chemin en deux parties a la forme d'un modèle.
+            self.second(film, rapport, model="dossier/prise.wav")
+            self.attend(film, "FAIL", 'lu "dossier/prise.wav"')
 
     def test_model_and_revision_missing_on_both_sides_are_unverified(self):
         for nom in ("libra", "qwen"):
@@ -1076,18 +1361,30 @@ class RepriseTests(ReglagesCase):
             self.second(film, rapport, voice="inexistante", speed=0)
             self.attend(film, "PASS")
             self.demander(film, VALIDES["kokoro"], VALIDES["kokoro"])
-            # Une copie sous un autre nom, sans empreinte écrite, n'est pas rapprochée du clip.
-            (film / "copie.wav").write_bytes((film / "voice2.wav").read_bytes())
-            autre = {"audio_ref": "copie.wav", "voice": "am_adam"}
-            self.brut(film, {**rapport, "clips": [premier, second, autre]})
-            self.attend(film, "PASS")
-            # Un clip décrit deux fois n'est pas comparé, même si les deux descriptions s'écartent.
+            # Sans empreinte sur son entrée, rien ne relie le clip au rapport : l'autre voix n'est
+            # pas un écart prouvé.
             faux = {**second, "voice": "am_adam"}
+            sans = {k: v for k, v in faux.items() if k != "sha256"}
+            self.brut(film, {**rapport, "clips": [premier, sans]})
+            detail = self.attend(film, "UNVERIFIED", "scene-2 : le clip présent n'est")
+            self.assertNotIn("am_adam", detail)
+            # Un clip décrit deux fois n'est pas comparé, même si les deux descriptions s'écartent.
             self.brut(film, {**rapport, "clips": [premier, faux, faux]})
             self.attend(film, "UNVERIFIED", "scene-2 : clip décrit 2 fois")
             # Un mot simple est recopié, quel que soit son sens.
             self.second(film, rapport, voice="prenom_fictif")
             self.attend(film, "FAIL", 'lu "prenom_fictif"')
+            # Un nombre trop petit pour un flottant se lit 0.
+            nulle = {**VALIDES["kokoro"], "seed": 0}
+            self.demander(film, nulle, nulle)
+            texte = json.dumps({**rapport, "seed": 0})
+            for lu, statut in (("1e-500", "PASS"), ("1e-300", "FAIL")):
+                with self.subTest(graine=lu):
+                    (film / REPORT).write_text(
+                        texte.replace('"seed": 0', f'"seed": {lu}')
+                    )
+                    self.assertIn(lu, (film / REPORT).read_text())
+                    self.attend(film, statut)
             # Une voix de synthèse dont le nom contient « humain » passe pour une prise humaine.
             demande = {**VALIDES["kokoro"], "voice": "surhumain"}
             self.demander(film, VALIDES["kokoro"], demande)
