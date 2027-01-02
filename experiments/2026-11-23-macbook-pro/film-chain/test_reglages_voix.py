@@ -781,7 +781,7 @@ class RepriseTests(ReglagesCase):
             manque = "voice2.wav : empreinte illisible dans le rapport de voix"
             for valeur in (
                 None, "", "Autre.", son[:-1], son + "0", son + "\n", " " + son, "g" * 64,
-                "０" * 64, "sha256:" + son, 0, True, [son], {"sha256": son}, "\ud800",
+                "０" * 64, "sha256:" + son, 0, 10**63, True, [son], {"sha256": son}, "\ud800",
             ):  # fmt: skip
                 with self.subTest(valeur=valeur):
                     self.second(film, rapport, sha256=valeur, voice="am_adam")

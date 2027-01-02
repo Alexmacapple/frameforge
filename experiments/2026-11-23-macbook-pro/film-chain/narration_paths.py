@@ -78,7 +78,7 @@ def compare(film, fiche):
         if not made[ref]:
             missing.append(f"{ref} : absent du rapport de voix")
             continue
-        clip, (digest, gap) = made[ref][-1], fingerprint(film / ref)
+        clip, (digest, gap) = made[ref][-1], fingerprint(film, ref)
         if gap:
             missing.append(f"{ref} : {gap}")
         if gap == ABSENT:
@@ -88,13 +88,16 @@ def compare(film, fiche):
             missing.append(
                 f"{ref} : entrée incomplète dans le rapport de voix, sans {unsaid}"
             )
+        given = reported(clip)
+        if "sha256" in clip and not given:
+            missing.append(f"{ref} : empreinte illisible dans le rapport de voix")
         # Seul un champ présent peut prouver un écart.
         said = clip.get("spoken", clip.get("text"))
         if clip.get("text", text) != text:
             problems.append(f"{ref} : texte changé depuis la voix")
         elif {"text", "spoken"} & clip.keys() and said != spoken(film, text):
             problems.append(f"{ref} : prononciation changée depuis la voix")
-        elif digest and clip.get("sha256", digest) != digest:
+        elif digest and given and given != digest:
             problems.append(f"{ref} : clip remplacé depuis la voix")
     return problems, missing
 
@@ -144,8 +147,19 @@ def entries(report, fiche):
     return made, [told] if lost else [], [spare] if extra else []
 
 
-def fingerprint(media):
+def reported(clip):
+    """Empreinte qu'une entrée annonce, en minuscules ; vide si ce ne sont pas 64 chiffres hexadécimaux."""
+    said = clip.get("sha256")
+    whole = isinstance(said, str) and re.fullmatch("[0-9a-fA-F]{64}", said)
+    return said.lower() if whole else ""
+
+
+def fingerprint(film, ref):
     """Empreinte d'un clip, ou ce qui empêche de la lire : (empreinte, manque)."""
+    # Path retire cette fin de nom : il lirait un fichier que ce nom ne désigne pas.
+    if ref.endswith(("/", "/.")):
+        return "", "nom qui ne désigne pas un fichier"
+    media = film / ref
     try:
         if media.is_file():
             return hashlib.sha256(media.read_bytes()).hexdigest(), ""
@@ -206,8 +220,11 @@ def compare_settings(film, fiche):
     made, lost, extra = entries(report, fiche)
     common = {key: value for key, value in report.items() if key != "clips"}
     problems, missing, unset, heard, no_speed = [], lost + extra, [], {}, 0
+    names = [scene["scene_id"] for scene in fiche["scenes"]]
     for scene in fiche["scenes"]:
         name, ref = scene["scene_id"], scene["narration"]["audio_ref"]
+        if names.count(name) > 1:
+            name = f"{name} ({ref})"
         wanted, clips = scene["narration"].get("voice_settings"), made[ref]
         if not wanted:
             unset.append(name)
@@ -216,12 +233,16 @@ def compare_settings(film, fiche):
             count = f"décrit {len(clips)} fois dans le" if clips else "absent du"
             missing.append(f"{name} : clip {count} rapport de voix")
             continue
-        digest, gap = fingerprint(film / ref)
+        digest, gap = fingerprint(film, ref)
         if gap:
             missing.append(f"{name} : {gap}")
             continue
-        if clips[0].get("sha256") != digest:
-            missing.append(f"{name} : le clip présent n'est pas celui du rapport")
+        given = reported(clips[0])
+        if given != digest:
+            gap = "le clip présent n'est pas celui du rapport"
+            if not given:
+                gap = "empreinte du clip absente ou illisible dans le rapport"
+            missing.append(f"{name} : {gap}")
             continue
         own = {key: value for key, value in clips[0].items() if key not in MEASURES}
         read = {**common, **own}
