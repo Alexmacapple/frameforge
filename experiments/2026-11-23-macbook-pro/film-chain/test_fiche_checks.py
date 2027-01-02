@@ -404,6 +404,63 @@ class FicheCheckTests(unittest.TestCase):
 
                 self.assertEqual(details(root, change)["approval"][0], "PASS")
 
+    def test_validated_voice_is_optional_and_has_a_known_shape(self):
+        # Issue 134 : réglages de voix validés par l'auteur, lus par la recette.
+        def schema(part, value):
+            data = json.loads(
+                (FILMS["reservation"] / "provenance-manifest.json").read_text()
+            )
+            scene = data["scenes"][1]
+            if part == "scene":
+                scene["narration"] = value
+            else:
+                scene[part]["voice_settings"] = value
+            try:
+                return m.schema_problems(data)
+            except Exception as crash:
+                self.fail(f"plantage au lieu d'un refus : {crash!r}")
+
+        for value in ({"voice": "nina"}, {"voice": "ff_siwis", "speed": 1.2}):
+            with self.subTest(accepted=value):
+                self.assertEqual(schema("narration", value), [])
+        refused = [None, {}, [], "nina", {"voice": ""}, {"voice": " nina"}]
+        refused += [{"voice": None}, {"speed": True}, {"voice": {"name": "nina"}}]
+        shape = ["scène 2.narration : réglages de voix de forme inattendue"]
+        for value in refused:
+            with self.subTest(refused=value):
+                self.assertEqual(schema("narration", value), shape)
+        # Ailleurs que dans la phrase, ou à la place de la phrase, le champ reste refusé.
+        for part in ("caption", "result"):
+            with self.subTest(part=part):
+                self.assertEqual(
+                    schema(part, {"voice": "nina"}),
+                    [
+                        f"scène 2.{part} : champs inattendus ou manquants ['voice_settings']"
+                    ],
+                )
+        for value in (None, 3, "voice_settings", ["voice_settings"]):
+            with self.subTest(narration=value):
+                self.assertEqual(
+                    schema("scene", value),
+                    [
+                        "scène 2.narration : champs inattendus ou manquants ['objet attendu']"
+                    ],
+                )
+
+    def test_voice_validated_after_the_approval_invalidates_it(self):
+        # La référence et le rapport changés ensemble : l'approbation, elle, ne suit pas.
+        for name, root in FILMS.items():
+            with self.subTest(film=name):
+                seen = details(
+                    root,
+                    lambda d: d["scenes"][0]["narration"].update(
+                        voice_settings={"voice": "am_adam"}
+                    ),
+                )
+                status, detail = seen.get("approval", ("absent", ""))
+                self.assertEqual(status, "FAIL")
+                self.assertIn("la fiche approuvée ne correspond plus", detail)
+
     def test_unknown_field(self):
         for name, root in FILMS.items():
             with self.subTest(film=name):
