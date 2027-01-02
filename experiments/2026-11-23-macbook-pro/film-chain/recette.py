@@ -23,6 +23,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import wave
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -313,19 +314,82 @@ def metadonnees(fiche, film):
     return problemes, alertes
 
 
+def extrait_son(video, debut, duree, cible, *options):
+    """Écrit en WAV le son d'un passage, calé sur l'horloge du film.
+
+    Sans ce calage, un trou de la piste son, ou une piste qui commence tard, avance tout ce qui suit.
+    """
+    return ffmpeg(
+        "-ss", str(debut), "-i", str(video), "-t", str(duree), "-vn", *options,
+        "-af", "aresample=async=1:first_pts=0", str(cible),
+    )  # fmt: skip
+
+
+def longueur(extrait):
+    """Durée d'un extrait WAV, comptée dans ses échantillons."""
+    with wave.open(str(extrait)) as son:
+        return son.getnframes() / son.getframerate()
+
+
+def sans_repere(video):
+    """Dit pourquoi l'instant d'un extrait ne se reporte pas dans ce fichier ; vide s'il s'y reporte."""
+    lu = json.loads(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries",
+             "format=format_name,start_time:stream=codec_type", "-of", "json", str(video)],
+            timeout=60,
+        )
+    )  # fmt: skip
+    if "mp4" not in lu["format"]["format_name"]:
+        return "le fichier n'est pas un MP4"
+    pistes = sum(piste["codec_type"] == "audio" for piste in lu["streams"])
+    if pistes != 1:
+        return f"le film a {pistes} pistes son"
+    if abs(float(lu["format"]["start_time"])) > 1 / IMAGES_PAR_SECONDE:
+        return "le film ne commence pas à zéro"
+    return ""
+
+
+def alerte(rang, scene, ecart, duree, obstacle, empreinte):
+    """Un écart à écouter, avec de quoi le retrouver dans ce fichier de film, et dans lui seul."""
+    # Le contrôleur arrondit l'instant à 0,01 s : il peut dépasser l'extrait de la moitié.
+    if not 0 <= ecart["instant_s"] <= duree + 0.005:
+        obstacle = obstacle or "instant annoncé hors de l'extrait"
+    repere = "mesuré" if ecart["entendu"] else "estimé"
+    return {
+        "id": f"phrase-{rang}-mot-{ecart['position'] + 1}",
+        "statut": "UNVERIFIED",
+        "scene": scene["scene_id"],
+        "prevu": ecart["prevu"],
+        "entendu": ecart["entendu"],
+        "niveau": ecart["niveau"],
+        "instant_extrait_s": ecart["instant_s"],
+        "instant_film_s": None
+        if obstacle
+        else round(scene["narration"]["start_s"] + ecart["instant_s"], 3),
+        "repere": f"impossible : {obstacle}" if obstacle else repere,
+        "film_sha256": empreinte,
+    }
+
+
 def parole(fiche, film, moteur):
-    """Fait entendre chaque phrase telle qu'elle sort du MP4, pas telle que le clip la porte."""
+    """Fait entendre chaque phrase telle qu'elle sort du MP4, pas telle que le clip la porte.
+
+    Rend une alerte par écart à écouter, à son instant dans le film.
+    """
     video = film / fiche["film"]["output_ref"]
+    empreinte, obstacle = check_manifest.sha(video), sans_repere(video)
+    longueurs = []
     with tempfile.TemporaryDirectory(prefix="recette-") as temporaire:
         dossier, paires = Path(temporaire), []
         for rang, scene in enumerate(fiche["scenes"], 1):
             phrase, extrait = scene["narration"], dossier / f"{rang}.wav"
-            lu = ffmpeg(
-                "-ss", str(phrase["start_s"]), "-i", str(video),
-                "-t", str(phrase["duration_s"]), "-vn", "-ac", "1", str(extrait),
-            )  # fmt: skip
+            lu = extrait_son(
+                video, phrase["start_s"], phrase["duration_s"], extrait, "-ac", "1"
+            )
             if lu.returncode:
                 raise ValueError(f"extrait illisible : {scene['scene_id']}")
+            longueurs.append(longueur(extrait))
             paires.append(
                 {
                     "nom": scene["scene_id"],
@@ -345,9 +409,13 @@ def parole(fiche, film, moteur):
                     moteur=moteur,
                 )
             )
+    if check_manifest.sha(video) != empreinte:
+        raise ValueError("film modifié pendant l'écoute")
     return [
-        f"{clip['nom']} : prévu « {e['prevu']} », entendu « {e['entendu']} »"
-        for clip in rapport["clips"]
+        alerte(rang, scene, e, duree, obstacle, empreinte)
+        for rang, (scene, duree, clip) in enumerate(
+            zip(fiche["scenes"], longueurs, rapport["clips"]), 1
+        )
         for e in clip["ecarts"]
         if e["niveau"] in controler_narration.A_ECOUTER
     ]
@@ -412,6 +480,7 @@ def recetter(film, rapport, moteur=None, images=None):
         lecture = ffmpeg("-xerror", "-i", str(video), "-f", "null", "-")
         illisible = lecture.returncode or lecture.stderr
         conclure("decodage", ["le MP4 ne se décode pas en entier"] if illisible else [])
+    alertes_parole = None
     if not illisible:
         mesurer("duree", lambda: (duree(video, fiche["film"]["duration_s"]),))
         try:
@@ -437,8 +506,17 @@ def recetter(film, rapport, moteur=None, images=None):
 
         mesurer("gestes", lire_gestes)
         mesurer("metadonnees", lambda: metadonnees(fiche, film))
+
+        def lire_parole():
+            nonlocal alertes_parole
+            alertes_parole = parole(fiche, film, moteur)
+            return [], [
+                f"{a['scene']} : prévu « {a['prevu']} », entendu « {a['entendu']} »"
+                for a in alertes_parole
+            ]
+
         if moteur:
-            mesurer("parole", lambda: ([], parole(fiche, film, moteur)))
+            mesurer("parole", lire_parole)
         else:
             noter("parole", "UNVERIFIED", "écoute non demandée (--ecouter)")
     else:
@@ -463,6 +541,8 @@ def recetter(film, rapport, moteur=None, images=None):
         "film_sha256": empreinte,
         "fiche_sha256": hashlib.sha256(contenu).hexdigest(),
         "controles": controles,
+        # Liste vide : rien à réécouter. null : la parole n'a pas été mesurée.
+        "alertes_parole": alertes_parole,
     }
     write_text(rapport, json.dumps(resultat, ensure_ascii=False, indent=2) + "\n")
     return resultat
