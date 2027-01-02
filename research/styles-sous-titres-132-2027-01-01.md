@@ -2,7 +2,7 @@
 
 [Issue nº 132](https://github.com/Alexmacapple/frameforge/issues/132) · essais du 1er et du 2 janvier 2027, repris le 2 janvier · Mac Studio, Python 3.12.14, FFmpeg 9.0.2
 
-**Résultat.** Quand une scène est annoncée changée, le comparateur de rendus signale maintenant ce qui a changé dans le reste des fichiers de sous-titres. Un sous-titre d'une autre scène écrit autrement, ou un bloc de style en moins, donne `FAIL`. Un style écrit autrement donne `UNVERIFIED` : une personne doit relire. Avant, la plupart de ces pertes donnaient `PASS`.
+**Résultat.** Quand une scène est annoncée changée, le comparateur de rendus compare maintenant le reste des fichiers de sous-titres tel qu'il est écrit. Un sous-titre d'une autre scène écrit autrement, ou un bloc de style en moins, donne `FAIL`. Un style écrit autrement donne `UNVERIFIED` : une personne doit relire. Avant, la plupart de ces pertes donnaient `PASS`. Des cas rares gardent un `PASS` : ils sont dans les limites.
 
 **Ce que cela ne dit pas.** L'outil compare des fichiers. Il ne montre pas ce qu'un lecteur vidéo affiche, et ne juge pas si les sous-titres sont lisibles. Le but est de conserver une présentation existante, sans plus : aucune conformité n'est déclarée.
 
@@ -55,37 +55,57 @@ do
 done
 ```
 
-| Film d'arrivée | Attendu | Lu | Révision `c79e576` | Révision `ff9c2de` |
+| Film d'arrivée | Attendu | Lu | Révision `c79e576` | Révision `78e3d88` |
 |---|---|---|---|---|
 | `sans-style` | un bloc `STYLE` | aucun | PASS, code 0 | FAIL, code 1 |
 | `deplace` | `line` à 20 % | 80 % | PASS, code 0 | FAIL, code 1 |
 | `sain` | fichier identique | fichier identique | PASS, code 0 | PASS, code 0 |
 
-À la révision `ff9c2de`, le premier message est :
+À la révision `78e3d88`, le premier message est :
 
 - `film.vtt, STYLE avant tout sous-titre : attendu 'STYLE\n::cue { color: yellow; }', lu rien`
 
 Le second cite les deux lignes de minutage, `line:20%` puis `line:80%`, pour le « sous-titre à 0.000 s ».
 
-Pour rejouer la version de départ, extraire le dossier `film-chain` de `c79e576`, donner le chemin de son `comparer_rendus.py` dans la variable `OUTIL` et celui du dossier dans `PYTHONPATH`.
+Pour rejouer la version de départ, extraire de `c79e576`, avec `git archive`, les deux dossiers voisins `film-chain` et `ff10-hyperframes-guarded-integration` : le premier a besoin du second. Donner ensuite le chemin de son `comparer_rendus.py` dans la variable `OUTIL`, et celui de son dossier `film-chain` dans `PYTHONPATH`.
 
 **Cause.** `cues`, dans `check_manifest.py`, saute tout bloc sans minutage : le style n'était jamais lu. Elle rend aussi les temps -1 et -1 pour tout minutage suivi d'un réglage. Deux sous-titres positionnés avaient donc toujours les mêmes temps, même avec des places ou des fins différentes.
 
 ## Ce qui est comparé maintenant
 
-Les sous-titres de la scène annoncée sont mis à part. Le reste est comparé tel qu'il est écrit, bloc par bloc.
+**Le format d'abord.** L'outil ne lit que deux formats :
+
+- WebVTT, si le fichier commence par `WEBVTT` seul, ou suivi d'une espace, d'une tabulation ou d'une fin de ligne ;
+- SRT, si son nom finit par `.srt`.
+
+Si l'un des deux films porte un autre fichier, ou si le format n'est pas le même dans les deux, rien n'est mis à part : le fichier est comparé en entier et tout changement donne `UNVERIFIED`. C'est le cas d'un ASS, d'un TTML ou d'un `.vtt` sans cet en-tête.
+
+Dans ces deux formats, les sous-titres de la scène annoncée sont mis à part. Le reste est comparé tel qu'il est écrit, bloc par bloc.
 
 | Ce qui change | Résultat |
 |---|---|
-| Un sous-titre d'une autre scène : texte, balise, temps, réglage, identifiant, espaces, rang, numéro de SRT ajouté ou retiré | FAIL |
+| Un sous-titre d'une autre scène : texte, balise, temps, réglage, identifiant, espaces, rang parmi les sous-titres comparés, numéro de SRT ajouté ou retiré | FAIL |
 | Un bloc `STYLE` de moins, ou un bloc `REGION` de moins | FAIL |
 | Un bloc `STYLE` ou `REGION` ajouté, déplacé ou écrit autrement | UNVERIFIED |
-| Tout autre contenu : en-tête, bloc inconnu, minutage illisible, sous-titres collés, format non lu | UNVERIFIED |
+| Tout autre contenu : en-tête, bloc inconnu, minutage illisible, minutage sans les heures dans un SRT, sous-titres collés | UNVERIFIED |
+| Un fichier d'un autre format, même dans la scène annoncée | UNVERIFIED |
+| Un créneau de sous-titre qui, dans l'une des fiches, sort de sa scène | UNVERIFIED |
 | Fins de ligne, marque d'ordre des octets, lignes vides en plus entre deux blocs ou à la fin, notes d'un fichier WebVTT, valeur d'un numéro de SRT | aucune différence |
 
 **Pourquoi deux gravités.** L'outil n'interprète ni les styles ni les régions. Il ne sait donc pas si deux écritures se valent, ni quels sous-titres un style touche. Un bloc en moins est une perte, quel que soit son effet. Un bloc écrit autrement peut être sans effet, ou tout changer : l'outil le montre et demande de relire.
 
-**Quel sous-titre est mis à part.** Celui qui tient dans le créneau que la fiche donne au sous-titre de la scène, à 2 ms près, sans être tout entier dans cette marge. Cette tolérance existait déjà à la révision `c79e576`. Un bloc n'est tenu pour un sous-titre que s'il contient une seule flèche `-->`, dans un minutage lisible, sous une ligne d'identifiant au plus. Sinon, rien ne dit où il finit : il reste comparé.
+**Quel sous-titre est mis à part.** Celui qui tient dans le créneau que la fiche donne au sous-titre de la scène, à 2 ms près, sans être tout entier dans cette marge ni finir avant de commencer. Cette tolérance existait déjà à la révision `c79e576`. Un bloc n'est tenu pour un sous-titre que s'il contient une seule flèche `-->`, dans un minutage lisible, sous une ligne d'identifiant au plus. Sinon, rien ne dit où il finit : il reste comparé.
+
+**Le créneau doit rester dans sa scène.** Une scène va du début de sa phrase au début de la suivante. Si une fiche donne au sous-titre un créneau plus large, un sous-titre de la scène voisine pourrait être mis à part : le résultat est `UNVERIFIED`. Aucune des 87 fiches du dépôt n'est dans ce cas.
+
+**Un SRT n'a que des minutages complets.** FFmpeg ne reconnaît pas un minutage sans les heures : il l'affiche, avec son texte, à la suite de la réplique d'avant. Ce bloc reste donc à relire :
+
+```bash
+cd "$(mktemp -d)"
+printf '1\n00:00:00,500 --> 00:00:01,700\nUn.\n\n2\n00:02,500 --> 00:03,700\nDeux.\n' > court.srt
+ffmpeg -v error -i court.srt court.vtt
+cat court.vtt
+```
 
 **Une note n'est neutre que dans un fichier WebVTT.** Dans un SRT, FFmpeg l'affiche avec le sous-titre précédent :
 
@@ -96,7 +116,7 @@ ffmpeg -v error -i note.srt note.vtt
 cat note.vtt
 ```
 
-**Un numéro de SRT est un compteur.** C'est la ligne faite seulement de chiffres, juste avant le minutage, dans un fichier qui n'est pas un WebVTT. Couper, réunir ou retirer un sous-titre annoncé décale tous les numéros suivants, sans rien changer à l'affichage : leur valeur ne compte pas. Leur présence compte, car sans elle FFmpeg peut perdre une réplique. Ici, le numéro 2 manque et la réplique « 2027 » disparaît :
+**Un numéro de SRT est un compteur.** C'est la ligne faite seulement de chiffres, juste avant le minutage. Couper, réunir ou retirer un sous-titre annoncé décale tous les numéros suivants, sans rien changer à l'affichage : leur valeur ne compte pas. Leur présence compte, car sans elle FFmpeg peut perdre une réplique. Ici, le numéro 2 manque et la réplique « 2027 » disparaît :
 
 ```bash
 cd "$(mktemp -d)"
@@ -107,15 +127,15 @@ cat numero.vtt
 
 Un identifiant de WebVTT compte toujours, même numérique : un style peut le viser.
 
-`cues` garde sa lecture d'origine, qui sert au contrôle de la fiche. Le comparateur lui demande une autre lecture, où chaque bloc est rendu tel qu'il est écrit et où le minutage sans les heures est lu. Sans scène annoncée, le texte entier du fichier est comparé, comme avant.
+`cues` garde sa lecture d'origine, qui sert au contrôle de la fiche. Le comparateur lui demande une autre lecture, où chaque bloc est rendu tel qu'il est écrit et où le minutage sans les heures est lu ; le comparateur ne l'accepte que dans un WebVTT. Sans scène annoncée, le texte entier du fichier est comparé, comme avant.
 
 ## Essais
 
-Deux films de 4 secondes, en deux scènes. La scène 2 est annoncée changée. Les colonnes sont la révision de départ, le premier correctif et la reprise. Les résultats de `ff9c2de`, dernière révision du code, sont tenus par `test_comparer_rendus.py`, classe `SousTitresTests`.
+Deux films de 4 secondes, en deux scènes. La scène 2 est annoncée changée. Les colonnes sont la révision de départ, le premier correctif et la reprise. Les résultats de `78e3d88`, dernière révision du code, sont tenus par `test_comparer_rendus.py`, classe `SousTitresTests`.
 
 ### Sous-titres des autres scènes, blocs perdus
 
-| Changement du fichier d'arrivée | `c79e576` | `fc668ce` | `ff9c2de` |
+| Changement du fichier d'arrivée | `c79e576` | `fc668ce` | `78e3d88` |
 |---|---|---|---|
 | Bloc `STYLE` ou `REGION` supprimé | PASS | FAIL | FAIL |
 | Un bloc `STYLE` sur deux supprimé | PASS | UNVERIFIED | FAIL |
@@ -131,7 +151,7 @@ Deux films de 4 secondes, en deux scènes. La scène 2 est annoncée changée. L
 
 ### Ce qu'une personne doit relire
 
-| Changement du fichier d'arrivée | `c79e576` | `fc668ce` | `ff9c2de` |
+| Changement du fichier d'arrivée | `c79e576` | `fc668ce` | `78e3d88` |
 |---|---|---|---|
 | Couleur commune `yellow` devenue `white` | PASS | FAIL | UNVERIFIED |
 | Largeur d'une région changée | PASS | FAIL | UNVERIFIED |
@@ -146,11 +166,11 @@ Deux films de 4 secondes, en deux scènes. La scène 2 est annoncée changée. L
 
 Certains changements passent de `FAIL` à `UNVERIFIED` par rapport au premier correctif : une couleur ou une région changée, un style déplacé, la ligne `WEBVTT` perdue. C'est le prix de la règle simple. Aucun ne donne `PASS`.
 
-Deux cas passent aussi de `FAIL` à `UNVERIFIED` par rapport à la révision de départ. Ils demandent un fichier déjà abîmé dans les deux films : un texte changé sous un minutage illisible, et un texte changé dans deux sous-titres collés, tous deux hors de la scène annoncée. L'outil ne sait pas où ces blocs finissent, ni à quelle scène ils appartiennent.
+Quatre cas passent aussi de `FAIL` à `UNVERIFIED` par rapport à la révision de départ. Ils demandent un fichier déjà abîmé dans les deux films : un texte changé sous un minutage illisible, un texte changé dans deux sous-titres collés hors de la scène annoncée, un texte changé dans un `.vtt` sans en-tête, et un texte changé sous un minutage de SRT sans les heures. L'outil ne sait pas où ces blocs finissent, ni à quelle scène ils appartiennent.
 
 ### Fichiers sains
 
-| Changement du fichier d'arrivée | `c79e576` | `fc668ce` | `ff9c2de` |
+| Changement du fichier d'arrivée | `c79e576` | `fc668ce` | `78e3d88` |
 |---|---|---|---|
 | Minutage sans les heures dans les deux films, texte annoncé changé | FAIL | FAIL | PASS |
 | Autres espaces autour de la flèche dans les deux films, texte annoncé changé | FAIL | FAIL | PASS |
@@ -161,9 +181,9 @@ Deux cas passent aussi de `FAIL` à `UNVERIFIED` par rapport à la révision de 
 
 ## Reprise
 
-Un vérificateur indépendant a refusé la révision `fc668ce`. Le premier correctif lisait les feuilles de style avec des expressions régulières et cherchait quel sous-titre chaque règle vise. Presque tous les constats venaient de là. La reprise retire cette lecture : `comparer_rendus.py` passe de 624 à 480 lignes, contre 411 au départ de l'issue.
+Un vérificateur indépendant a refusé la révision `fc668ce`. Le premier correctif lisait les feuilles de style avec des expressions régulières et cherchait quel sous-titre chaque règle vise. Presque tous les constats venaient de là. La reprise retire cette lecture : `comparer_rendus.py` passe de 624 à 506 lignes, contre 411 au départ de l'issue.
 
-Chaque constat sur le code a son essai, dans `SousTitresTests`. « Avant » est `fc668ce`, « Après » est `ff9c2de`.
+Chaque constat sur le code a son essai, dans `SousTitresTests`. « Avant » est `fc668ce`, « Après » est `78e3d88`.
 
 ### Constats bloquants
 
@@ -227,6 +247,26 @@ La reprise comparait d'abord les numéros tels qu'ils sont écrits. À la révis
 
 La première version de cette correction cherchait l'en-tête `WEBVTT` dans tout le fichier. Une attaque au hasard l'a montré : avec deux lignes vides devant l'en-tête, un numéro changé donnait `FAIL`, et avec une seule, `PASS`. Seul le début du fichier compte maintenant, comme pour les notes.
 
+### Retouche finale
+
+Un second vérificateur a refusé la révision `6162b8e`. Le comparateur reconnaissait un sous-titre à sa forme, sans savoir si le format du fichier le permettait.
+
+| Changement | Essai | `6162b8e` | `78e3d88` |
+|---|---|---|---|
+| SRT, minutage annoncé privé de ses heures, sur une borne ou les deux | `test_format_is_known_before_a_subtitle_is_set_aside` | PASS | UNVERIFIED |
+| SRT, balise changée sous ce minutage | même essai | PASS | UNVERIFIED |
+| ASS ou TTML, style changé, avec une ligne pareille au minutage annoncé | même essai | PASS | UNVERIFIED |
+| Faux en-tête `WEBVTTX`, note changée | même essai | PASS | UNVERIFIED |
+| `.vtt` sans en-tête dans les deux films, identifiant changé | `test_neighbours_of_an_srt_counter_still_count` | PASS | UNVERIFIED |
+| En-tête perdu d'un seul côté, identifiant changé | même essai | FAIL | UNVERIFIED |
+| Sous-titre qui finit avant de commencer | `test_subtitle_that_ends_before_it_starts_is_never_set_aside` | PASS | FAIL |
+| Créneau élargi sur la scène voisine, dans la fiche d'avant ou d'après | `test_caption_slot_that_leaves_its_scene_is_to_be_read_again` | PASS | UNVERIFIED |
+
+Deux contrôles existants n'avaient pas d'essai :
+
+- le dernier de deux réglages répétés : `test_changed_setting_of_another_scene_is_refused` ;
+- l'arrondi de la fin d'un sous-titre : `test_edge_is_compared_in_whole_milliseconds`.
+
 ### Affirmations corrigées
 
 - Le premier rapport disait qu'un style perdu était refusé, sans réserve. Les commentaires et les identifiants le contredisaient. La section « Ce qui est comparé maintenant » dit ce qui donne `FAIL` et ce qui donne `UNVERIFIED`.
@@ -234,16 +274,20 @@ La première version de cette correction cherchait l'en-tête `WEBVTT` dans tout
 - Le README promettait de masquer ce qui est « proche d'un chemin ou d'une adresse ». Il nomme maintenant les caractères qui masquent une ligne.
 - Le premier correctif disait savoir quel sous-titre un style touche. L'outil ne le prétend plus.
 - La version précédente de ce rapport attribuait deux faux `PASS` en SRT à une erreur du lecteur de contrôle. C'était faux : FFmpeg perd bien la réplique. Le cas est maintenant dans les limites, avec son essai.
+- Ce rapport disait qu'un fichier d'un format non lu donnait toujours `UNVERIFIED` s'il changeait. C'était faux dès qu'une ligne ressemblait au minutage annoncé. Le format est maintenant reconnu d'abord.
+- Il laissait croire que les paires au hasard et les retraits couvraient tout. Le second vérificateur a trouvé ensuite d'autres faux `PASS` et deux contrôles sans essai. Ces nombres disent ce qui a été essayé, pas qu'il ne reste rien.
 
 ## Attaques rejouées
 
 Les scripts de cette section ne sont pas dans le dépôt : le lecteur ne peut pas les rejouer, seuls les essais de `SousTitresTests` le peuvent.
 
-- **Les 74 comparaisons du vérificateur**, à la révision `ff9c2de` : 38 `FAIL`, 24 `UNVERIFIED`, 12 `PASS`, contre 31, 14 et 29 avant. Les 12 `PASS` restants sont des fichiers sains ou inchangés.
+- **Les 74 comparaisons du vérificateur**, à la révision `78e3d88` : 38 `FAIL`, 24 `UNVERIFIED`, 12 `PASS`, contre 31, 14 et 29 avant. Les 12 `PASS` restants sont des fichiers sains ou inchangés.
+- **Les 51 comparaisons du second vérificateur**, à la même révision : 15 `FAIL`, 19 `UNVERIFIED`, 17 `PASS`, contre 15, 7 et 29 à `6162b8e`. Trois des 17 `PASS` sont des limites écrites : le numéro de SRT remplacé par un mot, le numéro retiré après une réplique de chiffres, et le rang par rapport au sous-titre annoncé. Les autres sont des fichiers sains.
+- **4 000 SRT abîmés au hasard autour du sous-titre annoncé**, convertis par FFmpeg. Il montre une différence hors de la scène annoncée dans 123 `PASS`, tous dus aux deux mêmes limites sur le numéro.
 - **Les 265 fichiers de sous-titres du dépôt**, qui portent 2 333 sous-titres, tous lus. Chaque fichier comparé à lui-même donne `PASS`. Un texte ou une place changés donnent `PASS` sur chaque sous-titre annoncé et `FAIL` sur chaque sous-titre non annoncé. Dans les SRT, chacun des 1 174 sous-titres a aussi été coupé, puis retiré, et la suite renumérotée : `PASS` s'il est annoncé, `FAIL` sinon. À la révision `7b4e6d0`, 1 021 de ces sous-titres annoncés donnaient `FAIL`.
 - **La lecture par défaut de `cues`** : identique à celle de `c79e576` sur ces 265 fichiers et sur 200 000 textes au hasard.
-- **400 000 paires abîmées au hasard**, jugées par deux oracles qui n'utilisent pas le code de la chaîne. Le premier applique la règle : aucun écart. Le second lit le fichier comme un lecteur vidéo. En WebVTT, sur 280 158 paires, l'outil ne rend jamais `PASS` quand ce lecteur voit une différence. En SRT, sur 119 842 paires, trois cas, tous de la même limite : le sous-titre annoncé n'a pas de numéro, et la réplique de chiffres écrite juste avant se perd.
-- **107 retraits**, un par un, de chaque condition et de chaque élément de liste, à la révision `7b4e6d0` : tous vus par un échec d'assertion. Les 15 altérations essayées sur le code ajouté ensuite le sont aussi, comme les 23 mutations déclarées dans `mutants_outils.py`, à la révision `ff9c2de`. `mutation_check.py` n'a pas été lancé.
+- **400 000 paires abîmées au hasard**, à la révision `ff9c2de` et non rejouées depuis, jugées par deux oracles qui n'utilisent pas le code de la chaîne. Le premier applique la règle : aucun écart. Le second lit le fichier comme un lecteur vidéo. En WebVTT, sur 280 158 paires, l'outil ne rend jamais `PASS` quand ce lecteur voit une différence. En SRT, sur 119 842 paires, trois cas, tous de la même limite : le sous-titre annoncé n'a pas de numéro, et la réplique de chiffres écrite juste avant se perd.
+- **Retraits de contrôles**, tous vus par un échec d'assertion : 107 à la révision `7b4e6d0`, 15 à `ff9c2de`, 30 à `78e3d88`. Les 29 mutations déclarées pour cette issue dans `mutants_outils.py` le sont aussi, à `78e3d88`. `mutation_check.py` n'a pas été lancé.
 
 ## Où les sous-titres sont écrits, convertis ou recopiés
 
@@ -340,7 +384,9 @@ Ces changements gardent un `PASS` :
 
 - tout changement des sous-titres de la scène annoncée, même leur disparition : `check_manifest.py` les compare à la fiche ;
 - dans un SRT, le numéro du sous-titre annoncé remplacé par un mot, que FFmpeg affiche avec le sous-titre précédent ;
-- dans un SRT, le numéro du sous-titre annoncé retiré, alors que FFmpeg perd une réplique faite de chiffres écrite juste avant ;
+- dans un SRT, le numéro du sous-titre annoncé retiré, alors que FFmpeg perd une ligne faite de chiffres à la fin de la réplique d'avant ;
+- un sous-titre d'une autre scène passé, dans le fichier, de l'autre côté du sous-titre annoncé : l'ordre n'est comparé qu'entre les sous-titres restants ;
+- un fichier d'un autre format nommé `.srt`, si une ligne y ressemble au minutage annoncé ;
 - un bloc déplacé entre deux sous-titres annoncés qui commencent au même instant ;
 - un style écrit dans la page qui montre la vidéo ;
 - un fichier de sous-titres que la fiche ne cite pas ;
@@ -360,10 +406,13 @@ Ces fichiers peut-être sains donnent `FAIL` :
 Ces fichiers sains donnent `UNVERIFIED` :
 
 - une feuille de style réécrite de façon équivalente, ou changée pour la seule scène annoncée ;
-- un fichier ASS changé, même dans la scène annoncée ;
+- un fichier d'un autre format changé, même dans la scène annoncée : ASS, TTML, `.vtt` sans en-tête ;
+- dans un WebVTT, un sous-titre annoncé dont l'identifiant commence par `WEBVTT`, comme `WEBVTT-1`, s'il change ;
 - si le sous-titre annoncé change : des sous-titres séparés par des lignes faites d'espaces, un texte annoncé qui contient `-->`, une ligne vide en tête d'un fichier qui commence par ce sous-titre ;
 - si le sous-titre annoncé change d'heure ou disparaît : un bloc placé après lui ;
 - un SRT renuméroté, si le texte d'un autre sous-titre contient `-->`.
+
+Un message dit quoi relire, pas ce que le changement produit à l'écran, ni quelles scènes un style partagé touche. Si seul l'ordre des blocs change, il ne donne pas l'endroit.
 
 Dans un message, un nom de site écrit sans barre oblique, comme `www.exemple.fr`, est recopié.
 
@@ -373,8 +422,9 @@ Dans un message, un nom de site écrit sans barre oblique, comme `www.exemple.fr
 
 - À la révision `908cf97`, avant la reprise, `python3 -B -m unittest test_comparer_rendus.SousTitresTests` donne `Ran 22 tests` et `FAILED (failures=127)`, sans erreur. Un test compte plusieurs cas, d'où un nombre d'échecs plus grand.
 - À la révision `28417e6`, avant la correction des numéros, la même commande donne `Ran 24 tests` et `FAILED (failures=9)`, sans erreur.
-- À la révision `ff9c2de`, elle donne `Ran 24 tests` et `OK`. Les modules `test_comparer_rendus` et `test_review_findings`, joués en entier, donnent `Ran 106 tests` et `OK`.
-- À la révision `7b4e6d0`, la suite complète de la chaîne donne `Ran 586 tests` et `OK (skipped=16)`. Les trois essais des classes `RealSynthesisTests`, qui appellent un vrai moteur de voix, n'ont pas été lancés. La révision `fca2ede` comptait 601 tests : l'écart vient de ces trois essais et de `SousTitresTests`, passée de 34 à 22 tests. Elle n'a pas été relancée après la correction des numéros, qui ne touche que `comparer_rendus.py`, ses essais et ses mutations.
+- À la révision `e67a802`, avant la retouche finale, elle donne `Ran 27 tests` et `FAILED (failures=41)`, sans erreur.
+- À la révision `78e3d88`, dernière révision du code, elle donne `Ran 28 tests` et `OK`.
+- À la même révision, la suite complète de la chaîne donne `Ran 592 tests` et `OK (skipped=16)`. Les trois essais des classes `RealSynthesisTests`, qui appellent un vrai moteur de voix, n'ont pas été lancés. La révision `fca2ede` comptait 601 tests : l'écart vient de ces trois essais et de `SousTitresTests`, passée de 34 à 28 tests.
 
 **Déductions**
 
