@@ -282,6 +282,9 @@ Ce que les outils laissent passer :
 - **Fiche corrigée après la recette, sur le même MP4.** Les alertes restent celles du rapport, et l'outil ne le dit pas. Il faut repasser la recette.
 - **Écoute réelle.** L'accord demande que `afplay` ait fini sans erreur. Un son coupé ou un casque débranché ne se voit pas.
 - **Fichiers récrits à la main.** Un rapport ou un carnet sans contradiction, avec la bonne empreinte, est cru : rien n'est signé. Exemple : dans une phrase qui n'a qu'une alerte, l'instant du film changé de 6 s à 1,5 s fait jouer le passage à 1,5 s, et l'accord est possible. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
+- **Débuts d'une même phrase écartés de moins de 2 ms.** Dans un rapport récrit avec plus de trois décimales, 12,49951 s et 13,25149 s pour des instants relatifs de 0,5 s et 1,25 s sont acceptés : chaque début est arrondi au millième avant d'être comparé. La recette n'écrit que trois décimales.
+- **Cache du contrôleur lancé seul.** Avec `--ecoutes`, `controler_narration.py` relit une écoute gardée sans vérifier le type de `words` : `{}` ou `""` pour un modèle donne `PASS` si l'autre est conforme. Ce défaut existait déjà, et la recette n'emploie pas ce cache.
+- **Fiche à clé répétée.** Une clé écrite deux fois dans `provenance-manifest.json`, même dans une partie inutilisée, fait maintenant refuser la réécoute, avec le conseil de rétablir la fiche.
 - **Film remplacé puis remis à l'identique** pendant une même commande : non vu. Deux commandes lancées au même instant sur un film : la dernière écriture l'emporte.
 - **Sortie réglée pour ne pas écrire les accents** (`PYTHONIOENCODING=ascii`). Une commande déjà faite dit « Refus » : la liste, lue autrement, montre ce qui est noté.
 
