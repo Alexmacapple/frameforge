@@ -290,7 +290,6 @@ class PistesTests(unittest.TestCase):
             ("copie", ("-map", "0", "-c", "copy")),
             ("son-en-premier", ("-map", "0:a", "-map", "0:v", "-c", "copy")),
             ("langue-image", ("-c", "copy", "-metadata:s:v", "language=fra")),
-            ("titre", ("-c", "copy", "-metadata:s:a", "title=Voix")),
         ):
             with self.subTest(nom=nom):
                 self.accepte(self.variante(nom, *options))
@@ -306,6 +305,9 @@ class PistesTests(unittest.TestCase):
         self.avant = self.variante("chapitres", *options, depuis=self.principal)
         self.accepte(self.variante("reencode", "-c:v", "copy"))
         self.refuse(self.principal, "données 1 (")
+        chapitres.write_text(chapitres.read_text().replace("title=Un", "title=Deux"))
+        autre = self.variante("autre-titre", *options, depuis=self.principal)
+        self.doute(autre, "données 1 (", "contenu changé")
 
     # Inventaire : nombre, ordre, langue, rôle et début.
 
@@ -568,29 +570,282 @@ class PistesTests(unittest.TestCase):
         self.accepte(self.decrit("sans-passage-discret", self.DESCRIPTION))
         self.avant = self.decrit("court", self.DESCRIPTION, duree=3.5)
         self.accepte(self.troue(9))
+        # Étiquette du fichier entier, et non d'une piste.
+        copie = ("-map", "0", "-c", "copy")
+        self.accepte(self.variante("etiquette", *copie, "-metadata", "title=Autre"))
+        # Proportions changées dans le seul flux H.264 : ffprobe lit celles du conteneur.
+        flux = ("-bsf:v", "h264_metadata=sample_aspect_ratio=4/3")
+        self.accepte(self.variante("proportions", *copie, *flux))
+        # Son comparé à 48 000 échantillons par seconde : rien n'est vu au-dessus de 24 kHz.
+        self.avant = self.aigu("sans-aigu", 0)
+        self.accepte(self.aigu("27-khz", 27000))
+        self.refuse(self.aigu("20-khz", 20000), "scene-1 : son 2 (")
 
-        # Seul son du film, la même piste n'est pas comparée à part.
-        def seule(film):
-            pistes = ("-map", "0:v", "-map", "0:a:1", "-c", "copy")
-            return self.variante(f"{film.name}-seule", *pistes, depuis=film)
-
-        trouee = seule(self.troue(250))
-        self.avant = seule(self.avant)
-        self.accepte(trouee)
-        # Sans scène dans la fiche, rien n'est mesuré.
-        muette = seule(self.decrit("muette", "0"))
-        self.refuse(muette)
-        for film in (self.avant, muette):
-            fiche = film / "provenance-manifest.json"
-            contenu = json.loads(fiche.read_text())
-            fiche.write_text(json.dumps({**contenu, "scenes": []}))
-        self.accepte(muette)
-        gauche, droite = (
-            f"{self.DESCRIPTION}|0:c=stereo",
-            f"0|{self.DESCRIPTION}:c=stereo",
+    def aigu(self, nom, frequence):
+        """La description, avec une composante aiguë, à 96 000 échantillons par seconde."""
+        son = f"aevalsrc={self.DESCRIPTION}+0.3*sin(2*PI*{frequence}*t):d=4:s=96000"
+        alac = ("-c:a:1", "alac")
+        return self.variante(
+            nom, "-f", "lavfi", "-i", son, *self.DEUX, *alac, depuis=self.principal
         )
-        self.avant = seule(self.decrit("gauche", gauche))
-        self.accepte(seule(self.decrit("droite", droite)))
+
+    # Reprise après la première vérification : films à un seul son, lecture, affichage, bornes.
+
+    def seul_son(self, film):
+        """Le même film, réduit à son image et à sa seconde piste son."""
+        pistes = ("-map", "0:v", "-map", "0:a:1", "-c", "copy")
+        return self.variante(f"{film.name}-seul", *pistes, depuis=film)
+
+    def abime(self, nom, piste, rangs, depuis):
+        """Remplace des paquets d'une piste par des octets que son décodeur refuse."""
+        film = self.racine / nom
+        shutil.copytree(depuis, film)
+        paquets = json.loads(
+            subprocess.check_output(
+                ["ffprobe", "-v", "error", "-select_streams", piste, "-show_entries",
+                 "packet=pos,size", "-of", "json", str(film / "film.mp4")]
+            )
+        )["packets"]  # fmt: skip
+        octets = bytearray((film / "film.mp4").read_bytes())
+        for paquet in paquets[slice(*rangs)]:
+            debut, taille = int(paquet["pos"]), int(paquet["size"])
+            octets[debut : debut + taille] = b"\xff" * taille
+        (film / "film.mp4").write_bytes(octets)
+        return film
+
+    def fiche(self, nom, depuis, **champs):
+        """Le même film, avec une fiche dont des champs changent."""
+        film = self.racine / nom
+        shutil.copytree(depuis, film)
+        fiche = film / "provenance-manifest.json"
+        fiche.write_text(json.dumps({**json.loads(fiche.read_text()), **champs}))
+        return film
+
+    def test_ordinary_films_are_accepted(self):
+        son = f"aevalsrc=0.3*sin(2*PI*330*t)*{self.PASSAGES}:d=4:s=48000"
+        trois = self.variante(
+            "trois", "-f", "lavfi", "-i", son, "-map", "0", "-map", "1", "-c", "copy",
+            "-c:a:2", "aac",
+        )  # fmt: skip
+        for film in (self.principal, self.avant, trois):
+            self.avant = film
+            for nom, options in (
+                ("copie", ("-c", "copy")),
+                ("aac-128", ("-c:v", "copy", "-c:a", "aac", "-b:a", "128k")),
+                ("aac-256", ("-c:v", "copy", "-c:a", "aac", "-b:a", "256k")),
+                ("alac", ("-c:v", "copy", "-c:a", "alac")),
+                ("44100", ("-c:v", "copy", "-c:a", "aac", "-ar", "44100")),
+                ("48000", ("-c:v", "copy", "-c:a", "aac", "-ar", "48000")),
+            ):
+                with self.subTest(film=film.name, nom=nom):
+                    nom = f"{film.name}-{nom}"
+                    self.accepte(self.variante(nom, "-map", "0", *options))
+
+    def test_single_sound_track_counts_channel_by_channel(self):
+        note = self.DESCRIPTION
+
+        def seul(nom, gauche, droite):
+            son = f"{gauche}|{droite}:c=stereo"
+            return self.seul_son(self.decrit(nom, son, "-c:a:1", "alac"))
+
+        # Deux canaux opposés s'annulent une fois mélangés ; le film n'est pas muet pour autant.
+        self.avant = seul("opposes", note, f"-1*{note}")
+        for nom, *canaux in (
+            ("muet", "0", "0"),
+            ("echange", f"-1*{note}", note),
+            ("droite-muette", note, "0"),
+        ):
+            with self.subTest(nom=nom):
+                self.refuse(seul(nom, *canaux), "scene-1 : son différent")
+        self.avant = seul("gauche", note, "0")
+        self.refuse(seul("droite", "0", note), "scene-1 : son différent")
+        self.avant = seul("identiques", note, note)
+        self.refuse(seul("un-canal", note, "0"), "scene-1 : son différent")
+
+    def test_gap_inside_a_single_sound_track_is_refused(self):
+        self.avant = self.decrit("court", self.DESCRIPTION, duree=3.5)
+        troue = self.seul_son(self.troue(250))
+        self.avant = self.seul_son(self.avant)
+        self.assertNotIn("scene-1", self.refuse(troue, "scene-2 : son différent"))
+
+    def test_single_unreadable_sound_track_is_unverified(self):
+        # Paquets de la fin, dans le silence : rien ne s'entend, mais la lecture échoue.
+        self.avant = intact = self.seul_son(self.avant)
+        abime = self.abime("abime", "a:0", (172, 181), intact)
+        self.doute(abime, "son 1 (", "lecture impossible (après)")
+        self.avant = abime
+        self.doute(intact, "son 1 (", "lecture impossible (avant)")
+
+    def test_same_damage_on_both_sides_is_never_accepted(self):
+        sous_titres = self.racine / "sous-titres.srt"
+        sous_titres.write_text("1\n00:00:00,500 --> 00:00:01,500\nUn.\n")
+        complet = self.variante(
+            "complet", "-f", "lavfi", "-i", self.IMAGE, "-i", str(sous_titres),
+            "-map", "0", "-map", "1", "-map", "2", "-c", "copy", "-c:a:1", "aac",
+            "-ac:a:1", "6", "-c:v:1", "libx264", "-c:s", "mov_text",
+        )  # fmt: skip
+        self.avant = complet
+        self.accepte(self.fiche("copie", complet))
+        for piste, rangs, nom in (
+            ("v:0", (60, 62), "vidéo 1 ("),
+            ("v:1", (60, 62), "vidéo 2 ("),
+            ("a:0", (172, 181), "son 1 ("),
+            ("a:1", (100, 110), "son 2 ("),
+            ("s:0", (1, 2), "sous-titres 1 ("),
+        ):
+            with self.subTest(piste=piste):
+                self.avant = complet
+                abime = self.abime(f"abime-{piste[0]}{piste[2]}", piste, rangs, complet)
+                self.assertNotEqual(self.verdict(abime)[0], "PASS")
+                self.avant = abime
+                self.doute(abime, nom, "lecture impossible (avant et après)")
+
+    def test_truncated_film_is_never_accepted(self):
+        debut = ("-map", "0", "-c", "copy", "-movflags", "+faststart")
+        self.avant = entier = self.variante("entier", *debut)
+        tronque = self.variante("tronque", *debut)
+        octets = (tronque / "film.mp4").read_bytes()
+        (tronque / "film.mp4").write_bytes(octets[: len(octets) * 97 // 100])
+        self.assertNotEqual(self.verdict(tronque)[0], "PASS")
+        self.avant = tronque
+        self.assertNotEqual(self.verdict(entier)[0], "PASS")
+        self.doute(tronque, "lecture impossible (avant et après)")
+
+    def test_display_settings_of_any_picture_are_compared(self):
+        copie = ("-map", "0", "-c", "copy")
+        self.avant = self.variante(
+            "deux-images", "-f", "lavfi", "-i", self.IMAGE, "-map", "0", "-map", "1",
+            "-c", "copy", "-c:v:1", "libx264",
+        )  # fmt: skip
+        retournee = self.variante(
+            "retournee", "-display_rotation:v:1", "180", "-i",
+            str(self.avant / "film.mp4"), "-map", "1", "-c", "copy",
+        )  # fmt: skip
+        self.doute(retournee, "vidéo 2 (", "side_data_list")
+        # Réglages de la seule image d'un film : la mesure des images ne les voit pas.
+        self.avant = self.principal
+        for fait, *options in (
+            ("sample_aspect_ratio", "-aspect", "2.5"),
+            ("color_primaries", "-bsf:v", "h264_metadata=colour_primaries=9"),
+            ("color_transfer", "-bsf:v", "h264_metadata=transfer_characteristics=16"),
+        ):
+            with self.subTest(fait=fait):
+                self.doute(self.variante(fait, *copie, *options), "vidéo 1 (", fait)
+
+    def test_each_label_of_a_track_is_compared(self):
+        def nomme(nom, *etiquettes, film=""):
+            options = (x for e in etiquettes for x in ("-metadata:s:a", e))
+            return self.variante(
+                nom, "-c", "copy", *options, "-metadata", f"title={film}",
+                depuis=self.principal,
+            )  # fmt: skip
+
+        voix, titre = "handler_name=Voix", "title=Audiodescription"
+        self.avant = nomme("deux", voix, titre)
+        self.accepte(nomme("memes", voix, titre))
+        for nom, *etiquettes in (
+            ("collees", "handler_name=Voix, name=Audiodescription"),
+            ("autre-gestionnaire", "handler_name=Commentaire", titre),
+            ("retiree", voix),
+            ("videe", voix, "title="),
+        ):
+            with self.subTest(nom=nom):
+                self.doute(nomme(nom, *etiquettes), "son 1 (", "étiquette")
+        self.doute(nomme("vers-le-film", voix, film="Audiodescription"), "son 1 (")
+        self.avant = nomme("sur-le-film", voix, film="Audiodescription")
+        self.doute(nomme("vers-la-piste", voix, titre), "son 1 (", "Audiodescription")
+
+    def test_fiche_without_any_scene_is_refused(self):
+        plein, vide = self.principal, self.fiche("vide", self.principal, scenes=[])
+        muet = self.variante("muet", "-c:v", "copy", "-af", "volume=0", depuis=vide)
+        self.avant = vide
+        for apres in (muet, plein):
+            with (
+                self.subTest(apres=apres.name),
+                self.assertRaisesRegex(ValueError, "fiche_sans_scene"),
+            ):
+                comparer_rendus.comparer(vide, apres)
+        code, affiche, _ = self.lancer(muet)
+        self.assertEqual((code, affiche["statut"]), (1, "FAIL"))
+        self.avant = plein
+        self.refuse(vide, "scènes : liste")
+
+    def test_film_with_one_scene_or_an_empty_one_is_measured(self):
+        scenes = json.loads(
+            (self.principal / "provenance-manifest.json").read_text()
+        )["scenes"]  # fmt: skip
+        self.avant = self.fiche("une", self.principal, scenes=scenes[:1])
+        self.accepte(self.fiche("une-copie", self.avant))
+        muet = self.variante("une-muette", "-c:v", "copy", "-af", "volume=0")
+        self.refuse(muet, "scene-1 : son différent")
+        # Deux scènes au même instant : la première ne dure rien.
+        scenes[1]["narration"]["start_s"] = 0
+        sans_duree = self.fiche("sans-duree", self.principal, scenes=scenes)
+        with self.assertRaises(ValueError):
+            comparer_rendus.comparer(sans_duree, sans_duree)
+
+    def test_announced_change_that_cannot_be_measured_is_unverified(self):
+        six = ("-c:a:1", "alac", "-ac:a:1", "6")
+        self.avant = self.decrit("six", self.DESCRIPTION, *six)
+        coupe = self.DESCRIPTION + r"*(1-between(t\,2.85\,3.05))"
+        coupe = self.decrit("coupe", coupe, *six)
+        self.doute(coupe, "scene-2", "non mesuré", changees=["scene-2"])
+        # Rien ne change et tout est mesuré ou identique : l'annonce est fausse.
+        copie = self.variante("copie", "-map", "0", "-c", "copy")
+        self.refuse(copie, "aucun changement dans le film", changees=["scene-2"])
+
+    def test_channel_layouts_left_to_the_packets(self):
+        pistes = ("-map", "0", "-c", "copy", "-c:a:1", "aac")
+        self.avant = self.variante("six", *pistes, "-ac:a:1", "6")
+        muet = "pan=5.1|c0=c0|c1=c1|c2=0*c2|c3=c3|c4=c4|c5=c5"
+        un_canal = self.variante("un-canal", *pistes, "-filter:a:1", muet)
+        self.doute(un_canal, "son 2 (", "6 canaux")
+        # Mêmes octets, seuls les instants de la fin ont reculé.
+        self.avant = self.decrit("court", self.DESCRIPTION, "-ac:a:1", "6", duree=3.5)
+        self.doute(self.troue(220), "son 2 (", "6 canaux")
+        self.avant = self.principal
+        stereo = self.variante("stereo", "-c:v", "copy", "-c:a", "aac", "-ac", "2")
+        self.doute(stereo, "son 1 (", "2 canaux au lieu de 1")
+
+    def test_start_tolerance_is_exact(self):
+        self.avant = self.principal
+        films = {
+            instant: self.retarde(f"debut-{instant}", f"0.{instant}", "1:a:0")
+            for instant in ("200", "279", "280", "281")
+        }
+        self.avant = films["200"]
+        self.accepte(films["279"])
+        self.accepte(films["280"])
+        self.refuse(films["281"], "son 1 (", "début à 0.281 s au lieu de 0.200 s")
+        self.avant = films["280"]
+        self.accepte(films["200"])
+
+    def test_halved_track_is_seen_above_the_written_margin(self):
+        def carre(amplitude):
+            son = f"{amplitude}/32768*sgn(sin(2*PI*440*t))"
+            return self.decrit(f"carre-{amplitude}", son, "-c:a:1", "alac")
+
+        # -27,99 dBFS : sa moitié reste sous le seuil, la piste n'est donc pas jugeable.
+        self.avant = carre(1306)
+        self.doute(carre(653), "son 2 (", "trop faible")
+        # -27,88 dBFS : sa moitié dépasse le seuil.
+        self.avant = carre(1322)
+        self.refuse(carre(661), "scene-1 : son 2 (")
+
+    def test_faint_passage_split_by_the_measure_is_unverified(self):
+        # La scène 2 commence à 2,55 s : ses tranches coupent en deux ce passage de 0,1 s.
+        scenes = json.loads(
+            (self.principal / "provenance-manifest.json").read_text()
+        )["scenes"]  # fmt: skip
+        scenes[1]["narration"]["start_s"] = 2.55
+
+        def bref(amplitude):
+            son = rf"{amplitude}*sgn(sin(2*PI*440*t))*between(t\,2.6\,2.7)"
+            film = self.decrit(f"bref-{amplitude}", son, "-c:a:1", "alac")
+            return self.fiche(f"fiche-{amplitude}", film, scenes=scenes)
+
+        self.avant = bref("0.05")
+        self.doute(bref("0.025"), "son 2 (", "trop faible")
 
     # Codes de sortie.
 
