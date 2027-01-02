@@ -16,9 +16,11 @@ AAC à 96 kbit/s : -33, refusé. Volume baissé de 3 dB : -28. Mot coupé : -19.
 de volume de 1 dB passe donc.
 
 Les pistes des deux films doivent être les mêmes : nombre, nature, ordre parmi celles de même nature,
-langue (sauf pour l'image), rôle et début. Chaque piste son est comparée à part et à ses vrais
-instants. Le résultat est `UNVERIFIED` si une piste ne se lit pas sans faute, si un autre de ses
-réglages a changé, ou si ce qui ne se mesure pas n'a pas les mêmes paquets (issue 131).
+langue (sauf pour l'image), rôle et début, compté depuis l'origine commune que FFmpeg retire. Chaque
+piste son est comparée à part et à ses vrais instants ; seule, elle peut commencer 0,08 s plus tôt ou
+plus tard. Le résultat est `UNVERIFIED` si une piste ne se lit pas sans faute, si un autre de ses
+réglages ou un titre de chapitre a changé, si ce qui ne se mesure pas n'a pas les mêmes paquets, ou si
+le film d'avant n'est pas à 30 images par seconde (issue 131).
 
 Sortie : 0 (`PASS`), 1 (`FAIL`), 2 (`UNVERIFIED` : preuve impossible, à regarder ou à écouter). Un
 `PASS` dit que les rendus se valent, pas qu'ils sont bons.
@@ -110,10 +112,15 @@ def pistes(video):
     """Ce que ffprobe dit de chaque piste, rangée par nature : « son 2 » est le deuxième son."""
     lu = json.loads(
         subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_streams", "-of", "json", str(video)],
+            ["ffprobe", "-v", "error", "-show_streams", "-show_format", "-show_chapters",
+             "-of", "json", str(video)],
             timeout=60,
         )
-    )
+    )  # fmt: skip
+    # FFmpeg retire cet instant à toutes les pistes : décalées ensemble, elles n'ont pas changé.
+    origine = float(lu["format"]["start_time"])
+    # Les paquets ne livrent pas tous les titres des chapitres, qui sont ceux du film entier.
+    titres = [chapitre.get("tags", {}).get("title") for chapitre in lu["chapters"]]
     inventaire, rangs = {}, Counter()
     for piste in lu["streams"]:
         nature = NATURES.get(piste["codec_type"], piste["codec_type"])
@@ -132,10 +139,11 @@ def pistes(video):
             "rang": rangs[nature] - 1,
             "langue": langue,
             "role": role or "aucun",
-            "debut": float(piste["start_time"]),
+            "debut": float(piste["start_time"]) - origine,
             "canaux": piste.get("channels"),
             "faits": {**piste, **{f"étiquette {e}": v for e, v in etiquettes.items()}},
         }
+    inventaire["vidéo 1"]["faits"]["chapitres"] = titres
     return inventaire
 
 
@@ -226,10 +234,10 @@ def niveaux(son, bornes):
     return [dbfs(son[debut:fin]) for debut, fin in pairwise(instants)]
 
 
-def presence(video, piste, duree, bornes):
-    """Niveau d'une piste son dans chaque scène, mélange le plus fort retenu."""
-    reglage = video, video, duree, 0, piste["rang"]
-    sons = [ecart_son(*reglage, m, rendu="c0") for m in MELANGES[piste["canaux"]]]
+def presence(video, piste, duree, bornes, retard=0):
+    """Niveau d'une piste son dans chaque scène, `retard` retiré, mélange le plus fort retenu."""
+    reglage = video, video, duree, retard, piste["rang"]
+    sons = [ecart_son(*reglage, m, rendu="c1") for m in MELANGES[piste["canaux"]]]
     return [max(scene) for scene in zip(*(niveaux(son, bornes) for son in sons))]
 
 
@@ -353,20 +361,29 @@ def comparer(avant, apres, changees=()):
     ecarts += ecarts_pistes(pistes_a, pistes_b)
     if mesurable:
         images = ecarts_image(video_a, video_b)
+        faits = pistes_a["vidéo 1"]["faits"]
+        cadences = {faits["r_frame_rate"], faits["avg_frame_rate"]}
+        reguliere = cadences == {f"{CADENCE}/1"}
         bornes = [0, *debuts[1:], duree_a + 1]
         seules = film_guard.one_picture_one_sound(pistes_a.values())
-        # Seul, un son peut commencer 0,08 s plus tard ; à plusieurs, ils doivent rester ensemble.
-        retard = (
-            pistes_b["son 1"]["debut"] - pistes_a["son 1"]["debut"] if seules else 0
-        )
+        # Un son seul peut commencer 0,08 s plus tôt ou plus tard ; à plusieurs, aucun ne bouge.
+        son_a, son_b = pistes_a["son 1"], pistes_b["son 1"]
+        retard = 0 if "son 2" in pistes_a else son_b["debut"] - son_a["debut"]
         sons, reserves, inconnues = juger_pistes(
             video_a, video_b, pistes_a, pistes_b, duree_a, retard, bornes
         )
         sons = {"son" if seules else nom: son for nom, son in sons.items()}
+        if not reguliere:
+            lues = " et ".join(sorted(cadences))
+            inconnues.append(
+                f"{pistes_a['vidéo 1']['nom']} : {lues} images par seconde, "
+                f"mesure prévue pour {CADENCE}"
+            )
         reserves += inconnues
         for rang, nom in enumerate(noms):
             debut, fin = bornes[rang], bornes[rang + 1]
-            image = max(images[round(debut * CADENCE) : round(fin * CADENCE)])
+            vues = images[round(debut * CADENCE) : round(fin * CADENCE)]
+            image = max(vues) if reguliere else 0
             niveau = max((son[rang] for son in sons.values()), default=-math.inf)
             a, b = fiche_a["scenes"][rang], fiche_b["scenes"][rang]
             differences = []
@@ -394,7 +411,11 @@ def comparer(avant, apres, changees=()):
                 reserves.append(f"{nom} : à écouter, {' et '.join(changes)} différent")
             elif (
                 changes
-                and presence(video_b, pistes_b["son 1"], duree_a, bornes)[rang]
+                # Avec puis sans son retard : la fin d'une scène ne cache pas le silence de la suivante.
+                and min(
+                    presence(video_b, son_b, duree_a, bornes, recul)[rang]
+                    for recul in (0, son_b["debut"])
+                )
                 <= ECART_SON_DBFS
             ):
                 reserves.append(f"{nom} : à écouter, son devenu muet")
@@ -402,7 +423,7 @@ def comparer(avant, apres, changees=()):
                 {
                     "scene": nom,
                     "annoncee_changee": nom in changees,
-                    "ecart_image": image,
+                    "ecart_image": image if reguliere else None,
                     "ecart_son_dbfs": None if niveau == -math.inf else round(niveau, 1),
                     "differences": differences,
                 }

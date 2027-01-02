@@ -981,6 +981,8 @@ class PistesTests(unittest.TestCase):
                 fin = self.variante(f"{nom}-fin", "-vf", blanc, "-c:a", "copy")
                 self.doute(fin, *attendu)
                 self.doute(fin, *attendu, "non mesuré", changees=["scene-2"])
+                scenes = comparer_rendus.comparer(self.avant, fin)["scenes"]
+                self.assertEqual([s["ecart_image"] for s in scenes], [None, None])
                 # Un défaut établi sans l'image le reste.
                 muet = self.variante(f"{nom}-muet", "-c:v", "copy", "-af", "volume=0")
                 self.refuse(muet, "scene-1 : son différent")
