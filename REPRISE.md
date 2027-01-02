@@ -4,14 +4,14 @@ Dernière mise à jour le 2 janvier 2027 sur le Mac Studio. Les études nº 123 
 
 ## Reprise du 2 janvier 2027, Mac Studio
 
-Vague #125 à #135 : travail terminé en local, en attente de l’accord d’Alex. `main` est égal à `origin/main` (`b97335c`) ; rien n’est poussé, aucune issue n’est commentée, étiquetée ni fermée.
+Vague #125 à #135 : fusionnée dans `main` par la PR #136, à la demande d’Alex. Aucune issue n’est encore commentée, étiquetée ni fermée.
 
-- **Où est le travail.** Branche locale `fix/vague-126-135`, dans l’arbre principal. Les cinq correctifs y sont réunis (`8ee0a7a`) par des fusions, pour garder les SHA que citent les rapports.
+- **Où est le travail.** Dans `main`. Les cinq correctifs y sont réunis (`8ee0a7a`) par des fusions, pour garder les SHA que citent les rapports.
 - **État des onze issues, preuves et questions** : [BILAN-ISSUES.md](BILAN-ISSUES.md), première partie. Livrées et acceptées par le vérificateur : #131, #132, #133, #134, #135. Études décidées : #125, #127, #128, #129, #130. Retirée : #126.
 - **#126** : archives `archive/126b-presence-tour3` (`585f283`) et `archive/126a-synchro-tour3` (`edfa2e2`). Le défaut reste dans `main`.
 - **Pièces de la campagne**, hors dépôt : `~/Claude-worktrees/frameforge-campagne-126-135/` (consignes, verdicts, scripts du vérificateur, journaux).
 - **Blocage** : le cache npm est vidé, `npx --offline --yes hyperframes@0.8.33` échoue. Aucun rendu réel sans retéléchargement, qui attend l’accord d’Alex.
-- **Prochaine action** : réponse d’Alex sur le lot. Avant tout envoi : test SSH, revue du diff sortant, captures avant et après à joindre aux issues et à la PR.
+- **Prochaine action** : réponses d’Alex aux questions du bilan, à commencer par la fermeture de #131 à #135. La PR porte les sorties avant et après en texte ; aucune capture d’écran n’est jointe.
 
 ## Reprise du 1er janvier 2027, Mac Studio
 

@@ -2,9 +2,9 @@
 
 ## Vague #125 à #135, 2 janvier 2027
 
-Mac Studio, branche locale `fix/vague-126-135`, partie de `main` (`b97335c`). Rien n'est poussé, fusionné, commenté ni fermé sur GitHub : tout attend l'accord d'Alex.
+Mac Studio, branche `fix/vague-126-135`, partie de `main` (`b97335c`) et fusionnée par la [PR #136](https://github.com/Alexmacapple/frameforge/pull/136), à la demande d'Alex. Aucune issue n'est encore commentée ni fermée.
 
-**Verdict : cinq correctifs prêts à fusionner, cinq études décidées, un correctif retiré.** Chaque correctif a été accepté par un vérificateur indépendant, seul, puis réuni aux autres. Aucun essai humain n'a eu lieu : VoiceOver, écoutes et vraies voix restent `UNVERIFIED`.
+**Verdict : cinq correctifs livrés, cinq études décidées, un correctif retiré.** Chaque correctif a été accepté par un vérificateur indépendant, seul, puis réuni aux autres. Aucun essai humain n'a eu lieu : VoiceOver, écoutes et vraies voix restent `UNVERIFIED`.
 
 ### État de chaque issue
 
@@ -20,7 +20,7 @@ Mac Studio, branche locale `fix/vague-126-135`, partie de `main` (`b97335c`). Ri
 - **#134, voix et réglages validés : livrée**, acceptée au quatrième tour. Une voix ou un réglage différent de la fiche est refusé. Réserve : les 87 fiches actuelles ne portent pas de voix validée et rendent `UNVERIFIED`. [Rapport](research/voix-reglages-134-2027-01-01.md).
 - **#135, plusieurs prises d'une phrase : livrée**, acceptée au troisième tour. Jusqu'à trois prises, écoute, choix et retour à l'original. Réserve : aucun vrai moteur n'a parlé, rien ne prouve que les prises s'entendent différentes. [Rapport](research/prises-multiples-135-2027-01-01.md).
 
-« Livrée » veut dire ici : accepté par le vérificateur et prêt à fusionner, pas encore dans `main`.
+« Livrée » veut dire ici : acceptée par le vérificateur et fusionnée dans `main`.
 
 ### Preuves communes
 
@@ -38,7 +38,7 @@ Mac Studio, branche locale `fix/vague-126-135`, partie de `main` (`b97335c`). Ri
 
 ### Questions à Alex
 
-1. Publier la branche et fusionner les cinq correctifs ? Commenter et fermer ensuite #131 à #135 ?
+1. Commenter et fermer #131 à #135 ? Publication et fusion : **réglé le 2 janvier**, PR #136.
 2. #126 : la reprendre avec une autre méthode, ou la laisser ouverte avec ce qui a été appris ?
 3. Retélécharger HyperFrames 0.8.33 sur le Mac Studio ? Sans lui, aucun rendu.
 4. Appliquer les petits ajouts proposés par #125, #127 et #128 ?
