@@ -9,6 +9,7 @@ aucun son joué.
 import contextlib
 import hashlib
 import io
+import itertools
 import json
 import subprocess
 import tempfile
@@ -169,7 +170,10 @@ class FilmDEssai(unittest.TestCase):
             ),
             contextlib.redirect_stderr(io.StringIO()),
         ):
-            recette.recetter(self.film, self.rapport, moteur)
+            try:
+                recette.recetter(self.film, self.rapport, moteur)
+            except Exception as erreur:  # noqa: BLE001
+                self.fail(f"la recette s'est arrêtée sans rapport : {erreur}")
         return json.loads(self.rapport.read_text("utf-8"))
 
     def parole(self, rapport):
@@ -288,7 +292,15 @@ class ReperesDesAlertes(FilmDEssai):
         )
 
     def test_instant_outside_the_extract_gives_no_place(self):
-        for instant, attendu in ((0, 12.0), (3.0, 15.0), (-0.01, None), (3.01, None)):
+        # L'extrait dure 2,885 s : 2,8851 est arrondi à 2,89 par le contrôleur, et reste dedans.
+        # En nombres à virgule, 2,885 + 0,005 est plus petit que 2,89.
+        self.fiche["scenes"][2]["narration"]["duration_s"] = 2.885
+        for instant, attendu in (
+            (0, 12.0),
+            (2.8851, 14.89),
+            (-0.01, None),
+            (2.9, None),
+        ):
             with self.subTest(instant=instant):
                 self.entendu[3] = dit("Sylvie arrive maintenant", instant, 3, 3)
                 (alerte,) = self.alertes()
@@ -315,6 +327,36 @@ class ReperesDesAlertes(FilmDEssai):
                            "-map", "1:a", "-c", "copy", "-t", DUREE, self.video)  # fmt: skip
                 else:
                     ffmpeg("-i", self.source, "-c", "copy", *options, self.video)
+                (alerte,) = self.alertes()
+                self.assertAlmostEqual(alerte["instant_film_s"], 13.25, delta=TOLERANCE)
+
+    def test_gap_too_short_to_be_filled_moves_the_place_by_less_than_a_tenth(self):
+        # Limite écrite : FFmpeg ne comble des trous que si leur total dépasse 0,1 s.
+        ffmpeg("-i", self.source, "-c", "copy", "-bsf:a",
+               "noise=drop='between(pts*tb,12.3,12.38)'", self.video)  # fmt: skip
+        self.entendu[3] = lambda audio: dit(
+            "Sylvie arrive maintenant", *[place_dans(audio, 13.25)] * 3
+        )
+        (alerte,) = self.alertes()
+        self.assertAlmostEqual(alerte["instant_film_s"], 13.25, delta=0.1)
+
+    def test_other_shapes_of_mp4_keep_the_place(self):
+        for nom, options in (
+            ("fragmenté", ["-c", "copy", "-movflags", "frag_keyframe+empty_moov"]),
+            ("coupé par copie", ["-c", "copy", "-ss", "1.3"]),
+            ("une seule image clé", ["-c:a", "copy", "-g", "9999", "-bf", "3"]),
+            ("son mono à 44,1 kHz", ["-c:v", "copy", "-ar", "44100", "-ac", "1"]),
+            ("son en 5.1", ["-c:v", "copy", "-af", "pan=5.1|FC=c0", "-c:a", "aac"]),
+        ):
+            with self.subTest(nom):
+                ffmpeg("-i", self.source, *options, self.video)
+                # Le film lu en entier, sans recherche, dit ce qui s'entend à 13,25 s.
+                entier = self.film.parent / "entier.wav"
+                ffmpeg("-i", self.video, "-vn", "-ac", "1", entier)
+                heure = heure_du_film(entier, 13.25)
+                self.entendu[3] = lambda audio, heure=heure: dit(
+                    "Sylvie arrive maintenant", *[place_dans(audio, heure)] * 3
+                )
                 (alerte,) = self.alertes()
                 self.assertAlmostEqual(alerte["instant_film_s"], 13.25, delta=TOLERANCE)
 
@@ -370,8 +412,80 @@ class ReperesDesAlertes(FilmDEssai):
         self.entendu[3] = remplacer
         rapport = self.recetter()
         self.assertEqual(self.parole(rapport)["statut"], "UNVERIFIED")
-        self.assertIn("film modifié pendant l'écoute", self.parole(rapport)["detail"])
+        self.assertIn("film modifié", self.parole(rapport)["detail"])
         self.assertIsNone(rapport.get("alertes_parole"))
+
+    def test_film_changed_before_it_is_heard_is_not_dated(self):
+        # Le rapport porterait une empreinte, et les alertes viendraient d'un autre fichier.
+        def remplacer(*_):
+            self.video.write_bytes(self.source.read_bytes() + b"\0" * 8)
+            return [], []
+
+        self.entendu[3] = dit("Sylvie arrive maintenant")
+        with mock.patch.object(recette, "metadonnees", remplacer):
+            rapport = self.recetter()
+        self.assertIn("film modifié", self.parole(rapport)["detail"])
+        self.assertIsNone(rapport["alertes_parole"])
+
+    def test_infinite_instant_does_not_lose_the_report(self):
+        self.entendu[3] = dit("Sylvie arrive maintenant", float("inf"))
+        rapport = self.recetter()
+        self.assertEqual(self.parole(rapport)["statut"], "UNVERIFIED")
+        self.assertIn("mesure impossible", self.parole(rapport)["detail"])
+        self.assertIsNone(rapport["alertes_parole"])
+
+    def test_unreadable_shape_of_the_file_keeps_the_alert(self):
+        self.entendu[3] = dit("Sylvie arrive maintenant")
+        lire = subprocess.check_output
+        for reponse in ("", "[]", '{"streams": []}', None):
+
+            def sonder(commande, reponse=reponse, **options):
+                if "format=format_name,start_time:stream=codec_type" not in commande:
+                    return lire(commande, **options)
+                if reponse is None:
+                    raise subprocess.CalledProcessError(1, commande)
+                return reponse
+
+            with (
+                self.subTest(reponse=reponse),
+                mock.patch.object(recette.subprocess, "check_output", sonder),
+            ):
+                self.assertEqual(
+                    [alerte["repere"] for alerte in self.alertes() or ()],
+                    ["impossible : la forme du fichier est illisible"],
+                )
+                self.assertNotIn(str(self.film), self.rapport.read_text("utf-8"))
+
+    def test_text_that_cannot_be_written_does_not_lose_the_report(self):
+        # La moitié d'un caractère : JSON l'accepte, UTF-8 non.
+        self.fiche["scenes"][0]["scene_id"] = "accueil \ud800"
+        self.fiche["film"]["id"] = "essai \ud800"
+        rapport = self.recetter()
+        self.assertEqual(rapport["film"], "essai \ud800")
+        self.assertEqual(self.parole(rapport)["statut"], "UNVERIFIED")
+        self.assertIsNone(rapport["alertes_parole"])
+
+    def test_two_gaps_of_one_sentence_never_share_an_identifier(self):
+        # Le rang de la phrase et celui du mot font l'identifiant : deux écarts d'une même phrase
+        # ne doivent jamais commencer au même mot, quoi qu'entendent les deux modèles.
+        prevus = ["la", "porte", "rouge", "ferme"]
+        ecoutes = [
+            [(mot, 0.0) for mot in mots]
+            for longueur in range(5)
+            for mots in itertools.product(
+                ("la", "porte", "ferme", "jean"), repeat=longueur
+            )
+        ]
+        comparees = [
+            recette.controler_narration.comparer(prevus, ecoute)
+            for ecoute in ecoutes[::3]
+        ]
+        for full, nano in itertools.product(comparees, repeat=2):
+            places = [
+                e["position"] for e in recette.controler_narration.classer([full, nano])
+            ]
+            if len(places) != len(set(places)):
+                self.fail(f"{full} {nano}")
 
     def test_unusual_file_name_is_heard_in_the_right_place(self):
         self.video = self.film / "film %d {é} 03.mp4"
