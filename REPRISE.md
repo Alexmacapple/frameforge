@@ -1,6 +1,23 @@
 # REPRISE — FrameForge
 
-Dernière mise à jour le 1er janvier 2027 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
+Dernière mise à jour le 2 janvier 2027 sur le Mac Studio. Les études nº 123 et 124 partent de la révision `0dc827e7fac8b396f4200beda866e168f4b50802` de `main`.
+
+## Reprise du 2 janvier 2027, Mac Studio
+
+Vague #125 à #135, arrêtée à 4 h 30 en fin de session. Aucune issue de code n’est livrée. `main` est égal à `origin/main` (`b97335c`) ; rien n’est poussé, aucune issue n’est commentée, étiquetée ni fermée.
+
+- **Où est le travail.** Branche locale `fix/vague-126-135` dans l’arbre principal. Pas de worktree Git, faute de place : trois copies complètes du dépôt, médias compris, sous `~/Claude-worktrees/` (`frameforge-voie-b`, `frameforge-voie-c`, `frameforge-voie-d`), chacune sur sa branche. Leurs commits sont à reporter sur `fix/vague-126-135` avant de supprimer les copies.
+- **Pièces de la campagne**, hors dépôt : `~/Claude-worktrees/frameforge-campagne-126-135/`. Consignes des agents, verdicts du vérificateur, fiche de leçons, preuves, et une note d’état par issue en cours dans `etats/`. Les consignes citent le dossier temporaire de la session : s’il a disparu, le recopier depuis ce dossier.
+- **Études #125, #127, #128, #129 et #130** : écrites, relues par le vérificateur, commitées sur la branche. Leurs questions attendent Alex.
+- **#126** : deux corrections, chacune refusée trois fois par le vérificateur, puis retirées (`edfa2e2`, `588b613`). Archives : `archive/126b-presence-tour3` (`585f283`) et `archive/126a-synchro-tour3` (`edfa2e2`). À `588b613`, le code sous `experiments/` est identique à `main` ; la suite y donne 534 tests, `OK`, 16 sautés.
+- **#131** : correctif `5715852`, `ac5a845`, `c79e576`, refusé au premier tour sur cinq cas proches. Reprise arrêtée en cours dans l’arbre principal : tests `45a3812` commités, correction écrite mais non commitée, un test en échec (`test_ordinary_films_are_accepted`). L’arbre principal n’est donc pas propre.
+- **#132** : `frameforge-voie-d`, branche `fix/voie-d-132`, de `b41a74e` à `fca2ede`. Code, tests et README commités ; rapport rédigé, à commiter ; pas encore vérifié.
+- **#133** : `frameforge-voie-c`, branche `fix/voie-c-133`, `c760fe1` et `e9122f0` (le rapport de recette garde de quoi retrouver chaque alerte). Commande de réécoute écrite, non commitée ; suite complète non lancée ; pas encore vérifié.
+- **#134** : `frameforge-voie-b`, branche `fix/voie-b-134`, sommet `6a1cde8`. Refusé deux fois. Alex a accordé un dernier essai, plus simple : toute entrée du rapport de voix que la fiche ne cite pas rend le contrôle `UNVERIFIED`. Rien n’en est écrit.
+- **#135** : non commencée ; elle s’appuie sur #134.
+- Le cache npm est vidé : `npx --offline --yes hyperframes@0.8.33` échoue, et la suite saute 16 tests au lieu de 13. Aucun rendu réel n’est possible sans retéléchargement, qui attend l’accord d’Alex.
+- `BILAN-ISSUES.md` n’est pas encore mis à jour pour cette vague.
+- Prochaine action : finir #131 (lever le test en échec, commit vert, suite complète, seconde vérification) ; commiter le rapport de #132 et la faire vérifier ; finir #133 ; dernière passe de #134, puis troisième vérification ; #135 ; report des copies sur la branche, suite complète et contrôle par mutation ; bilan et lot de décisions pour Alex.
 
 ## Reprise du 1er janvier 2027, Mac Studio
 
