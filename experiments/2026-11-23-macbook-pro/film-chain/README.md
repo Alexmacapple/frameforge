@@ -263,7 +263,7 @@ Sans défaut établi, le résultat est `UNVERIFIED`, avec sa raison dans `reserv
 - une piste son a plus de deux canaux, ou son nombre de canaux a changé ;
 - une piste son ne dépasse pas -27,9 dBFS : l'outil pourrait ne pas voir qu'elle a baissé de moitié ;
 - des sous-titres, des données ou une seconde vidéo ont changé : rien ne les mesure ici ;
-- le film « avant » n'est pas à 30 images par seconde, ou ses images sont irrégulières : l'image n'est alors pas jugée, même si les deux films sont identiques ;
+- le film « avant » n'est pas à 30 images par seconde, ou ses images sont irrégulières : l'image n'est alors pas jugée, même si les deux films sont identiques. Seul le film « avant » est contrôlé ainsi : s'il est à 30 et que le film « après » est à 30000/1001 ou irrégulier, une image différente donne `FAIL` ;
 - le titre d'un chapitre a changé ;
 - un autre réglage d'une piste a changé, comme son titre, sa rotation, ses proportions ou ses couleurs : un titre peut être seul à dire qu'elle est une audiodescription ;
 - dans une scène annoncée par `--changee`, une des pistes son d'un film qui en a plusieurs a changé, le son unique est devenu muet pendant toute la scène, ou une piste n'a pas pu être mesurée.
@@ -272,7 +272,7 @@ Le résultat est aussi `UNVERIFIED` si FFmpeg ou ffprobe manque ou ne répond pa
 
 Plus de deux canaux, une piste trop faible, des sous-titres, des données ou une seconde vidéo sont acceptés si leurs paquets et leurs réglages sont identiques dans les deux films et se lisent sans faute. Une copie par FFmpeg peut perdre un titre ou réécrire l'en-tête des sous-titres : le résultat est alors `UNVERIFIED` même si le film est sain. Un réencodage qui change un réglage absent de la liste `REENCODAGE`, comme le format des pixels ou les réglages propres à l'AC-3, le donne aussi. Des sous-titres en images, que FFmpeg ne convertit pas en texte, le donnent toujours.
 
-Un film sain peut même donner `FAIL` : un film au son AAC, ou avec des sous-titres inclus, copié par FFmpeg avec toutes ses pistes décalées ensemble (`-avoid_negative_ts make_zero`, `-itsoffset`). L'image est alors dite différente dès la première scène, et le son AAC aussi. Refaire la copie avec `-map 0 -c copy`, sans décalage.
+Un film sain peut même donner `FAIL` : un film au son AAC, ou avec des sous-titres inclus, copié par FFmpeg avec toutes ses pistes décalées ensemble (`-avoid_negative_ts make_zero`, `-itsoffset`). L'image est alors dite différente dès la première scène, et le son AAC aussi. Un son AAC retardé seul par une copie donne aussi `FAIL`, même de 50 ms : la tolérance de 0,08 s ne lui sert pas, car la copie garde son amorce. Refaire la copie avec `-map 0 -c copy`, sans décalage.
 
 Limites, ces défauts gardent un `PASS` :
 
@@ -280,7 +280,7 @@ Limites, ces défauts gardent un `PASS` :
 - un écart présent dans un seul des deux canaux, jusqu'à -28 dBFS : il compte pour moitié ;
 - ce qui dépasse 24 kHz : les sons sont comparés à 48 000 échantillons par seconde ;
 - dans un film à un seul son, un début décalé de 0,08 s au plus ;
-- dans un film à un seul son, une scène annoncée par `--changee` dont la voix est remplacée par une autre, ou supprimée s'il reste un son au-dessus du seuil, même la fin de la phrase d'avant ;
+- dans un film à un seul son, une scène annoncée par `--changee` dont la voix est remplacée par une autre, ou supprimée s'il reste un son au-dessus du seuil, comme la fin de la phrase d'avant quand elle déborde dans les deux films ;
 - la langue de la piste vidéo, l'ordre entre des pistes de natures différentes, un changement de codec, les étiquettes du fichier entier, et des proportions changées dans le seul flux H.264 ;
 - les réglages du MP4 que ffprobe ne montre pas : volume, groupe alternatif et certains indicateurs d'une piste, dans sa boîte `tkhd` ;
 - une audiodescription absente ou fausse dans les deux films : l'outil compare deux versions, il ne dit pas si une audiodescription est nécessaire, juste ou bien lue.
