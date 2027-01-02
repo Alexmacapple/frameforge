@@ -583,7 +583,7 @@ def recetter(film, rapport, moteur=None, images=None):
     statuts = {c["statut"] for c in controles}
     resultat = {
         "statut": next((s for s in ("FAIL", "UNVERIFIED") if s in statuts), "PASS"),
-        "film": fiche["film"]["id"].encode("utf-8", "backslashreplace").decode("utf-8"),
+        "film": fiche["film"]["id"],
         "film_sha256": empreinte,
         "fiche_sha256": hashlib.sha256(contenu).hexdigest(),
         "controles": controles,

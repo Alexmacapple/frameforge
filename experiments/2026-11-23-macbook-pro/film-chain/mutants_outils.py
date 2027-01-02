@@ -216,7 +216,6 @@ OTHERS = (
     ("narration_paths.py", "réglages : prise humaine", 'if key == "voice" and "humain" in same_word(read[key]):', "if False:"),
     ("recette.py", "débit sans objet", "if sans_debit:", "if True:"),
     ("recette.py", "texte illisible dans un détail", 'detail = detail.encode("utf-8", "backslashreplace").decode("utf-8")', "pass"),
-    ("recette.py", "nom de film illisible", 'fiche["film"]["id"].encode("utf-8", "backslashreplace").decode("utf-8")', 'fiche["film"]["id"]'),
     ("check_manifest.py", "voix validée hors de la phrase", 'given = part == "narration" and ', "given = "),
     ("check_manifest.py", "voix validée vide", "        and value != {}\n", ""),
     (RENDER, "contrôle du film avant dépôt", "            output_validator(rendered)\n", "            pass\n"),

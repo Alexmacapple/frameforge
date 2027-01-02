@@ -1254,7 +1254,7 @@ class RepriseTests(ReglagesCase):
             self.brut(film, demande, "provenance-manifest.json")
             self.attend(film, "UNVERIFIED", "scene-1 : clip absent du rapport de voix")
             ecrit = self.lire(film.parent, "recette.json")
-            self.assertEqual(ecrit["film"], "\\ud800")
+            self.assertEqual(ecrit["film"], casse)
 
     def test_unexpected_value_is_named_without_being_copied(self):
         prives = (
