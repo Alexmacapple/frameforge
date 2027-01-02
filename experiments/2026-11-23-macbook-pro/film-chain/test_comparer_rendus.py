@@ -271,11 +271,12 @@ class PistesTests(unittest.TestCase):
 
     def test_kept_tracks_are_accepted(self):
         for nom, options in (
-            ("copie", ("-c", "copy")),
-            ("reencode", ("-c:v", "libx264", "-crf", "30", "-c:a", "aac")),
+            ("copie", ("-map", "0", "-c", "copy")),
+            ("sons-en-premier", ("-map", "0:a", "-map", "0:v", "-c", "copy")),
+            ("reencode", ("-map", "0", "-c:v", "libx264", "-crf", "30", "-c:a", "aac")),
         ):
             with self.subTest(nom=nom):
-                self.accepte(self.variante(nom, "-map", "0", *options))
+                self.accepte(self.variante(nom, *options))
 
     def test_description_shorter_than_the_film_is_judged(self):
         self.avant = self.decrit("court", self.DESCRIPTION, duree=3.5)
@@ -437,6 +438,11 @@ class PistesTests(unittest.TestCase):
         self.accepte(self.variante("copie", "-map", "0", "-c:v", "copy"))
         echange = ("-map", "0", "-c:v", "copy", "-filter:a:1", "pan=stereo|c0=c1|c1=c0")
         self.refuse(self.variante("droite", *echange), "scene-1 : son 2 (")
+        self.avant = self.decrit(
+            "deux", f"{self.DESCRIPTION}|{self.DESCRIPTION}:c=stereo"
+        )
+        muet = ("-map", "0", "-c:v", "copy", "-filter:a:1", "pan=stereo|c0=c0|c1=0*c1")
+        self.refuse(self.variante("droite-muette", *muet), "scene-1 : son 2 (")
 
     def test_description_in_an_announced_scene_is_to_be_heard(self):
         image = f"{self.IMAGE},drawbox=x=40:y=10:w=20:h=20:color=white:t=fill"
@@ -476,7 +482,16 @@ class PistesTests(unittest.TestCase):
         self.doute(stereo, "son 2 (", "2 canaux au lieu de 1")
         self.avant = self.variante("six", *reencode, "-ac:a:1", "6")
         self.doute(self.variante("six-bis", *reencode), "son 2 (", "6 canaux")
-        self.accepte(self.variante("six-copie", "-map", "0", "-c", "copy"))
+        copie = self.variante("six-copie", "-map", "0", "-c", "copy")
+        self.accepte(copie)
+        # Sans la liste des paquets, rien ne dit que la piste est la même.
+        panne = subprocess.CalledProcessError(1, "ffmpeg")
+        for liste in ({"side_effect": panne}, {"return_value": b""}):
+            with (
+                self.subTest(liste=liste),
+                mock.patch("film_guard.packets_listing", **liste),
+            ):
+                self.doute(copie, "son 2 (", "6 canaux")
 
     def test_faint_description_is_unverified(self):
         def note(force):
@@ -496,6 +511,9 @@ class PistesTests(unittest.TestCase):
         self.avant = self.decrit("titree", self.DESCRIPTION, *titre)
         sans_titre = self.decrit("sans-titre", self.DESCRIPTION)
         self.doute(sans_titre, "son 2 (", "Audiodescription")
+        # Une simple copie perd elle aussi ce titre.
+        copie = self.variante("copie", "-map", "0", "-c", "copy")
+        self.doute(copie, "son 2 (", "Audiodescription")
 
     def test_subtitles_inside_the_film_are_kept_or_unverified(self):
         def sous_titre(nom, texte):
@@ -510,6 +528,9 @@ class PistesTests(unittest.TestCase):
         self.avant = sous_titre("un", "Un.")
         reencode = ("-map", "0", "-c", "copy", "-c:s", "mov_text")
         self.accepte(self.variante("reencode", *reencode))
+        # Une simple copie réécrit l'en-tête de ces sous-titres.
+        copie = self.variante("copie", "-map", "0", "-c", "copy")
+        self.doute(copie, "sous-titres 1 (langue fra")
         self.doute(sous_titre("autre", "Autre."), "sous-titres 1 (langue fra")
         self.refuse(self.principal, "sous-titres 1 (langue fra")
 
@@ -540,11 +561,36 @@ class PistesTests(unittest.TestCase):
     def test_written_limits_are_exact(self):
         presque = self.DESCRIPTION.replace("0.3", "0.28")
         self.accepte(self.decrit("volume", presque))
+        coupure = self.DESCRIPTION + r"*(1-between(t\,1\,1.001))"
+        self.accepte(self.decrit("coupure", coupure))
         discret = r"+0.02*sin(2*PI*660*t)*between(t\,2\,2.4)"
         self.avant = self.decrit("discret", self.DESCRIPTION + discret)
         self.accepte(self.decrit("sans-passage-discret", self.DESCRIPTION))
         self.avant = self.decrit("court", self.DESCRIPTION, duree=3.5)
         self.accepte(self.troue(9))
+
+        # Seul son du film, la même piste n'est pas comparée à part.
+        def seule(film):
+            pistes = ("-map", "0:v", "-map", "0:a:1", "-c", "copy")
+            return self.variante(f"{film.name}-seule", *pistes, depuis=film)
+
+        trouee = seule(self.troue(250))
+        self.avant = seule(self.avant)
+        self.accepte(trouee)
+        # Sans scène dans la fiche, rien n'est mesuré.
+        muette = seule(self.decrit("muette", "0"))
+        self.refuse(muette)
+        for film in (self.avant, muette):
+            fiche = film / "provenance-manifest.json"
+            contenu = json.loads(fiche.read_text())
+            fiche.write_text(json.dumps({**contenu, "scenes": []}))
+        self.accepte(muette)
+        gauche, droite = (
+            f"{self.DESCRIPTION}|0:c=stereo",
+            f"0|{self.DESCRIPTION}:c=stereo",
+        )
+        self.avant = seule(self.decrit("gauche", gauche))
+        self.accepte(seule(self.decrit("droite", droite)))
 
     # Codes de sortie.
 

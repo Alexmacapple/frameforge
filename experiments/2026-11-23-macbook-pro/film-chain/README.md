@@ -19,7 +19,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `composition_check.py` : contrôle la composition sans la rendre, par `hyperframes check` 0.8.33 dans le bac à sable sans réseau, sur une copie des seules entrées du garde. Refuse une erreur de lint ou d'exécution, un texte qui déborde, un texte illisible, et toute mesure absente. `witness_reference.py` le lance avant de rendre le témoin ; il se lance aussi seul sur le dossier d'un film (code 0, 1 ou 2). Le verdict vient des compteurs du rapport : HyperFrames répond « ok » et sort en code 0 avec des sous-titres illisibles (mesure du 27 novembre 2026, issue 70). Environ 80 secondes par film.
 - `test_composition_check.py` : chaque motif de refus sur des rapports construits ; le témoin n'est pas rendu si la composition est refusée ; le vrai HyperFrames sur des copies du film 47 (saine, sous-titres illisibles, seconde composition à la racine).
   Le contrôle par mutation rejoue toute cette suite pour `composition_check.py`. Pour le garde et la fiche, il n'en rejoue que les tests du témoin : les trois tests avec le vrai HyperFrames durent près de quatre minutes.
-- `content_check.py` : contrôle le contenu du brouillon témoin avant qu'il devienne la référence, par trois filtres de FFmpeg et sa mesure de niveau, sans rien modifier. Refuse un son muet, une phrase de la fiche dont le créneau est silencieux, un écran noir sur la moitié du film, une seule image tenue sur 90 % du film (ticket 78). `test_content_check.py` : chaque refus sur des mesures construites, puis sur des témoins fabriqués par FFmpeg ; un témoin refusé n'écrit pas de référence ; les témoins de la chaîne sont acceptés. Comme pour le contrôle de composition, ses refus ne sont pas mutés par `mutation_check.py`.
+- `content_check.py` : contrôle le contenu du brouillon témoin avant qu'il devienne la référence, par trois filtres de FFmpeg et sa mesure de niveau, sans rien modifier. Refuse un son muet, une phrase de la fiche dont le créneau est silencieux, un écran noir sur la moitié du film, une seule image tenue sur 90 % du film (ticket 78), ou un fichier qui porte autre chose qu'une vidéo et un son : les mesures ne lisent qu'une piste de chaque nature, et un lecteur peut en jouer une autre (issue 131). `test_content_check.py` : chaque refus sur des mesures construites, puis sur des témoins fabriqués par FFmpeg ; un témoin refusé n'écrit pas de référence ; les témoins de la chaîne sont acceptés. Comme pour le contrôle de composition, ses refus ne sont pas mutés par `mutation_check.py`.
 - `test_outils_fiche.py` : les deux outils redonnent les valeurs posées à la main pour le film 47, et leurs refus ; un fichier d'empreintes absent donne un FAIL du contrôle de fiche.
 - `capture_lib.cjs` : navigateur, pointeur visible, horloge, journal et conversion des captures. `FF_CAPTURE_STATE` y charge un état de navigateur préparé (newsletters d'un chapitre précédent), dont le nom et l'empreinte sont notés au journal de capture.
 - `test_repin.py` : tests de `repin.py`.
@@ -38,7 +38,7 @@ Créé le 23 novembre 2026 en regroupant ce que deux films partageaient : le for
 - `synthesize_qwen.py`, `qwen-requirements.txt` : troisième voix, celle d'une personne qui s'est enregistrée, par Qwen3-TTS (voir « Utiliser une voix enregistrée »). `test_synthesize_qwen.py` : ses refus, testés sans le modèle, et une vraie synthèse sans réseau, sautée si le modèle ou la voix manque sur le Mac.
 - `controler_narration.py` : fait réécouter la narration par deux modèles locaux et liste les passages qui s'écartent du texte prévu, avec leur instant (voir « Contrôler la narration »). `test_controler_narration.py` : ses verdicts et ses refus, avec un faux moteur d'écoute.
 - `recette.py` : contrôle le MP4 livré, ses textes et ce que l'image montre après chaque geste, et rend un seul rapport (voir « Passer la recette du film livré »). `test_recette.py` : un film sain accepté et chaque défaut volontaire refusé, sur des films de quatre secondes fabriqués par FFmpeg.
-- `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé.
+- `comparer_rendus.py` : compare deux rendus scène par scène, avec des tolérances mesurées (voir « Comparer deux rendus »). `test_comparer_rendus.py` : réencodage accepté, défaut local signalé dans sa scène, ancien rendu refusé ; piste d'audiodescription perdue, échangée, muette ou retardée refusée, sur des films à plusieurs pistes fabriqués par FFmpeg.
 - `copier_approuves.py` : copie les films approuvés et leurs entrées sur un autre support et relit chaque empreinte (voir « Mettre les films approuvés à l'abri »). `test_copier_approuves.py` : brouillon ignoré, fichier différent de la fiche refusé, copie existante jamais écrasée.
 
 Les tests propres à un film (gestes, fichiers générés) restent dans son dossier.
@@ -235,6 +235,7 @@ La recette relit le MP4 lui-même, pas ses sources. Elle réutilise `check_manif
 
 - **Sorties** : MP4, SRT, VTT et transcription présents et non vides, sinon `FAIL`.
 - **Décodage et durée** : film lu en entier, durée et nombre d'images attendus.
+- **Pistes** : une vidéo et un son, rien d'autre. Avec une piste de plus, les contrôles de la voix et de l'image donnent `FAIL` sans rien mesurer.
 - **Voix** : phrase absente, phrase coupée en fin de créneau, son en dehors des créneaux. Un silence de plus de 1,5 s dans une phrase ou à sa fin est à écouter. Un mot perdu plus court ne se voit qu'avec `--ecouter`.
 - **Gestes** : le film est comparé à sa propre capture, juste avant et juste après chaque résultat daté du journal, puis à la fin de son sous-titre. À ces trois instants, un gel, un décalage, un cadre qui masque le résultat ou une attente coupée au montage donnent `FAIL`. Un défaut placé entre ces instants n'est pas vu. Un plan fixe voulu est accepté, car la capture est immobile elle aussi. Un changement trop petit pour être mesuré est à regarder.
 - **Métadonnées** : chemins du poste et jetons dans le MP4 et les textes donnent `FAIL` ; une adresse électronique est à confirmer, car elle peut être fictive.
@@ -252,7 +253,30 @@ python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json
 python3 comparer_rendus.py DOSSIER_AVANT DOSSIER_APRES --rapport RAPPORT.json --changee SCENE
 ```
 
-Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 si les rendus se valent, 1 sinon.
+Copier le dossier du film avant de le modifier : c'est la version « avant ». Deux MP4 n'ont pas à être identiques. Durée, nombre d'images, image, son et repères sont comparés pour chaque scène. L'image ou le son d'une scène annoncée par `--changee` doit différer ; une fiche modifiée ne suffit pas. Toutes les autres scènes et leurs textes doivent rester les mêmes. Un détail plus petit qu'un centième de la largeur peut passer. Code de sortie : 0 (`PASS`) si les rendus se valent, 1 (`FAIL`) s'il y a un défaut établi, 2 (`UNVERIFIED`) si rien n'est établi mais qu'une preuve manque.
+
+**Pistes du MP4** (issue 131). Les deux films doivent porter les mêmes pistes : même nombre, même nature, même langue, même rôle tel que ffprobe le lit, et un début à 0,08 s près. Une audiodescription perdue, ajoutée, échangée avec une autre piste ou privée de son rôle donne `FAIL`, avec le nom de la piste. Un film à une vidéo et un son garde la mesure d'origine. Dès qu'il porte une autre piste, chaque son est comparé à part, au même seuil de -34 dBFS, canal par canal et à ses vrais instants.
+
+Pour ce film à plusieurs pistes, et sans défaut établi, le résultat est `UNVERIFIED`, avec sa raison dans `reserves`, dans les cas suivants :
+
+- une piste son ne se décode pas ;
+- une piste son a plus de deux canaux, ou son nombre de canaux a changé ;
+- une piste son ne dépasse pas -28 dBFS : baissée de moitié, elle resterait sous le seuil ;
+- des sous-titres, des données ou une seconde vidéo ont changé : rien ne les mesure ici ;
+- le titre d'une piste a changé : il peut être seul à dire qu'elle est une audiodescription ;
+- le son d'une piste a changé dans une scène annoncée par `--changee` : il faut l'écouter.
+
+Pour tout film, le résultat est aussi `UNVERIFIED` si FFmpeg ou ffprobe manque ou ne répond pas à temps ; aucun rapport n'est alors écrit.
+
+Plus de deux canaux, une piste trop faible, des sous-titres, des données ou une seconde vidéo sont acceptés si leurs paquets sont identiques dans les deux films. Une copie par FFmpeg peut perdre un titre ou réécrire l'en-tête des sous-titres : le résultat est alors `UNVERIFIED` même si le film est sain.
+
+Limites, ces défauts gardent un `PASS` :
+
+- dans une piste comparée à part, ce qui reste sous le seuil : une petite baisse de volume, une coupure d'une milliseconde, un passage plus faible que -34 dBFS ; et un trou de 9 ms dans les instants ;
+- dans un film à une vidéo et un son, un trou dans les instants du son, un son passé d'un canal à l'autre, un titre changé ;
+- la langue de la piste vidéo, et l'ordre entre des pistes de natures différentes ;
+- tout défaut d'image ou de son si la fiche ne cite aucune scène : rien n'est alors mesuré. `check_manifest.py` refuse cette fiche ;
+- une audiodescription absente ou fausse dans les deux films : l'outil compare deux versions, il ne dit pas si une audiodescription est nécessaire, juste ou bien lue.
 
 Relevé du 26 décembre 2026 sur le film de réservation, HyperFrames 0.8.33 : six rendus sur le Mac Studio, avec 1, 2 et 4 processus, donnent le même fichier à l'octet près. Face au film approuvé, rendu sur le MacBook Pro, le son est identique et l'écart d'image ne dépasse pas 4 sur 255. Ce relevé ne vaut que pour ce film court.
 

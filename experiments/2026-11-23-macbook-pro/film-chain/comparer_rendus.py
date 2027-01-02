@@ -15,17 +15,27 @@ la différence des deux pistes, en moyenne quadratique par dixième de seconde. 
 AAC à 96 kbit/s : -33, refusé. Volume baissé de 3 dB : -28. Mot coupé : -19. Le seuil est à -34 ; un écart
 de volume de 1 dB passe donc.
 
-Sortie : 0 (`PASS`), 1 (`FAIL`). Un `PASS` dit que les rendus se valent, pas qu'ils sont bons.
+Les pistes des deux films doivent être les mêmes : nombre, nature, ordre parmi celles de même nature,
+langue (sauf pour l'image), rôle et début. Quand un film porte autre chose qu'une vidéo et un son,
+chaque piste son est comparée à part, canal par canal et à ses vrais instants ; ce qui ne se mesure
+pas ainsi doit avoir les mêmes paquets, sinon le résultat est `UNVERIFIED` (issue 131).
+
+Sortie : 0 (`PASS`), 1 (`FAIL`), 2 (`UNVERIFIED` : preuve impossible, à regarder ou à écouter). Un
+`PASS` dit que les rendus se valent, pas qu'ils sont bons.
 """
 
 import argparse
 import array
 import json
 import math
+import re
 import subprocess
 import sys
+from collections import Counter
+from itertools import pairwise
 from pathlib import Path
 
+import film_guard
 from atomic_text import write_text
 from check_manifest import cues
 
@@ -37,6 +47,17 @@ ECART_IMAGE = 16
 TRANCHE = ECHANTILLONS // 10
 ECART_SON_DBFS = -34.0
 ECART_DUREE = 0.08
+# 6 dB au-dessus du seuil : au-delà, une piste baissée de moitié ou plus dépasse toujours le seuil.
+SON_JUGEABLE_DBFS = ECART_SON_DBFS + 6
+# Le son est replacé à ses instants, à 10 ms près : un retard ou un trou compte comme un écart.
+RECALAGE = "aresample=async=1:first_pts=0:min_hard_comp=0.01"
+CODES = {"PASS": 0, "FAIL": 1, "UNVERIFIED": 2}
+NATURES = {
+    "video": "vidéo",
+    "audio": "son",
+    "subtitle": "sous-titres",
+    "data": "données",
+}
 
 
 def ffmpeg(*arguments):
@@ -65,6 +86,77 @@ def duree_et_images(video):
     return float(lu["format"]["duration"]), int(lu["streams"][0]["nb_read_frames"])
 
 
+def pistes(video):
+    """Ce que ffprobe dit de chaque piste, rangée par nature : « son 2 » est le deuxième son."""
+    champs = (
+        "stream=index,codec_type,channels,start_time:stream_disposition:"
+        "stream_tags=language,title,name,handler_name"
+    )
+    lu = json.loads(
+        subprocess.check_output(
+            ["ffprobe", "-v", "error", "-show_entries", champs, "-of", "json",
+             str(video)],
+            timeout=60,
+        )
+    )  # fmt: skip
+    inventaire, rangs = {}, Counter()
+    for piste in lu["streams"]:
+        nature = NATURES.get(piste["codec_type"], piste["codec_type"])
+        rangs[nature] += 1
+        titres = piste.get("tags", {})
+        langue = titres.pop("language", "und")
+        role = "+".join(r for r, actif in piste["disposition"].items() if actif)
+        cle = f"{nature} {rangs[nature]}"
+        inventaire[cle] = {
+            "nom": f"{cle} (langue {langue}, rôle {role or 'aucun'})",
+            "codec_type": piste["codec_type"],
+            "index": piste["index"],
+            "rang": rangs[nature] - 1,
+            "langue": langue,
+            "role": role or "aucun",
+            "debut": float(piste["start_time"]),
+            "canaux": piste.get("channels"),
+            "titre": ", ".join(f"{t}={titres[t]}" for t in sorted(titres)),
+        }
+    return inventaire
+
+
+def ecarts_pistes(avant, apres):
+    """Différences établies entre deux inventaires ; celui d'avant dit ce qui est attendu."""
+    if avant.keys() != apres.keys():
+        attendu, mesure = (
+            ", ".join(p["nom"] for p in inventaire.values())
+            for inventaire in (avant, apres)
+        )
+        return [f"pistes : attendu {attendu} ; mesuré {mesure}"]
+    ecarts = []
+    for cle, a in avant.items():
+        b = apres[cle]
+        if a["codec_type"] != "video" and a["langue"] != b["langue"]:
+            ecarts.append(f"{a['nom']} : langue {b['langue']} au lieu de {a['langue']}")
+        if a["role"] != b["role"]:
+            ecarts.append(f"{a['nom']} : rôle {b['role']} au lieu de {a['role']}")
+        if abs(a["debut"] - b["debut"]) > ECART_DUREE:
+            ecarts.append(
+                f"{a['nom']} : début à {b['debut']:.3f} s au lieu de {a['debut']:.3f} s"
+            )
+    return ecarts
+
+
+def paquets(video, index):
+    """Paquets d'une piste, instants et en-tête compris, dans la liste que dresse le garde."""
+    liste = film_guard.packets_listing(video).decode()
+    return re.findall(rf"^(?:#(\w+) )?{index}[:,](.*)$", liste, re.MULTILINE)
+
+
+def memes_paquets(avant, apres, a, b):
+    try:
+        attendus = paquets(avant, a["index"])
+        return bool(attendus) and attendus == paquets(apres, b["index"])
+    except subprocess.CalledProcessError:
+        return False
+
+
 def ecarts_image(avant, apres):
     """Pire case de chaque image, de 0 à 255 : rouge, vert et bleu sont comptés à part."""
     filtre = (
@@ -76,21 +168,74 @@ def ecarts_image(avant, apres):
     return [max(brut[i : i + VALEURS]) for i in range(0, len(brut), VALEURS)]
 
 
-def ecart_son(avant, apres, duree):
+def ecart_son(avant, apres, duree, piste="a", avant_mono="", rendu="c0-c1"):
     """Différence des deux pistes, échantillon par échantillon.
 
     La plus courte est prolongée par du silence : une voix coupée doit donner un écart.
     """
     mono = (
-        f"aformat=channel_layouts=mono:sample_rates={ECHANTILLONS},"
+        f"{avant_mono}aformat=channel_layouts=mono:sample_rates={ECHANTILLONS},"
         f"apad=whole_dur={duree + 1:.3f}"
     )
-    filtre = f"[0:a]{mono}[a];[1:a]{mono}[b];[a][b]amerge,pan=mono|c0=c0-c1"
+    filtre = (
+        f"[0:{piste}]{mono}[a];[1:{piste}]{mono}[b];[a][b]amerge,pan=mono|c0={rendu}"
+    )
+    # Une piste à part doit se lire sans faute : ailleurs, FFmpeg saute ce qu'il ne décode pas.
+    strict = ["-xerror"] if avant_mono else []
     return array.array(
         "h",
-        ffmpeg("-i", str(avant), "-i", str(apres), "-filter_complex", filtre,
+        ffmpeg(*strict, "-i", str(avant), "-i", str(apres), "-filter_complex", filtre,
                "-f", "s16le", "-"),
     )  # fmt: skip
+
+
+def niveaux(son, bornes):
+    """Niveau de l'écart dans chaque scène."""
+    instants = [round(borne * ECHANTILLONS) for borne in bornes]
+    return [dbfs(son[debut:fin]) for debut, fin in pairwise(instants)]
+
+
+def son_a_part(avant, apres, a, b, duree, bornes):
+    """Écart d'une piste son dans chaque scène, pire canal retenu, et ce qui empêche d'en juger."""
+    canaux = a["canaux"]
+    if canaux != b["canaux"]:
+        return [], f"{b['canaux']} canaux au lieu de {canaux}"
+    if canaux not in (1, 2):
+        return [], f"{canaux} canaux, mesure prévue pour 1 ou 2"
+    force, ecarts = -math.inf, []
+    for canal in range(canaux):
+        reglage = duree, f"a:{a['rang']}", f"{RECALAGE},pan=mono|c0=c{canal},"
+        force = max(force, dbfs(ecart_son(avant, apres, *reglage, rendu="c0")))
+        ecarts.append(niveaux(ecart_son(avant, apres, *reglage), bornes))
+    faible = f"son trop faible pour être jugé ({force:.0f} dBFS)"
+    return (
+        [max(scene) for scene in zip(*ecarts)],
+        faible if force <= SON_JUGEABLE_DBFS else "",
+    )
+
+
+def juger_pistes(avant, apres, pistes_a, pistes_b, duree, bornes):
+    """Écart de chaque son par scène, et réserves sur ce que la mesure ne sait pas juger."""
+    sons, reserves = {}, []
+    for cle, a in pistes_a.items():
+        b, nom, raison = pistes_b[cle], a["nom"], ""
+        if a["titre"] != b["titre"]:
+            reserves.append(
+                f"{nom} : titre « {b['titre']} » au lieu de « {a['titre']} »"
+            )
+        if a["codec_type"] == "audio":
+            try:
+                son, raison = son_a_part(avant, apres, a, b, duree, bornes)
+            except ValueError:
+                reserves.append(f"{nom} : lecture impossible dans l'un des deux films")
+                continue
+            if son:
+                sons[nom] = son
+        elif cle != "vidéo 1":
+            raison = "contenu changé, que rien ne mesure ici"
+        if raison and not memes_paquets(avant, apres, a, b):
+            reserves.append(f"{nom} : {raison}")
+    return sons, reserves
 
 
 def dbfs(valeurs):
@@ -143,7 +288,7 @@ def comparer(avant, apres, changees=()):
     for nom in changees:
         if nom not in noms:
             raise ValueError(f"scene_inconnue:{nom}")
-    ecarts, scenes = [], []
+    ecarts, reserves, scenes = [], [], []
     duree_a, images_a = duree_et_images(video_a)
     duree_b, images_b = duree_et_images(video_b)
     if abs(duree_a - duree_b) > ECART_DUREE or images_a != images_b:
@@ -156,22 +301,35 @@ def comparer(avant, apres, changees=()):
         s["narration"]["start_s"] for s in fiche_b["scenes"]
     ]:
         ecarts.append("scènes : liste ou débuts différents")
-    if not ecarts:
-        images, son = (
-            ecarts_image(video_a, video_b),
-            ecart_son(video_a, video_b, duree_a),
-        )
+    pistes_a, pistes_b = pistes(video_a), pistes(video_b)
+    memes_natures = pistes_a.keys() == pistes_b.keys()
+    if memes_natures and "son 1" not in pistes_a:
+        raise ValueError(f"piste_son_absente:{video_a.name}")
+    mesurable = memes_natures and not ecarts
+    ecarts += ecarts_pistes(pistes_a, pistes_b)
+    if mesurable:
+        images = ecarts_image(video_a, video_b)
         bornes = [0, *debuts[1:], duree_a + 1]
+        seules = film_guard.one_picture_one_sound(pistes_a.values())
+        if seules:
+            sons = {"son": niveaux(ecart_son(video_a, video_b, duree_a), bornes)}
+        else:
+            sons, reserves = juger_pistes(
+                video_a, video_b, pistes_a, pistes_b, duree_a, bornes
+            )
         for rang, nom in enumerate(noms):
             debut, fin = bornes[rang], bornes[rang + 1]
             image = max(images[round(debut * CADENCE) : round(fin * CADENCE)])
-            niveau = dbfs(son[round(debut * ECHANTILLONS) : round(fin * ECHANTILLONS)])
+            niveau = max((son[rang] for son in sons.values()), default=-math.inf)
             a, b = fiche_a["scenes"][rang], fiche_b["scenes"][rang]
             differences = []
             if image > ECART_IMAGE:
                 differences.append(f"{nom} : image différente ({image} sur 255)")
-            if niveau > ECART_SON_DBFS:
-                differences.append(f"{nom} : son différent ({niveau:.0f} dBFS)")
+            changes = [s for s in sons if sons[s][rang] > ECART_SON_DBFS]
+            differences += [
+                f"{nom} : {son} différent ({sons[son][rang]:.0f} dBFS)"
+                for son in changes
+            ]
             if any(a[cle] != b[cle] for cle in ("narration", "caption")):
                 differences.append(f"{nom} : texte ou repères différents")
             # La fiche dit ce qui était voulu ; seul le film dit ce qui a été rendu.
@@ -182,6 +340,9 @@ def comparer(avant, apres, changees=()):
                 ecarts.append(
                     f"{nom} : annoncée changée, aucun changement dans le film"
                 )
+            elif changes and not seules:
+                # Rien ne dit si une description changée avec sa scène est la bonne.
+                reserves.append(f"{nom} : à écouter, {' et '.join(changes)} différent")
             scenes.append(
                 {
                     "scene": nom,
@@ -205,11 +366,16 @@ def comparer(avant, apres, changees=()):
             != hors_scenes(apres, fiche_b, nom, changees)
         ]
     return {
-        "statut": "FAIL" if ecarts else "PASS",
+        "statut": "FAIL" if ecarts else "UNVERIFIED" if reserves else "PASS",
         "duree_s": [duree_a, duree_b],
         "images": [images_a, images_b],
+        "pistes": {
+            "avant": [p["nom"] for p in pistes_a.values()],
+            "apres": [p["nom"] for p in pistes_b.values()],
+        },
         "scenes": scenes,
         "ecarts": ecarts,
+        "reserves": reserves,
     }
 
 
@@ -227,13 +393,18 @@ def main():
             options.avant.resolve(), options.apres.resolve(), options.changee
         )
     except (OSError, ValueError, KeyError, subprocess.SubprocessError) as erreur:
-        print(json.dumps({"statut": "FAIL", "raison": str(erreur)}, ensure_ascii=False))
-        return 1
+        # Un outil absent ou trop lent ne prouve rien, ni pour le film ni contre lui.
+        sans_outil = isinstance(erreur, subprocess.TimeoutExpired) or (
+            getattr(erreur, "filename", None) in ("ffmpeg", "ffprobe")
+        )
+        statut = "UNVERIFIED" if sans_outil else "FAIL"
+        print(json.dumps({"statut": statut, "raison": str(erreur)}, ensure_ascii=False))
+        return CODES[statut]
     write_text(
         options.rapport, json.dumps(rapport, ensure_ascii=False, indent=2) + "\n"
     )
     print(json.dumps(rapport, ensure_ascii=False, indent=2))
-    return 1 if rapport["ecarts"] else 0
+    return CODES[rapport["statut"]]
 
 
 if __name__ == "__main__":

@@ -12,7 +12,9 @@ Refusé :
 - voix_absente:N     le créneau de la phrase N de la fiche est silencieux à 80 % ou plus ;
 - image_noire:P      l'écran est noir pendant la moitié du film ou plus (P en pour cent) ;
 - image_figee:P      une seule image tient 90 % du film ou plus ;
-- son_illisible, temoin_illisible   FFmpeg ne lit pas le son, ou pas le fichier.
+- son_illisible, temoin_illisible   FFmpeg ne lit pas le son, ou pas le fichier ;
+- pistes_en_trop     le fichier porte autre chose qu'une vidéo et un son : ce contrôle n'en mesure
+                     qu'une de chaque, et un lecteur peut en jouer une autre.
 
 Les seuils viennent d'une mesure du 28 novembre 2026 sur six témoins approuvés : aucun noir, et un
 film immobile 88 à 96 % du temps, en 9 à 31 plans fixes dont le plus long tient au plus 34 % de la
@@ -29,6 +31,9 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+
+import film_guard
+import retouche_locale
 
 SILENT_LUFS = -50.0
 SILENCE = "silencedetect=noise=-50dB:d=0.2"
@@ -58,6 +63,7 @@ def ffmpeg(draft, *filters):
 
 def measure(draft):
     """Durée, noir, plus long plan fixe, niveau et silences du témoin ; ValueError s'il est illisible."""
+    reason = "temoin_illisible"
     try:
         duration = float(
             subprocess.check_output(
@@ -75,11 +81,18 @@ def measure(draft):
                 timeout=60,
             )
         )
+        streams = retouche_locale.streams(draft)
+        kinds = [s["codec_type"] for s in streams]
+        single = film_guard.one_picture_one_sound(streams)
+        # Une piste qui manque garde son motif : temoin_illisible ici, son_illisible plus bas.
+        if {"video", "audio"} <= set(kinds) and not single:
+            reason = "pistes_en_trop : " + ", ".join(kinds)
+            raise ValueError(reason)
         picture = ffmpeg(draft, "-an", "-vf", PICTURE)
         if picture.returncode != 0 or duration <= 0:
-            raise ValueError("temoin_illisible")
+            raise ValueError(reason)
     except (subprocess.SubprocessError, ValueError) as exc:
-        raise ValueError("temoin_illisible") from exc
+        raise ValueError(reason) from exc
     sound = ffmpeg(draft, "-vn", "-af", f"{SILENCE},loudnorm=print_format=json")
     try:
         text = sound.stderr

@@ -257,7 +257,9 @@ class RealWitness(unittest.TestCase):
             with self.subTest(kind=kind):
                 target = self.root / f"{kind}.mp4"
                 second_track(self.root, kind, target)
-                reasons = " ".join(content.run(self.root, target))
+                # Refus avant toute mesure : aucun décodage n'est lancé.
+                with mock.patch.object(content, "ffmpeg", side_effect=AssertionError):
+                    reasons = " ".join(content.run(self.root, target))
                 self.assertIn("pistes_en_trop", reasons)
                 self.assertIn(kind, reasons)
 
