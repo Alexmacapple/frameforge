@@ -116,13 +116,15 @@ TOOLS["recette.py"] += ("test_reecouter",)
 OTHERS += (
     ("recette.py", "extrait calé sur le film", '"aresample=async=1:first_pts=0"', '"anull"'),
     ("recette.py", "son tardif comblé", "async=1:first_pts=0", "async=1"),
-    ("recette.py", "repère hors MP4", 'if "mp4" not in lu["format"]["format_name"]', "if False"),
+    ("recette.py", "repère hors MP4", 'if "mp4" not in formats:', "if False:"),
     ("recette.py", "repère à plusieurs pistes", "if pistes != 1:", "if False:"),
-    ("recette.py", "repère à départ décalé", 'if abs(float(lu["format"]["start_time"])) > 1 / IMAGES_PAR_SECONDE', "if False"),
-    ("recette.py", "instant avant l'extrait", 'if not 0 <= ecart["instant_s"] <= duree + 0.005', 'if not ecart["instant_s"] <= duree + 0.005'),
-    ("recette.py", "instant après l'extrait", 'if not 0 <= ecart["instant_s"] <= duree + 0.005', 'if not 0 <= ecart["instant_s"]'),
+    ("recette.py", "repère à départ décalé", "if abs(depart) > 1 / IMAGES_PAR_SECONDE:", "if False:"),
+    ("recette.py", "instant avant l'extrait", 'if not 0 <= round(ecart["instant_s"] * 1000)', 'if not round(ecart["instant_s"] * 1000)'),
+    ("recette.py", "instant après l'extrait", " <= round(duree * 1000) + 5:", ":"),
+    ("recette.py", "instant infini", "            OverflowError,\n", ""),
     ("recette.py", "repère estimé", '"mesuré" if ecart["entendu"] else "estimé"', '"mesuré"'),
     ("recette.py", "parole non mesurée", "    alertes_parole = None\n    if not", "    alertes_parole = []\n    if not"),
+    ("recette.py", "texte impossible à écrire", '"utf-8", "backslashreplace"', '"utf-8"'),
 )  # fmt: skip
 
 

@@ -314,6 +314,12 @@ def metadonnees(fiche, film):
     return problemes, alertes
 
 
+def en_json(donnees):
+    """JSON lisible ; un caractère impossible à écrire en UTF-8 y garde sa forme échappée."""
+    texte = json.dumps(donnees, ensure_ascii=False, indent=2) + "\n"
+    return texte.encode("utf-8", "backslashreplace").decode("utf-8")
+
+
 def extrait_son(video, debut, duree, cible, *options):
     """Écrit en WAV le son d'un passage, calé sur l'horloge du film.
 
@@ -333,28 +339,33 @@ def longueur(extrait):
 
 def sans_repere(video):
     """Dit pourquoi l'instant d'un extrait ne se reporte pas dans ce fichier ; vide s'il s'y reporte."""
-    lu = json.loads(
-        subprocess.check_output(
-            ["ffprobe", "-v", "error", "-show_entries",
-             "format=format_name,start_time:stream=codec_type", "-of", "json", str(video)],
-            timeout=60,
-        )
-    )  # fmt: skip
-    if "mp4" not in lu["format"]["format_name"]:
+    try:
+        lu = json.loads(
+            subprocess.check_output(
+                ["ffprobe", "-v", "error", "-show_entries",
+                 "format=format_name,start_time:stream=codec_type", "-of", "json", str(video)],
+                timeout=60,
+            )
+        )  # fmt: skip
+        formats = lu["format"]["format_name"].split(",")
+        depart = float(lu["format"]["start_time"])
+        pistes = sum(piste["codec_type"] == "audio" for piste in lu["streams"])
+    except (subprocess.SubprocessError, LookupError, TypeError, ValueError):
+        return "la forme du fichier est illisible"
+    if "mp4" not in formats:
         return "le fichier n'est pas un MP4"
-    pistes = sum(piste["codec_type"] == "audio" for piste in lu["streams"])
     if pistes != 1:
         return f"le film a {pistes} pistes son"
-    if abs(float(lu["format"]["start_time"])) > 1 / IMAGES_PAR_SECONDE:
+    if abs(depart) > 1 / IMAGES_PAR_SECONDE:
         return "le film ne commence pas à zéro"
     return ""
 
 
 def alerte(rang, scene, ecart, duree, obstacle, empreinte):
     """Un écart à écouter, avec de quoi le retrouver dans ce fichier de film, et dans lui seul."""
-    # Le contrôleur arrondit l'instant à 0,01 s : il peut dépasser l'extrait de la moitié.
-    if not 0 <= ecart["instant_s"] <= duree + 0.005:
-        obstacle = obstacle or "instant annoncé hors de l'extrait"
+    # Le contrôleur arrondit l'instant à 0,01 s : il peut dépasser l'extrait de 5 millièmes.
+    if not 0 <= round(ecart["instant_s"] * 1000) <= round(duree * 1000) + 5:
+        obstacle = "instant annoncé hors de l'extrait"
     repere = "mesuré" if ecart["entendu"] else "estimé"
     return {
         "id": f"phrase-{rang}-mot-{ecart['position'] + 1}",
@@ -409,8 +420,6 @@ def parole(fiche, film, moteur):
                     moteur=moteur,
                 )
             )
-    if check_manifest.sha(video) != empreinte:
-        raise ValueError("film modifié pendant l'écoute")
     return [
         alerte(rang, scene, e, duree, obstacle, empreinte)
         for rang, (scene, duree, clip) in enumerate(
@@ -447,6 +456,7 @@ def recetter(film, rapport, moteur=None, images=None):
         except (
             OSError,
             LookupError,
+            OverflowError,
             TypeError,
             ValueError,
             subprocess.SubprocessError,
@@ -509,7 +519,10 @@ def recetter(film, rapport, moteur=None, images=None):
 
         def lire_parole():
             nonlocal alertes_parole
-            alertes_parole = parole(fiche, film, moteur)
+            lues = parole(fiche, film, moteur)
+            if check_manifest.sha(video) != empreinte:
+                raise ValueError("film modifié pendant la recette")
+            alertes_parole = lues
             return [], [
                 f"{a['scene']} : prévu « {a['prevu']} », entendu « {a['entendu']} »"
                 for a in alertes_parole
@@ -544,7 +557,7 @@ def recetter(film, rapport, moteur=None, images=None):
         # Liste vide : rien à réécouter. null : la parole n'a pas été mesurée.
         "alertes_parole": alertes_parole,
     }
-    write_text(rapport, json.dumps(resultat, ensure_ascii=False, indent=2) + "\n")
+    write_text(rapport, en_json(resultat))
     return resultat
 
 
