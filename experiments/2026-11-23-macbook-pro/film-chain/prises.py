@@ -17,6 +17,7 @@ rapport de voix. Seul « garder » change le film. Sortie : 0 fait, 1 refusé, i
 
 import argparse
 import contextlib
+import hashlib
 import json
 import os
 import shutil
@@ -199,6 +200,7 @@ def possible(made):
     return (
         {"text", "duration_s"} <= made.keys() <= MEASURES | {"seed"}
         and reported(made) != ""
+        and all(isinstance(value, str) for value in sentence(made).values())
         and type(made.get("seed", 1)) is int
         and made.get("seed", 1) in SEEDS
         and type(made.get("peak_limited", False)) is bool
@@ -222,7 +224,10 @@ def valid(folder, ref):
             or not isinstance(trial["settings"], dict)
             or not 2 <= len(sounds) <= 1 + MAX_TAKES
             or not all(possible(made) for made in sounds)
-            or any(sentence(made) != sentence(sounds[0]) for made in sounds)
+            or any(
+                sentence(made) != {**sentence(sounds[0]), "audio_ref": ref}
+                for made in sounds
+            )
             or len(set(seeds)) < len(seeds)
         ):
             raise ValueError(f"{TRIAL} de {ref} se contredit")
@@ -239,6 +244,9 @@ def heard(path, made, name=None):
         )
     try:
         length, samples = measured(path), audio_pcm(path)
+        # Une piste peut exister sans donner un seul échantillon : c'est l'empreinte du vide.
+        if samples == hashlib.sha256().hexdigest():
+            raise ValueError("aucun échantillon")
     except (subprocess.SubprocessError, ValueError) as error:
         raise ValueError(f"{name} : aucun son lisible") from error
     # Tolérance du contrôle measured_audio, en millisecondes entières : la même dans les deux sens.
