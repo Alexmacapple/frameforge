@@ -285,7 +285,7 @@ Ce que ce contrôle laisse `UNVERIFIED` alors que le film est sain, ou que l'éc
 Deux messages à lire avec prudence :
 
 - **Texte `null` dans une entrée.** `"text": null` donne `FAIL`, « texte changé depuis la voix », au contrôle `synthese` : c'est peut-être le rapport qui est abîmé.
-- **Deux scènes au même identifiant et au même clip.** Elles sont nommées pareil, `scene-1 (voice1.wav)` : seule la valeur attendue les distingue.
+- **Deux scènes au même identifiant et au même clip.** Elles sont nommées pareil, `scene-1 (voice1.wav)` : seule la valeur attendue les distingue ; si elle est la même, les deux messages sont identiques.
 
 `test_reglages_voix.py` tient ces verdicts avec de faux moteurs, ces trois cas `UNVERIFIED`, et les limites sur le brouillon, l'empreinte recopiée, la clé écrite deux fois, les valeurs invraisemblables, les décimaux, le nombre trop petit, le marqueur de prise humaine, le mot privé et le chemin donné comme modèle. `test_fiche_checks.py` tient la fiche refusée et l'approbation.
 
