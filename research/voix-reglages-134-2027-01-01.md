@@ -1,6 +1,6 @@
 # Voix et réglages validés par l'auteur
 
-Correctif de l'[issue nº 134](https://github.com/Alexmacapple/frameforge/issues/134), parti de la révision `588b613`. Premier correctif : rouge `fd9f459`, vert `2dd8f42`. Reprise après vérification, en deux temps : rouge `0a6f35e` et vert `c2c8336` pour les constats, rouge `4c35246` et vert `73d4fa2` pour les défauts voisins. Sauf mention contraire, ce rapport décrit `73d4fa2`.
+Correctif de l'[issue nº 134](https://github.com/Alexmacapple/frameforge/issues/134), parti de la révision `588b613`. Premier correctif : rouge `fd9f459`, vert `2dd8f42`. Reprise après vérification, en deux temps : rouge `0a6f35e` et vert `c2c8336` pour les constats, rouge `4c35246` et vert `73d4fa2` pour les défauts voisins. Dernière passe, après une seconde vérification : rouge `0acf4c9`, vert `a5a4ef0`. Sauf mention contraire, ce rapport décrit `a5a4ef0`.
 
 Trois sortes d'affirmations sont séparées : les faits observés, avec leur commande ou leur fichier ; les déductions, annoncées comme telles ; ce qui reste `UNVERIFIED`.
 
@@ -23,7 +23,7 @@ correction demandée avec A / 1 : autre_voix_ou_reglage:speed
 
 La comparaison de la narration ne voit rien. La correction, elle, refuse déjà l'autre voix : ce refus n'est pas touché.
 
-Le script est en annexe. À `73d4fa2`, il ajoute, pour la voix B : `speed attendu 1, lu 1.3` et `voice attendu "A", lu "B"`.
+Le script est en annexe. À `a5a4ef0`, il ajoute, pour la voix B : `speed attendu 1, lu 1.3` et `voice attendu "A", lu "B"`.
 
 Au commit rouge, la même situation est jouée par la recette, avec des clips et des rapports sortis des trois synthèses. Deux motifs d'échec : la fiche n'a pas de place pour la voix validée, et la recette ne signale rien.
 
@@ -64,17 +64,20 @@ Le test `TransmisTests` appelle chaque adaptateur avec un faux moteur et relève
 - La constante `SETTINGS` donne, pour chacune des trois synthèses, les réglages qu'elle écrit toujours dans son rapport. Chacun est exigé des deux côtés ; absent d'un côté ou des deux, il donne `UNVERIFIED`.
 - Un réglage hors de cette liste n'est jamais validé, même égal des deux côtés : un débit pour Libra-TTS, un moteur nommé pour Kokoro, un style pour n'importe lequel. Un moteur absent de la liste ne valide rien. Deux mots ou deux nombres différents donnent `FAIL`, comme pour un réglage de la liste.
 - Un réglage écrit sur un clip prime sur celui du film.
-- Une entrée du rapport décrit un clip si son chemin réel est le sien, sans tenir compte de la casse ni de la forme des accents. Deux entrées pour un clip : `UNVERIFIED`. Une autre entrée qui porte la même empreinte, ou qui mène au même fichier par un lien dur, avec d'autres réglages : `UNVERIFIED`, sauf écart prouvé sur le clip lui-même.
-- Chaque entrée est lue seule. Une entrée mal formée est nommée par son rang ; les autres scènes sont jugées. Le contrôle `synthese` suit la même règle.
-- Le clip présent doit porter l'empreinte que le rapport lui donne. Sinon le rapport ne décrit pas ce clip : `UNVERIFIED` ici, et `FAIL` dans le contrôle `synthese`, qui existait déjà.
+- Une entrée du rapport décrit un clip si elle porte, caractère pour caractère, le nom que la fiche écrit dans `audio_ref`. Aucun nom n'est rapproché d'un autre, ni par son chemin, ni par son empreinte, ni par un lien.
+- Toute autre entrée rend le contrôle `UNVERIFIED` et est nommée par son rang : nom que la fiche ne cite pas, nom qui n'est pas un texte, entrée qui n'est pas un objet. Un clip décrit plusieurs fois sous son nom exact est `UNVERIFIED` aussi.
+- Deux phrases dont les clips ont la même empreinte doivent avoir les mêmes réglages, sinon `UNVERIFIED`, même si chaque phrase concorde avec sa propre entrée : un même son n'a qu'une voix. L'empreinte est celle du fichier présent, déjà calculée pour le comparer à son entrée.
+- Chaque entrée est lue seule : les phrases dont l'entrée est propre sont jugées, et un écart y reste un `FAIL`.
+- Le contrôle `synthese` lit les mêmes entrées. Il nomme une entrée mal formée, mais pas une entrée en trop, et retient la dernière description d'un clip décrit deux fois, comme à `588b613`. Dans une entrée sans `text` ou sans `sha256`, il compare les champs présents et nomme les champs absents. Il s'arrête au premier écart d'une phrase, dans l'ordre texte, prononciation, clip, et ne compare rien si le clip manque dans le dossier, comme à `588b613`.
+- Le clip présent doit porter l'empreinte que son entrée lui donne. Sinon, ou si l'entrée n'en donne pas, rien ne relie le clip à l'entrée : `UNVERIFIED` ici, sans comparer les réglages. Si l'entrée donne une autre empreinte que celle du clip présent, le contrôle `synthese`, qui existait déjà, rend `FAIL`.
 - 1 et 1.0 sont égaux, sans tolérance. Un accord ou un écart demande, des deux côtés, un nombre fini pour le débit, la graine, le niveau visé et le silence final, et un mot lisible pour les autres réglages de la liste. Un mot lisible, blancs en bord retirés, a au moins une lettre ou un chiffre et aucun caractère non imprimable au sens de Python. Le reste donne `UNVERIFIED`, même écrit à l'identique des deux côtés.
 - Une voix dont le nom contient « humain » est une prise humaine : elle n'est jamais validée.
 - Le détail ne recopie qu'un nombre ou un mot simple d'un réglage de l'une des trois listes, de 64 caractères au plus, et « enregistrement humain ». Le reste est annoncé par sa nature.
-- `debit_voix` rend `NOT_APPLICABLE` quand toutes les phrases viennent de Libra-TTS ou de Qwen3-TTS, sans débit écrit nulle part. Un débit demandé à l'un des deux reste `UNVERIFIED`, que le rapport l'annonce ou non : le dire sans objet cacherait une demande non honorée.
+- `debit_voix` rend `NOT_APPLICABLE` quand chaque phrase a des `voice_settings`, même réduits à la graine, et un clip conforme à son entrée, que toutes viennent de Libra-TTS ou de Qwen3-TTS d'après le rapport, et qu'aucun débit n'est écrit pour elles. Il ne dit rien de la voix. Un débit écrit sur une entrée en trop n'y change rien : l'entrée, elle, est signalée. Un débit demandé à l'un des deux moteurs reste `UNVERIFIED`, que le rapport l'annonce ou non : le dire sans objet cacherait une demande non honorée.
 
 ## Attaques essayées
 
-« Avant » est le verdict du contrôle `synthese` à `588b613`, pour les mêmes clips et le même rapport. Depuis la reprise, la fonction `compare` qui le rend lit chaque entrée seule ; elle donne le même résultat qu'à `588b613` sur les fiches du dépôt (script en annexe). « Après » est le verdict de `reglages_voix` à `73d4fa2` ; chaque ligne est tenue par un test de `test_reglages_voix.py`. Les cas ajoutés par la reprise ont leur propre section.
+« Avant » est le verdict du contrôle `synthese` à `588b613`, pour les mêmes clips et le même rapport. Depuis la reprise, la fonction `compare` qui le rend lit chaque entrée seule ; elle donne le même résultat qu'à `588b613` sur les fiches du dépôt (script en annexe). « Après » est le verdict de `reglages_voix` à `a5a4ef0` ; chaque ligne est tenue par un test de `test_reglages_voix.py`. Les cas ajoutés par la reprise et par la dernière passe ont leur propre section.
 
 | Attaque ou témoin | Avant | Après |
 |---|---|---|
@@ -148,9 +151,14 @@ Un film déjà approuvé ne peut pas recevoir `voice_settings` après coup sans 
 - **La vraisemblance des valeurs.** Un débit 0 ou une voix qui n'existe pas, écrits des deux côtés, donnent `PASS`.
 - **Deux décimaux très proches.** Python lit un décimal en nombre flottant de 64 bits : `1.20000000000000001` se lit comme `1.2` et donne `PASS`. `1.20000000000001`, qui a 15 chiffres significatifs, donne `FAIL`. Déduction, tirée de ce format : deux nombres d'au plus 15 chiffres significatifs, de grandeur ordinaire, ne sont pas confondus.
 - **Un marqueur de prise humaine écrit autrement.** « prise au micro », accompagné de réglages de synthèse des deux côtés, donne `PASS`. Une voix de synthèse nommée « surhumain » reste `UNVERIFIED`.
-- **Une copie du clip décrite sans son empreinte.** `{"audio_ref": "copie.wav", "voice": "am_adam"}`, sans `sha256`, est ignorée : `copie.wav` est un autre fichier, que la fiche ne cite pas. Le clip lui-même garde son `PASS`.
-- **L'écart d'un clip décrit deux fois.** Il n'est pas comparé : `UNVERIFIED`, même si les deux descriptions s'écartent de la fiche.
-- **Un mot simple mais privé.** Un prénom donné comme voix est recopié dans le détail, comme le nom en un mot d'un réglage inconnu.
+- **Un nombre trop petit pour être lu.** `"seed": 1e-500` se lit 0 : `PASS` si la fiche demande 0. `1e-300` donne `FAIL`.
+- **Une clé écrite deux fois** dans le même objet JSON. La dernière valeur compte : `{"audio_ref": "voice2.wav", "voice": "am_adam", "voice": "ff_siwis"}` donne `PASS` si la fiche demande `ff_siwis`. Testé au niveau du film et sur l'entrée d'un clip.
+- **L'écart d'un clip décrit deux fois.** Il n'est pas comparé : `UNVERIFIED`, même si les deux descriptions s'écartent de la fiche. `synthese` compare la dernière et ne dit rien de l'autre.
+- **L'autre voix d'une entrée sans empreinte.** Elle n'est pas nommée : `UNVERIFIED`, « le clip présent n'est pas celui du rapport ».
+- **Une phrase retirée de la fiche après la synthèse.** Le film est sain, mais l'ancienne entrée reste dans le rapport : `UNVERIFIED`. On en sort en la retirant du rapport, ou par `--corriger` si une autre phrase a changé, car il récrit le rapport sans elle. Sans autre changement, `--corriger` répond `rien_a_corriger`.
+- **Un clip que le rapport nomme autrement que la fiche.** `./voice2.wav` ou des accents décomposés : `UNVERIFIED` dans les deux contrôles, même si le fichier est le bon. Nos synthèses recopient le nom de la fiche.
+- **Un mot simple mais privé.** Un prénom donné comme voix est recopié dans le détail, comme le nom en un mot d'un réglage inconnu. Un chemin en deux parties donné comme modèle aussi, `"model": "dossier/prise.wav"` : il a la forme d'un nom de modèle, et le taire cacherait la valeur lue quand le modèle a vraiment changé.
+- **Un lexique illisible.** Dans `synthese`, il interrompt la comparaison comme à `588b613` : `UNVERIFIED`, même si le texte d'une phrase a changé. Observé, non corrigé : ce n'est pas le rapport de voix.
 - **Comparer deux rendus** : `comparer_rendus.py` signale une fiche dont la narration a changé. Poser la référence avant de copier le dossier « avant ».
 
 ## Ce qui reste UNVERIFIED
@@ -161,12 +169,11 @@ Un film déjà approuvé ne peut pas recevoir `voice_settings` après coup sans 
 
 ## Reprise après la première vérification
 
-Un vérificateur indépendant a refusé la version `2dd8f42`. Chaque ligne donne le constat, le test qui le tient dans `test_reglages_voix.py`, le résultat à `6e2e4c6` et à `73d4fa2`.
+Un vérificateur indépendant a refusé la version `2dd8f42`. Chaque ligne donne le constat, le test qui le tient dans `test_reglages_voix.py`, le résultat à `6e2e4c6` et après la reprise, inchangé depuis. Les cas d'un clip décrit sous un autre nom sont dans la section suivante : le code qui les tenait a été retiré.
 
 | Constat | Test | Avant | Après |
 |---|---|---|---|
 | Débit fictif, écrit des deux côtés, Libra-TTS et Qwen3-TTS | `test_setting_the_synthesis_does_not_send_is_never_validated` | PASS | UNVERIFIED |
-| Clip décrit deux fois, sous deux écritures du chemin | `test_clip_described_twice_is_seen_whatever_path_is_written` | PASS | UNVERIFIED |
 | Écart prouvé, et une autre entrée sans nom ou `null` | `test_malformed_entry_never_hides_a_proven_gap` | UNVERIFIED, écart perdu | FAIL, l'écart et l'entrée sont nommés |
 | Valeur vide ou faite d'espaces dans le rapport | `test_value_that_says_nothing_is_not_a_certain_gap` | FAIL | UNVERIFIED |
 | Débit `"1.2"` en texte des deux côtés | `test_same_value_of_the_wrong_nature_on_both_sides_is_unverified` | PASS | UNVERIFIED |
@@ -185,21 +192,13 @@ Voisins essayés, tenus par les mêmes tests et par ceux que la ligne cite :
 
 | Voisin | Avant | Après |
 |---|---|---|
-| Chemin du second clip : `a/../`, `.//`, barre finale, casse, accents décomposés, absolu, lien symbolique, dossier lié | PASS | UNVERIFIED |
-| Clip cité une seule fois, sous une de ces écritures | UNVERIFIED | PASS |
-| Même empreinte sous un autre nom, autre voix (`test_same_sound_with_other_settings_elsewhere_is_unverified`) | PASS | UNVERIFIED |
-| Deux phrases au même son et aux mêmes réglages (même test) | PASS | PASS |
-| Scène retirée de la fiche, encore au rapport (même test) | PASS | PASS |
-| Lien dur vers le clip, autre voix, sans empreinte (même test) | PASS | UNVERIFIED |
-| Deux phrases liées au même fichier, mêmes réglages (même test) | PASS | PASS |
-| Copie sous un autre nom, sans empreinte (`test_limits_that_still_pass_or_stay_unverified`) | PASS | PASS, limite |
 | Réglage d'une autre synthèse, ou inconnu, égal des deux côtés | PASS | UNVERIFIED |
 | Le même, présent d'un seul côté | UNVERIFIED | UNVERIFIED |
 | Le même, différent des deux côtés | FAIL | FAIL |
 | Moteur inconnu, tout le reste égal, débit compris (`test_unknown_engine_validates_nothing`) | PASS | UNVERIFIED |
 | `clips` : `null`, nombre, texte ou objet | UNVERIFIED | UNVERIFIED, liste nommée |
 | Entrée `null`, nombre, vrai, texte, liste ou objet vide, avec un écart ailleurs | UNVERIFIED, écart perdu | FAIL, entrée nommée |
-| `audio_ref` : `null`, nombre, liste, objet, vide, espaces, caractère nul, substitut isolé, avec un écart ailleurs | FAIL, entrée passée sous silence | FAIL, entrée nommée |
+| `audio_ref` : `null`, nombre, liste, objet, avec un écart ailleurs | FAIL, entrée passée sous silence | FAIL, entrée nommée |
 | Rapport qui n'est pas un objet (`test_absent_or_malformed_report_is_unverified`) | UNVERIFIED | UNVERIFIED |
 | Empreinte absente ou en liste sur une scène, écart sur l'autre | FAIL | FAIL |
 | Clip que le disque refuse de lire, écart sur l'autre scène | UNVERIFIED, écart perdu | FAIL, scène nommée |
@@ -217,12 +216,68 @@ Les défauts de `synthese` et du substitut isolé dans le nom d'un clip ou du fi
 
 Les deux contrôles partagent maintenant la lecture des entrées (`entries`) et l'empreinte d'un clip (`fingerprint`). Le rapport reste ouvert deux fois et chaque empreinte calculée deux fois, une par contrôle : n'en garder qu'une changerait la signature de `compare`, que des tests existants appellent.
 
+## Dernière passe
+
+Le vérificateur a refusé la reprise `6a1cde8`, dont le code est celui de `73d4fa2`. Le défaut de l'issue y était corrigé. Le refus portait sur le code ajouté pour reconnaître un clip décrit deux fois, et sur un recul du contrôle `synthese`.
+
+**Mesure** (script en annexe), sur les 87 fiches suivies par Git : 85 ont un rapport de voix, 415 entrées en tout. Aucun rapport n'a d'entrée que sa fiche ne cite pas, ni deux entrées au même nom. Aucune fiche ne cite deux fois un clip, aucun film n'a deux clips au même son. Une entrée en trop n'a donc pas la forme que nos synthèses écrivent : la signaler suffit, sans chercher quel clip elle désigne.
+
+**Retiré** :
+
+- `place`, qui résolvait le chemin réel de chaque entrée ;
+- le rapprochement de deux noms sans tenir compte de la casse, des accents ni de l'apostrophe ;
+- le rapprochement de deux entrées par empreinte écrite, par lien dur et par comparaison de leurs réglages ;
+- deux tests, `test_clip_described_twice_is_seen_whatever_path_is_written` et `test_same_sound_with_other_settings_elsewhere_is_unverified`, dont les cas sont repris par les tests ci-dessous ;
+- quatre mutations déclarées : chemin, nom vide, lien dur, entrée mal formée écartée.
+
+`narration_paths.py` passe de 397 à 390 lignes ; il en avait 222 à `588b613`. La baisse est petite parce que `synthese` gagne des lignes pour comparer les champs présents d'une entrée incomplète et nommer les champs absents.
+
+« Avant » est le résultat à `6a1cde8`, « après » à `a5a4ef0`. Sauf mention contraire, le contrôle est `reglages_voix`.
+
+| Constat | Test | Avant | Après |
+|---|---|---|---|
+| Copie du clip, autre voix, empreinte en majuscules ou suivie d'un espace | `test_copy_of_a_clip_described_with_another_voice_is_unverified` | PASS | UNVERIFIED |
+| Lien dur vers le clip, débit `true` pour 1 ou graine `false` pour 0, avec ou sans empreinte | `test_hard_link_described_with_a_boolean_is_unverified` | PASS | UNVERIFIED |
+| `l'été.wav` et `l’été.wav`, deux fichiers ; voix erronée sur le clip cité | `test_files_with_almost_the_same_name_stay_distinct` | UNVERIFIED, écart perdu | FAIL |
+| Les mêmes, tous deux cités et conformes | même test | UNVERIFIED | PASS |
+| Texte ou prononciation changés, et empreinte retirée de la même entrée : `synthese` | `test_incomplete_entry_never_hides_its_own_gap` | UNVERIFIED, écart perdu | FAIL, l'écart et le champ absent sont nommés |
+| Empreinte ou prononciation fausse, et texte retiré : `synthese` | même test | UNVERIFIED, écart perdu | FAIL, l'écart et le champ absent sont nommés |
+| Entrée en trop nommée `\udc80`, `\udcff` ou `a\udcffb.wav` | `test_entry_name_that_names_no_file_is_unverified` | PASS | UNVERIFIED |
+| `"seed": 1e-500` pour 0 | `test_limits_that_still_pass_or_stay_unverified` | PASS | PASS, limite écrite |
+| Modèle `dossier/prise.wav` | `test_unexpected_value_is_named_without_being_copied` | FAIL, recopié | FAIL, recopié, limite écrite |
+| Nom de réglage privé, commun aux deux documents, valeur différente ou `null` | `test_private_setting_name_common_to_both_documents_is_not_copied` | Non recopié, sans test | Non recopié, avec test |
+| `debit_voix` quand seule la graine est validée | `test_speed_without_object_says_nothing_of_the_voice` | NOT_APPLICABLE, README faux | NOT_APPLICABLE, README corrigé |
+
+Les quatre dernières lignes ne changent pas de résultat : elles fixent une limite, un masquage ou une phrase, et étaient déjà vraies au commit rouge. Le test de `debit_voix` n'y échoue que sur l'entrée en trop qu'il ajoute ensuite.
+
+Cas cherchés en plus :
+
+| Cas | Test | Avant | Après |
+|---|---|---|---|
+| Texte changé, et clip que le disque refuse de lire : `synthese` | `test_incomplete_entry_never_hides_its_own_gap` | UNVERIFIED, écart perdu | FAIL, les deux sont nommés |
+| Entrée sans texte ni prononciation, lexique changé : `synthese` | même test | UNVERIFIED | UNVERIFIED, champ nommé |
+| Deux phrases au même son, chacune conforme à son entrée, deux voix | `test_same_sound_cannot_have_two_validated_voices` | UNVERIFIED | UNVERIFIED |
+| Deux phrases au même son, mêmes réglages | même test | PASS | PASS |
+| Fiche qui cite deux fois `voice1.wav` : même voix, puis deux voix | même test | PASS, puis FAIL | PASS, puis FAIL |
+| Deux entrées au même nom exact | `test_clip_described_twice_is_unverified` | UNVERIFIED | UNVERIFIED |
+| Clé répétée dans l'unique entrée d'un clip, la bonne valeur en dernier | `test_setting_written_twice_in_the_report_counts_for_its_last_value` | PASS | PASS, limite écrite |
+| Entrée en trop : autre chemin, autre casse, lien symbolique, chemin absolu | `test_clip_is_described_under_the_exact_name_the_film_cites` | UNVERIFIED si sa voix diffère, sinon PASS | UNVERIFIED |
+| Clip décrit une seule fois, sous une autre écriture de son nom | même test | PASS | UNVERIFIED |
+| Phrase retirée de la fiche après la synthèse | `test_sentence_removed_after_the_voice_leaves_an_entry_to_remove` | PASS | UNVERIFIED, limite écrite |
+| Entrée sans empreinte, avec une autre voix | `test_limits_that_still_pass_or_stay_unverified` | UNVERIFIED | UNVERIFIED, limite écrite |
+
+La règle sur deux phrases au même son garde la seule partie utile du rapprochement retiré. Sans elle, la fiche pourrait donner deux voix à deux copies du même clip et le rapport les annoncer toutes deux : `PASS`. Elle compare les réglages annoncés pour deux phrases de la fiche, chacun déjà jugé pour sa propre phrase ; elle se sert de l'empreinte calculée sur le fichier, jamais d'un chemin.
+
+Pour une entrée en trop au nom vide, fait d'espaces, contenant un caractère nul ou un substitut isolé, `synthese` revient à son résultat de `588b613` : il ne la nomme plus. `reglages_voix` la nomme.
+
 ## Ce que l'issue nº 135 peut réutiliser
 
 - `voice_settings` dit ce que l'auteur a choisi pour une phrase. Garder une autre prise, c'est changer ce champ : sans ce choix écrit, une prise faite avec une autre graine donne `FAIL`.
 - Une prise peut écrire ses propres réglages sur son clip, dans le rapport : `compare_settings` les lit déjà.
 - **Un nouveau réglage doit entrer dans `SETTINGS`**, pour la synthèse qui l'écrit. Sinon il reste `UNVERIFIED`, même égal des deux côtés. Un réglage de cette liste est exigé de tous les films de cette synthèse : un numéro de prise écrit seulement dans certains rapports demanderait une règle de plus.
-- **Le rapport ne peut décrire qu'une prise par clip.** Une prise écartée, laissée dans `clips` sous le même chemin, rend la scène `UNVERIFIED`.
+- **Le rapport ne peut décrire que les clips que la fiche cite.** Une prise écartée, laissée dans `clips`, rend le film `UNVERIFIED`, sous le même nom comme sous un autre. Rangée dans le rapport sous une autre clé, par exemple `takes`, elle passe pour un réglage non validé : `UNVERIFIED` aussi (essayé à la main, sans test). Les prises écartées ont donc leur place hors du rapport, ou demandent une exception écrite dans `compare_settings`.
+- **La prise gardée** doit être décrite sous le nom que la fiche cite, caractère pour caractère, avec l'empreinte du fichier retenu.
+- **Deux phrases ne peuvent pas partager un son avec deux jeux de réglages**, graine comprise.
 - `MEASURES` sépare les mesures d'un clip de ses réglages. Une nouvelle mesure écrite dans le rapport est à y ajouter, sinon elle passe pour un réglage non validé.
 - À traiter par #135 (déduction, lue dans `narration_paths.py`) : `to_say` compare les réglages du film, pas ceux d'un clip, et `deposit` récrit l'entrée du clip refait. Corriger plus tard le texte d'une phrase dont la prise a ses propres réglages la ramènerait aux réglages du film. La recette le signalerait alors.
 
@@ -240,6 +295,8 @@ python3 -B -m unittest test_reglages_voix test_fiche_checks
 - Reprise, vert `c2c8336` : 79 tests, `OK`.
 - Défauts voisins, rouge `4c35246` : 80 tests, `FAILED (failures=27)`, aucune erreur.
 - Défauts voisins, vert `73d4fa2` : 80 tests, `OK`.
+- Dernière passe, rouge `0acf4c9` : 90 tests, `FAILED (failures=70)`, aucune erreur.
+- Dernière passe, vert `a5a4ef0` : 88 tests, `OK`. Entre ces deux commits, `test_reglages_voix.py` ne perd que les deux tests retirés.
 
 Suite complète, sans les deux classes `RealSynthesisTests`, qui chargent les vrais moteurs quand ils sont installés. Elles sont sautées en mémoire :
 
@@ -268,10 +325,13 @@ Pour quelques modules seulement, écrire leurs noms après `python3 -B -`.
 - `2dd8f42` : 558 tests, `OK (skipped=19)`.
 - `c2c8336` : 573 tests, `OK (skipped=19)`.
 - `73d4fa2` : pas de suite complète. Les huit modules qui lisent les outils changés depuis `c2c8336` ont été rejoués, avec le même saut : `test_reglages_voix`, `test_fiche_checks`, `test_corriger_narration`, `test_synthesize_kokoro`, `test_synthesize_libra`, `test_synthesize_qwen`, `test_recette` et `test_measure_audio`. Résultat : 192 tests, `OK (skipped=3)`.
+- `a5a4ef0` : 582 tests, `OK (skipped=19)`.
 
 Trois des 19 sauts viennent de ce choix. Les 16 autres demandent Playwright ou HyperFrames et existaient à `588b613`.
 
-Les mutations des contrôles ajoutés sont déclarées dans `mutants_outils.py`, sauf celles que `mutation_check.py` fabrique seul. Celles de `narration_paths.py` et de `recette.py` qui portent sur le rapport de voix ont été essayées en mémoire avec `test_reglages_voix`, comme le retrait de chaque élément de `SETTINGS`, `NUMBERS` et `MEASURES` : une assertion échoue à chaque fois. Ce relevé n'est pas rejouable depuis le dépôt ; `mutation_check.py` lui-même n'a pas été lancé et son résultat reste `UNVERIFIED`.
+Les mutations des contrôles ajoutés sont déclarées dans `mutants_outils.py`, sauf celles que `mutation_check.py` fabrique seul. Elles ne couvrent pas à elles seules chaque branche : la seconde vérification a trouvé deux masquages sans test, fermés depuis. À la dernière passe, 132 mutations ont été essayées en mémoire avec les deux modules ci-dessus : celles que le mécanisme produit de `compare` à `compare_settings`, celles de `recette.py` et de `check_manifest.py` qui portent sur la voix, et des retraits à la main, dont chaque élément de `SETTINGS`, `NUMBERS` et `MEASURES`. Une assertion échoue à chaque fois ; deux retraits avaient d'abord survécu, et un cas a été ajouté pour chacun. Ce relevé n'est pas rejouable depuis le dépôt ; `mutation_check.py` lui-même n'a pas été lancé et son résultat reste `UNVERIFIED`.
+
+Le contrôle `synthese` a aussi été comparé à celui de `588b613` sur 60 000 rapports tirés au hasard : même résultat sur les 36 818 rapports bien formés, jamais un résultat moins sévère sur les 23 182 autres. Ce relevé non plus n'est pas rejouable depuis le dépôt ; la comparaison sur les fiches l'est, en annexe.
 
 ## Annexe : essai de l'issue
 
@@ -313,7 +373,7 @@ FIN
 
 ## Annexe : films du dépôt
 
-À partir de `2dd8f42`, avec les clips des films présents en local. Mêmes nombres à `73d4fa2`.
+À partir de `2dd8f42`, avec les clips des films présents en local. Mêmes nombres à `73d4fa2` et à `a5a4ef0`.
 
 ```bash
 python3 -B - <<'FIN'
@@ -387,4 +447,44 @@ FIN
 
 ```text
 {'même résultat': 87}
+```
+
+## Annexe : forme des rapports de voix du dépôt
+
+```bash
+python3 -B - <<'FIN'
+import collections, json, subprocess
+from hashlib import sha256
+from pathlib import Path
+
+racine = Path("../../..").resolve()
+liste = ["git", "ls-files", "*provenance-manifest.json"]
+compte = collections.Counter()
+for nom in subprocess.check_output(liste, text=True, cwd=racine).split():
+    film, fiche = (racine / nom).parent, json.loads((racine / nom).read_text("utf-8"))
+    cites = [scene["narration"]["audio_ref"] for scene in fiche["scenes"]]
+    sons = [sha256((film / c).read_bytes()).hexdigest() for c in cites if (film / c).is_file()]
+    compte["fiches"] += 1
+    compte["fiches qui citent deux fois un clip"] += len(cites) != len(set(cites))
+    compte["films avec deux clips au même son"] += len(sons) != len(set(sons))
+    if (film / "narration-synthesis.json").is_file():
+        clips = json.loads((film / "narration-synthesis.json").read_text("utf-8"))["clips"]
+        noms = [clip["audio_ref"] for clip in clips]
+        compte["rapports"] += 1
+        compte["entrées"] += len(noms)
+        compte["rapports avec une entrée en trop"] += not set(noms) <= set(cites)
+        compte["rapports avec un nom répété"] += len(noms) != len(set(noms))
+for cas, nombre in compte.items():
+    print(nombre, cas)
+FIN
+```
+
+```text
+87 fiches
+0 fiches qui citent deux fois un clip
+0 films avec deux clips au même son
+85 rapports
+415 entrées
+0 rapports avec une entrée en trop
+0 rapports avec un nom répété
 ```
