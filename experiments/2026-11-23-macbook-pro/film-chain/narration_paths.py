@@ -16,6 +16,7 @@ from tempfile import TemporaryDirectory, mkdtemp
 
 REPORT = "narration-synthesis.json"
 LEXICON = "prononciation.json"
+ABSENT = "clip absent en local"
 REDO_HELP = "refaire seulement les phrases changées d'un film pas encore rendu"
 # Dans le dossier local/ du film, que Git ignore.
 REPLACED = Path("local") / "voix-remplacees"
@@ -70,23 +71,30 @@ def compare(film, fiche):
     """Confronte le rapport de voix à la fiche, au lexique et aux clips : (défauts, manques)."""
     if not (film / REPORT).is_file():
         return [], ["rapport de voix absent"]
-    clips, missing = entries(film, json.loads((film / REPORT).read_text("utf-8")))
-    made = {clip["audio_ref"]: clip for _, clip in clips}
-    problems = []
+    report = json.loads((film / REPORT).read_text("utf-8"))
+    (made, missing, _), problems = entries(report, fiche), []
     for scene in fiche["scenes"]:
         text, ref = scene["narration"]["text"], scene["narration"]["audio_ref"]
-        clip, (digest, gap) = made.get(ref), fingerprint(film / ref)
-        if clip is None:
+        if not made[ref]:
             missing.append(f"{ref} : absent du rapport de voix")
-        elif gap:
+            continue
+        clip, (digest, gap) = made[ref][-1], fingerprint(film / ref)
+        if gap:
             missing.append(f"{ref} : {gap}")
-        elif not {"text", "sha256"} <= clip.keys():
-            missing.append(f"{ref} : entrée incomplète dans le rapport de voix")
-        elif clip["text"] != text:
+        if gap == ABSENT:
+            continue
+        unsaid = ", ".join(sorted({"text", "sha256"} - clip.keys()))
+        if unsaid:
+            missing.append(
+                f"{ref} : entrée incomplète dans le rapport de voix, sans {unsaid}"
+            )
+        # Seul un champ présent peut prouver un écart.
+        said = clip.get("spoken", clip.get("text"))
+        if clip.get("text", text) != text:
             problems.append(f"{ref} : texte changé depuis la voix")
-        elif clip.get("spoken", text) != spoken(film, text):
+        elif {"text", "spoken"} & clip.keys() and said != spoken(film, text):
             problems.append(f"{ref} : prononciation changée depuis la voix")
-        elif clip["sha256"] != digest:
+        elif digest and clip.get("sha256", digest) != digest:
             problems.append(f"{ref} : clip remplacé depuis la voix")
     return problems, missing
 
@@ -113,27 +121,27 @@ NUMBERS = {"speed", "seed", "target_lufs", "final_silence_s"}
 WORDS = set().union(*SETTINGS.values()) - NUMBERS
 
 
-def place(film, entry):
-    """Chemin du clip que cite une entrée, liens suivis ; vide si l'entrée est mal formée."""
-    try:
-        if entry["audio_ref"].strip():
-            return os.path.realpath(film / entry["audio_ref"])
-    except (AttributeError, LookupError, TypeError, ValueError):
-        pass
-    return ""
+def entries(report, fiche):
+    """Descriptions de chaque clip cité, sous le nom exact de la fiche ; aucun nom n'est rapproché.
 
-
-def entries(film, report):
-    """Entrées du rapport de voix, chacune avec le chemin de son clip, et manques nommés.
-
-    Chaque entrée est lue seule : une entrée mal formée ne cache pas un écart établi ailleurs.
+    Chaque entrée est lue seule : aucune ne cache un écart établi ailleurs. Rend ({nom : entrées},
+    entrées illisibles, entrées que la fiche ne cite pas), les deux dernières nommées par leur rang.
     """
+    made = {scene["narration"]["audio_ref"]: [] for scene in fiche["scenes"]}
     if not isinstance(report["clips"], list):
-        return [], ["liste des clips du rapport de voix illisible"]
-    clips = [(place(film, clip), clip) for clip in report["clips"]]
-    lost = [str(rank) for rank, (cited, _) in enumerate(clips, 1) if not cited]
+        return made, ["liste des clips du rapport de voix illisible"], []
+    lost, extra = [], []
+    for rank, clip in enumerate(report["clips"], 1):
+        ref = clip.get("audio_ref") if isinstance(clip, dict) else None
+        if not isinstance(ref, str):
+            lost.append(str(rank))
+        elif ref in made:
+            made[ref].append(clip)
+        else:
+            extra.append(str(rank))
     told = "entrées illisibles du rapport de voix : " + ", ".join(lost)
-    return [pair for pair in clips if pair[0]], [told] if lost else []
+    spare = "entrées du rapport de voix que la fiche ne cite pas : " + ", ".join(extra)
+    return made, [told] if lost else [], [spare] if extra else []
 
 
 def fingerprint(media):
@@ -143,7 +151,7 @@ def fingerprint(media):
             return hashlib.sha256(media.read_bytes()).hexdigest(), ""
     except OSError:
         return "", "clip illisible en local"
-    return "", "clip absent en local"
+    return "", ABSENT
 
 
 def legible(key, value):
@@ -195,46 +203,32 @@ def compare_settings(film, fiche):
     if not (film / REPORT).is_file():
         return [], ["rapport de voix absent"], False
     report = json.loads((film / REPORT).read_text("utf-8"))
-    clips, missing = entries(film, report)
+    made, lost, extra = entries(report, fiche)
     common = {key: value for key, value in report.items() if key != "clips"}
-    problems, unset, no_speed = [], [], 0
-
-    def settings(clip):
-        own = {key: value for key, value in clip.items() if key not in MEASURES}
-        return {**common, **own}
-
+    problems, missing, unset, heard, no_speed = [], lost + extra, [], {}, 0
     for scene in fiche["scenes"]:
         name, ref = scene["scene_id"], scene["narration"]["audio_ref"]
-        wanted, media = scene["narration"].get("voice_settings"), film / ref
-        # Sur un Mac, « Clip.wav » et « clip.wav » sont le même fichier.
-        where = same_word(place(film, scene["narration"]))
-        made = [clip for cited, clip in clips if same_word(cited) == where]
+        wanted, clips = scene["narration"].get("voice_settings"), made[ref]
         if not wanted:
             unset.append(name)
             continue
-        if len(made) != 1:
-            count = f"décrit {len(made)} fois dans le" if made else "absent du"
+        if len(clips) != 1:
+            count = f"décrit {len(clips)} fois dans le" if clips else "absent du"
             missing.append(f"{name} : clip {count} rapport de voix")
             continue
-        digest, gap = fingerprint(media)
+        digest, gap = fingerprint(film / ref)
         if gap:
             missing.append(f"{name} : {gap}")
             continue
-        if made[0].get("sha256") != digest:
+        if clips[0].get("sha256") != digest:
             missing.append(f"{name} : le clip présent n'est pas celui du rapport")
             continue
-        read = settings(made[0])
-        if any(
-            settings(clip) != read
-            and (
-                clip.get("sha256") == digest
-                or (os.path.exists(cited) and os.path.samefile(cited, media))
-            )
-            for cited, clip in clips
-        ):
-            missing.append(
-                f"{name} : même empreinte, autres réglages ailleurs dans le rapport de voix"
-            )
+        own = {key: value for key, value in clips[0].items() if key not in MEASURES}
+        read = {**common, **own}
+        # Un même son n'a qu'une voix, même si chaque phrase concorde avec sa propre description.
+        first, same = heard.setdefault(digest, (name, read))
+        if same != read:
+            missing.append(f"{name} : même empreinte, autres réglages que {first}")
         engine, both = read.get("engine", "kokoro"), wanted.keys() & read.keys()
         known = SETTINGS.get(engine, set()) if isinstance(engine, str) else set()
         unsaid = known - wanted.keys() - read.keys()
@@ -255,12 +249,11 @@ def compare_settings(film, fiche):
                     missing.append(f"{name} : prise humaine non prouvée par ce rapport")
                 continue
             asked, told = (shown(key, s[key]) for s in (wanted, read))
+            gap = f"{name} : {named([key])} attendu {asked}"
             if sure and differs(wanted[key], read[key]):
-                problems.append(f"{name} : {named([key])} attendu {asked}, lu {told}")
+                problems.append(f"{gap}, lu {told}")
             else:
-                missing.append(
-                    f"{name} : {named([key])} attendu {asked}, écrit autrement : {told}"
-                )
+                missing.append(f"{gap}, écrit autrement : {told}")
     if unset:
         missing.append("aucune voix validée dans la fiche : " + ", ".join(unset))
     return problems, missing, no_speed == len(fiche["scenes"])
