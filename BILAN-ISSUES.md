@@ -1,4 +1,54 @@
-# Bilan des 18 issues ouvertes
+# Bilan des issues
+
+## Vague #125 à #135, 2 janvier 2027
+
+Mac Studio, branche locale `fix/vague-126-135`, partie de `main` (`b97335c`). Rien n'est poussé, fusionné, commenté ni fermé sur GitHub : tout attend l'accord d'Alex.
+
+**Verdict : cinq correctifs prêts à fusionner, cinq études décidées, un correctif retiré.** Chaque correctif a été accepté par un vérificateur indépendant, seul, puis réuni aux autres. Aucun essai humain n'a eu lieu : VoiceOver, écoutes et vraies voix restent `UNVERIFIED`.
+
+### État de chaque issue
+
+- **#125, retouche vidéo dirigée par texte : décidée, `EXTRACT_ONLY`.** Deux courts fichiers de texte, proposition puis décision, suffiraient avant un rendu. Rien n'est construit. Il manque un rush autorisé et un essai avec VoiceOver. [Rapport](research/arbitrage-avant-rendu-125-2027-01-01.md).
+- **#126, première référence et synchronisation après coupe : en attente d'Alex.** Le défaut existe toujours dans `main`. Deux corrections ont été refusées trois fois chacune, puis retirées et archivées. Question : la reprendre autrement, ou la laisser ouverte ?
+- **#127, consignes utilisables avec VoiceOver : décidée, `EXTRACT_ONLY`.** Une question de plus dans la grille et un renvoi depuis le mode d'emploi, non faits. [Rapport](research/consignes-voiceover-127-2027-01-01.md).
+- **#128, aperçu et progression du rendu : décidée, `EXTRACT_ONLY`.** Montrer la progression que HyperFrames produit déjà, non fait. Pas d'aperçu partiel pour l'instant. [Rapport](research/apercu-progression-128-2027-01-01.md).
+- **#129, HyperFrames 0.10.84 sur un film neuf : décidée, `WATCH`.** Rester sur la version 0.8.33. Aucun essai sans film choisi ni installation autorisée. [Rapport](research/hyperframes-creation-129-2027-01-01.md).
+- **#130, six workflows et trois pilotes : décidée, cadrage rendu.** Les pilotes attendent quatorze réponses d'Alex, partie 5 du [rapport](research/workflows-pilotes-130-2027-01-01.md).
+- **#131, piste d'audiodescription perdue : livrée**, acceptée au quatrième tour. Une piste disparue, changée ou décalée est refusée ou signalée. Réserve : une voix supprimée garde un `PASS` si un son voisin déborde dans la scène annoncée. [Rapport](research/pistes-audio-131-2027-01-01.md).
+- **#132, style de sous-titres perdu : livrée**, acceptée au troisième tour. Hors de la scène annoncée, un texte, une position ou un bloc de style perdu est refusé. Réserve : l'outil compare des fichiers, pas l'affichage. [Rapport](research/styles-sous-titres-132-2027-01-01.md).
+- **#133, réécoute des alertes au clavier : livrée**, acceptée au troisième tour. `reecouter.py` joue le passage signalé et garde la décision. Réserve : l'essai avec VoiceOver n'est pas fait. [Rapport](research/reecoute-alertes-133-2027-01-01.md).
+- **#134, voix et réglages validés : livrée**, acceptée au quatrième tour. Une voix ou un réglage différent de la fiche est refusé. Réserve : les 87 fiches actuelles ne portent pas de voix validée et rendent `UNVERIFIED`. [Rapport](research/voix-reglages-134-2027-01-01.md).
+- **#135, plusieurs prises d'une phrase : livrée**, acceptée au troisième tour. Jusqu'à trois prises, écoute, choix et retour à l'original. Réserve : aucun vrai moteur n'a parlé, rien ne prouve que les prises s'entendent différentes. [Rapport](research/prises-multiples-135-2027-01-01.md).
+
+« Livrée » veut dire ici : accepté par le vérificateur et prêt à fusionner, pas encore dans `main`.
+
+### Preuves communes
+
+- **Tests** : 789 lancés sur la réunion (`8ee0a7a`), aucun échec, 16 sautés. Sautés : 13 faute de Playwright, 3 faute de HyperFrames 0.8.33. Trois essais de vraies voix (`RealSynthesisTests`) écartés. Départ : 534 tests, 16 sautés.
+- **Contrôle par mutation** : chaque contrôle retiré ou modifié un par un. 399 mutations à `6943ddc`, un survivant, couvert ensuite (`ae4ab5e`) ; puis 249 à `8ee0a7a` sur les fichiers touchés par #135 et sur la recette, aucun survivant. Les deux passages se recoupent en partie.
+- **Réunion** : acceptée par le vérificateur à `8ee0a7a`. Aucune ligne perdue dans les quatre fusions, les cinq défauts d'origine rejoués avant et après, et des parcours qui croisent plusieurs issues. Les retouches de documentation qui suivent ne lui ont pas été soumises.
+- **Films** : 87 fiches et 92 références inchangées ; 47 films et 529 médias épinglés relus, empreintes conformes.
+- **Comparateur** : 141 comparaisons de vrais films identiques à l'état d'avant, mesurées à `7303b21`, non refaites sur la réunion.
+
+### Ce qui reste `UNVERIFIED`
+
+- Les essais avec VoiceOver ou NVDA de #127, #133 et #135, et toute écoute humaine.
+- La diversité des prises avec un vrai moteur de voix.
+- Tout rendu : HyperFrames 0.8.33 n'est plus dans le cache npm de ce Mac.
+
+### Questions à Alex
+
+1. Publier la branche et fusionner les cinq correctifs ? Commenter et fermer ensuite #131 à #135 ?
+2. #126 : la reprendre avec une autre méthode, ou la laisser ouverte avec ce qui a été appris ?
+3. Retélécharger HyperFrames 0.8.33 sur le Mac Studio ? Sans lui, aucun rendu.
+4. Appliquer les petits ajouts proposés par #125, #127 et #128 ?
+5. Qui fait les essais avec VoiceOver de #133 et #135 ? Les protocoles sont dans les rapports.
+6. #132 : `check_manifest.py` doit-il accepter un sous-titre positionné, et `build_from_fiche.py` prévenir avant d'effacer un style ?
+7. Ouvrir une issue pour l'écart du second modèle que `controler_narration.py` perd quand les deux modèles entendent deux mots différents ?
+
+Les questions propres à chaque étude sont dans leur rapport.
+
+## Bilan des 18 issues du 26 décembre 2026
 
 26 décembre 2026, Mac Studio, à partir de `main` (`90dce06`). Les PR #108 à #114 ont été fusionnées le même jour, à la demande d'Alex (`2525a02`). Les dix-huit issues sont fermées ; #35 l'a été la dernière, sur un retour global accepté par Alex.
 

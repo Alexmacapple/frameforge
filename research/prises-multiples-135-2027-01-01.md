@@ -141,7 +141,7 @@ Essai complet dans `test_longer_take_moves_the_cues_and_names_the_gesture_left_b
 3. La capture n'a pas bougé : `gestures` rend `FAIL`, `scene-3 : résultat à 6.9 s, hors du sous-titre qui l'annonce`. C'est à l'auteur de trancher.
 4. Retour à l'original, mêmes outils : tous les fichiers du film sont identiques à l'octet à ceux d'avant.
 
-Si la fiche porte `voice_settings`, la recette rend `FAIL` sur la graine, `seed attendu 20261123, lu …`, jusqu'à ce que l'auteur la change dans la fiche. `garder` l'annonce, aucun outil ne l'écrit.
+Si la fiche porte `voice_settings`, la recette rend `FAIL` sur la graine, `seed attendu 20261123, lu …`, jusqu'à ce que l'auteur la change dans la fiche. Si la fiche ne porte pas de graine, elle rend `UNVERIFIED`. `garder` l'annonce, aucun outil ne l'écrit.
 
 La transcription réelle par `controler_narration.py` n'a pas été lancée sur une prise : elle demande un moteur d'écoute.
 
