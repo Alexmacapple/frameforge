@@ -7,17 +7,17 @@
 - **Le rapport de recette garde de quoi retrouver chaque alerte de parole qu'il liste** : identifiant, scène, textes prévu et entendu, niveau, instant dans l'extrait, instant dans le film, empreinte du fichier examiné.
 - **Une commande en lignes de texte, `reecouter.py`**, liste les alertes, joue l'une d'elles avec son contexte, note une décision et reprend la revue. Elle n'ajoute ni dépendance à installer ni écran à redessiner. Le seul fichier qu'elle garde est dans le dossier du film.
 - **Une décision ne passe pas d'un fichier de film à un autre.** La liste dit combien de carnets elle laisse de côté.
-- **Un rapport ou un carnet qui se contredit est refusé en entier**, sans réparation : voir « Reprise du 2 janvier 2027 ».
+- **Un rapport ou un carnet dont les données se contredisent est refusé en entier**, sans réparation. Les contradictions vues sont dans « Reprise » et « Retouche finale » ; celles qui ne le sont pas, dans « Limites ».
 - **L'essai avec VoiceOver n'a pas été fait** : il reste `UNVERIFIED`. Son protocole est plus bas.
 
-Aucun vrai moteur d'écoute n'a été appelé. La première suite complète, elle, a lancé ses essais ordinaires de synthèse de voix (`RealSynthesisTests`) ; celle de la reprise les écarte. Aucun son n'a été joué. Aucun film, référence ou fiche n'a été modifié.
+Aucun vrai moteur d'écoute n'a été appelé. La première suite complète, elle, a lancé ses essais ordinaires de synthèse de voix (`RealSynthesisTests`) ; les suivantes les écartent. Aucun son n'a été joué. Aucun film, référence ou fiche n'a été modifié.
 
 ## Ce qui est conservé, et où
 
 **Dans le rapport de recette**, le champ `alertes_parole` s'ajoute aux cinq champs d'avant, inchangés.
 
 - Une liste : une entrée par écart que la recette demandait déjà d'écouter (niveaux `nombre`, `confirme` et `incertain`).
-- Une liste vide : la parole a été mesurée, rien à réécouter. La réécoute ne le dit que si l'unique contrôle `parole` du rapport vaut `PASS`.
+- Une liste vide : la parole a été mesurée, rien à réécouter. La réécoute ne le dit que si l'unique contrôle `parole` du rapport vaut `PASS`. Elle ne revérifie pas l'écoute elle-même : voir « Limites ».
 - `null` : la parole n'a pas été mesurée, et le contrôle `parole` dit pourquoi.
 
 Une entrée, pour le cas de l'issue :
@@ -58,15 +58,15 @@ Une vérification indépendante a refusé la première version, `2719bca`. Chaqu
 | Entrée du carnet annoncée illisible, et utilisée | `test_one_damaged_entry_refuses_the_whole_notebook` | Accord possible sans nouvelle écoute | Carnet refusé, code 1, laissé tel quel |
 | Entrée du carnet en double | Le même | La première servait | Carnet refusé, code 1 |
 | Place abîmée dans le carnet | `test_damaged_place_is_said` | Retour au début sans le dire | Carnet refusé, code 1 |
-| Place sur une alerte que la nouvelle recette n'a plus | `test_place_on_an_alert_that_left_the_report_is_said` | Retour au début sans le dire | Retour au début, annoncé |
+| Place sur une alerte que la nouvelle recette n'a plus | `test_place_on_an_alert_that_left_the_report_is_said` | Retour au début sans le dire | Retour au début, annoncé par la liste ; par tous les gestes depuis la retouche finale |
 | Instant booléen donné par le moteur | `test_instant_that_is_no_number_is_not_a_place` | `true` devenait 1 s, repère « mesuré » | Parole `UNVERIFIED` |
 | Départ du film `NaN` ou infini | `test_start_that_is_no_number_gives_no_place` | `NaN` accepté, repère « mesuré » | Repère impossible |
-| Résultat d'écoute auquel il manque une phrase | `test_incomplete_result_of_the_listening_is_unverified` | `PASS`, liste vide | Parole `UNVERIFIED` |
+| Résultat d'écoute auquel il manque une phrase | `test_result_of_the_listening_follows_the_sentences`, nommé autrement à cette révision | `PASS`, liste vide | Parole `UNVERIFIED` |
 | Trouvé pendant la reprise : instant d'un million de secondes ou plus | `test_instant_outside_the_extract_gives_no_place` | Alerte écrite par la recette, illisible à la réécoute | Alerte listée, repère impossible |
 
-**Une seule règle ferme les contradictions du rapport.** Le contrôle `parole` se déduit entièrement de la liste d'alertes. La réécoute le recalcule avec la fonction qui l'écrit dans la recette, puis compare. S'il manque, se répète ou diffère, rien n'est repris. Le tri des alertes lisibles et illisibles a été retiré.
+**Une seule règle ferme les contradictions entre le contrôle `parole` et la liste d'alertes.** Ce contrôle se déduit entièrement des scènes et des textes de la liste ; les instants lui échappent, et la retouche finale les compare entre eux. La réécoute le recalcule avec la fonction qui l'écrit dans la recette, puis compare. S'il manque, se répète ou diffère, rien n'est repris. Le tri des alertes lisibles et illisibles a été retiré.
 
-**Un rapport que la recette écrit passe toujours.** Chaque rapport écrit par la recette dans `test_reecouter.py` est relu par la réécoute. Hors du dépôt, 20 000 rapports tirés au hasard, soit 54 450 alertes, ont été relus sans refus : mots, nombres, noms de scène étranges, instants aberrants, toutes les raisons de repère impossible. Les alertes y viennent des fonctions de la recette, sans passer par un film.
+**Un rapport que la recette écrit doit se relire.** Chaque rapport écrit par la recette dans `test_reecouter.py` est relu par la réécoute. Hors du dépôt, 20 000 rapports tirés au hasard, soit 54 450 alertes, ont été relus sans refus : mots, nombres, noms de scène étranges, instants aberrants, toutes les raisons de repère impossible. Les alertes y viennent des fonctions de la recette, sans passer par un film. Ce tirage n'est pas une preuve générale : il avait manqué une phrase placée à un million de secondes, corrigée par la retouche finale.
 
 **Réglage du calage.** `min_hard_comp` est l'écart à partir duquel FFmpeg comble un trou : 0,1 s par défaut, 0,001 s maintenant.
 
@@ -75,7 +75,34 @@ Une vérification indépendante a refusé la première version, `2719bca`. Chaqu
 - Le réglage 0,01 donne les mêmes résultats sur les trous. Le plus fin est gardé : c'est la précision des instants du rapport.
 - Une trame sur deux perdue sur tout le film : non mesuré à l'échantillon près, il ne reste aucun bloc intact à comparer.
 
-**Contrôles retirés un à un.** Sur les fonctions reprises, 218 retraits ont été essayés, en s'arrêtant au premier test en défaut : 47 fois, c'est par une erreur d'exécution et non par une assertion. Un seul retrait n'est vu par aucun test : la borne exacte d'un trentième de seconde au départ du film, sans effet observable. Des six retraits que la vérification avait trouvés sans test, trois portaient sur du code inutile, qui a été retiré : découpage de la liste des formats, limite de trois décimales, chiffres ASCII seulement. Les trois autres ont un test : six chiffres au plus, raison affichée sans caractère de commande, place absente.
+**Contrôles retirés un à un.** Sur les fonctions reprises, 218 retraits ont été essayés, en s'arrêtant au premier test en défaut : 47 fois, c'est par une erreur d'exécution et non par une assertion. Un seul de ces retraits n'est vu par aucun test : la borne exacte d'un trentième de seconde au départ du film, sans effet observable. La seconde vérification, avec d'autres retraits, en a trouvé treize : voir « Retouche finale ». Des six retraits que la vérification avait trouvés sans test, trois portaient sur du code qui a été retiré : découpage de la liste des formats, limite de trois décimales, chiffres ASCII seulement. Le découpage n'était pas inutile, `nonmp4` passait sans lui : la retouche finale l'a remis. Les trois autres ont un test : six chiffres au plus, raison affichée sans caractère de commande, place absente.
+
+## Retouche finale du 2 janvier 2027
+
+Une seconde vérification a refusé `35bde57`. Cette retouche se limite aux points ci-dessous ; les cas très rares qui restent sont dans « Limites ». Tests dans `test_reecouter.py`, sauf mention contraire.
+
+| Constat | Test | Avant, à `35bde57` | Après |
+|---|---|---|---|
+| Clé JSON répétée dans le rapport ou le carnet | `test_repeated_key_is_refused` | La dernière valeur gagnait : « Aucune alerte », ou accord sans écoute | Refus, code 1, à tous les niveaux du fichier |
+| Place perdue, puis `ecouter` ou `decider` alors que des décisions existent | `test_lost_place_is_said_even_when_the_review_goes_on` | Place remplacée sans le dire | Annoncé une fois, même si le passage ne se joue pas |
+| Deux alertes d'une phrase, début déduit à 12 s puis à 3 s | `test_alerts_of_one_sentence_share_its_scene_and_its_start` | Passage joué à 4,25 s au lieu de 13,25 s, accord possible | Rapport `UNVERIFIED`, code 2 |
+| Deux scènes pour une même phrase | Le même | Liste acceptée | Rapport `UNVERIFIED`, code 2 |
+| Résultat d'écoute permuté, ou une phrase remplacée par une autre | `test_result_of_the_listening_follows_the_sentences` | Écart attribué à une autre scène, ou `PASS` | Parole `UNVERIFIED` |
+| Réponse du moteur où `words` n'est pas une liste | `test_reponse_inutilisable_refusee`, dans `test_controler_narration.py` | `PASS` possible si l'autre modèle est conforme | Parole `UNVERIFIED` |
+| Réponse du moteur qui est une liste nue, `[]` | Le même | Recette arrêtée sans rapport | Parole `UNVERIFIED` |
+| Format `nonmp4`, départ `false` | `test_unreadable_shape_of_the_file_keeps_the_alert` | Repère « mesuré » | Repère impossible |
+| Phrase placée à 1 000 000 s ou plus | `test_sentence_outside_any_film_gives_no_place` | Rapport écrit, puis refusé à la réécoute | Repère impossible, rapport relu |
+| Rapport, carnet ou fiche tronqué | `test_report_that_says_nothing_of_this_film_is_not_used`, `test_damaged_notebook_is_refused_and_left_alone`, `test_film_or_sheet_that_cannot_be_read_is_refused` | Refus sans dire quoi faire | Repasser la recette, renommer le carnet ou rétablir la fiche |
+
+Deux débuts déduits peuvent différer d'un millième dans un rapport sain, car l'instant du film est arrondi. Au-delà, le rapport est refusé.
+
+**Retraits que la vérification a trouvés sans test.** Treize. Neuf protègent un comportement réel et ont maintenant un test : nom de format entier, trois conseils de repasser la recette, conseil de renommer le carnet, repère qui n'est pas un texte, chiffres d'un autre alphabet dans un identifiant, double espace dans un texte, infini négatif. Quatre restent sans test :
+
+- la borne exacte d'un trentième de seconde au départ du film : aucun effet observable ;
+- l'exclusion d'une place absente au moment de reprendre : sans effet sur les carnets que la commande accepte ;
+- le contexte écrit avec plus de trois décimales ou avec des chiffres d'un autre alphabet : accepté, comme « 999999,5 » malgré le maximum annoncé. Le passage reste borné au film.
+
+Sur les fonctions touchées, 247 autres retraits ont été essayés. Un seul échappe aux tests : la borne d'un trentième de seconde, déjà citée.
 
 ## Rouge et vert
 
@@ -92,6 +119,11 @@ Depuis `film-chain`, `python3 -B -m unittest test_reecouter` à chaque révision
 | `a78f58e` | Rouge : calage mesuré à l'échantillon près | 57 tests, 105 échecs, aucune erreur |
 | `f77b75d` | Rouge : bornes des repères | 57 tests, 113 échecs dans 14 tests, aucune erreur |
 | `0d6761c` | Vert de la reprise | 57 tests, `OK` |
+| `4505ba8` | Rouge de la retouche finale | 61 tests, 40 échecs dans 10 tests, aucune erreur |
+| `0808f71` | Vert de la retouche finale | 61 tests, `OK` |
+| `fd7844a` | Raison d'un instant hors de l'extrait, tenue par un test | 61 tests, `OK` |
+
+À `4505ba8`, `test_controler_narration` ajoute 3 échecs dans 1 test.
 
 La commande est nouvelle : elle n'a pas de rouge avant elle. Les retraits de contrôles qui doivent faire échouer ses tests sont déclarés dans `mutants_outils.py`.
 
@@ -102,8 +134,9 @@ Suites complètes, par `python3 -B -m unittest` :
 | `588b613`, départ | 534 | 16 | `OK` |
 | `88bb7f0`, première version | 585 | 16 | `OK` |
 | `0d6761c`, reprise, sans les trois `RealSynthesisTests` | 588 | 16 | `OK` |
+| `fd7844a`, retouche finale, sans les trois `RealSynthesisTests` | 592 | 16 | `OK` |
 
-À la reprise, 588 vaut 534 tests de départ, plus les 57 de `test_reecouter.py`, moins les trois essais de vraie synthèse écartés. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Le commit suivant ne change que ce rapport et le README.
+Le dernier total vaut 534 tests de départ, plus les 61 de `test_reecouter.py`, moins les trois essais de vraie synthèse écartés. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Le commit qui suit `fd7844a` ne change que ce rapport et le README.
 
 ## Rejouer l'essai de l'issue
 
@@ -243,9 +276,12 @@ Ce que les outils laissent passer :
 - **Phrase sans son dans le film.** Une phrase que la fiche place après la fin du son, ou du film, garde un repère `estimé` au début prévu : 40 s dans un film de 16 s, par exemple. L'écoute est alors refusée, `UNVERIFIED`.
 - **Écart plus long que le contexte.** Le passage va aussi loin après le début de l'écart qu'avant : la suite peut manquer. Si le son du film s'arrête juste après le repère, le passage joué s'arrête là aussi, et ses bornes sont affichées.
 - **Écarts des deux modèles qui se touchent.** Le contrôleur ne garde que celui du premier modèle. Celui du second disparaît, même sur un autre mot et même sur un nombre : un cas est rejoué plus bas. L'étude nº 125 en décrit la cause ; ce n'est pas corrigé ici.
+- **Un des deux modèles n'entend rien.** Si l'autre redit la phrase prévue, l'écart n'est vu que par un modèle : la parole passe, sauf si la phrase contient un nombre. C'est la règle du contrôleur, inchangée.
+- **Résultat interne du contrôleur falsifié.** La recette vérifie que les phrases se suivent, pas le reste. Une liste d'écarts vidée, même quand la liste des modèles est vide aussi, ou un niveau inconnu, « confirmé » à la place de `confirme`, donnent `PASS` et « Aucune alerte ». Ce résultat ne quitte pas le programme : il faudrait en modifier le code.
+- **Rapport dont un autre contrôle a échoué.** La réécoute ne lit que le contrôle `parole`. Un rapport récrit avec `decodage` à `FAIL`, `parole` à `PASS` et une liste vide donne « Aucune alerte », alors que la recette n'écoute jamais un film qui ne se décode pas.
 - **Fiche corrigée après la recette, sur le même MP4.** Les alertes restent celles du rapport, et l'outil ne le dit pas. Il faut repasser la recette.
 - **Écoute réelle.** L'accord demande que `afplay` ait fini sans erreur. Un son coupé ou un casque débranché ne se voit pas.
-- **Fichiers récrits à la main.** Un rapport ou un carnet sans contradiction, avec la bonne empreinte, est cru : rien n'est signé. Exemple : l'instant du film d'une alerte, changé de 6 s à 1,5 s, fait jouer le passage à 1,5 s, et l'accord est possible. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
+- **Fichiers récrits à la main.** Un rapport ou un carnet sans contradiction, avec la bonne empreinte, est cru : rien n'est signé. Exemple : dans une phrase qui n'a qu'une alerte, l'instant du film changé de 6 s à 1,5 s fait jouer le passage à 1,5 s, et l'accord est possible. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
 - **Film remplacé puis remis à l'identique** pendant une même commande : non vu. Deux commandes lancées au même instant sur un film : la dernière écriture l'emporte.
 - **Sortie réglée pour ne pas écrire les accents** (`PYTHONIOENCODING=ascii`). Une commande déjà faite dit « Refus » : la liste, lue autrement, montre ce qui est noté.
 
@@ -264,14 +300,14 @@ PY
 [{'instant_s': 0.0, 'niveau': 'incertain', 'prevu': 'marie', 'entendu': 'sylvie', 'position': 0}]
 ```
 
-Ni « vend » ni « sept » n'y figurent : la recette ne peut pas les lister. Dans `controler_narration.py`, ce correctif n'ajoute que le refus d'un instant booléen.
+Ni « vend » ni « sept » n'y figurent : la recette ne peut pas les lister. Dans `controler_narration.py`, ce correctif n'ajoute que deux refus : un instant booléen, et des mots entendus qui ne forment pas une liste.
 
 Ce qui reste `UNVERIFIED` alors que le film peut être bon :
 
 - plusieurs pistes son, départ à plus d'une image de zéro, autre format que MP4 ou MOV : l'alerte est listée, ne se joue pas et ne peut pas être acceptée ;
-- un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, `alertes_parole` vaut `null` et le contrôle `parole` donne la raison ;
+- un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant, une réponse du moteur mal formée, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, `alertes_parole` vaut `null` et le contrôle `parole` donne la raison ;
 - sur le même film, le moteur date le même écart autrement : la décision est à reprendre ;
-- une seule alerte abîmée, ou un contrôle `parole` retouché : tout le rapport est refusé, il faut repasser la recette.
+- une seule alerte abîmée, une clé répétée ou un contrôle `parole` retouché : tout le rapport est refusé, il faut repasser la recette.
 
 Une seule entrée abîmée dans le carnet bloque aussi toutes ses décisions, code 1. Pour repartir d'un carnet neuf, le renommer ; les décisions qu'il porte sont alors à reprendre.
 
