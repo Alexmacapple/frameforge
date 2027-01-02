@@ -335,8 +335,8 @@ class ReperesDesAlertes(FilmDEssai):
                 (alerte,) = self.alertes()
                 self.assertEqual(alerte["instant_film_s"], attendu)
                 self.assertEqual(alerte["statut"], "UNVERIFIED")
-                repere = "mesuré" if attendu else "impossible : "
-                self.assertTrue(alerte["repere"].startswith(repere), alerte)
+                hors = "impossible : instant annoncé hors de l'extrait"
+                self.assertEqual(alerte["repere"], "mesuré" if attendu else hors)
 
     def test_sentence_outside_any_film_gives_no_place(self):
         # Rien n'est entendu : le repère serait le début prévu, qui n'est l'instant d'aucun film.
