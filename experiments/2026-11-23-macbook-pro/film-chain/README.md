@@ -266,23 +266,24 @@ Dans l'ordre : lister les alertes, jouer l'alerte 3, noter une décision (`accep
 - **Passage joué** : du repère moins le contexte au repère plus le contexte, borné au début du film et à la fin de sa piste son. Cinq secondes par défaut, une au moins ; « 2,5 » est compris. Le son vient du MP4 et garde tous ses canaux. Il est joué par `afplay`, le lecteur livré avec macOS, et le texte ne s'affiche qu'ensuite.
 - **Mot répété** : chaque occurrence a son numéro, son passage et sa décision ; la liste dit « Occurrence 2 sur 6 ».
 - **Décisions** : « accepter cet écart » est refusé tant que le passage n'a pas été joué jusqu'au bout. Aucune décision n'approuve le film ni ne modifie le rapport de recette ou la fiche.
-- **Carnet** : décisions et place sont dans `reecoute-EMPREINTE.json`, dans le dossier du film, avec les seize premiers caractères de l'empreinte du MP4. Si un seul octet du MP4 change, le rapport est refusé ; après une nouvelle recette, la revue repart d'un autre carnet, et la liste dit combien de carnets d'un autre fichier ne sont pas repris. Sur le même film, une décision ne vaut que si l'alerte est la même en tout point, instant compris. Un carnet tronqué est refusé et laissé tel quel ; une seule entrée illisible est comptée, gardée et ignorée. Git n'ignore pas ce fichier.
-- **Codes de sortie** : 0, commande faite, ce qui ne dit rien du film ; 1, refus ; 2, `UNVERIFIED` : parole non mesurée, rapport d'avant cette version, alerte illisible, sans repère ou non jouée en entier, commande interrompue. Une commande mal écrite rend aussi 2.
+- **Carnet** : décisions et place sont dans `reecoute-EMPREINTE.json`, dans le dossier du film, avec les seize premiers caractères de l'empreinte du MP4. Si un seul octet du MP4 change, le rapport est refusé ; après une nouvelle recette, la revue repart d'un autre carnet, et la liste dit combien de carnets d'un autre fichier ne sont pas repris. Sur le même film, une décision ne vaut que si l'alerte est la même en tout point, instant compris. Un carnet tronqué, ou dont une seule entrée est illisible ou en double, ou dont la place est abîmée, est refusé en entier et laissé tel quel : le renommer pour repartir d'un carnet neuf. Si la dernière place était sur une alerte que le nouveau rapport n'a plus, la liste le dit et la revue repart du début. Git n'ignore pas ce fichier.
+- **Rapport qui se contredit** : le contrôle `parole` doit être unique et dire exactement ce que dit la liste d'alertes, chaque alerte doit être lisible et avoir son propre identifiant. Sinon tout le rapport est `UNVERIFIED` et rien n'est joué ni noté : repasser la recette.
+- **Codes de sortie** : 0, commande faite, ce qui ne dit rien du film ; 1, refus ; 2, `UNVERIFIED` : parole non mesurée, rapport d'avant cette version ou qui se contredit, alerte sans repère ou non jouée en entier, commande interrompue. Une commande mal écrite rend aussi 2.
 
 Ce qui reste `UNVERIFIED` alors que le film peut être bon :
 
 - Un film à plusieurs pistes son, qui ne commence pas à zéro à une image près, ou qui n'est ni un MP4 ni un MOV : ses alertes n'ont pas de repère.
-- Un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, et le rapport ne garde aucune alerte.
+- Un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant en nombre, un résultat d'écoute auquel il manque une phrase, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, et le rapport ne garde aucune alerte.
 
 Ce que l'outil laisse passer :
 
-- L'instant vient du moteur d'écoute : sa justesse n'est pas contrôlée. Des trous de la piste son qui totalisent moins de 0,1 s ne sont pas comblés et décalent d'autant ce qui les suit ; au-delà, ils le sont.
+- L'instant vient du moteur d'écoute : sa justesse n'est pas contrôlée. Les trous de la piste son sont comblés à leur place ; il peut rester un décalage d'un millième de seconde.
 - Une phrase que la fiche place après la fin du son, ou du film, garde un repère `estimé` au début prévu ; l'écoute est alors refusée, `UNVERIFIED`.
 - Un écart plus long que le contexte n'est pas joué en entier : augmenter `--contexte`. Si le son du film s'arrête juste après le repère, le passage joué s'arrête là aussi ; ses bornes sont affichées.
 - Quand les écarts des deux modèles se touchent, `controler_narration.py` ne garde que celui du premier, même sur un autre mot et même sur un nombre. Prévu « Marie prend trois pommes », entendu « Sylvie prend trois pommes » par l'un et « Marie vend sept pommes » par l'autre : une seule alerte, sur « Marie ». Le nombre changé n'est pas listé.
 - Les alertes sont celles du rapport. Une fiche corrigée depuis, sur le même MP4, ne les change pas et l'outil ne le dit pas : repasser la recette.
 - « Joué jusqu'au bout » veut dire que `afplay` a fini sans erreur : un son coupé ou un casque débranché ne se voit pas.
-- Un rapport ou un carnet récrit à la main, avec des valeurs plausibles et la bonne empreinte, est cru. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
+- Un rapport ou un carnet récrit à la main, sans contradiction et avec la bonne empreinte, est cru : l'instant du film d'une alerte, changé de 6 s à 1,5 s, fait jouer le passage à 1,5 s. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
 - Un film remplacé pendant une commande, puis remis à l'identique avant sa fin, ne se voit pas. Deux commandes lancées au même instant sur un film : la dernière écriture l'emporte.
 - Une sortie réglée pour ne pas écrire les accents (`PYTHONIOENCODING=ascii`) fait dire « Refus » à une commande déjà faite : la liste, lue autrement, montre ce qui est noté.
 

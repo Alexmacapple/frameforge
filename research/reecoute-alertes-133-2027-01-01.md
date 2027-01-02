@@ -4,19 +4,20 @@
 
 ## Résultat
 
-- **Le rapport de recette garde de quoi retrouver chaque écart de parole** : identifiant, scène, textes prévu et entendu, niveau, instant dans l'extrait, instant dans le film, empreinte du fichier examiné.
+- **Le rapport de recette garde de quoi retrouver chaque alerte de parole qu'il liste** : identifiant, scène, textes prévu et entendu, niveau, instant dans l'extrait, instant dans le film, empreinte du fichier examiné.
 - **Une commande en lignes de texte, `reecouter.py`**, liste les alertes, joue l'une d'elles avec son contexte, note une décision et reprend la revue. Elle n'ajoute ni dépendance à installer ni écran à redessiner. Le seul fichier qu'elle garde est dans le dossier du film.
 - **Une décision ne passe pas d'un fichier de film à un autre.** La liste dit combien de carnets elle laisse de côté.
+- **Un rapport ou un carnet qui se contredit est refusé en entier**, sans réparation : voir « Reprise du 2 janvier 2027 ».
 - **L'essai avec VoiceOver n'a pas été fait** : il reste `UNVERIFIED`. Son protocole est plus bas.
 
-Aucun vrai moteur d'écoute n'a été appelé. La suite complète, elle, a lancé ses essais ordinaires de synthèse de voix (`RealSynthesisTests`). Aucun son n'a été joué. Aucun film, référence ou fiche n'a été modifié.
+Aucun vrai moteur d'écoute n'a été appelé. La première suite complète, elle, a lancé ses essais ordinaires de synthèse de voix (`RealSynthesisTests`) ; celle de la reprise les écarte. Aucun son n'a été joué. Aucun film, référence ou fiche n'a été modifié.
 
 ## Ce qui est conservé, et où
 
 **Dans le rapport de recette**, le champ `alertes_parole` s'ajoute aux cinq champs d'avant, inchangés.
 
 - Une liste : une entrée par écart que la recette demandait déjà d'écouter (niveaux `nombre`, `confirme` et `incertain`).
-- Une liste vide : la parole a été mesurée, rien à réécouter.
+- Une liste vide : la parole a été mesurée, rien à réécouter. La réécoute ne le dit que si l'unique contrôle `parole` du rapport vaut `PASS`.
 - `null` : la parole n'a pas été mesurée, et le contrôle `parole` dit pourquoi.
 
 Une entrée, pour le cas de l'issue :
@@ -40,6 +41,42 @@ Une entrée, pour le cas de l'issue :
 
 **Dans le dossier du film**, `reecoute-EMPREINTE.json` garde les alertes écoutées, les décisions et la dernière place. Le nom reprend les seize premiers caractères de l'empreinte du MP4 ; le contenu porte l'empreinte entière, qui est relue à chaque commande.
 
+## Reprise du 2 janvier 2027
+
+Une vérification indépendante a refusé la première version, `2719bca`. Chaque constat a un test, rouge sur cette version et vert depuis `0d6761c`. Les tests sont dans `test_reecouter.py`.
+
+| Constat | Test | Avant, à `2719bca` | Après |
+|---|---|---|---|
+| Trois pertes de 0,085 s dans la piste son | `test_gap_in_the_sound_does_not_move_the_place` | Repère à 13,16 s pour un mot dit à 13,25 s | 13,25 s |
+| Même film, contexte de 1 s puis de 5 s | `test_passage_is_the_same_whatever_the_context` | Le centre du passage est à 13,16 s, puis à 13,245 s | 13,25 s dans les deux cas |
+| Place de chaque son intact, quatre suites de pertes | `test_every_intact_sound_stays_at_its_place` | Jusqu'à 4 096 échantillons d'écart, soit 85 ms | Aucun écart, à l'échantillon près |
+| Deux contrôles `parole` contraires | `test_report_that_contradicts_itself_is_unverified` | « Aucune alerte », code 0 | `UNVERIFIED`, code 2 |
+| Alerte retirée de la liste, liste vidée, alertes malgré une « mesure impossible » | Le même | Liste acceptée | `UNVERIFIED`, code 2 |
+| Identifiant ou alerte en double | Le même | Reprise à la mauvaise alerte, décision comptée deux fois | `UNVERIFIED`, code 2 |
+| Instant négatif, mot absent dit « mesuré », booléen à la place d'un nombre | `test_one_damaged_alert_makes_the_report_unverified` | Alerte jouée et acceptée, ou seule écartée | `UNVERIFIED`, code 2, avec le rang de l'alerte |
+| Alerte illisible prise pour la place de reprise | Le même | Reprise à la troisième alerte au lieu de la première | Rapport refusé : plus de place à confondre |
+| Entrée du carnet annoncée illisible, et utilisée | `test_one_damaged_entry_refuses_the_whole_notebook` | Accord possible sans nouvelle écoute | Carnet refusé, code 1, laissé tel quel |
+| Entrée du carnet en double | Le même | La première servait | Carnet refusé, code 1 |
+| Place abîmée dans le carnet | `test_damaged_place_is_said` | Retour au début sans le dire | Carnet refusé, code 1 |
+| Place sur une alerte que la nouvelle recette n'a plus | `test_place_on_an_alert_that_left_the_report_is_said` | Retour au début sans le dire | Retour au début, annoncé |
+| Instant booléen donné par le moteur | `test_instant_that_is_no_number_is_not_a_place` | `true` devenait 1 s, repère « mesuré » | Parole `UNVERIFIED` |
+| Départ du film `NaN` ou infini | `test_start_that_is_no_number_gives_no_place` | `NaN` accepté, repère « mesuré » | Repère impossible |
+| Résultat d'écoute auquel il manque une phrase | `test_incomplete_result_of_the_listening_is_unverified` | `PASS`, liste vide | Parole `UNVERIFIED` |
+| Trouvé pendant la reprise : instant d'un million de secondes ou plus | `test_instant_outside_the_extract_gives_no_place` | Alerte écrite par la recette, illisible à la réécoute | Alerte listée, repère impossible |
+
+**Une seule règle ferme les contradictions du rapport.** Le contrôle `parole` se déduit entièrement de la liste d'alertes. La réécoute le recalcule avec la fonction qui l'écrit dans la recette, puis compare. S'il manque, se répète ou diffère, rien n'est repris. Le tri des alertes lisibles et illisibles a été retiré.
+
+**Un rapport que la recette écrit passe toujours.** Chaque rapport écrit par la recette dans `test_reecouter.py` est relu par la réécoute. Hors du dépôt, 20 000 rapports tirés au hasard, soit 54 450 alertes, ont été relus sans refus : mots, nombres, noms de scène étranges, instants aberrants, toutes les raisons de repère impossible. Les alertes y viennent des fonctions de la recette, sans passer par un film.
+
+**Réglage du calage.** `min_hard_comp` est l'écart à partir duquel FFmpeg comble un trou : 0,1 s par défaut, 0,001 s maintenant.
+
+- Trou unique, trous successifs, trame seule perdue, son en retard de 0,02 s, 0,09 s ou 12,5 s, 8 kHz, 44,1 kHz, MP3, Opus : l'écart restant est nul à 0,2 ms près.
+- Horloge du son qui dérive de 0,05 à 1 % : l'écart atteignait 76 ms, il ne dépasse plus 1,02 ms.
+- Le réglage 0,01 donne les mêmes résultats sur les trous. Le plus fin est gardé : c'est la précision des instants du rapport.
+- Une trame sur deux perdue sur tout le film : non mesuré à l'échantillon près, il ne reste aucun bloc intact à comparer.
+
+**Contrôles retirés un à un.** Sur les fonctions reprises, 218 retraits ont été essayés, en s'arrêtant au premier test en défaut : 47 fois, c'est par une erreur d'exécution et non par une assertion. Un seul retrait n'est vu par aucun test : la borne exacte d'un trentième de seconde au départ du film, sans effet observable. Des six retraits que la vérification avait trouvés sans test, trois portaient sur du code inutile, qui a été retiré : découpage de la liste des formats, limite de trois décimales, chiffres ASCII seulement. Les trois autres ont un test : six chiffres au plus, raison affichée sans caractère de commande, place absente.
+
 ## Rouge et vert
 
 Depuis `film-chain`, `python3 -B -m unittest test_reecouter` à chaque révision :
@@ -51,10 +88,22 @@ Depuis `film-chain`, `python3 -B -m unittest test_reecouter` à chaque révision
 | `9192248` | Rouge du durcissement | 20 tests, 8 échecs, aucune erreur |
 | `9577374` | Vert du durcissement | 20 tests, `OK` |
 | `88bb7f0` | Commande de réécoute et ses tests | 51 tests, `OK` |
+| `61faa7d` | Rouge de la reprise | 56 tests, 101 échecs, aucune erreur |
+| `a78f58e` | Rouge : calage mesuré à l'échantillon près | 57 tests, 105 échecs, aucune erreur |
+| `f77b75d` | Rouge : bornes des repères | 57 tests, 113 échecs dans 14 tests, aucune erreur |
+| `0d6761c` | Vert de la reprise | 57 tests, `OK` |
 
 La commande est nouvelle : elle n'a pas de rouge avant elle. Les retraits de contrôles qui doivent faire échouer ses tests sont déclarés dans `mutants_outils.py`.
 
-Suite complète, une fois, à `88bb7f0`, par `python3 -B -m unittest` : 585 tests, `OK`, 16 sautés, aucun échec ni erreur. Au départ, `588b613` : 534 tests, 16 sautés. Les 51 tests de plus sont ceux de `test_reecouter.py`. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Les commits suivants ne changent que ce rapport et le README.
+Suites complètes, par `python3 -B -m unittest` :
+
+| Révision | Tests | Sautés | Résultat |
+|---|---:|---:|---|
+| `588b613`, départ | 534 | 16 | `OK` |
+| `88bb7f0`, première version | 585 | 16 | `OK` |
+| `0d6761c`, reprise, sans les trois `RealSynthesisTests` | 588 | 16 | `OK` |
+
+À la reprise, 588 vaut 534 tests de départ, plus les 57 de `test_reecouter.py`, moins les trois essais de vraie synthèse écartés. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Le commit suivant ne change que ce rapport et le README.
 
 ## Rejouer l'essai de l'issue
 
@@ -99,7 +148,7 @@ done
 - **Film troué, avant** : 1,25 s de l'extrait faisait entendre le film à 13,85 s. Ajouter 12 à l'instant de l'extrait n'aurait donc pas suffi : le repère aurait été faux de 0,6 s.
 - **Film troué, après** : 1,25 s de l'extrait fait entendre le film à 13,25 s.
 
-L'extrait est maintenant calé sur l'horloge du film par le filtre `aresample` de FFmpeg. C'est le seul changement de ce que le moteur d'écoute reçoit.
+L'extrait est maintenant calé sur l'horloge du film par le filtre `aresample` de FFmpeg, réglé pour combler tout trou de plus d'un millième de seconde. C'est le seul changement de ce que le moteur d'écoute reçoit.
 
 ## Effet du calage sur les films présents
 
@@ -146,6 +195,7 @@ essai-builder-deplacer annuler après 0
 
 - **Aucun de ces 47 films n'est privé de repère** par les nouvelles conditions : une seule piste son, départ à zéro, MP4.
 - **234 extraits sur 235 sont identiques à l'octet.** Le dernier commençait 256 échantillons trop tard, soit 5,3 ms ; il commence maintenant à l'instant demandé.
+- **Le réglage de la reprise ne change aucun des 235 extraits** par rapport au premier calage, à l'octet près. Aucun de ces films n'a de trou dans sa piste son.
 
 ## Essais
 
@@ -178,7 +228,7 @@ essai-builder-deplacer annuler après 0
 | Même film, phrase déplacée dans la fiche ou niveau changé | Sans objet | Décision non reprise, et dite | `test_alert_changed_by_another_run_is_to_be_decided_again` |
 | Rapport d'avant ce correctif, rapport d'un autre film | Sans objet | Code 2 et raison ; code 1 et raison | `test_report_that_says_nothing_of_this_film_is_not_used` |
 | Carnet tronqué, ou copié depuis un autre film sous le nom attendu | Sans objet | Refus, fichier laissé tel quel | `test_damaged_notebook_is_refused_and_left_alone`, `test_notebook_of_another_film_is_refused_under_this_name` |
-| Une seule entrée abîmée, dans le rapport ou le carnet | Sans objet | Cette entrée est signalée, les autres servent | `test_one_damaged_alert_does_not_lose_the_others`, `test_one_damaged_entry_does_not_lose_the_others` |
+| Une seule entrée abîmée, dans le rapport ou le carnet | Sans objet | Rapport `UNVERIFIED`, carnet refusé, fichiers laissés tels quels | `test_one_damaged_alert_makes_the_report_unverified`, `test_one_damaged_entry_refuses_the_whole_notebook` |
 | Trou ou retard de la piste son | Extrait décalé du film | Repère et passage justes | `test_gap_in_the_sound_does_not_move_the_place`, `test_gap_or_late_sound_still_plays_the_right_passage` |
 | Deux pistes son, départ décalé, liste de lecture nommée en `.mp4` | Instant perdu | Repère impossible, alerte gardée `UNVERIFIED` | `test_film_whose_sound_or_start_is_ambiguous_gives_no_place` |
 | Nom de film avec `%d`, accolades, accent, espaces | Instant perdu | Repère juste | `test_unusual_file_name_is_heard_in_the_right_place` |
@@ -188,14 +238,14 @@ essai-builder-deplacer annuler après 0
 Ce que les outils laissent passer :
 
 - **Justesse du moteur d'écoute.** L'instant d'un mot est celui que le moteur donne. Un moteur qui se trompe déplace le repère sans que rien ne le signale. Le contexte par défaut, cinq secondes de chaque côté, est là pour cela.
-- **Petits trous de la piste son.** Tant qu'ils totalisent moins de 0,1 s, FFmpeg ne les comble pas : la suite est décalée d'autant. Au-delà, ils sont comblés.
+- **Trous de la piste son.** Ils sont comblés à leur place. Il peut rester un décalage d'un millième de seconde, sous le seuil du réglage.
 - **Départ du film.** Un décalage d'une image au plus, soit un trentième de seconde, est admis et s'ajoute au repère.
 - **Phrase sans son dans le film.** Une phrase que la fiche place après la fin du son, ou du film, garde un repère `estimé` au début prévu : 40 s dans un film de 16 s, par exemple. L'écoute est alors refusée, `UNVERIFIED`.
 - **Écart plus long que le contexte.** Le passage va aussi loin après le début de l'écart qu'avant : la suite peut manquer. Si le son du film s'arrête juste après le repère, le passage joué s'arrête là aussi, et ses bornes sont affichées.
 - **Écarts des deux modèles qui se touchent.** Le contrôleur ne garde que celui du premier modèle. Celui du second disparaît, même sur un autre mot et même sur un nombre : un cas est rejoué plus bas. L'étude nº 125 en décrit la cause ; ce n'est pas corrigé ici.
 - **Fiche corrigée après la recette, sur le même MP4.** Les alertes restent celles du rapport, et l'outil ne le dit pas. Il faut repasser la recette.
 - **Écoute réelle.** L'accord demande que `afplay` ait fini sans erreur. Un son coupé ou un casque débranché ne se voit pas.
-- **Fichiers récrits à la main.** Un rapport ou un carnet aux valeurs plausibles, avec la bonne empreinte, est cru : rien n'est signé. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
+- **Fichiers récrits à la main.** Un rapport ou un carnet sans contradiction, avec la bonne empreinte, est cru : rien n'est signé. Exemple : l'instant du film d'une alerte, changé de 6 s à 1,5 s, fait jouer le passage à 1,5 s, et l'accord est possible. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
 - **Film remplacé puis remis à l'identique** pendant une même commande : non vu. Deux commandes lancées au même instant sur un film : la dernière écriture l'emporte.
 - **Sortie réglée pour ne pas écrire les accents** (`PYTHONIOENCODING=ascii`). Une commande déjà faite dit « Refus » : la liste, lue autrement, montre ce qui est noté.
 
@@ -214,13 +264,16 @@ PY
 [{'instant_s': 0.0, 'niveau': 'incertain', 'prevu': 'marie', 'entendu': 'sylvie', 'position': 0}]
 ```
 
-Ni « vend » ni « sept » n'y figurent : la recette ne peut pas les lister. Ce correctif n'a pas touché à `controler_narration.py`.
+Ni « vend » ni « sept » n'y figurent : la recette ne peut pas les lister. Dans `controler_narration.py`, ce correctif n'ajoute que le refus d'un instant booléen.
 
 Ce qui reste `UNVERIFIED` alors que le film peut être bon :
 
 - plusieurs pistes son, départ à plus d'une image de zéro, autre format que MP4 ou MOV : l'alerte est listée, ne se joue pas et ne peut pas être acceptée ;
 - un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, `alertes_parole` vaut `null` et le contrôle `parole` donne la raison ;
-- sur le même film, le moteur date le même écart autrement : la décision est à reprendre.
+- sur le même film, le moteur date le même écart autrement : la décision est à reprendre ;
+- une seule alerte abîmée, ou un contrôle `parole` retouché : tout le rapport est refusé, il faut repasser la recette.
+
+Une seule entrée abîmée dans le carnet bloque aussi toutes ses décisions, code 1. Pour repartir d'un carnet neuf, le renommer ; les décisions qu'il porte sont alors à reprendre.
 
 ## Ce qui reste `UNVERIFIED`
 
