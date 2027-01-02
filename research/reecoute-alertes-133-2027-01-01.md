@@ -1,0 +1,279 @@
+# Réécouter au clavier les alertes de parole
+
+[Issue nº 133](https://github.com/Alexmacapple/frameforge/issues/133), correctif des 1er et 2 janvier 2027. Départ : `588b613`, dont le code sous `experiments/` est celui de `b97335c`. Les fichiers cités sans dossier sont dans `experiments/2026-11-23-macbook-pro/film-chain/`.
+
+## Résultat
+
+- **Le rapport de recette garde de quoi retrouver chaque écart de parole** : identifiant, scène, textes prévu et entendu, niveau, instant dans l'extrait, instant dans le film, empreinte du fichier examiné.
+- **Une commande en lignes de texte, `reecouter.py`**, liste les alertes, joue l'une d'elles avec son contexte, note une décision et reprend la revue. Elle n'ajoute ni dépendance à installer ni écran à redessiner. Le seul fichier qu'elle garde est dans le dossier du film.
+- **Une décision ne passe pas d'un fichier de film à un autre.** La liste dit combien de carnets elle laisse de côté.
+- **L'essai avec VoiceOver n'a pas été fait** : il reste `UNVERIFIED`. Son protocole est plus bas.
+
+Aucun vrai moteur d'écoute n'a été appelé. La suite complète, elle, a lancé ses essais ordinaires de synthèse de voix (`RealSynthesisTests`). Aucun son n'a été joué. Aucun film, référence ou fiche n'a été modifié.
+
+## Ce qui est conservé, et où
+
+**Dans le rapport de recette**, le champ `alertes_parole` s'ajoute aux cinq champs d'avant, inchangés.
+
+- Une liste : une entrée par écart que la recette demandait déjà d'écouter (niveaux `nombre`, `confirme` et `incertain`).
+- Une liste vide : la parole a été mesurée, rien à réécouter.
+- `null` : la parole n'a pas été mesurée, et le contrôle `parole` dit pourquoi.
+
+Une entrée, pour le cas de l'issue :
+
+```json
+{
+  "id": "phrase-1-mot-1",
+  "statut": "UNVERIFIED",
+  "scene": "s3",
+  "prevu": "marie",
+  "entendu": "sylvie",
+  "niveau": "confirme",
+  "instant_extrait_s": 1.25,
+  "instant_film_s": 13.25,
+  "repere": "mesuré",
+  "film_sha256": "b66f9665aa55d87d0c96a0da9e4d8eb546b73321ad9ffcd885887b79d927bc3b"
+}
+```
+
+`repere` vaut `mesuré`, `estimé` (aucun mot entendu à cette place) ou `impossible : raison`. Dans ce dernier cas, `instant_film_s` vaut `null` et l'alerte garde ses textes.
+
+**Dans le dossier du film**, `reecoute-EMPREINTE.json` garde les alertes écoutées, les décisions et la dernière place. Le nom reprend les seize premiers caractères de l'empreinte du MP4 ; le contenu porte l'empreinte entière, qui est relue à chaque commande.
+
+## Rouge et vert
+
+Depuis `film-chain`, `python3 -B -m unittest test_reecouter` à chaque révision :
+
+| Révision | Contenu | Sortie |
+|---|---|---|
+| `c760fe1` | Rouge : tests des repères, sans correction | 13 tests, 21 échecs, aucune erreur |
+| `e9122f0` | Vert : repères dans le rapport de recette | 13 tests, `OK` |
+| `9192248` | Rouge du durcissement | 20 tests, 8 échecs, aucune erreur |
+| `9577374` | Vert du durcissement | 20 tests, `OK` |
+| `88bb7f0` | Commande de réécoute et ses tests | 51 tests, `OK` |
+
+La commande est nouvelle : elle n'a pas de rouge avant elle. Les retraits de contrôles qui doivent faire échouer ses tests sont déclarés dans `mutants_outils.py`.
+
+Suite complète, une fois, à `88bb7f0`, par `python3 -B -m unittest` : 585 tests, `OK`, 16 sautés, aucun échec ni erreur. Au départ, `588b613` : 534 tests, 16 sautés. Les 51 tests de plus sont ceux de `test_reecouter.py`. Les sautés demandent Playwright (13) ou HyperFrames 0.8.33 dans le cache npm (3). Le commit suivant ne change que ce rapport et le README.
+
+## Rejouer l'essai de l'issue
+
+La phrase commence à 12 s et l'écart est à 1,25 s de l'extrait. La mire porte un son dont la hauteur monte avec le temps : elle dit de quel instant du film vient ce qu'on entend, sans passer par l'outil. Une seconde mire a perdu ses paquets son de 12,3 à 12,9 s.
+
+La même commande se lance aux deux révisions. `c760fe1` est le commit des tests, sans la correction.
+
+```bash
+RACINE="$(git rev-parse --show-toplevel)"
+ATELIER="$(mktemp -d)"
+cat > "$ATELIER/essai.py" <<'PY'
+import contextlib, io, json, sys, tempfile
+from pathlib import Path
+from unittest import mock
+sys.path.insert(0, ".")
+import recette, test_reecouter as t
+
+dossier = Path(tempfile.mkdtemp())
+sain, troue = dossier / "sain.mp4", dossier / "troue.mp4"
+t.mire(sain)
+t.ffmpeg("-i", sain, "-c", "copy", "-bsf:a", "noise=drop='between(pts*tb,12.3,12.9)'", troue)
+lus = []
+def ecouter(_moteur, audio, _modele, _ecoutes):
+    lus.append(round(t.heure_du_film(audio, 1.25), 2))
+    return t.dit("Sylvie arrive maintenant", 1.25, 1.75, 2.25)
+for film in (sain, troue):
+    fiche = {"film": {"output_ref": film.name}, "scenes": [t.phrase("s3", 12, 3, "Marie arrive maintenant.")]}
+    with mock.patch.object(recette.controler_narration, "ecouter", ecouter), contextlib.redirect_stderr(io.StringIO()):
+        rendu = recette.parole(fiche, dossier, "http://127.0.0.1:1")
+    print(film.name, ": son du film à 1,25 s de l'extrait :", lus[-1], "s")
+    print(json.dumps(rendu, ensure_ascii=False))
+PY
+for REV in c760fe1 HEAD; do
+  mkdir "$ATELIER/$REV"
+  git -C "$RACINE" archive "$REV" experiments/2026-11-23-macbook-pro/film-chain | tar -x -C "$ATELIER/$REV"
+  (cd "$ATELIER/$REV/experiments/2026-11-23-macbook-pro/film-chain" && python3 -B "$ATELIER/essai.py")
+done
+```
+
+- **Avant, les deux films** : `["s3 : prévu « marie », entendu « sylvie »"]`. Ni instant, ni niveau.
+- **Après, les deux films** : l'entrée montrée plus haut, `instant_film_s` à 13,25, avec l'empreinte propre à chaque film. Ces empreintes dépendent de la version de FFmpeg qui fabrique la mire.
+- **Film troué, avant** : 1,25 s de l'extrait faisait entendre le film à 13,85 s. Ajouter 12 à l'instant de l'extrait n'aurait donc pas suffi : le repère aurait été faux de 0,6 s.
+- **Film troué, après** : 1,25 s de l'extrait fait entendre le film à 13,25 s.
+
+L'extrait est maintenant calé sur l'horloge du film par le filtre `aresample` de FFmpeg. C'est le seul changement de ce que le moteur d'écoute reçoit.
+
+## Effet du calage sur les films présents
+
+Mesuré sur les films de la copie de travail dont le MP4 est présent ; les médias ne sont pas dans Git. Depuis `film-chain` :
+
+```bash
+python3 -B - <<'PY'
+import json, sys, tempfile
+from pathlib import Path
+sys.path.insert(0, ".")
+import recette
+films = phrases = identiques = 0
+with tempfile.TemporaryDirectory() as t:
+    entier, avant, apres = (Path(t, n) for n in ("entier.wav", "avant.wav", "apres.wav"))
+    for p in sorted(Path("..").rglob("provenance-manifest.json")):
+        fiche = json.loads(p.read_bytes())
+        video = (p.parent / fiche.get("film", {}).get("output_ref", "absent")).resolve()
+        if not video.is_file():
+            continue
+        films += 1
+        assert recette.sans_repere(video) == "", p
+        for s in fiche["scenes"]:
+            debut, duree = (str(s["narration"][c]) for c in ("start_s", "duration_s"))
+            recette.ffmpeg("-y", "-ss", debut, "-i", str(video), "-t", duree, "-vn", "-ac", "1", str(avant))
+            recette.extrait_son(video, debut, duree, apres, "-ac", "1", "-y")
+            phrases += 1
+            if avant.read_bytes() == apres.read_bytes():
+                identiques += 1
+                continue
+            recette.ffmpeg("-y", "-i", str(video), "-vn", "-ac", "1", str(entier))
+            for nom, wav in (("avant", avant), ("après", apres)):
+                # Place du même morceau dans le film lu en entier, en échantillons de deux octets.
+                place = entier.read_bytes().find(wav.read_bytes()[20078:30078]) - 20078
+                print(p.parent.name, s["scene_id"], nom, place // 2 - round(float(debut) * 48000))
+print(films, "films,", phrases, "phrases,", identiques, "extraits identiques")
+PY
+```
+
+```text
+essai-builder-deplacer annuler avant 256
+essai-builder-deplacer annuler après 0
+47 films, 235 phrases, 234 extraits identiques
+```
+
+- **Aucun de ces 47 films n'est privé de repère** par les nouvelles conditions : une seule piste son, départ à zéro, MP4.
+- **234 extraits sur 235 sont identiques à l'octet.** Le dernier commençait 256 échantillons trop tard, soit 5,3 ms ; il commence maintenant à l'instant demandé.
+
+## Essais
+
+« Avant » est l'état à `588b613` : la recette ne garde que la scène et les deux textes, et aucune commande de réécoute n'existe. Chaque ligne « après » est tenue par le test cité, dans `test_reecouter.py`.
+
+| Cas | Avant | Après | Test |
+|---|---|---|---|
+| Phrase à 12 s, écart à 1,25 s | Ni instant ni niveau | Repère à 13,25 s, vérifié dans le son | `test_alert_keeps_what_finds_it_in_the_film` |
+| Ce passage demandé avec 5 s de contexte | Recherche à la main | Joué de 8,25 s à la fin du film, 16 s | `test_asked_alert_is_played_with_its_context` |
+| Mot absent, fin absente, phrase absente | Instant perdu | Repère dit « estimé » | `test_missing_word_has_an_estimated_place` |
+| Alertes au début et à la fin du film | Instant perdu | Repères à 0 et à 15,9 s | `test_alerts_at_both_ends_and_at_the_same_instant` |
+| Ces deux alertes jouées avec 1 s de contexte | Recherche à la main | Joué de 0 à 1 s, puis de 14,9 à 16 s | `test_alerts_at_both_ends_of_the_film_are_played` |
+| Contexte plus long que le film | Sans objet | Film joué en entier, sans dépasser | `test_context_is_bounded_by_the_film` |
+| Alerte répétée six fois | Six lignes sans place | Six numéros, six passages | `test_repeated_alert_gives_each_of_its_places` |
+| Deux alertes au même instant | Instant perdu | Deux identifiants, deux décisions | `test_alerts_at_the_same_instant_keep_their_own_decisions` |
+| Aucune alerte | `PASS` | `PASS`, liste vide, « Aucune alerte » | `test_no_alert_differs_from_no_measure` |
+| Moteur absent, écoute non demandée | `UNVERIFIED` | `UNVERIFIED`, `null`, code 2 à la réécoute | `test_absent_measure_is_not_an_absence_of_alert` |
+| Film absent | `UNVERIFIED` | `UNVERIFIED`, `null` ; refus, code 1 à la réécoute | `test_no_alert_differs_from_no_measure`, `test_film_or_sheet_that_cannot_be_read_is_refused` |
+| Place impossible à écrire, disque plein par exemple | Sans objet | Refus, rien n'est joué | `test_place_that_cannot_be_kept_stops_before_the_sound` |
+| Film remplacé après des décisions | Sans objet | Ancien rapport refusé ; après une nouvelle recette, carnet neuf et mention du carnet laissé de côté | `test_replaced_film_does_not_inherit_decisions` |
+| Film changé pendant l'écoute de la recette, ou avant elle | Alertes d'un autre fichier que l'empreinte | `UNVERIFIED`, aucune alerte datée | `test_film_changed_while_it_is_heard_is_not_dated`, `test_film_changed_before_it_is_heard_is_not_dated` |
+| Instant infini rendu par le moteur | Recette arrêtée sans rapport | `UNVERIFIED`, rapport écrit | `test_infinite_instant_does_not_lose_the_report` |
+| Demi-caractère Unicode dans la fiche | Recette arrêtée sans rapport | `UNVERIFIED`, rapport écrit | `test_text_that_cannot_be_written_does_not_lose_the_report` |
+| Une phrase non mesurée : film sans son, ou écart sans instant | `UNVERIFIED` | `UNVERIFIED`, `null` pour tout le film, raison dite | `test_one_unmeasured_sentence_leaves_the_whole_film_unmeasured` |
+| Forme du fichier illisible par ffprobe | Instant perdu | Repère impossible, alerte gardée | `test_unreadable_shape_of_the_file_keeps_the_alert` |
+| Instant hors de l'extrait, puis à son bord | Instant perdu | Repère impossible, puis repère juste | `test_instant_outside_the_extract_gives_no_place` |
+| Film changé pendant la préparation du passage | Sans objet | Refus, rien n'est joué | `test_film_changed_during_the_extraction_is_not_played` |
+| Interruption pendant l'écoute | Sans objet | Place gardée avant la lecture, reprise à la même alerte | `test_review_resumes_where_it_stopped` |
+| Recette rejouée sur le même film | Aucun identifiant | Mêmes identifiants, même avec une alerte de plus | `test_identifier_survives_another_run` |
+| Même film, phrase déplacée dans la fiche ou niveau changé | Sans objet | Décision non reprise, et dite | `test_alert_changed_by_another_run_is_to_be_decided_again` |
+| Rapport d'avant ce correctif, rapport d'un autre film | Sans objet | Code 2 et raison ; code 1 et raison | `test_report_that_says_nothing_of_this_film_is_not_used` |
+| Carnet tronqué, ou copié depuis un autre film sous le nom attendu | Sans objet | Refus, fichier laissé tel quel | `test_damaged_notebook_is_refused_and_left_alone`, `test_notebook_of_another_film_is_refused_under_this_name` |
+| Une seule entrée abîmée, dans le rapport ou le carnet | Sans objet | Cette entrée est signalée, les autres servent | `test_one_damaged_alert_does_not_lose_the_others`, `test_one_damaged_entry_does_not_lose_the_others` |
+| Trou ou retard de la piste son | Extrait décalé du film | Repère et passage justes | `test_gap_in_the_sound_does_not_move_the_place`, `test_gap_or_late_sound_still_plays_the_right_passage` |
+| Deux pistes son, départ décalé, liste de lecture nommée en `.mp4` | Instant perdu | Repère impossible, alerte gardée `UNVERIFIED` | `test_film_whose_sound_or_start_is_ambiguous_gives_no_place` |
+| Nom de film avec `%d`, accolades, accent, espaces | Instant perdu | Repère juste | `test_unusual_file_name_is_heard_in_the_right_place` |
+
+## Limites
+
+Ce que les outils laissent passer :
+
+- **Justesse du moteur d'écoute.** L'instant d'un mot est celui que le moteur donne. Un moteur qui se trompe déplace le repère sans que rien ne le signale. Le contexte par défaut, cinq secondes de chaque côté, est là pour cela.
+- **Petits trous de la piste son.** Tant qu'ils totalisent moins de 0,1 s, FFmpeg ne les comble pas : la suite est décalée d'autant. Au-delà, ils sont comblés.
+- **Départ du film.** Un décalage d'une image au plus, soit un trentième de seconde, est admis et s'ajoute au repère.
+- **Phrase sans son dans le film.** Une phrase que la fiche place après la fin du son, ou du film, garde un repère `estimé` au début prévu : 40 s dans un film de 16 s, par exemple. L'écoute est alors refusée, `UNVERIFIED`.
+- **Écart plus long que le contexte.** Le passage va aussi loin après le début de l'écart qu'avant : la suite peut manquer. Si le son du film s'arrête juste après le repère, le passage joué s'arrête là aussi, et ses bornes sont affichées.
+- **Écarts des deux modèles qui se touchent.** Le contrôleur ne garde que celui du premier modèle. Celui du second disparaît, même sur un autre mot et même sur un nombre : un cas est rejoué plus bas. L'étude nº 125 en décrit la cause ; ce n'est pas corrigé ici.
+- **Fiche corrigée après la recette, sur le même MP4.** Les alertes restent celles du rapport, et l'outil ne le dit pas. Il faut repasser la recette.
+- **Écoute réelle.** L'accord demande que `afplay` ait fini sans erreur. Un son coupé ou un casque débranché ne se voit pas.
+- **Fichiers récrits à la main.** Un rapport ou un carnet aux valeurs plausibles, avec la bonne empreinte, est cru : rien n'est signé. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
+- **Film remplacé puis remis à l'identique** pendant une même commande : non vu. Deux commandes lancées au même instant sur un film : la dernière écriture l'emporte.
+- **Sortie réglée pour ne pas écrire les accents** (`PYTHONIOENCODING=ascii`). Une commande déjà faite dit « Refus » : la liste, lue autrement, montre ce qui est noté.
+
+Le cas des écarts qui se touchent, depuis `film-chain` :
+
+```bash
+python3 -B - <<'PY'
+import controler_narration as c
+prevu = c.mots("Marie prend trois pommes")
+entendus = ("Sylvie prend trois pommes", "Marie vend sept pommes")
+print(c.classer([c.comparer(prevu, [(mot, 0.0) for mot in c.mots(e)]) for e in entendus]))
+PY
+```
+
+```text
+[{'instant_s': 0.0, 'niveau': 'incertain', 'prevu': 'marie', 'entendu': 'sylvie', 'position': 0}]
+```
+
+Ni « vend » ni « sept » n'y figurent : la recette ne peut pas les lister. Ce correctif n'a pas touché à `controler_narration.py`.
+
+Ce qui reste `UNVERIFIED` alors que le film peut être bon :
+
+- plusieurs pistes son, départ à plus d'une image de zéro, autre format que MP4 ou MOV : l'alerte est listée, ne se joue pas et ne peut pas être acceptée ;
+- un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, `alertes_parole` vaut `null` et le contrôle `parole` donne la raison ;
+- sur le même film, le moteur date le même écart autrement : la décision est à reprendre.
+
+## Ce qui reste `UNVERIFIED`
+
+- **Tout usage avec VoiceOver** : ordre de lecture, voix de VoiceOver par-dessus le passage, prononciation des nombres et des niveaux, temps nécessaire, autonomie.
+- **Le son réel de `afplay`** : les tests passent par un faux lecteur.
+- **Les alertes d'un vrai moteur** sur un film livré : les réponses d'écoute de ces essais sont fabriquées.
+
+## Protocole VoiceOver pour Alex
+
+Durée prévue : aucune, elle est à relever. Matériel : ce Mac, VoiceOver, un casque ou les haut-parleurs, l'interface `cohere-transcribe-ui` ouverte par `server.py --full`.
+
+### Préparation
+
+Depuis `film-chain`. La commande copie un film et remplace, dans la fiche de la copie, un mot par « girafe » dans trois phrases tirées au sort. Le film ne dit pas « girafe » : trois écarts sont donc attendus, à des places inconnues. D'autres alertes peuvent s'y ajouter. L'original n'est pas touché.
+
+```bash
+export COPIE="$TMPDIR/essai-133/film"
+mkdir "$TMPDIR/essai-133" && cp -RL ../ff47-film-fenetres-modales "$COPIE"
+python3 - "$COPIE/provenance-manifest.json" <<'PY'
+import json, random, sys
+chemin = sys.argv[1]
+fiche = json.load(open(chemin))
+for scene in random.sample(fiche["scenes"], 3):
+    mots = scene["narration"]["text"].split()
+    mots[random.randrange(1, len(mots) - 1)] = "girafe"
+    scene["narration"]["text"] = " ".join(mots)
+json.dump(fiche, open(chemin, "w"), ensure_ascii=False)
+PY
+python3 recette.py "$COPIE" --rapport "$COPIE/recette.json" --ecouter
+```
+
+La recette dit `FAIL` pour la fiche et la synthèse : c'est normal, le texte de la copie a été changé. Cette préparation a été essayée à blanc avec un faux moteur ; elle a donné trois alertes.
+
+### Déroulé, sans regarder l'écran
+
+1. **Lister** : `python3 reecouter.py "$COPIE" "$COPIE/recette.json"`. Dire combien il y a d'alertes et à quel instant est la première où « girafe » est prévu.
+2. **Écouter** cette alerte : même commande, suivie de `ecouter` et de son numéro. Redire la phrase entendue et le mot prononcé là où « girafe » était prévu.
+3. **Décider** : `decider`, le numéro, puis `accepter`.
+4. **Interrompre** : lancer `ecouter` avec le numéro de l'alerte suivante, puis Contrôle + C pendant la lecture. Fermer le terminal. En ouvrir un autre, revenir dans `film-chain`, recopier la ligne `export` et lancer `ecouter` sans numéro. Dire quelle alerte est jouée.
+5. **Changer de film** : `printf x >> "$COPIE/media/fenetres-modales.mp4"`, puis lister de nouveau. Dire ce que l'outil répond.
+
+### À relever
+
+- Pour chaque étape : réussie ou non, temps, commandes retapées, aide demandée, regard porté sur l'écran.
+- VoiceOver a-t-il parlé pendant le passage, et cela a-t-il gêné l'écoute ?
+- Les lignes sont-elles comprises à la première lecture : instant, niveau, décision ?
+- Le passage joué est-il le bon ? Comparer la phrase redite à celle du film, dans `transcript.txt` de l'original, à l'instant annoncé dans `captions.srt`.
+- Cinq secondes de contexte : trop, assez, pas assez ?
+
+**Réussite** : étapes 1 à 4 sans aide ni regard, bon passage à l'étape 2, même alerte à l'étape 4, refus compris à l'étape 5. Tout autre résultat se note tel quel. Effacer ensuite la copie : `rm -r "$TMPDIR/essai-133"`.
+
+## Choix faits, à confirmer
+
+- **Accepter demande d'avoir écouté.** L'issue veut garder `UNVERIFIED` si l'écoute indispensable manque : un accord sans écoute est refusé. « Demander une correction » et « à revoir » restent possibles sans écouter.
+- **Un carnet par fichier de film.** Une nouvelle version ne touche pas aux décisions de l'ancienne, qui servent encore si l'ancien fichier revient.
+- **Une commande par geste, sans menu.** Chaque ligne se rappelle dans l'historique du terminal. Un mode interactif, avec une invite et des mots courts, serait à décider après l'essai.

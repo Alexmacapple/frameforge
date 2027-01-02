@@ -245,6 +245,47 @@ Code de sortie : 0 tout passe, 1 au moins un `FAIL`, 2 des points à regarder ou
 
 Seuils relevés le 26 décembre 2026 sur 46 films du dépôt, tous acceptés sans `FAIL`. Limites : la recette ne lit pas le texte affiché, ne juge ni l'intonation ni la clarté du récit, et ne cherche pas de données personnelles dans les images.
 
+## Réécouter les alertes de parole
+
+Ajouté le 2 janvier 2027 ([#133](https://github.com/Alexmacapple/frameforge/issues/133)). À lancer après une recette passée avec `--ecouter` sur le même fichier de film :
+
+```bash
+python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json
+python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json ecouter 3 --contexte 5
+python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json decider 3 accepter
+python3 reecouter.py DOSSIER_DU_FILM RAPPORT.json ecouter
+```
+
+Dans l'ordre : lister les alertes, jouer l'alerte 3, noter une décision (`accepter`, `corriger` ou `revoir`), reprendre la revue à la première alerte sans décision à partir de la dernière place. La sortie est une suite de lignes de texte, une par alerte. `reecouter.py` est un outil du dossier, tenu par `test_reecouter.py` avec un faux lecteur : aucun son n'est joué pendant les tests. L'essai avec VoiceOver reste à faire par Alex ; son protocole est dans `research/reecoute-alertes-133-2027-01-01.md`.
+
+- **Dans le rapport de recette** : `alertes_parole` garde, pour chaque écart à écouter, un identifiant, la scène, les textes prévu et entendu, le niveau, l'instant dans l'extrait, l'instant dans le film et l'empreinte du film. Une liste vide veut dire que l'écoute a eu lieu sans écart à écouter ; `null`, que la parole n'a pas été mesurée. Les autres champs du rapport n'ont pas changé. Les instants affichés pendant la recette restent ceux de l'extrait.
+- **Identifiant** : `phrase-3-mot-1` désigne la troisième phrase de la fiche et le premier mot de l'écart, nombres comptés en lettres. Le numéro donné aux commandes est le rang dans la liste du rapport : il peut changer d'un rapport à l'autre.
+- **Repère `mesuré`** : l'instant que le moteur d'écoute donne au premier mot entendu de l'écart.
+- **Repère `estimé`** : aucun mot n'est entendu à cette place. L'instant est celui du mot entendu ensuite, du dernier mot entendu si la fin manque, ou du début de la phrase si rien n'est entendu.
+- **Repère `impossible`**, suivi de sa raison : l'alerte est listée, ne se joue pas et ne peut pas être acceptée.
+- **Passage joué** : du repère moins le contexte au repère plus le contexte, borné au début du film et à la fin de sa piste son. Cinq secondes par défaut, une au moins ; « 2,5 » est compris. Le son vient du MP4 et garde tous ses canaux. Il est joué par `afplay`, le lecteur livré avec macOS, et le texte ne s'affiche qu'ensuite.
+- **Mot répété** : chaque occurrence a son numéro, son passage et sa décision ; la liste dit « Occurrence 2 sur 6 ».
+- **Décisions** : « accepter cet écart » est refusé tant que le passage n'a pas été joué jusqu'au bout. Aucune décision n'approuve le film ni ne modifie le rapport de recette ou la fiche.
+- **Carnet** : décisions et place sont dans `reecoute-EMPREINTE.json`, dans le dossier du film, avec les seize premiers caractères de l'empreinte du MP4. Si un seul octet du MP4 change, le rapport est refusé ; après une nouvelle recette, la revue repart d'un autre carnet, et la liste dit combien de carnets d'un autre fichier ne sont pas repris. Sur le même film, une décision ne vaut que si l'alerte est la même en tout point, instant compris. Un carnet tronqué est refusé et laissé tel quel ; une seule entrée illisible est comptée, gardée et ignorée. Git n'ignore pas ce fichier.
+- **Codes de sortie** : 0, commande faite, ce qui ne dit rien du film ; 1, refus ; 2, `UNVERIFIED` : parole non mesurée, rapport d'avant cette version, alerte illisible, sans repère ou non jouée en entier, commande interrompue. Une commande mal écrite rend aussi 2.
+
+Ce qui reste `UNVERIFIED` alors que le film peut être bon :
+
+- Un film à plusieurs pistes son, qui ne commence pas à zéro à une image près, ou qui n'est ni un MP4 ni un MOV : ses alertes n'ont pas de repère.
+- Un seul extrait illisible, un seul écart dont le moteur ne donne pas l'instant, ou un nom de scène que UTF-8 ne sait pas écrire : la parole de tout le film n'est pas mesurée, et le rapport ne garde aucune alerte.
+
+Ce que l'outil laisse passer :
+
+- L'instant vient du moteur d'écoute : sa justesse n'est pas contrôlée. Des trous de la piste son qui totalisent moins de 0,1 s ne sont pas comblés et décalent d'autant ce qui les suit ; au-delà, ils le sont.
+- Une phrase que la fiche place après la fin du son, ou du film, garde un repère `estimé` au début prévu ; l'écoute est alors refusée, `UNVERIFIED`.
+- Un écart plus long que le contexte n'est pas joué en entier : augmenter `--contexte`. Si le son du film s'arrête juste après le repère, le passage joué s'arrête là aussi ; ses bornes sont affichées.
+- Quand les écarts des deux modèles se touchent, `controler_narration.py` ne garde que celui du premier, même sur un autre mot et même sur un nombre. Prévu « Marie prend trois pommes », entendu « Sylvie prend trois pommes » par l'un et « Marie vend sept pommes » par l'autre : une seule alerte, sur « Marie ». Le nombre changé n'est pas listé.
+- Les alertes sont celles du rapport. Une fiche corrigée depuis, sur le même MP4, ne les change pas et l'outil ne le dit pas : repasser la recette.
+- « Joué jusqu'au bout » veut dire que `afplay` a fini sans erreur : un son coupé ou un casque débranché ne se voit pas.
+- Un rapport ou un carnet récrit à la main, avec des valeurs plausibles et la bonne empreinte, est cru. Un carnet effacé emporte ses décisions. Un carnet recopié sous un autre nom, comme `reecoute-copie.json`, n'est ni lu ni annoncé.
+- Un film remplacé pendant une commande, puis remis à l'identique avant sa fin, ne se voit pas. Deux commandes lancées au même instant sur un film : la dernière écriture l'emporte.
+- Une sortie réglée pour ne pas écrire les accents (`PYTHONIOENCODING=ascii`) fait dire « Refus » à une commande déjà faite : la liste, lue autrement, montre ce qui est noté.
+
 ## Comparer deux rendus
 
 ```bash
