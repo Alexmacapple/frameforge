@@ -406,6 +406,14 @@ def recetter(film, rapport, moteur=None, images=None):
 
     mesurer("synthese", lambda: narration_paths.compare(film, fiche))
 
+    def lire_reglages():
+        problemes, alertes, sans_debit = narration_paths.compare_settings(film, fiche)
+        if sans_debit:
+            noter("debit_voix", "NOT_APPLICABLE", "ce moteur ne reçoit aucun débit")
+        return problemes, alertes, "réglages conformes ; écoute humaine à faire"
+
+    mesurer("reglages_voix", lire_reglages)
+
     empreinte, illisible = None, True
     if video.is_file() and video.stat().st_size:
         empreinte = check_manifest.sha(video)

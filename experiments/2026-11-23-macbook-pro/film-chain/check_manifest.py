@@ -257,6 +257,20 @@ def journal_is_readable(events):
     )
 
 
+def voice_field(part, obj):
+    """Seul champ facultatif : les réglages de voix validés, que la recette compare au rapport de voix."""
+    given = part == "narration" and isinstance(obj, dict) and "voice_settings" in obj
+    return frozenset({"voice_settings"} if given else ())
+
+
+def is_voice(value):
+    return (
+        isinstance(value, dict)
+        and value != {}
+        and all(is_text(v) or is_number(v) for v in value.values())
+    )
+
+
 def schema_problems(data):
     problems = []
 
@@ -312,7 +326,12 @@ def schema_problems(data):
                 )
             if same(scene, "scene", f"scène {i + 1}", more):
                 for part in ("result", "narration", "caption"):
-                    same(scene[part], part, f"scène {i + 1}.{part}")
+                    voice = voice_field(part, scene[part])
+                    same(scene[part], part, f"scène {i + 1}.{part}", voice)
+                    if voice and not is_voice(scene[part]["voice_settings"]):
+                        problems.append(
+                            f"scène {i + 1}.{part} : réglages de voix de forme inattendue"
+                        )
     return problems
 
 

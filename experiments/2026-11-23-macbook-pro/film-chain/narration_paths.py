@@ -91,6 +91,82 @@ def compare(film, fiche):
     return problems, missing
 
 
+# Ce que le rapport dit d'un clip sans que ce soit un réglage ; toute autre clé en est un.
+MEASURES = {
+    "audio_ref", "text", "spoken", "duration_s", "sha256",
+    "source_lufs", "gain_db", "peak_limited", "lufs", "true_peak_dbtp",
+}  # fmt: skip
+# Moteurs à qui nos synthèses ne transmettent aucun débit.
+WITHOUT_SPEED = ("libra-tts", "qwen3-tts")
+
+
+def differs(wanted, read):
+    """Écart certain : deux mots différents, ou deux nombres. Le reste est peut-être mal écrit."""
+    if isinstance(wanted, str) and isinstance(read, str):
+        return same_word(wanted).strip() != same_word(read).strip()
+    return {type(wanted), type(read)} <= {int, float}
+
+
+def compare_settings(film, fiche):
+    """Confronte les réglages du rapport de voix à ceux que l'auteur a validés, scène par scène.
+
+    La référence est le champ `voice_settings` de chaque phrase de la fiche, jamais écrit par un outil.
+    Un réglage porté par un clip du rapport prime sur celui du film. Rend (défauts, manques, vrai si
+    aucun moteur du film ne reçoit de débit).
+    """
+    if not (film / REPORT).is_file():
+        return [], ["rapport de voix absent"], False
+    report = json.loads((film / REPORT).read_text("utf-8"))
+    clips = [(clip["audio_ref"], clip) for clip in report["clips"]]
+    common = {key: value for key, value in report.items() if key != "clips"}
+    problems, missing, unset, no_speed = [], [], [], 0
+    for scene in fiche["scenes"]:
+        name, ref = scene["scene_id"], scene["narration"]["audio_ref"]
+        wanted, media = scene["narration"].get("voice_settings"), film / ref
+        made = [clip for cited, clip in clips if cited == ref]
+        if not wanted:
+            unset.append(name)
+            continue
+        if len(made) != 1:
+            count = f"décrit {len(made)} fois dans le" if made else "absent du"
+            missing.append(f"{name} : clip {count} rapport de voix")
+            continue
+        if not media.is_file():
+            missing.append(f"{name} : clip absent en local")
+            continue
+        if made[0].get("sha256") != hashlib.sha256(media.read_bytes()).hexdigest():
+            missing.append(f"{name} : le clip présent n'est pas celui du rapport")
+            continue
+        own = {key: value for key, value in made[0].items() if key not in MEASURES}
+        read = {**common, **own}
+        unsaid = {"voice", "lang", "speed"} - wanted.keys() - read.keys()
+        if "speed" in unsaid and read.get("engine") in WITHOUT_SPEED:
+            unsaid.remove("speed")
+            no_speed += 1
+        for keys, state in (
+            (wanted.keys() - read.keys(), "validés mais absents du rapport de voix"),
+            (read.keys() - wanted.keys(), "du rapport de voix non validés"),
+            (unsaid, "ni validés ni annoncés"),
+        ):
+            if keys:
+                missing.append(f"{name} : réglages {state} : {', '.join(sorted(keys))}")
+        for key in sorted(wanted.keys() & read.keys()):
+            if wanted[key] == read[key] and not isinstance(read[key], bool):
+                continue
+            asked, told = (
+                json.dumps(s[key], ensure_ascii=False) for s in (wanted, read)
+            )
+            if differs(wanted[key], read[key]):
+                problems.append(f"{name} : {key} attendu {asked}, lu {told}")
+            else:
+                missing.append(
+                    f"{name} : {key} attendu {asked}, écrit autrement : {told}"
+                )
+    if unset:
+        missing.append("aucune voix validée dans la fiche : " + ", ".join(unset))
+    return problems, missing, no_speed == len(fiche["scenes"])
+
+
 def phrases(film):
     """Rend la fiche et (texte, nom du clip) pour chaque phrase ; refuse un nom qui sortirait du film."""
     path = film / "provenance-manifest.json"

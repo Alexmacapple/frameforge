@@ -223,7 +223,43 @@ La seconde forme sert à un autre audio, un podcast par exemple : `PAIRES.json` 
 
 Écrire `prononciation.json` dans le dossier du film : `{"vidéoprojecteur": "projecteur vidéo"}`. Les trois synthèses donnent la valeur de droite à la voix. La fiche, les sous-titres et la transcription gardent le mot écrit. Seuls les mots entiers sont remplacés, sans tenir compte des majuscules ni de la forme de l'apostrophe (droite ou courbe), et le rapport de synthèse garde les deux textes. `controler_narration.py` signale alors l'écart entre le mot écrit et le mot entendu : c'est voulu, une personne doit l'accepter.
 
-Il n'y a pas de cache de voix. Une synthèse relancée refuse d'écraser un clip, quel que soit le réglage changé ; `--corriger` refait les seules phrases changées d'un brouillon. La recette compare ensuite le rapport de synthèse à la fiche, au lexique et aux clips : un texte ou une prononciation changés après la voix donnent `FAIL`. Une voix ou une vitesse changée dans le code ne se voit pas ici : le rapport dit seulement laquelle a servi.
+Il n'y a pas de cache de voix. Une synthèse relancée refuse d'écraser un clip, quel que soit le réglage changé ; `--corriger` refait les seules phrases changées d'un brouillon. La recette compare ensuite le rapport de synthèse à la fiche, au lexique et aux clips : un texte ou une prononciation changés après la voix donnent `FAIL`. Une voix ou un réglage changé ne se voit que si la fiche porte la voix validée, comme suit.
+
+### Faire vérifier la voix validée
+
+Écrire dans la fiche, pour chaque phrase, les réglages que l'auteur a validés. C'est le champ facultatif `voice_settings` de `narration`. Le poser avant le rendu, et avant de copier le dossier pour `comparer_rendus.py`, qui signale toute narration modifiée dans la fiche.
+
+```json
+"voice_settings": {"voice": "ff_siwis", "lang": "f", "speed": 1.2, "seed": 20261123}
+```
+
+Les clés et les valeurs sont celles que la synthèse écrit dans `narration-synthesis.json` :
+
+- **Kokoro** : `voice`, `lang`, `speed`, `seed`. Son rapport ne nomme ni le moteur ni le modèle.
+- **Libra-TTS** : `engine`, `code_commit`, `model`, `model_revision`, `voice`, `lang`, `seed`, `target_lufs`.
+- **Qwen3-TTS** : `engine`, `model`, `model_revision`, `voice`, `voice_sha256` (empreinte de l'enregistrement), `lang`, `seed`, `target_lufs`, `final_silence_s`.
+
+Aucun outil n'écrit ce champ. Recopier le rapport sans le relire reviendrait à le comparer à lui-même. La recette rend alors `reglages_voix` :
+
+- **`FAIL`** : le clip est bien celui du rapport et, pour un même réglage, la fiche et le rapport donnent deux mots ou deux nombres différents. Le détail donne la scène, le réglage, la valeur attendue et la valeur lue.
+- **`UNVERIFIED`** : phrase sans `voice_settings` (tous les films d'avant janvier 2027), rapport absent ou illisible, clip absent, décrit deux fois ou différent de celui du rapport, réglage présent d'un seul côté, voix, langue ou débit écrit d'aucun côté, valeur écrite autrement (majuscules, espaces en bord, accents décomposés, nombre écrit comme un texte) ou d'une autre nature (vide, liste, vrai ou faux).
+- **`PASS`** : pour chaque phrase, les mêmes réglages des deux côtés et un clip dont l'empreinte est celle du rapport. 1 et 1.0 sont le même nombre.
+- **`debit_voix`, `NOT_APPLICABLE`** : toutes les phrases ont une voix validée et viennent, d'après le rapport, de Libra-TTS ou de Qwen3-TTS, à qui nos synthèses ne transmettent aucun débit. Un débit demandé à l'un des deux reste `UNVERIFIED`.
+- **Fiche refusée** : `voice_settings` vide, ou contenant autre chose que des mots et des nombres.
+
+**Plusieurs voix** : donner à chaque phrase les réglages de son personnage. Nos synthèses ne connaissent qu'une voix par film ; un rapport à plusieurs voix écrit sur chaque clip les réglages qui lui sont propres, et ils priment sur ceux du film. **Prise humaine** : écrire `{"voice": "enregistrement humain"}`. Une synthèse annoncée à sa place par le rapport donne `FAIL` ; la prise elle-même reste `UNVERIFIED`, car aucun rapport ne la prouve. **Changement voulu** : refaire la voix et changer `voice_settings` dans la fiche.
+
+Ce que ce contrôle laisse passer :
+
+- **Fiche et rapport d'un brouillon changés ensemble.** Rien ne l'empêche : seule la relecture des deux fichiers le montre. Dans une fiche `REVIEWED`, changer `voice_settings` fait échouer le contrôle de la fiche (`approval`), sauf si l'empreinte du document de validation est récrite aussi.
+- **Clip remplacé dont l'empreinte est recopiée dans le rapport.** Rien dans un clip ne dit quelle voix l'a produit : la recette croit le rapport.
+- **Son du MP4.** Le contrôle porte sur les clips du dossier. Un brouillon rendu avec d'anciens clips n'est pas signalé ici.
+- **Réglage que ni la fiche ni le rapport ne citent**, sauf voix, langue et débit. Un autre modèle Kokoro, ou un `reference.txt` corrigé pour Qwen3-TTS, ne se voit pas.
+- **Clé écrite deux fois** dans le même objet JSON : la dernière valeur compte.
+- **Erreur avant la recette.** La synthèse ne lit pas `voice_settings` : elle ne refuse pas une autre voix.
+- **Timbre, débit entendu, intonation** : à écouter. Un nom de voix n'est pas un son.
+
+`test_reglages_voix.py` tient ces verdicts avec de faux moteurs, et les limites sur le brouillon, l'empreinte recopiée, le réglage cité d'aucun côté et la clé écrite deux fois.
 
 ## Passer la recette du film livré
 
