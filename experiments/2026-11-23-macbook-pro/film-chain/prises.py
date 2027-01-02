@@ -37,18 +37,26 @@ from narration_paths import (
     draft_clips,
     entries,
     fingerprint,
+    named,
     phrases,
     present,
     replace_files,
     reported,
+    shown,
     still_says,
 )
 from place_cues import measured
+from retouche_locale import audio_pcm
 
 FICHE, TRIAL, ORIGINAL = "provenance-manifest.json", "essai.json", "original"
 TAKES, CLOSED = Path("local") / "prises", Path("local") / "prises-closes"
 MAX_TAKES = 3
-UNFINISHED = "le clip manque ou n'est pas celui du rapport, relancer garder avec une prise ou original"
+UNFINISHED = (
+    "le clip et le rapport de voix ne s'accordent pas, relancer garder avec une prise ou original ; "
+    "si garder refuse, recopier sur le clip le son que décrit le rapport, pris dans local/voix-remplacees "
+    "ou dans le dossier de l'essai"
+)
+SAID = ("audio_ref", "text", "spoken")
 # Une graine courte se lit et se recopie ; elle est tirée au sort, pour qu'un nouvel essai en donne d'autres.
 SEEDS = range(1, 1_000_000)
 
@@ -58,7 +66,10 @@ def add_options(parser):
     group = parser.add_mutually_exclusive_group()
     group.add_argument("--corriger", action="store_true", help=REDO_HELP)
     group.add_argument(
-        "--prises", metavar="CIBLE", help="dire autrement une phrase inchangée"
+        "--prises",
+        metavar="CIBLE",
+        action="append",
+        help="dire autrement une phrase inchangée",
     )
     parser.add_argument("--nombre", type=int, choices=range(1, MAX_TAKES + 1))
 
@@ -67,7 +78,9 @@ def asked(parser, args):
     """Rend (cible, nombre de prises), ou None si aucune prise n'est demandée."""
     if args.nombre and args.prises is None:
         parser.error("--nombre demande --prises")
-    return None if args.prises is None else (args.prises, args.nombre or MAX_TAKES)
+    if args.prises and len(args.prises) > 1:
+        parser.error("une seule cible --prises à la fois")
+    return None if args.prises is None else (args.prises[0], args.nombre or MAX_TAKES)
 
 
 def tell(lines):
@@ -76,9 +89,9 @@ def tell(lines):
     print("\n".join(lines).encode(encoding, "backslashreplace").decode(encoding))
 
 
-def is_length(value):
-    """Durée plausible en secondes : ni NaN, ni infini, ni nombre démesuré."""
-    return is_number(value) and 0 < value < 86_400
+def plausible(value):
+    """Nombre qui peut être une durée en secondes ou un niveau : ni NaN, ni infini, ni démesuré."""
+    return is_number(value) and abs(value) < 86_400
 
 
 def label(rank):
@@ -87,11 +100,6 @@ def label(rank):
 
 def sound(rank):
     return f"prise-{rank}.wav" if rank else "original.wav"
-
-
-def intact(folder, sounds, rank):
-    """Vrai si ce fichier de l'essai est encore le son que décrit essai.json à ce rang."""
-    return fingerprint(folder, sound(rank))[0] == reported(sounds[rank])
 
 
 def once(pairs):
@@ -146,11 +154,23 @@ def current(film, ref, settings):
     fiche, report = read(film / FICHE), read(film / REPORT)
     with well_formed("fiche ou rapport de voix"):
         draft_clips(film, fiche, settings)
+        approval = fiche.get("film", {}).get("approval", {})
+        if approval.get("ref") and "status" not in approval:
+            raise ValueError("fiche avec une référence d'approbation, mais sans statut")
         made, lost, _ = entries(report, fiche)
         if lost or len(made[ref]) != 1:
             raise ValueError(
                 f"rapport de voix abîmé, ou qui ne décrit pas {ref} une seule fois"
             )
+        files = {}
+        for name in made:
+            path = film / name
+            file = path.stat().st_ino if path.exists() else name
+            # Changer un clip changerait aussi l'autre.
+            if path.is_symlink() or files.setdefault(file, name) != name:
+                raise ValueError(
+                    f"{name} est un lien, ou le fichier d'une autre phrase"
+                )
         (clip,) = made[ref]
         (scene,) = (s for s in fiche["scenes"] if s["narration"]["audio_ref"] == ref)
         said = scene["narration"]
@@ -158,65 +178,108 @@ def current(film, ref, settings):
             raise ValueError(
                 f"{ref} : texte ou prononciation changés depuis la voix, utiliser --corriger"
             )
-        if clip.keys() - MEASURES - {"seed"}:
-            raise ValueError(f"{ref} : clip avec ses propres réglages de voix")
-        # La graine est ce qu'une prise change ; tout autre réglage validé doit être celui du film.
-        wanted = {
-            k: v for k, v in said.get("voice_settings", {}).items() if k != "seed"
-        }
-        asked_for = {**scene, "narration": {**said, "voice_settings": wanted}}
-        gaps, _, _ = compare_settings(film, {"scenes": [asked_for]})
-        if gaps:
-            raise ValueError(
-                f"voix différente de celle que la fiche valide : {gaps[0]}"
-            )
-    if (film / ref).is_symlink():
-        raise ValueError(f"{ref} est un lien")
+        # La graine est ce qu'une prise change ; tout autre réglage validé est celui du film, clip présent ou non.
+        for key, wanted in said.get("voice_settings", {}).items():
+            if key != "seed" and settings.get(key) != wanted:
+                raise ValueError(
+                    f"la fiche valide une autre voix pour {ref} : {named([key])} attendu "
+                    f"{shown(key, wanted)}, lu {shown(key, settings.get(key))}"
+                )
     return report, clip, scene
 
 
-def opened(film, ref):
-    """Rend (dossier, réglages du film, sons) d'un essai, l'original d'abord ; refuse ce qui se contredit."""
-    folder = inside(film, TAKES / ref)
-    if not present(folder):
-        raise ValueError(f"aucun essai en cours pour {ref}")
+def sentence(made):
+    """Ce que dit un son : son clip, son texte et, s'il diffère, sa prononciation."""
+    return {key: made[key] for key in SAID if key in made}
+
+
+def possible(made):
+    """Vrai si une synthèse a pu écrire cette description ; un réglage propre, hors graine, est refusé."""
+    figures = made.keys() - {*SAID, "sha256", "seed", "peak_limited"}
+    return (
+        {"text", "duration_s"} <= made.keys() <= MEASURES | {"seed"}
+        and reported(made) != ""
+        and type(made.get("seed", 1)) is int
+        and made.get("seed", 1) in SEEDS
+        and type(made.get("peak_limited", False)) is bool
+        and all(plausible(made[key]) for key in figures)
+        and made["duration_s"] > 0
+    )
+
+
+def valid(folder, ref):
+    """Rend (réglages du film, sons) d'un essai, l'original d'abord.
+
+    Seule définition d'un essai : contrôlée avant son dépôt et à chaque ouverture, et refusée en bloc.
+    """
     with well_formed(f"{TRIAL} de {ref}"):
         trial = read(folder / TRIAL)
         sounds = trial["sounds"]
-        said = [(s["audio_ref"], s["text"], s.get("spoken")) for s in sounds]
+        # Deux graines égales rendraient deux descriptions impossibles à distinguer.
+        seeds = [sounds[0].get("seed"), *(made["seed"] for made in sounds[1:])]
         if (
             trial.keys() != {"settings", "sounds"}
             or not isinstance(trial["settings"], dict)
             or not 2 <= len(sounds) <= 1 + MAX_TAKES
-            or {(ref, *said[0][1:])} != set(said)
-            or any(s.keys() - MEASURES - {"seed"} or not reported(s) for s in sounds)
-            or any(type(s["seed"]) is not int for s in sounds[1:])
-            or not all(is_length(s["duration_s"]) for s in sounds[1:])
+            or not all(possible(made) for made in sounds)
+            or any(sentence(made) != sentence(sounds[0]) for made in sounds)
+            or len(set(seeds)) < len(seeds)
         ):
             raise ValueError(f"{TRIAL} de {ref} se contredit")
-    return folder, trial["settings"], sounds
+    return trial["settings"], sounds
 
 
-def standing(film, ref, clip, sounds):
+def heard(path, made, name=None):
+    """Rend (durée, empreinte des échantillons) d'un son conforme à sa description ; refuse tout autre fichier."""
+    name = name or path.name
+    if not possible(made) or fingerprint(path.parent, path.name)[0] != reported(made):
+        raise ValueError(
+            f"{name} n'est pas le son que décrit le rapport ou l'essai : absent, modifié, prise humaine, "
+            "ou description impossible"
+        )
+    try:
+        length, samples = measured(path), audio_pcm(path)
+    except (subprocess.SubprocessError, ValueError) as error:
+        raise ValueError(f"{name} : aucun son lisible") from error
+    # Tolérance du contrôle measured_audio, en millisecondes entières : la même dans les deux sens.
+    if abs(round(1000 * length) - round(1000 * made["duration_s"])) > 20:
+        raise ValueError(
+            f"{name} : durée annoncée {in_words(made['duration_s'])}, mesurée {in_words(length)}"
+        )
+    return length, samples
+
+
+def folder_of(film, ref):
+    folder = inside(film, TAKES / ref)
+    if not present(folder):
+        raise ValueError(f"aucun essai en cours pour {ref}")
+    return folder
+
+
+def agree(film, clip):
+    """Vrai si le clip du film est celui que décrit cette entrée du rapport."""
+    digest = reported(clip)
+    return digest != "" and fingerprint(film, clip["audio_ref"])[0] == digest
+
+
+def standing(film, folder, sounds, clip):
     """Rang du son en place ; None si le clip manque ou si le rapport décrit un autre son de l'essai."""
+    ref = clip["audio_ref"]
     if clip not in sounds:
         raise ValueError(
             f"la description de {ref} a changé depuis la demande : clore cet essai"
         )
-    digest, known = fingerprint(film, ref)[0], [reported(s) for s in sounds]
-    if present(film / ref) and digest not in known:
+    # Un son n'est reconnu que par un fichier intact de l'essai ; tout autre est protégé.
+    known = {
+        reported(made)
+        for rank, made in enumerate(sounds)
+        if fingerprint(folder, sound(rank))[0] == reported(made)
+    }
+    if present(film / ref) and fingerprint(film, ref)[0] not in known:
         raise ValueError(
-            f"{ref} n'est aucun des sons de l'essai, peut-être une prise humaine : le sortir du film"
+            f"{ref} n'est aucun des sons intacts de l'essai, peut-être une prise humaine : le sortir du film"
         )
-    rank = sounds.index(clip)
-    return rank if known[rank] == digest else None
-
-
-def seconds(path):
-    try:
-        return measured(path)
-    except (subprocess.SubprocessError, ValueError) as error:
-        raise ValueError(f"{path.name} : durée illisible par ffprobe") from error
+    return sounds.index(clip) if agree(film, clip) else None
 
 
 def in_words(duration):
@@ -229,10 +292,7 @@ def prepare(film, settings, target, count):
         raise ValueError(f"de 1 à {MAX_TAKES} prises, pas {count}")
     ref = clip_of(film, target)
     _, clip, _ = current(film, ref, settings)
-    if fingerprint(film, ref) != (reported(clip) or None, ""):
-        raise ValueError(
-            f"{ref} n'est pas le son que décrit le rapport de voix : prise humaine, absente ou remplacée"
-        )
+    heard(film / ref, clip)
     if present(inside(film, TAKES / ref)):
         raise ValueError(f"essai déjà en cours pour {ref} : le clore d'abord")
     return clip
@@ -244,7 +304,6 @@ def record(film, settings, clip, count, say):
     say(cible, texte, seed=graine) écrit un son et rend ses mesures, comme pour `deposit`.
     """
     ref = clip["audio_ref"]
-    same = {key: clip[key] for key in ("audio_ref", "text", "spoken") if key in clip}
     folder = film / TAKES / ref
     folder.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(
@@ -253,21 +312,19 @@ def record(film, settings, clip, count, say):
         staged = Path(directory) / "essai"
         staged.mkdir()
         shutil.copyfile(film / ref, staged / sound(0))
-        if fingerprint(staged, sound(0))[0] != reported(clip):
-            raise ValueError(f"{ref} a changé pendant la demande")
-        seconds(staged / sound(0))
+        heard(staged / sound(0), clip)
         sounds = [clip]
         for rank, seed in enumerate(SystemRandom().sample(SEEDS, count), 1):
             target = staged / sound(rank)
             measures = say(target, clip.get("spoken", clip["text"]), seed=seed)
-            digest, gap = fingerprint(staged, target.name)
-            if gap or not measures["duration_s"]:
-                raise ValueError(f"aucun_son:{target.name}")
-            seconds(target)
-            sounds.append({**same, **measures, "sha256": digest, "seed": seed})
+            digest = fingerprint(staged, target.name)[0]
+            made = {**sentence(clip), **measures, "sha256": digest, "seed": seed}
+            heard(target, made)
+            sounds.append(made)
         trial = {"settings": settings, "sounds": sounds}
         text = json.dumps(trial, indent=2, ensure_ascii=False) + "\n"
         (staged / TRIAL).write_text(text, "utf-8")
+        valid(staged, ref)
         # Un seul renommage : l'essai apparaît entier, et jamais par-dessus un autre.
         os.rename(staged, folder)
     return describe(film, ref)
@@ -275,39 +332,36 @@ def record(film, settings, clip, count, say):
 
 def describe(film, ref):
     """Décrit un essai, une ligne par son ; tout est relu dans les fichiers, sauf la graine."""
-    folder, settings, sounds = opened(film, ref)
+    folder = folder_of(film, ref)
+    settings, sounds = valid(folder, ref)
     lines = [f"Essai en cours sur {ref} : {sounds[0]['text']}"]
     first = {}
     for rank, made in enumerate(sounds):
-        digest, name = reported(made), label(rank).capitalize()
-        if not intact(folder, sounds, rank):
-            lines.append(f"{name} : fichier absent ou modifié, ne peut pas être gardé.")
-            first[None] = rank
+        name = label(rank).capitalize()
+        try:
+            length, samples = heard(folder / sound(rank), made)
+        except ValueError as refusal:
+            lines.append(f"{name} : ne peut pas être gardé. {refusal}.")
+            first[None] = None
             continue
         line = (
-            f"{name} : {in_words(seconds(folder / sound(rank)))}, "
-            f"graine {made.get('seed', settings.get('seed'))}, empreinte {digest[:8]}."
+            f"{name} : {in_words(length)}, graine {made.get('seed', settings.get('seed'))}, "
+            f"empreinte {reported(made)[:8]}."
         )
-        twin = first.setdefault(digest, rank)
+        # Les échantillons, pas le fichier : un même son peut être rangé dans deux fichiers différents.
+        twin = first.setdefault((length, samples), rank)
         lines.append(line if twin == rank else f"{line} Même son que : {label(twin)}.")
-    if first.keys() == {reported(sounds[0])}:
+    if [*first.values()] == [0]:
         lines.append(
             "Toutes les prises sont identiques à l'original : ces graines n'ont rien changé à cette phrase."
         )
     try:
-        rank = standing(film, ref, current(film, ref, settings)[1], sounds)
+        rank = standing(film, folder, sounds, current(film, ref, settings)[1])
     except ValueError as refusal:
         return [*lines, f"Aucun choix possible : {refusal}."]
     if rank is None:
         return [*lines, f"Aucun son sûr dans le film : {UNFINISHED}."]
-    return [*lines, f"Dans le film : {in_film(folder, sounds, rank)}."]
-
-
-def in_film(folder, sounds, rank):
-    """Nom du son en place ; il n'est sûr que si sa copie dans l'essai est intacte."""
-    if intact(folder, sounds, rank):
-        return label(rank)
-    return f"un son de l'essai impossible à nommer, {sound(rank)} est absent ou modifié"
+    return [*lines, f"Dans le film : {label(rank)}."]
 
 
 def pick(sounds, ref, rank):
@@ -320,23 +374,19 @@ def pick(sounds, ref, rank):
 
 def keep(film, ref, rank):
     """Met ce son et sa description dans le film, par le dépôt qui garde les anciens ; rend la suite à faire."""
-    folder, settings, sounds = opened(film, ref)
+    folder = folder_of(film, ref)
+    settings, sounds = valid(folder, ref)
     chosen = pick(sounds, ref, rank)
     inside(film, REPLACED)
     report, clip, scene = current(film, ref, settings)
-    there = standing(film, ref, clip, sounds)
+    there = standing(film, folder, sounds, clip)
     with TemporaryDirectory(
         prefix=".prises-", dir=film / "local", ignore_cleanup_errors=True
     ) as directory:
         staged = Path(directory)
         shutil.copyfile(folder / sound(rank), staged / ref)
         # La copie contrôlée est celle qui est posée.
-        if fingerprint(staged, ref)[0] != reported(chosen):
-            raise ValueError(f"{sound(rank)} n'est plus le son que décrit {TRIAL}")
-        length = seconds(staged / ref)
-        # Même tolérance que le contrôle measured_audio de la fiche.
-        if rank and abs(length - chosen["duration_s"]) > 0.02:
-            raise ValueError(f"{TRIAL} de {ref} se contredit sur la durée")
+        length, _ = heard(staged / ref, chosen, sound(rank))
         if there == rank:
             return [f"Déjà dans le film : {label(rank)}. Rien n'est changé."]
         report["clips"] = [chosen if c is clip else c for c in report["clips"]]
@@ -352,7 +402,7 @@ def keep(film, ref, rank):
 def consequences(film, scene, length):
     """Ce que le son gardé laisse à refaire ou à décider ; rien n'est corrigé ici."""
     slot = scene["narration"].get("duration_s")
-    if is_length(slot) and (shift := round(length - slot, 3)):
+    if plausible(slot) and slot > 0 and (shift := round(length - slot, 3)):
         side = "plus" if shift > 0 else "moins"
         yield f"C'est {in_words(abs(shift))} de {side} que le créneau de la fiche."
     for gap in compare_settings(film, {"scenes": [scene]})[0]:
@@ -366,17 +416,21 @@ def consequences(film, scene, length):
 
 def close(film, ref):
     """Range l'essai hors des essais en cours ; ne change pas le film et n'efface rien."""
-    folder = inside(film, TAKES / ref)
-    if not present(folder):
-        raise ValueError(f"aucun essai en cours pour {ref}")
+    folder = folder_of(film, ref)
+    with well_formed("fiche ou rapport de voix"):
+        clips = entries(read(film / REPORT), read(film / FICHE))[0][ref]
+        sure = len(clips) == 1 and agree(film, clips[0])
     try:
-        _, settings, sounds = opened(film, ref)
-        rank = standing(film, ref, current(film, ref, settings)[1], sounds)
-        left = "" if rank is None else in_film(folder, sounds, rank)
+        settings, sounds = valid(folder, ref)
+        # Un son étranger à l'essai, prise humaine par exemple, n'est pas un choix interrompu.
+        known = ["", *map(reported, sounds)]
+        sure = sure or fingerprint(film, ref)[0] not in known
+        clip = current(film, ref, settings)[1]
+        left = label(standing(film, folder, sounds, clip))
     except ValueError as reason:
         left = f"ce qui s'y trouvait ({reason})"
-    if not left:
-        raise ValueError(UNFINISHED)
+    if not sure:
+        raise ValueError(f"{ref} : {UNFINISHED}")
     shelf = inside(film, CLOSED)
     shelf.mkdir(parents=True, exist_ok=True)
     aside = Path(mkdtemp(prefix=time.strftime("%Y-%m-%d-%H%M%S-"), dir=shelf)) / ref
@@ -389,10 +443,9 @@ def close(film, ref):
 
 def play(film, ref, rank, around):
     """Joue un son de l'essai, seul ou entre les clips voisins tels qu'ils sont dans le film."""
-    folder, _, sounds = opened(film, ref)
-    pick(sounds, ref, rank)
-    if not intact(folder, sounds, rank):
-        raise ValueError(f"{sound(rank)} n'est plus le son que décrit {TRIAL}")
+    folder = folder_of(film, ref)
+    made = pick(valid(folder, ref)[1], ref, rank)
+    heard(folder / sound(rank), made)
     before, after = [], []
     if around:
         refs = [name for _, name in phrases(film)[1]]
@@ -424,6 +477,12 @@ def overview(film):
         except ValueError as refusal:
             code = 1
             lines.append(f"Essai illisible sur {ref} : {refusal}.")
+    for folder in sorted((film / TAKES).glob("*/")):
+        if folder.name not in refs:
+            lines.append(
+                f"Essai orphelin : la fiche ne cite plus {folder.name}. Y remettre la phrase, ou ranger "
+                f"à la main {TAKES / folder.name}."
+            )
     return code, lines or ["Aucun essai en cours sur les phrases de la fiche."]
 
 
