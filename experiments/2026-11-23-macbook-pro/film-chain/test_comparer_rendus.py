@@ -1,6 +1,7 @@
 """Comparaison de deux rendus : mêmes scènes, une seule scène changée, défauts signalés."""
 
 import contextlib
+import functools
 import io
 import json
 import os
@@ -637,6 +638,661 @@ class PistesTests(unittest.TestCase):
         self.assertEqual((code, affiche["statut"]), (2, "UNVERIFIED"))
         code, affiche, _ = self.lancer(self.racine / "absent")
         self.assertEqual((code, affiche["statut"]), (1, "FAIL"))
+
+
+class SousTitresTests(unittest.TestCase):
+    """Présentation des sous-titres hors de la scène annoncée changée (issue 132).
+
+    La scène 2 est annoncée changée ; le sous-titre de la scène 1 et ce qui vaut pour tout le
+    fichier ne doivent pas bouger. Décidé avant la correction, sans aucune tolérance chiffrée :
+    - FAIL : texte, balise, temps ou réglage changé, ajouté ou retiré sur un sous-titre non
+      annoncé, même vers une valeur par défaut ; style ou région changés, s'ils visent à coup sûr
+      un de ces sous-titres ; identifiant changé, s'il est visé par un style ;
+    - UNVERIFIED : même valeur peut-être écrite autrement, style ou région dont rien ne dit qui
+      ils touchent, mot ou bloc que WebVTT ne définit pas ;
+    - aucune différence : espaces et ordre des réglages, espaces et commentaires d'une feuille de
+      style, bloc NOTE, texte après WEBVTT, fins de ligne, marque d'ordre des octets, lignes vides
+      en plus, identifiant qu'aucun style ne vise.
+    """
+
+    film = ComparerTests.film
+    UN, DEUX = "00:00:00.500 --> 00:00:01.700", "00:00:02.500 --> 00:00:03.700"
+    JAUNE = "STYLE\n::cue { color: yellow; }"
+    ALICE = "STYLE\n::cue(.alice) { color: yellow; }"
+    REGION = "REGION\nid:haut\nwidth:40%"
+
+    @classmethod
+    def setUpClass(cls):
+        dossier = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(dossier.cleanup)
+        cls.racine = Path(dossier.name)
+        carre = (
+            "drawbox=x=40:y=10:w=20:h=20:color=white:t=fill:enable='between(t,3,3.5)'"
+        )
+        cls.avant = cls.film(cls, "avant", PistesTests.IMAGE)
+        cls.apres = cls.film(cls, "apres", f"{PistesTests.IMAGE},{carre}")
+        # Seuls les sous-titres changent d'un cas à l'autre : chaque film n'est mesuré qu'une fois.
+        for nom in ("duree_et_images", "pistes", "ecarts_image", "ecart_son"):
+            mesure = functools.cache(getattr(comparer_rendus, nom))
+            remplace = mock.patch.object(comparer_rendus, nom, mesure)
+            remplace.start()
+            cls.addClassCleanup(remplace.stop)
+
+    def vtt(self, *blocs, un="Un.", deux="Deux.", place="", place_2="", ids="12"):
+        """Fichier WebVTT : blocs globaux, puis les sous-titres des scènes 1 et 2."""
+        premier = f"{ids[0]}\n{self.UN} {place}".rstrip() + f"\n{un}"
+        second = f"{ids[1]}\n{self.DEUX} {place_2}".rstrip() + f"\n{deux}"
+        return "\n\n".join(["WEBVTT", *blocs, premier, second]) + "\n"
+
+    def verdict(self, avant, apres, changees=("scene-2",), nom="captions.vtt"):
+        for film, contenu in ((self.avant, avant), (self.apres, apres)):
+            (film / nom).write_bytes(contenu.encode())
+            chemin = film / "provenance-manifest.json"
+            fiche = json.loads(chemin.read_text())
+            fiche["film"]["caption_refs"] = [nom]
+            chemin.write_text(json.dumps(fiche))
+        rapport = comparer_rendus.comparer(self.avant, self.apres, changees)
+        return (
+            rapport["statut"],
+            " | ".join(rapport["ecarts"]),
+            " | ".join(rapport["reserves"]),
+        )
+
+    def accepte(self, avant, apres, **options):
+        self.assertEqual(self.verdict(avant, apres, **options), ("PASS", "", ""))
+
+    def refuse(self, avant, apres, *extraits, **options):
+        statut, ecarts, _ = self.verdict(avant, apres, **options)
+        self.assertEqual(statut, "FAIL")
+        for extrait in extraits:
+            self.assertIn(extrait, ecarts)
+        return ecarts
+
+    def doute(self, avant, apres, *extraits, **options):
+        statut, ecarts, reserves = self.verdict(avant, apres, **options)
+        self.assertEqual((statut, ecarts), ("UNVERIFIED", ""))
+        for extrait in extraits:
+            self.assertIn(extrait, reserves)
+        return reserves
+
+    def aller_retour(self, controle, avant, apres, *extraits, **options):
+        """Le même écart, dans un sens puis dans l'autre."""
+        controle(avant, apres, *extraits, **options)
+        controle(apres, avant, **options)
+
+    # Différences établies.
+
+    def test_lost_style_block_is_refused(self):
+        # Reproduction de l'issue : mêmes sous-titres, bloc STYLE disparu.
+        self.refuse(
+            self.vtt(self.JAUNE),
+            self.vtt(),
+            "captions.vtt, STYLE ::cue, color : attendu yellow, lu rien",
+        )
+        self.refuse(self.vtt(), self.vtt(self.JAUNE), "color : attendu rien, lu yellow")
+
+    def test_changed_shared_style_is_refused(self):
+        for propriete, attendu, lu in (
+            ("color", "yellow", "white"),
+            ("color", "#ff0", "#fff"),
+            ("color", "#ffff00", "#ffffff"),
+            ("color", "rgb(255, 255, 0)", "rgb(255, 255, 255)"),
+            ("font-size", "120%", "80%"),
+            ("font-size", "1.5em", "1.25em"),
+            ("font", "bold 14px Arial", "bold 12px Arial"),
+            ("font-family", "Arial", "Courier"),
+        ):
+            with self.subTest(attendu=attendu, lu=lu):
+                avant, apres = (
+                    self.vtt(f"STYLE\n::cue {{ {propriete}: {valeur}; }}")
+                    for valeur in (attendu, lu)
+                )
+                ecarts = self.refuse(
+                    avant, apres, f"STYLE ::cue, {propriete} : attendu"
+                )
+                self.assertNotIn(" | ", ecarts)
+
+    def test_overriding_rule_is_refused(self):
+        autre = "STYLE\n::cue { color: red; }"
+        self.refuse(
+            self.vtt(self.JAUNE),
+            self.vtt(self.JAUNE, autre),
+            "color : attendu yellow, lu red",
+        )
+
+    def test_one_lost_rule_among_others_is_refused(self):
+        deux = "STYLE\n::cue { color: yellow; }\n::cue(b) { font-weight: bold; }"
+        une = "STYLE\n::cue(b) { font-weight: bold; }"
+        ecarts = self.refuse(self.vtt(deux), self.vtt(une), "STYLE ::cue, color")
+        self.assertNotIn("font-weight", ecarts)
+        # Une règle ajoutée pour la scène annoncée ne cache pas la perte.
+        neuve = "STYLE\n::cue(.neuf) { color: darkred; }"
+        rouge = "STYLE\n::cue { color: red; }"
+        self.refuse(self.vtt(rouge), self.vtt(neuve), "attendu red, lu rien")
+
+    def test_speaker_style_is_refused_when_a_kept_subtitle_uses_it(self):
+        un = "<v Alice Martin><c.alice.fort>Un.</c></v>"
+        for selecteur in (
+            "::cue(.alice)",
+            "::cue(c)",
+            '::cue(v[voice="Alice Martin"])',
+            "::cue(#1)",
+            "::cue(.bob), ::cue(.alice)",
+            "::cue(.bob, .alice)",
+            "::cue(*)",
+        ):
+            with self.subTest(selecteur=selecteur):
+                jaune, blanc = (
+                    self.vtt(f"STYLE\n{selecteur} {{ color: {couleur}; }}", un=un)
+                    for couleur in ("yellow", "white")
+                )
+                self.refuse(jaune, blanc, f"STYLE {selecteur}, color : attendu yellow")
+                self.refuse(jaune, self.vtt(un=un), f"STYLE {selecteur}, color")
+
+    def test_changed_setting_of_a_kept_subtitle_is_refused(self):
+        for attendu, lu in (
+            ("line:20%", "line:80%"),
+            ("line:0", "line:-1"),
+            ("line:20%", "line:5"),
+            ("line:20%,start", "line:20%,center"),
+            ("line:20%,end", "line:20%"),
+            ("line:12.5%", "line:100%"),
+            ("position:30%", "position:70%"),
+            ("position:30%,line-left", "position:30%,center"),
+            ("position:30%,line-right", "position:30%"),
+            ("size:60%", "size:100.0%"),
+            ("align:start", "align:end"),
+            ("align:left", "align:right"),
+            ("align:center", ""),
+            ("vertical:rl", "vertical:lr"),
+            ("region:haut", "region:bas"),
+        ):
+            for depart, arrivee in ((attendu, lu), (attendu, ""), ("", lu)):
+                if depart == arrivee:
+                    continue
+                with self.subTest(depart=depart, arrivee=arrivee):
+                    nom = (depart or arrivee).split(":")[0]
+                    valeurs = [v.partition(":")[2] or "rien" for v in (depart, arrivee)]
+                    ecarts = self.refuse(
+                        self.vtt(place=depart),
+                        self.vtt(place=arrivee),
+                        f"captions.vtt, sous-titre à 0.500 s, {nom} : "
+                        f"attendu {valeurs[0]}, lu {valeurs[1]}",
+                    )
+                    self.assertNotIn(" | ", ecarts)
+
+    def test_changed_region_is_refused_when_a_kept_subtitle_uses_it(self):
+        for nom, attendu, lu in (
+            ("width", "40%", "60%"),
+            ("lines", "3", "1"),
+            ("regionanchor", "0%,100%", "0%,0%"),
+            ("viewportanchor", "10%,90%", "10%,10%"),
+            ("scroll", "up", ""),
+        ):
+            with self.subTest(nom=nom):
+                avant, apres = (
+                    self.vtt(
+                        f"REGION\nid:haut {nom}:{valeur}".removesuffix(f" {nom}:"),
+                        place="region:haut",
+                    )
+                    for valeur in (attendu, lu)
+                )
+                self.aller_retour(
+                    self.refuse,
+                    avant,
+                    apres,
+                    f"REGION haut, {nom} : attendu {attendu}, lu {lu or 'rien'}",
+                )
+        for bloc in (self.REGION, "REGION\nid:haut"):
+            with self.subTest(bloc=bloc):
+                self.refuse(
+                    self.vtt(bloc, place="region:haut"),
+                    self.vtt(place="region:haut"),
+                    "REGION haut, ",
+                )
+
+    def test_changed_tag_class_or_speaker_is_refused(self):
+        for attendu, lu in (
+            ("<c.alice>Un.</c>", "<c.bob>Un.</c>"),
+            ("<c.alice>Un.</c>", "Un."),
+            ("<v Alice>Un.", "<v Bob>Un."),
+            ("<v Alice><c.a>Un.</c></v>", "<v Alice><c.b>Un.</c></v>"),
+            ("<i>Un.</i>", "Un."),
+        ):
+            with self.subTest(attendu=attendu, lu=lu):
+                self.refuse(
+                    self.vtt(un=attendu),
+                    self.vtt(un=lu),
+                    f"sous-titre à 0.500 s, texte : attendu {attendu}, lu {lu}",
+                )
+
+    def test_identifier_named_by_a_style_is_refused(self):
+        style = "STYLE\n::cue(#a) { color: yellow; }"
+        for avant, apres in ((style, style), (style, ""), ("", style)):
+            with self.subTest(avant=avant, apres=apres):
+                blocs = [[bloc] if bloc else [] for bloc in (avant, apres)]
+                self.refuse(
+                    self.vtt(*blocs[0], ids="ab"),
+                    self.vtt(*blocs[1], ids="cb"),
+                    "sous-titre à 0.500 s, identifiant : attendu a, lu c",
+                )
+        self.refuse(self.vtt(style, ids="cb"), self.vtt(style, ids="ab"), "identifiant")
+
+    def test_time_of_a_positioned_subtitle_is_compared(self):
+        avant = self.vtt(place="line:20%")
+        apres = avant.replace("00:00:01.700", "00:00:01.900")
+        self.refuse(avant, apres, "sous-titre à 0.500 s, temps : attendu 00:00:00.500")
+        # WebVTT n'admet pas la virgule : ce sous-titre ne s'affiche plus.
+        self.refuse(self.vtt(), self.vtt().replace("0.500", "0,500"), "temps : attendu")
+
+    def test_style_that_stops_acting_is_refused(self):
+        avant = self.vtt(self.JAUNE)
+        regle = self.JAUNE.removeprefix("STYLE\n")
+        for cas, apres in (
+            ("après un sous-titre", self.vtt() + "\n" + self.JAUNE + "\n"),
+            ("dans une note", self.vtt(f"NOTE\n{self.JAUNE}")),
+            ("dans l'en-tête", avant.replace("WEBVTT\n\n", "WEBVTT\n")),
+            ("titre décalé", self.vtt(f" {self.JAUNE}")),
+            ("titre changé", self.vtt(f"STYLES\n{regle}")),
+            ("titre en minuscules", self.vtt(f"style\n{regle}")),
+            ("ligne vide de trop", self.vtt(f"STYLE\n\n{regle}")),
+            ("sans titre", self.vtt(regle)),
+        ):
+            with self.subTest(cas=cas):
+                self.refuse(
+                    avant, apres, "STYLE ::cue, color : attendu yellow, lu rien"
+                )
+
+    def test_region_that_stops_acting_is_refused(self):
+        avant = self.vtt(self.REGION, place="region:haut")
+        sans = self.vtt(place="region:haut")
+        for cas, apres in (
+            ("après un sous-titre", f"{sans}\n{self.REGION}\n"),
+            ("dans une note", self.vtt(f"NOTE\n{self.REGION}", place="region:haut")),
+        ):
+            with self.subTest(cas=cas):
+                self.refuse(avant, apres, "REGION haut, width : attendu 40%, lu rien")
+
+    def test_lost_webvtt_header_is_refused(self):
+        sain = self.vtt(self.JAUNE)
+        for cas, entete in (
+            ("absent", ""),
+            ("faux", "WEBVTTX\n\n"),
+            ("décalé", "\nWEBVTT\n\n"),
+        ):
+            with self.subTest(cas=cas):
+                abime = sain.replace("WEBVTT\n\n", entete)
+                self.aller_retour(
+                    self.refuse,
+                    sain,
+                    abime,
+                    "en-tête, WEBVTT : attendu présent, lu rien",
+                )
+
+    def test_malformed_entry_does_not_hide_a_proven_loss(self):
+        perdu = "STYLE ::cue, color : attendu yellow, lu rien"
+        for cas, bloc in (
+            ("feuille illisible", "STYLE\n@media all { ::cue(.x) { color: red; } }"),
+            ("bloc inconnu", "AUTRE\nchose"),
+            ("minutage illisible", "x\n00:09.000 --> 00:10.000\nAutre."),
+        ):
+            with self.subTest(cas=cas):
+                self.refuse(self.vtt(self.JAUNE, bloc), self.vtt(bloc), perdu)
+        # Deux sous-titres collés, puis un réglage perdu sur un troisième.
+        colle = f"\n3\n00:00:03.800 --> 00:00:03.900\nTrois.\n4\n{self.DEUX}\nQuatre.\n"
+        self.refuse(
+            self.vtt(place="line:20%") + colle,
+            self.vtt(deux="Autre.") + colle,
+            "sous-titre à 0.500 s, line : attendu 20%, lu rien",
+        )
+
+    # Textes et temps : refusés avant comme après la correction.
+
+    def test_text_time_and_number_of_kept_subtitles_stay_checked(self):
+        sain, autre = (
+            self.vtt(),
+            f"\n\n9\n00:00:02.000 --> 00:00:02.100\nZ.\n\n2\n{self.DEUX}",
+        )
+        for cas, apres in (
+            ("texte", self.vtt(un="Zéro.")),
+            ("ligne ajoutée", self.vtt(un="Un.\nUn bis.")),
+            ("temps", sain.replace("0.500", "0.600")),
+            ("minutage illisible", sain.replace("0.500", "0.5")),
+            ("sous-titre perdu", sain.replace(f"1\n{self.UN}\nUn.\n\n", "")),
+            ("sous-titre ajouté", sain.replace(f"\n\n2\n{self.DEUX}", autre)),
+        ):
+            with self.subTest(cas=cas):
+                self.aller_retour(self.refuse, sain, apres, "captions.vtt")
+        trois = sain.replace(f"\n\n2\n{self.DEUX}", autre)
+        premier, second = f"1\n{self.UN}\nUn.", "9\n00:00:02.000 --> 00:00:02.100\nZ."
+        echange = (
+            trois.replace(premier, "?").replace(second, premier).replace("?", second)
+        )
+        self.refuse(trois, echange, "captions.vtt")
+
+    def test_changed_subtitle_is_named(self):
+        sain = self.vtt()
+        self.refuse(
+            sain, self.vtt(un="Zéro."), "à 0.500 s, texte : attendu Un., lu Zéro."
+        )
+        perdu = sain.replace(f"1\n{self.UN}\nUn.\n\n", "")
+        self.refuse(sain, perdu, "à 0.500 s, texte : attendu Un., lu rien")
+        self.refuse(perdu, sain, "à 0.500 s, texte : attendu rien, lu Un.")
+
+    def test_srt_presentation_is_compared(self):
+        def srt(un="Un.", place="", separateur="\n\n", rang=2):
+            return (
+                (f"1\n{self.UN}{place}\n{un}{separateur}{rang}\n{self.DEUX}\nDeux.\n")
+                .replace(".500", ",500")
+                .replace(".700", ",700")
+            )
+
+        nom = {"nom": "captions.srt"}
+        self.accepte(srt(), srt(rang=7), **nom)
+        self.accepte(srt(), srt(separateur="\n \t\n"), **nom)
+        for un in ('<font color="yellow">Un.</font>', r"{\an8}Un.", "\u00a0\u00a0Un."):
+            with self.subTest(un=un):
+                self.refuse(
+                    srt(un), srt(), "captions.srt, sous-titre à 0.500 s, ", **nom
+                )
+        self.refuse(srt(), srt().replace("1,700", "1,900"), "temps", **nom)
+        coins = srt(place="  X1:100 X2:200 Y1:300 Y2:400")
+        self.doute(coins, srt(), "sous-titre à 0.500 s, ", "X1:100", **nom)
+        self.accepte(coins, coins.replace("Deux.", "Autre."), **nom)
+
+    # Sans scène annoncée, le texte brut des fichiers est comparé, comme avant.
+
+    def test_without_announced_scene_the_raw_text_is_compared(self):
+        sain = self.vtt(self.JAUNE, place="line:20%")
+        for cas, apres in (
+            ("style", self.vtt(place="line:20%")),
+            ("réglage", self.vtt(self.JAUNE)),
+            ("note", self.vtt("NOTE Vu.", self.JAUNE, place="line:20%")),
+        ):
+            with self.subTest(cas=cas):
+                ecarts = self.refuse(sain, apres, changees=())
+                self.assertIn("captions.vtt : contenu différent", ecarts)
+
+    # Fichiers sains.
+
+    def test_plain_files_are_accepted_as_before(self):
+        sain = self.vtt()
+        self.accepte(sain, sain)
+        self.accepte(sain, self.vtt(deux="Autre."))
+        coupe = "2\n00:00:02.500 --> 00:00:03.000\nDeux.\n\n3\n00:00:03.000 -->"
+        self.accepte(sain, sain.replace("2\n00:00:02.500 -->", coupe))
+        self.accepte(sain, sain.replace(f"\n\n2\n{self.DEUX}\nDeux.", ""))
+
+    def test_harmless_writing_is_accepted(self):
+        place = "line:20% position:30% align:start"
+        sain = self.vtt(self.JAUNE, self.REGION, place=place, ids="ab")
+        for cas, apres in (
+            ("fins de ligne Windows", sain.replace("\n", "\r\n")),
+            ("marque d'ordre des octets", "\ufeff" + sain),
+            ("lignes vides", sain.replace("\n\n", "\n\n\n")),
+            (
+                "espaces en fin de ligne",
+                sain.replace("\n", " \t\n").replace(" \t\n \t\n", "\n\n"),
+            ),
+            (
+                "ordre des réglages",
+                sain.replace(place, "align:start  position:30%\tline:20%"),
+            ),
+            ("identifiant non visé", sain.replace("\na\n", "\nz\n")),
+            ("sans identifiant", sain.replace("\na\n", "\n")),
+            ("note ajoutée", sain.replace("\n\na", "\n\nNOTE\nVu.\n\na")),
+            (
+                "note sur une ligne",
+                sain.replace("\n\na", "\n\nNOTE Vu.\n\nNOTE\tVu.\n\na"),
+            ),
+            ("note à la fin", sain + "\nNOTE Fin.\n"),
+            ("titre du fichier", sain.replace("WEBVTT", "WEBVTT - Titre")),
+            ("région sur une ligne", sain.replace("haut\nwidth", "haut width")),
+            ("région avant le style", self.vtt(self.REGION, self.JAUNE, place=place)),
+            (
+                "style sur plusieurs lignes",
+                sain.replace("{ color: yellow; }", "{\n  color :\tyellow\n}"),
+            ),
+            ("commentaire du style", sain.replace("::cue", "/* { x } */ ::cue")),
+            (
+                "commentaire sur deux lignes",
+                sain.replace("yellow;", "yellow; /* a\nb */"),
+            ),
+            ("commentaire accolé", sain.replace("yellow;", "yellow/* a */;")),
+        ):
+            with self.subTest(cas=cas):
+                self.assertNotEqual(sain, apres)
+                self.aller_retour(self.accepte, sain, apres)
+        deux = "STYLE\n::cue { color: red; }\n::cue(b) { color: rgb(1, 2, 3); }"
+        coupe = "STYLE\n::cue{color:red}\n\nSTYLE\n::cue(b){color:rgb(1,2,3)}"
+        self.aller_retour(self.accepte, self.vtt(deux), self.vtt(coupe))
+
+    def test_presentation_of_the_announced_scene_may_change(self):
+        for cas, avant, apres in (
+            ("réglage ajouté", self.vtt(), self.vtt(place_2="line:20%")),
+            (
+                "réglage changé",
+                self.vtt(place_2="line:20%"),
+                self.vtt(place_2="line:80%"),
+            ),
+            ("réglage retiré", self.vtt(place_2="align:start"), self.vtt()),
+            ("réglage inconnu", self.vtt(place_2="x:1"), self.vtt(place_2="x:2")),
+            (
+                "balise",
+                self.vtt(deux="<c.bob>Deux.</c>"),
+                self.vtt(deux="<c.al>Deux.</c>"),
+            ),
+            (
+                "texte et réglage",
+                self.vtt(place_2="line:1"),
+                self.vtt(deux="Trois.", place_2="line:2"),
+            ),
+        ):
+            with self.subTest(cas=cas):
+                self.accepte(avant, apres)
+                entete = f"WEBVTT\n\n{self.JAUNE}"
+                self.accepte(*(t.replace("WEBVTT", entete) for t in (avant, apres)))
+
+    # Ce que la chaîne ne sait pas juger : jamais PASS.
+
+    def test_same_value_maybe_written_otherwise_is_unverified(self):
+        for cas, attendu, lu in (
+            ("couleur nommée", "color: yellow", "color: #ffff00"),
+            ("couleur courte", "color: #111", "color: #111111"),
+            ("fonction", "color: rgb(255,255,0)", "color: yellow"),
+            ("majuscules", "color: yellow", "color: Yellow"),
+            ("décimale", "opacity: 0.5", "opacity: .50"),
+            ("unité", "font-size: 1em", "font-size: 100%"),
+            ("raccourci", "background: black", "background-color: black"),
+            ("raccourci long", "font-weight: bold", "font: bold 12px Arial"),
+            ("priorité", "color: yellow", "color: yellow !important"),
+            ("valeur répétée", "color: yellow", "color: red; color: yellow"),
+        ):
+            with self.subTest(cas=cas):
+                avant, apres = (
+                    self.vtt(f"STYLE\n::cue {{ {corps}; }}") for corps in (attendu, lu)
+                )
+                self.aller_retour(self.doute, avant, apres, "captions.vtt, STYLE")
+        self.aller_retour(
+            self.doute,
+            self.vtt(place="line:20%"),
+            self.vtt(place="line:20.0%"),
+            "sous-titre à 0.500 s, line : attendu 20%, lu 20.0%",
+        )
+        regles = ["::cue(.a) { color: red; }", "::cue(.b) { color: blue; }"]
+        avant, apres = (
+            self.vtt("STYLE\n" + "\n".join(ordre), un="<c.a.b>Un.</c>")
+            for ordre in (regles, regles[::-1])
+        )
+        self.doute(avant, apres, "captions.vtt, STYLE")
+        groupe = "STYLE\n::cue(.a), ::cue(.b) { color: red; }"
+        separe = "STYLE\n::cue(.a) { color: red; }\n::cue(.b) { color: red; }"
+        self.aller_retour(self.doute, self.vtt(groupe), self.vtt(separe), "STYLE")
+
+    def test_style_or_region_without_known_use_is_unverified(self):
+        for selecteur in (
+            "::cue(.alice)",
+            "::cue(:past)",
+            "::cue(:not(.x))",
+            "::cue(#3)",
+            "::cue-region",
+            "video::cue",
+        ):
+            with self.subTest(selecteur=selecteur):
+                style = f"STYLE\n{selecteur} {{ color: yellow; }}"
+                deux = "<c.alice>Deux.</c>"
+                self.aller_retour(
+                    self.doute,
+                    self.vtt(style, deux=deux),
+                    self.vtt(deux=deux),
+                    f"STYLE {selecteur}, color : attendu yellow, lu rien",
+                )
+        self.aller_retour(
+            self.doute,
+            self.vtt(self.REGION),
+            self.vtt(),
+            "REGION haut, width : attendu 40%",
+        )
+        # Toutes les scènes sont annoncées : plus aucun sous-titre ne prouve l'effet du style.
+        toutes = {"changees": ("scene-1", "scene-2")}
+        muet = self.vtt(self.JAUNE).replace(f"1\n{self.UN}\nUn.\n\n", "")
+        sans = self.vtt().replace(f"1\n{self.UN}\nUn.\n\n", "")
+        self.doute(muet, sans, "STYLE ::cue, color")
+        self.assertEqual(
+            self.verdict(self.vtt(self.JAUNE), self.vtt(), **toutes)[0], "FAIL"
+        )
+
+    def test_unknown_writing_is_unverified(self):
+        sain = self.vtt(self.JAUNE)
+        for cas, avant, apres in (
+            ("ancienne valeur", self.vtt(place="align:middle"), self.vtt()),
+            ("réglage inconnu", self.vtt(place="couleur:jaune"), self.vtt()),
+            ("valeur hors bornes", self.vtt(place="position:150%"), self.vtt()),
+            ("nom de réglage seul", self.vtt(place="region:"), self.vtt()),
+            (
+                "région inconnue",
+                self.vtt("REGION\nid:h x:1", place="region:h"),
+                self.vtt("REGION\nid:h", place="region:h"),
+            ),
+            ("bloc inconnu", self.vtt("AUTRE\nchose"), self.vtt()),
+            ("presque une note", self.vtt("NOTES\nchose"), self.vtt()),
+            ("en-tête", sain.replace("WEBVTT\n", "WEBVTT\nKind: captions\n"), sain),
+            (
+                "en-tête détaché",
+                sain.replace("WEBVTT\n", "WEBVTT\nKind: captions\n"),
+                sain.replace("WEBVTT\n", "WEBVTT\n\nKind: captions\n"),
+            ),
+            ("style tardif", self.vtt() + "\n" + self.JAUNE + "\n", self.vtt()),
+            ("région tardive", self.vtt() + "\n" + self.REGION + "\n", self.vtt()),
+            (
+                "feuille illisible",
+                self.vtt("STYLE\n@media all { ::cue { color: red; } }"),
+                self.vtt(),
+            ),
+            ("accolade perdue", sain, sain.replace("; }", "; ")),
+        ):
+            with self.subTest(cas=cas):
+                self.aller_retour(self.doute, avant, apres, "captions.vtt, ")
+
+    def test_identifier_is_unverified_when_a_style_names_another(self):
+        style = "STYLE\n::cue(#abc) { color: yellow; }"
+        self.doute(
+            self.vtt(style, ids="ab"),
+            self.vtt(style, ids="cb"),
+            "identifiant : attendu a",
+        )
+
+    def test_unreadable_timing_is_unverified_when_it_changes(self):
+        # Sans les heures : WebVTT l'admet, la chaîne ne le lit pas.
+        court = self.vtt(place="line:20%").replace("00:00:0", "00:0")
+        self.doute(court, court.replace("01.700", "01.900"), "minutage illisible")
+        self.refuse(court, court.replace("20%", "80%"), "line : attendu 20%, lu 80%")
+        self.refuse(
+            court, court.replace("Un.", "Zéro."), "texte : attendu Un., lu Zéro."
+        )
+
+    def test_blocks_without_empty_line_are_read_as_webvtt_says(self):
+        trois = "00:00:03.800 --> 00:00:03.900\nTrois.\n"
+        for cas, colle in (
+            ("style collé", self.vtt(self.JAUNE).replace("}\n\n1\n", "}\n")),
+            ("sous-titres collés", self.vtt().replace("Un.\n\n2", "Un.")),
+            ("à la scène annoncée", self.vtt(self.JAUNE) + trois),
+            ("minutage court", self.vtt() + trois.replace("00:00:", "00:")),
+            ("minutages à la suite", self.vtt(un="", deux="") + trois),
+        ):
+            with self.subTest(cas=cas):
+                self.accepte(colle, colle.replace("Deux.", "Autre."))
+                for cherche, remplace in (
+                    ("Un.", "Zéro."),
+                    ("Trois.", "Quatre."),
+                    ("yellow", "white"),
+                ):
+                    if cherche in colle:
+                        self.refuse(
+                            colle, colle.replace(cherche, remplace), cherche[:-1]
+                        )
+        # Une ligne faite d'espaces ne sépare rien : le numéro qui suit s'affiche.
+        espaces = self.vtt().replace("Un.\n\n", "Un.\n \n")
+        self.aller_retour(self.refuse, self.vtt(), espaces, "à 0.500 s, texte")
+        self.accepte(espaces, espaces.replace("Deux.", "Autre."))
+
+    def test_other_formats_are_unverified_when_they_change(self):
+        ass = (
+            "[V4+ Styles]\nStyle: Default,Arial,20,&H0000FFFF\n\n[Events]\n"
+            "Dialogue: 0,0:00:00.50,0:00:01.70,Default,Un.\n"
+            "Dialogue: 0,0:00:02.50,0:00:03.70,Default,Deux.\n"
+        )
+        nom = {"nom": "captions.ass"}
+        self.accepte(ass, ass, **nom)
+        for cherche, remplace in (("&H0000FFFF", "&H00FFFFFF"), ("Deux.", "Trois.")):
+            with self.subTest(cherche=cherche):
+                self.doute(ass, ass.replace(cherche, remplace), "captions.ass", **nom)
+        ttml = '<tt><!-- a -->\n<p style="jaune">Un.</p>\n</tt>\n'
+        nom = {"nom": "captions.ttml"}
+        self.assertNotEqual(
+            self.verdict(ttml, ttml.replace("jaune", "x"), **nom)[0], "PASS"
+        )
+        self.doute(ttml, ttml.replace("<!-- a", "<p/><!-- a"), **nom)
+
+    def test_scene_missing_from_the_new_fiche_is_refused(self):
+        chemin = self.apres / "provenance-manifest.json"
+        garde = chemin.read_text()
+        self.addCleanup(chemin.write_text, garde)
+        fiche = json.loads(garde)
+        fiche["scenes"].pop()
+        chemin.write_text(json.dumps(fiche))
+        self.refuse(self.vtt(), self.vtt(), "captions.vtt : contenu différent")
+
+    # Messages.
+
+    def test_report_does_not_copy_long_or_private_values(self):
+        for cas, valeur in (
+            ("chemin", "url(file:///dossier/prive/police.woff)"),
+            ("chemin Windows", r"url(C:\prive)"),
+            ("adresse", "prive@exemple.fr"),
+            ("texte long", "prive " * 14),
+        ):
+            with self.subTest(cas=cas):
+                avant = self.vtt(f"STYLE\n::cue {{ background: {valeur}; }}", un=valeur)
+                messages = self.refuse(avant, self.vtt(), "caractères non recopiés")
+                self.assertNotIn("prive", messages)
+                self.assertIn("STYLE ::cue, background", messages)
+        juste = "a" * 80
+        self.refuse(self.vtt(un=juste), self.vtt(), f"attendu {juste}, lu Un.")
+        self.refuse(self.vtt(un=juste + "a"), self.vtt(), "attendu 81 caractères non")
+
+    # Limites écrites dans le README : ces différences gardent leur PASS.
+
+    def test_written_limits_of_subtitles_are_exact(self):
+        for cas, avant, apres in (
+            ("retrait par des espaces", self.vtt(un="    Un."), self.vtt()),
+            ("identifiant visé par une page", self.vtt(ids="ab"), self.vtt(ids="cb")),
+            ("texte d'une note", self.vtt("NOTE Un."), self.vtt("NOTE Deux.")),
+        ):
+            with self.subTest(cas=cas):
+                self.accepte(avant, apres)
+        illisible = "STYLE\n::cue { color: yellow"
+        self.accepte(self.vtt(illisible), self.vtt(illisible, deux="Autre."))
 
 
 if __name__ == "__main__":
