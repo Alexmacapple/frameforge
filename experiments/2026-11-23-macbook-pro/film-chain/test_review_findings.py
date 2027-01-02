@@ -190,6 +190,37 @@ class TextFileTests(FilmCopy):
         ends = m.cues("1\n00:00:01,000 --> 00:00:60,000\nPhrase.\n")
         self.assertEqual(ends, [(-1.0, -1.0, "Phrase.")])
 
+    def test_styled_and_positioned_subtitles(self):
+        # Issue 132 : la fiche ignore un bloc STYLE et refuse un sous-titre positionné, comme avant.
+        sain = (self.root / "captions.vtt").read_text()
+        style = "WEBVTT\n\nSTYLE\n::cue { color: yellow; }\n\n"
+        (self.root / "captions.vtt").write_text(sain.replace("WEBVTT\n\n", style))
+        self.assertEqual(self.details()["captions"][0], "PASS")
+        self.edit("captions.vtt", r"( --> \S+)", r"\1 line:20%", 3)
+        self.expect("captions", "captions.vtt : repères différents de la fiche")
+
+    def test_whole_reading_keeps_what_the_short_one_leaves_out(self):
+        a, b = "00:00:01.000 --> 00:00:02.000", "00:00:03.000 --> 00:00:04.000"
+        court = "00:05.000 --> 00:06.000"
+        texte = (
+            f"WEBVTT\n\n STYLE \nx\n{a} line:20%\nUn.\n \n2\n{b}\t\n\u00a0Deux.\u2028 \n"
+            f"{a}x\n{b}\nid\n\nnom\n{court} size:5%\n3 --> 4\n"
+        )
+        self.assertEqual(
+            m.cues(texte, whole=True),
+            [
+                (None, None, "", ["WEBVTT"], "", ""),
+                (None, None, "", [" STYLE ", "x"], "", ""),
+                (1.0, 2.0, "Un.\n\n2", [], a, " line:20%"),
+                (3.0, 4.0, "\u00a0Deux.\u2028", [], b, ""),
+                (-1.0, -1.0, "", [], "", f"{a}x"),
+                (3.0, 4.0, "id", [], b, ""),
+                (-1.0, -1.0, "3 --> 4", ["nom"], "", f"nom\n{court} size:5%"),
+            ],
+        )
+        debut = m.cues(f"un\ndeux\n{a}\nTrois.", whole=True)
+        self.assertEqual([lignes for *_, lignes, _, _ in debut], [["un", "deux"], []])
+
 
 class CompositionTests(FilmCopy):
     def test_embedded_subtitle_duration_is_compared(self):

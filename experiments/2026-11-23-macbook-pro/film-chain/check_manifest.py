@@ -75,6 +75,8 @@ FIELDS = {
 # Minutes et secondes de 00 à 59, millièmes sur trois chiffres : « 00:00:60,000 » est illisible.
 CLOCK = r"([0-9]{2,}):([0-5][0-9]):([0-5][0-9])[,.]([0-9]{3})"
 CUE_TIME = re.compile(f"{CLOCK} --> {CLOCK}")
+# Ce qui précède un minutage collé, sans ligne vide : un autre minutage, ou deux lignes.
+GLUED = r"(\n[^\n]*-->[^\n]*|\n[^\n]+\n[^\n]+)(?=\n[ \t]*[0-9]+:[0-9:.,]+[ \t]*-->)"
 AUDIO = re.compile(
     r'<audio[^>]*\ssrc="([^"]+)"[^>]*data-start="([\d.]+)"[^>]*data-duration="([\d.]+)"'
 )
@@ -96,22 +98,40 @@ def sha(path):
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def cues(text):
+def cues(text, whole=False):
     """Repères d'un fichier SRT ou VTT : (début, fin, texte entier du repère).
 
     Le texte reprend toutes les lignes du repère : une ligne ajoutée sous la phrase se voit.
     Une ligne de minutage illisible donne un repère sans temps, qui ne peut égaler aucune scène.
+
+    Avec `whole`, tous les blocs sont rendus, découpés comme le fait WebVTT. Chacun porte en plus
+    ses lignes d'avant le minutage, le minutage écrit, et ce qui n'a pas été lu : les réglages, ou
+    la ligne entière si elle est illisible. Un bloc sans minutage a None pour temps.
     """
     out = []
-    for block in re.split(r"\n[ \t]*\n", text.strip()):
-        lines = [line.strip() for line in block.splitlines()]
+    blank, gap = None, r"\n[ \t]*\n"
+    if whole:
+        # Un minutage ouvre un bloc, même sans ligne vide ; une seule ligne au-dessus le nomme.
+        text = re.sub(GLUED, r"\1\n", "\n" + text)
+        blank, gap = " \t\n", r"\n\n+"
+    for block in re.split(gap, text.strip(blank)):
+        written = block.split("\n") if whole else block.splitlines()
+        lines = [line.strip(blank) for line in written]
         at = next((i for i, line in enumerate(lines) if "-->" in line), None)
         if at is None:
+            if whole:
+                out.append((None, None, "", written, "", ""))
             continue
-        timing = CUE_TIME.fullmatch(lines[at])
-        said = "\n".join(lines[at + 1 :]).strip()
+        line, more = lines[at], ()
+        if whole:
+            read = re.match(rf"{CUE_TIME.pattern}(?![^ \t])", line)
+            line = read[0] if read else ""
+            unread = lines[at][len(line) :] if read else "\n".join(lines[: at + 1])
+            more = (lines[:at], line, unread)
+        timing = CUE_TIME.fullmatch(line)
+        said = "\n".join(lines[at + 1 :]).strip(blank)
         if timing is None:
-            out.append((-1.0, -1.0, said))
+            out.append((-1.0, -1.0, said, *more))
             continue
         h1, m1, s1, ms1, h2, m2, s2, ms2 = map(int, timing.groups())
         out.append(
@@ -119,6 +139,7 @@ def cues(text):
                 h1 * 3600 + m1 * 60 + s1 + ms1 / 1000,
                 h2 * 3600 + m2 * 60 + s2 + ms2 / 1000,
                 said,
+                *more,
             )
         )
     return out
